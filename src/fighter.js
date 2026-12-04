@@ -318,10 +318,20 @@ export class Fighter {
       if (move.id === 'SUPER') return true;
       return this.airAttacksUsed === 0 || this.isInAirComboMode(opponent);
     }
-    if (this.state === 'ATTACK' && this.currentMove && this.moveHitConnected) {
+    if (this.state === 'ATTACK' && this.currentMove) {
       if (move.id === this.currentMove.id && this.moveFrame < this.currentMove.startup + this.currentMove.active) {
         return false;
       }
+      // Regra de Ouro do Especial: durante qualquer combo (hit conectado, projétil disparado,
+      // ou oponente já em hitstun/knockdown/juggle), o botão ★ SEMPRE pode cancelar e emendar o Super!
+      if (move.id === 'SUPER' && this.currentMove.id !== 'SUPER' && this.currentMove.id !== 'SUPER_OPTIC_BLAST') {
+        const oppInCombo =
+          opponent && (opponent.state === 'HITSTUN' || opponent.state === 'KNOCKDOWN' || !opponent.grounded);
+        if (this.moveHitConnected || this.projectileSpawned || oppInCombo) {
+          return true;
+        }
+      }
+      if (!this.moveHitConnected) return false;
       const cancels = this.currentMove.cancelInto;
       if (!cancels) return false;
       if (cancels.includes(move.id)) return true;
@@ -866,6 +876,8 @@ export class Fighter {
   }
 
   canBlockMove(hitHeight) {
+    // Oponente em HITSTUN ou KNOCKDOWN (já levando combo!) NUNCA pode bloquear no meio do combo!
+    if (this.state === 'HITSTUN' || this.state === 'KNOCKDOWN') return false;
     if (!this.guardActive || !this.grounded) return false;
     if (hitHeight === 'low') return this.guardCrouching;
     if (hitHeight === 'overhead') return !this.guardCrouching;
@@ -885,23 +897,25 @@ export class Fighter {
       return { blocked: true, damage: hitSpec.chip || 0 };
     }
 
+    // Acerto limpo quebra qualquer guarda ativa até a recuperação!
+    this.guardActive = false;
+    this.guardCrouching = false;
     this.hp = Math.max(1, this.hp - (hitSpec.damage || 40));
     this.hitFlash = 6;
 
-    // Sucção (Vacuum) no Especial: puxa o Biro pra perto do coração do feixe em vez de repelir!
+    // Sucção (Vacuum) no Especial: puxa o Biro pra perto do coração do feixe/passeata em vez de repelir!
     if (hitSpec.pullToX !== undefined) {
       const clampedX = Math.max(STAGE.leftWall, Math.min(STAGE.rightWall, hitSpec.pullToX));
       this.x += (clampedX - this.x) * 0.28;
       this.vx = (clampedX - this.x) * 0.14;
-      if (hitSpec.pullToY !== undefined) {
-        this.y += (hitSpec.pullToY - this.y) * 0.22;
-        this.vy = 0;
-      }
     } else {
       this.vx = attackerFacing * (hitSpec.pushback || 5);
     }
 
-    if (hitSpec.slamY) {
+    if (hitSpec.pullToY !== undefined) {
+      this.y += (hitSpec.pullToY - this.y) * 0.28;
+      this.vy = 0;
+    } else if (hitSpec.slamY) {
       this.vy = hitSpec.slamY;
       this.pendingGroundBounce = Boolean(hitSpec.groundBounce);
     } else if (hitSpec.launchY) {

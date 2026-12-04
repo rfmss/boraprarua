@@ -2236,7 +2236,9 @@ export class GameRenderer {
     ctx.textBaseline = 'top';
     ctx.fillText(isFull ? prof.rageReady : `RAJADÃO ${Math.floor(state.hero.superMeter)}%`, padX + 2, superY + superH + 4);
 
-    if (state.combo.displayTimer > 0 && state.combo.hits > 0) {
+    const shownHits = state.combo.hits > 0 ? state.combo.hits : (state.combo.displayHits || 0);
+    const shownDamage = state.combo.hits > 0 ? state.combo.damage : (state.combo.displayDamage || 0);
+    if (state.combo.displayTimer > 0 && shownHits > 0) {
       const pop = Math.min(1, state.combo.popScale);
       const comboX = padX + 4;
       const comboY = topY + barH + superH + 30;
@@ -2251,9 +2253,9 @@ export class GameRenderer {
       ctx.font = `900 italic ${bigSize}px system-ui, sans-serif`;
       ctx.lineWidth = 5;
       ctx.strokeStyle = PALETTE.outline;
-      const hitText = `${state.combo.hits} ${state.combo.hits === 1 ? 'HIT' : 'HITS'}`;
+      const hitText = `${shownHits} ${shownHits === 1 ? 'HIT' : 'HITS'}`;
       ctx.strokeText(hitText, 0, 0);
-      ctx.fillStyle = state.combo.hits >= 20 ? PALETTE.goldLight : state.combo.hits >= 5 ? PALETTE.gold : '#ff525e';
+      ctx.fillStyle = shownHits >= 20 ? PALETTE.goldLight : shownHits >= 5 ? PALETTE.gold : '#ff525e';
       ctx.fillText(hitText, 0, 0);
 
       if (state.combo.callout) {
@@ -2267,7 +2269,7 @@ export class GameRenderer {
       const dmgSize = Math.max(10, Math.round(ch * 0.026));
       ctx.font = `800 ${dmgSize}px system-ui, sans-serif`;
       ctx.fillStyle = '#fff9e6';
-      ctx.fillText(`${state.combo.damage} DANO`, 2, bigSize + Math.max(16, ch * 0.046));
+      ctx.fillText(`${shownDamage} DANO`, 2, bigSize + Math.max(16, ch * 0.046));
       ctx.restore();
     }
 

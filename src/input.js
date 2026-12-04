@@ -173,7 +173,8 @@ export class InputController {
 
   consumeBufferedAction(currentFrame, predicate) {
     for (let i = this.buffer.length - 1; i >= 0; i--) {
-      if (currentFrame - this.buffer[i].frame > INPUT_BUFFER_FRAMES) {
+      const maxAge = this.buffer[i].action === 'SUPER' ? INPUT_BUFFER_FRAMES + 10 : INPUT_BUFFER_FRAMES;
+      if (currentFrame - this.buffer[i].frame > maxAge) {
         this.buffer.splice(i, 1);
       }
     }

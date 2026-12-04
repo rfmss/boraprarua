@@ -135,6 +135,8 @@ const state = {
   combo: {
     hits: 0,
     damage: 0,
+    displayHits: 0,
+    displayDamage: 0,
     callout: '',
     displayTimer: 0,
     popScale: 0
@@ -231,6 +233,8 @@ function resetRound() {
 
   state.combo.hits = 0;
   state.combo.damage = 0;
+  state.combo.displayHits = 0;
+  state.combo.displayDamage = 0;
   state.combo.callout = '';
   state.combo.displayTimer = 0;
   state.combo.popScale = 0;
@@ -408,8 +412,10 @@ function registerHitOnDummy(hitSpec, impactX, impactY, moveTag) {
     hero.superMeter = Math.min(100, hero.superMeter + (hitSpec.meterGain || 8));
     state.combo.hits += 1;
     state.combo.damage += result.damage;
+    state.combo.displayHits = state.combo.hits;
+    state.combo.displayDamage = state.combo.damage;
     state.combo.callout = getComboTitle(state.combo.hits, moveTag);
-    state.combo.displayTimer = 120;
+    state.combo.displayTimer = 140;
     state.combo.popScale = 1;
 
     if (state.combo.hits === 5) {
@@ -467,23 +473,24 @@ const fighterCallbacks = {
     state.shakeFrames = 18;
     state.shakeStrength = 9;
     // REGRA DE OURO: se o Especial for acionado no meio de um combo, congela/segura o oponente
-    // em Hitstun até o especial conectar — emendando e somando TODOS os hits no mesmo combo!
+    // em Hitstun (sem guarda e sem levantar!) até o especial conectar e somar TODOS os hits!
     const inCombo =
       state.combo.hits > 0 ||
       dummy.state === 'HITSTUN' ||
       dummy.state === 'KNOCKDOWN' ||
       !dummy.grounded;
     if (inCombo) {
-      if (dummy.state !== 'HITSTUN' && dummy.state !== 'KNOCKDOWN') {
-        dummy.state = 'HITSTUN';
-      }
-      dummy.stunFrames = Math.max(dummy.stunFrames, 90);
-      dummy.vx *= 0.25;
+      dummy.state = 'HITSTUN';
+      dummy.guardActive = false;
+      dummy.guardCrouching = false;
+      dummy.pendingGroundBounce = false;
+      dummy.stunFrames = Math.max(dummy.stunFrames, 120);
+      dummy.vx *= 0.15;
       if (!dummy.grounded) {
-        dummy.airSuspendFrames = (move.startup || 24) + 18;
-        dummy.vy = Math.min(dummy.vy, 0) * 0.15;
+        dummy.airSuspendFrames = (move.startup || 24) + 32;
+        dummy.vy = 0;
       }
-      state.combo.displayTimer = Math.max(state.combo.displayTimer, 180);
+      state.combo.displayTimer = Math.max(state.combo.displayTimer, 220);
     }
     triggerTableShake(1.15, 24);
     if (move && move.crowdRush) {
@@ -560,6 +567,8 @@ const fighterCallbacks = {
   onDummyRecover: () => {
     state.combo.hits = 0;
     state.combo.damage = 0;
+    // Mantém o placar final visível por ~1.2s após o Biro levantar para o jogador ver o total de hits!
+    state.combo.displayTimer = Math.min(state.combo.displayTimer, 72);
   }
 };
 
@@ -852,17 +861,33 @@ function stepSimulation() {
       crState.busRise = Math.min(1, crState.progress * 1.35);
       crState.crowdX = crState.facing === 1 ? -c.stripWidth - 140 : STAGE.width + c.stripWidth + 140;
       if (crState.comboLinked) {
-        dummy.stunFrames = Math.max(dummy.stunFrames, 30);
-        state.combo.displayTimer = Math.max(state.combo.displayTimer, 120);
+        dummy.state = 'HITSTUN';
+        dummy.guardActive = false;
+        dummy.guardCrouching = false;
+        dummy.stunFrames = Math.max(dummy.stunFrames, 42);
+        dummy.vx *= 0.78;
+        if (!dummy.grounded) {
+          dummy.airSuspendFrames = Math.max(dummy.airSuspendFrames, 6);
+          dummy.vy = 0;
+        }
+        state.combo.displayTimer = Math.max(state.combo.displayTimer, 160);
       }
     } else if (hero.moveFrame < m.startup + m.active) {
       crState.phase = 'rush';
       crState.progress = (hero.moveFrame - m.startup) / Math.max(1, m.active);
       crState.busRise = 1;
       if (crState.comboLinked && hero.beamHitsDealt === 0) {
-        // Segura o Biro em hitstun até a passeata alcançar e somar os hits no combo!
-        dummy.stunFrames = Math.max(dummy.stunFrames, 24);
-        state.combo.displayTimer = Math.max(state.combo.displayTimer, 120);
+        // Segura o Biro congelado em hitstun até a passeata alcançar e somar os hits no combo!
+        dummy.state = 'HITSTUN';
+        dummy.guardActive = false;
+        dummy.guardCrouching = false;
+        dummy.stunFrames = Math.max(dummy.stunFrames, 36);
+        dummy.vx *= 0.8;
+        if (!dummy.grounded) {
+          dummy.airSuspendFrames = Math.max(dummy.airSuspendFrames, 4);
+          dummy.vy = 0;
+        }
+        state.combo.displayTimer = Math.max(state.combo.displayTimer, 160);
       }
 
       const startX = crState.facing === 1 ? -c.stripWidth - 60 : STAGE.width + 60;
@@ -873,18 +898,18 @@ function stepSimulation() {
       state.shakeStrength = Math.max(state.shakeStrength, 4.2);
       triggerTableShake(0.85, 8);
 
-    if (crState.comboLinked && hero.beamHitsDealt === 0 && dummy.y < STAGE.floorY - 110) {
-      // Se o Biro estava lá no alto do Air Rave, traz suavemente pra altura da passeata!
-      dummy.y += (STAGE.floorY - 96 - dummy.y) * 0.14;
-    }
+      if (crState.comboLinked && hero.beamHitsDealt === 0 && dummy.y < STAGE.floorY - 72) {
+        // Se o Biro estava no alto do Air Rave, traz suavemente pra dentro da faixa da passeata!
+        dummy.y += (STAGE.floorY - 64 - dummy.y) * 0.16;
+      }
 
-    if (hero.beamHitCooldown > 0) hero.beamHitCooldown--;
-    if (hero.beamHitsDealt < c.totalHits && hero.beamHitCooldown <= 0) {
-      const dBox = dummy.hurtbox;
-      projRect.x = crState.crowdX - 18;
-      projRect.y = STAGE.floorY - 220;
-      projRect.w = c.stripWidth + 36;
-      projRect.h = 224;
+      if (hero.beamHitCooldown > 0) hero.beamHitCooldown--;
+      if (hero.beamHitsDealt < c.totalHits && hero.beamHitCooldown <= 0) {
+        const dBox = dummy.hurtbox;
+        projRect.x = crState.crowdX - 18;
+        projRect.y = STAGE.floorY - 220;
+        projRect.w = c.stripWidth + 36;
+        projRect.h = 224;
 
         if (rectsOverlap(projRect, dBox)) {
           hero.moveHitConnected = true;
@@ -892,8 +917,11 @@ function stepSimulation() {
           hero.beamHitCooldown = c.hitInterval;
 
           // Último hit quando atinge totalHits OU quando a cauda da multidão está terminando de passar pelo Biro
-          const tailNearEnd = crState.progress > 0.78;
-          const isFinalHit = hero.beamHitsDealt >= c.totalHits || tailNearEnd;
+          const tailLeavingDummy =
+            crState.facing === 1
+              ? crState.crowdX > dummy.x - 52
+              : crState.crowdX + c.stripWidth < dummy.x + 52;
+          const isFinalHit = hero.beamHitsDealt >= c.totalHits || tailLeavingDummy || crState.progress > 0.84;
           if (isFinalHit) hero.beamHitsDealt = c.totalHits;
 
           registerHitOnDummy(
