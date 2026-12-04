@@ -1,4 +1,4 @@
-const CACHE_NAME = 'bora-pra-rua-v0.9.11';
+const CACHE_NAME = 'bora-pra-rua-v0.9.12';
 const ASSETS = [
   './',
   './index.html',
@@ -15,6 +15,7 @@ const ASSETS = [
   './assets/fazol-closeup.webp',
   './assets/fazol-bus-stop.webp',
   './assets/fazol-passeata.webp',
+  './assets/fazol-hand-l.webp',
   './assets/sfx/guard_crush.ogg',
   './assets/sfx/guard_heavy.ogg',
   './assets/sfx/guard_light.ogg',

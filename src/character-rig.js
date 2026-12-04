@@ -1462,6 +1462,12 @@ export class CharacterRigRenderer {
     this.farBuf.width = BUF_W;
     this.farBuf.height = BUF_H;
     this.fctx = this.farBuf.getContext('2d');
+
+    // Sticker oficial da mão fazendo o "L" com faixa vermelha da estrela (especial FAZ O L!)
+    this.handLImg = new Image();
+    this.handLImg._ready = false;
+    this.handLImg.onload = () => { this.handLImg._ready = true; };
+    this.handLImg.src = './assets/fazol-hand-l.webp';
   }
 
   _fillBalaclavaDrape(c, pad) {
@@ -1528,7 +1534,10 @@ export class CharacterRigRenderer {
   _fillNearArm(c, pad) {
     fillMocoArm(c, S.laS, S.laM, S.laFore, S.laE, pad);
     if (S.showSignL) {
-      fillHandSignL(c, S.laE.x + 1, S.laE.y - 2, S.laFistAngle, S.laFistScale, pad);
+      // Quando o sticker oficial está pronto, a mão do L é desenhada em alta definição por cima do pulso!
+      if (!this.handLImg || !this.handLImg._ready) {
+        fillHandSignL(c, S.laE.x + 1, S.laE.y - 2, S.laFistAngle, S.laFistScale, pad);
+      }
     } else {
       fillAnatomicFist(c, S.laE.x + 2.5, S.laE.y - 0.5, S.laFistAngle, S.laFistScale, pad);
     }
@@ -1926,8 +1935,20 @@ export class CharacterRigRenderer {
       this._drawBiroFace(targetCtx, skin);
     }
 
-    // PASSADA 4: BRAÇO ESQUERDO (com sinal de "L" no especial FAZ O L!)
+    // PASSADA 4: BRAÇO ESQUERDO
     targetCtx.drawImage(this.nearArmBuf, -BUF_OX, -BUF_OY);
+
+    // Sticker oficial da MÃO DO "L" (com lencinho vermelho + estrela branca + raios!) encaixado no pulso!
+    if (S.showSignL && this.handLImg && this.handLImg._ready) {
+      const hW = 54;
+      const hH = 68;
+      targetCtx.save();
+      targetCtx.translate(S.laE.x + 2, S.laE.y + 8);
+      targetCtx.rotate(-0.10 + Math.sin(tick * 0.34) * 0.06);
+      // Pulso do sticker (base ~88% da altura, centro ~38% da largura) ancora exato no final do antebraço!
+      targetCtx.drawImage(this.handLImg, -hW * 0.38, -hH * 0.88, hW, hH);
+      targetCtx.restore();
+    }
 
     // VFX de estrela branca + labareda vermelha no punho do SHORYUKEN! (→ + SP)
     if (S.shoryuAura) {
