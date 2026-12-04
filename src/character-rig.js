@@ -494,6 +494,10 @@ const S = {
   ballY: -62,
   showSignL: false,      // Mão próxima fazendo o "L" no especial FAZ O L!
   showHoldFlag: false,   // Mão distante erguendo e tremulando a bandeira da Palestina!
+  showGrenade: false,    // Granada piscando aos pés antes de explodir (↓ + SP)
+  shoryuAura: false,     // Chama/energia subindo no punho do Shoryuken (→ + SP)
+  tatsuVortex: false,    // Redemoinho de vento no Tatsumaki (← + SP)
+  spinFlip: 1,           // 1 ou -1 (giro 2D clássico do Tatsumaki!)
 
   clothSway: 0,
   headTilt: 0,
@@ -581,6 +585,10 @@ function computeMocoPose(fighter, tick, comboHits) {
   S.ballY = -62;
   S.showSignL = false;
   S.showHoldFlag = false;
+  S.showGrenade = false;
+  S.shoryuAura = false;
+  S.tatsuVortex = false;
+  S.spinFlip = 1;
 
   S.headTilt = 0;
   S.opticGlow = 0;
@@ -1207,6 +1215,117 @@ function computeMocoPose(fighter, tick, comboHits) {
         break;
       }
 
+      case 'bombBlast': {
+        // ↓ + SP: GRANADA / BOMBA — agacha soltando a granada no pé -> se protege enquanto explode!
+        S.face = 'effort';
+        if (isStartup) {
+          S.showGrenade = true;
+          S.squashX = 1.12; S.squashY = 0.88;
+          S.pelvis.x = -6; S.pelvis.y = -60;
+          S.waist.x = 6;   S.waist.y = -74;
+          S.chestL.x = 2;  S.chestL.y = -89;
+          S.chestR.x = 18; S.chestR.y = -90;
+          S.headTilt = 0.28;
+          attachShouldersAndHips();
+          S.llE.x = -34; S.llE.y = -11;
+          S.rlE.x = 36;  S.rlE.y = -11;
+          S.raE.x = 12; S.raE.y = -24; S.raFistAngle = 1.2;
+          S.laE.x = S.chestL.x - 10; S.laE.y = S.chestL.y + 18;
+        } else {
+          const blastPop = isActive ? 1.16 : 1.03;
+          S.squashX = blastPop; S.squashY = 2 - blastPop;
+          S.pelvis.x = -4; S.pelvis.y = -66;
+          S.waist.x = -2;  S.waist.y = -80;
+          S.chestL.x = -10; S.chestL.y = -96;
+          S.chestR.x = 8;   S.chestR.y = -96;
+          S.headTilt = 0.14;
+          attachShouldersAndHips();
+          S.llE.x = -34; S.llE.y = -11;
+          S.rlE.x = 36;  S.rlE.y = -11;
+          // Braços cruzados protegendo o rosto durante a explosão!
+          S.raE.x = S.head.x + 12; S.raE.y = S.head.y + 4; S.raFistAngle = -1.2;
+          S.laE.x = S.head.x + 6;  S.laE.y = S.head.y + 10; S.laFistAngle = -1.0;
+        }
+        break;
+      }
+
+      case 'shoryuken': {
+        // → + SP: SHORYUKEN! — mola baixa -> sobe rasgando o céu com joelho erguido + punho Mega Man!
+        S.face = 'effort';
+        if (isStartup) {
+          S.squashX = 1.18; S.squashY = 0.82;
+          S.pelvis.x = -4; S.pelvis.y = -58;
+          S.waist.x = 10;  S.waist.y = -72;
+          S.chestL.x = 4;  S.chestL.y = -86;
+          S.chestR.x = 20; S.chestR.y = -88;
+          S.headTilt = 0.24;
+          attachShouldersAndHips();
+          S.llE.x = -34; S.llE.y = -11;
+          S.rlE.x = 36;  S.rlE.y = -11;
+          S.laE.x = S.chestL.x + 18; S.laE.y = S.chestL.y + 34; S.laFistAngle = 0.7;
+          S.raE.x = S.chestR.x + 26; S.raE.y = S.chestR.y + 12;
+        } else {
+          S.shoryuAura = isActive;
+          const lift = isActive ? 1.0 : 0.65;
+          S.squashX = 0.86; S.squashY = 1.16;
+          S.pelvis.x = 4;  S.pelvis.y = -108;
+          S.waist.x = 10;  S.waist.y = -126;
+          S.chestL.x = 4;  S.chestL.y = -146;
+          S.chestR.x = 18; S.chestR.y = -148;
+          S.headTilt = -0.20;
+          attachShouldersAndHips();
+
+          // Perna traseira esticada + joelho da frente dobrado lá no alto (clássico Street Fighter!)
+          S.llE.x = -12; S.llE.y = -14; S.llFootAngle = 0.45;
+          S.rlE.x = 28;  S.rlE.y = -62; S.rlFootAngle = 0.50;
+
+          S.laL1 = 34 + lift * 20;
+          S.laL2 = 36 + lift * 24;
+          S.laFore.r = 6.8 + lift * 6.5;
+          S.laE.r = 5.2 + lift * 5.8;
+          S.laE.x = S.laS.x + 22;
+          S.laE.y = S.laS.y - 68 - lift * 44;
+          S.laFistAngle = -Math.PI * 0.48;
+          S.laFistScale = 1.60 + lift * 1.15;
+
+          S.raE.x = S.chestR.x - 16; S.raE.y = S.chestR.y + 28;
+        }
+        break;
+      }
+
+      case 'tatsumaki': {
+        // ← + SP: TATSUMAKI SENPU-KYAKU! — giro 360° no ar com chutão helicóptero Mega Man!
+        S.face = 'effort';
+        if (isActive) {
+          S.tatsuVortex = true;
+          const rel = fighter.moveFrame - m.startup;
+          S.spinFlip = Math.floor(rel / 4) % 2 === 0 ? 1 : -1;
+        }
+        S.pelvis.x = 0; S.pelvis.y = -102;
+        S.waist.x = -4; S.waist.y = -118;
+        S.chestL.x = -11; S.chestL.y = -136;
+        S.chestR.x = 7;   S.chestR.y = -136;
+        S.headTilt = 0.06;
+        attachShouldersAndHips();
+
+        // Perna de apoio dobrada + CHUTÃO HORIZONTAL MEGA MAN esticado girando!
+        S.llE.x = -18; S.llE.y = -48; S.llFootAngle = 0.45;
+        const kickExt = isActive ? 1.0 : 0.45;
+        S.rlL1 = 48 + kickExt * 20;
+        S.rlL2 = 48 + kickExt * 22;
+        S.rlCalf.r = 7.0 + kickExt * 5.5;
+        S.rlE.r = 4.8 + kickExt * 4.5;
+        S.rlE.x = 24 + kickExt * 86;
+        S.rlE.y = -98;
+        S.rlFootAngle = -Math.PI * 0.45 * kickExt;
+        S.rlFootScale = 1.58 + kickExt * 0.96;
+
+        // Braços fechados perto do peito estilo helicóptero clássico
+        S.raE.x = S.chestR.x + 14; S.raE.y = S.chestR.y + 18; S.raFistAngle = -0.8;
+        S.laE.x = S.chestL.x - 6;  S.laE.y = S.chestL.y + 16; S.laFistAngle = -0.6;
+        break;
+      }
+
       case 'fazOL': {
         // === ESPECIAL FAZ O L (EM CIMA DO PONTO DE ÔNIBUS DA PAULISTA!) ===
         // Referência real: pernas firmes na marquise, uma mão pro alto fazendo o "L"
@@ -1753,7 +1872,7 @@ export class CharacterRigRenderer {
 
     // D) COMPOSIÇÃO FINAL NO CANVAS PRINCIPAL
     targetCtx.save();
-    targetCtx.scale(MODEL_SCALE * S.squashX, MODEL_SCALE * S.squashY);
+    targetCtx.scale(MODEL_SCALE * S.squashX * S.spinFlip, MODEL_SCALE * S.squashY);
 
     if (S.bodyRot) {
       targetCtx.translate(S.bodyPivotX, S.bodyPivotY);
@@ -1761,9 +1880,19 @@ export class CharacterRigRenderer {
       targetCtx.translate(-S.bodyPivotX, -S.bodyPivotY);
     }
 
-    // Bandeira da Palestina erguida na mão direita durante o especial FAZ O L (atrás do braço/corpo se balançando)
+    // Bandeira da Palestina erguida na mão direita durante o especial FAZ O L
     if (S.showHoldFlag) {
       drawPalestineFlag(targetCtx, S.raE.x + 4, S.raE.y - 6, 86, 72, 42, tick, 1, skin.outline);
+    }
+
+    // Granada verde com luz vermelha piscando aos pés no startup do ↓ + SP
+    if (S.showGrenade) {
+      targetCtx.fillStyle = skin.outline;
+      fillCircle(targetCtx, 10, -14, 13);
+      targetCtx.fillStyle = '#3d5932';
+      fillCircle(targetCtx, 10, -14, 10);
+      targetCtx.fillStyle = (tick % 4 < 2) ? '#ff2b3a' : '#ffbe2e';
+      fillCircle(targetCtx, 10, -24, 4.5);
     }
 
     // PASSADA 1: SILHUETA EXTERNA ÚNICA
@@ -1786,6 +1915,32 @@ export class CharacterRigRenderer {
 
     // PASSADA 4: BRAÇO ESQUERDO (com sinal de "L" no especial FAZ O L!)
     targetCtx.drawImage(this.nearArmBuf, -BUF_OX, -BUF_OY);
+
+    // VFX de chama no punho do SHORYUKEN! (→ + SP)
+    if (S.shoryuAura) {
+      targetCtx.fillStyle = 'rgba(255, 82, 38, 0.55)';
+      fillEllipse(targetCtx, S.laE.x + 2, S.laE.y - 4, 24, 38, -0.15);
+      targetCtx.fillStyle = '#ffbe2e';
+      fillEllipse(targetCtx, S.laE.x + 2, S.laE.y - 6, 15, 26, -0.15);
+      targetCtx.fillStyle = '#fffbe6';
+      fillEllipse(targetCtx, S.laE.x + 2, S.laE.y - 8, 8, 14, -0.15);
+    }
+
+    // VFX de redemoinho/furacão no TATSUMAKI! (← + SP)
+    if (S.tatsuVortex) {
+      const pulse = Math.sin(tick * 0.9) * 8;
+      targetCtx.strokeStyle = 'rgba(62, 230, 255, 0.85)';
+      targetCtx.lineWidth = 6;
+      targetCtx.lineCap = 'round';
+      targetCtx.beginPath();
+      targetCtx.ellipse(0, -96, 84 + pulse, 16, 0, -0.3, Math.PI * 1.1);
+      targetCtx.stroke();
+      targetCtx.strokeStyle = 'rgba(255, 251, 230, 0.88)';
+      targetCtx.lineWidth = 4;
+      targetCtx.beginPath();
+      targetCtx.ellipse(0, -82, 66 - pulse * 0.6, 13, 0, Math.PI * 0.6, Math.PI * 1.9);
+      targetCtx.stroke();
+    }
 
     targetCtx.restore();
   }

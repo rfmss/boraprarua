@@ -557,6 +557,21 @@ export class AudioManager {
     this.playVoice('voice_special_fireball', x);
   }
 
+  playBombExplode(x) {
+    this._playSample('special_fireball_hit', { volume: 1.0, rate: 0.90, pitchMin: 0.97, pitchMax: 1.03, x });
+    this._playSample('hit_ground_slam', { volume: 0.72, rate: 0.84, x });
+    this.duckBgm(0.75, 0.32);
+  }
+
+  playShoryuken(x) {
+    this._playSample('whoosh_special', { volume: 0.88, rate: 1.24, pitchMin: 0.98, pitchMax: 1.04, x });
+    this._playSample('hit_launcher', { volume: 0.66, rate: 1.18, x });
+  }
+
+  playTatsumakiSpin(x) {
+    this._playSample('whoosh_heavy', { volume: 0.84, rate: 1.16, pitchMin: 0.94, pitchMax: 1.12, x });
+  }
+
   playFireballHit(x) {
     this._playSample('special_fireball_hit', { volume: 0.92, x });
   }

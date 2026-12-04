@@ -531,6 +531,84 @@ export const MOVES = {
     cancelInto: ['SUPER']
   },
 
+  // === ↓ + SP: GRANADA / BOMBA (Explode onde ele está em área nos 2 lados!) ===
+  SP_BOMB: {
+    id: 'SP_BOMB',
+    name: 'GRANADA!',
+    tag: 'BOMBA!!',
+    isSpecialSp: true,
+    isBomb: true,
+    startup: 10,
+    active: 9,
+    recovery: 16,
+    damage: 92,
+    chip: 16,
+    hitstun: 30,
+    blockstun: 16,
+    hitstop: 8,
+    pushback: 15.0,
+    launchY: -13.0,
+    knockdown: true,
+    meterGain: 12,
+    hitHeight: 'mid',
+    pose: 'bombBlast',
+    hitbox: { x: -118, y: -144, w: 236, h: 150 },
+    cancelInto: ['SUPER']
+  },
+
+  // === → + SP: SHORYUKEN! (Gancho dragão anti-aéreo subindo pro céu!) ===
+  SP_SHORYUKEN: {
+    id: 'SP_SHORYUKEN',
+    name: 'SHORYUKEN!',
+    tag: 'SHORYUKEN!!',
+    isSpecialSp: true,
+    isShoryuken: true,
+    startup: 5,
+    active: 14,
+    recovery: 18,
+    damage: 98,
+    chip: 14,
+    hitstun: 32,
+    blockstun: 15,
+    hitstop: 9,
+    pushback: 7.5,
+    launchY: -15.8,
+    knockdown: true,
+    meterGain: 13,
+    hitHeight: 'mid',
+    pose: 'shoryuken',
+    hitbox: { x: 8, y: -178, w: 86, h: 170 },
+    cancelInto: ['SUPER']
+  },
+
+  // === ← + SP: TATSUMAKI SENPU-KYAKU! (Chute furacão giratório multi-hit!) ===
+  SP_TATSUMAKI: {
+    id: 'SP_TATSUMAKI',
+    name: 'TATSUMAKI!',
+    tag: 'FURACÃO!!',
+    isSpecialSp: true,
+    isTatsumaki: true,
+    multiHitInterval: 8,
+    startup: 6,
+    active: 24,
+    recovery: 12,
+    damage: 32,
+    chip: 5,
+    hitstun: 24,
+    blockstun: 12,
+    hitstop: 4,
+    pushback: 4.2,
+    launchY: -5.5,
+    knockdown: false,
+    finalPushback: 12.0,
+    finalLaunchY: -12.0,
+    meterGain: 5,
+    hitHeight: 'mid',
+    pose: 'tatsumaki',
+    hitbox: { x: -58, y: -118, w: 136, h: 90 },
+    cancelInto: ['SUPER']
+  },
+
   // === ESPECIAL DO GOSTOSO DA PAULISTA: FAZ O L!! (ESTILO TRON BONNE MvC2 + PONTO DE ÔNIBUS DA PAULISTA!) ===
   SUPER: {
     id: 'SUPER',

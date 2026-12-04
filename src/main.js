@@ -116,6 +116,13 @@ const state = {
     stripWidth: 500,
     facing: 1
   },
+  bombBlast: {
+    active: false,
+    x: 0,
+    y: 0,
+    timer: 0,
+    maxTimer: 26
+  },
   showHitboxes: false,
   fps: 60,
   combo: {
@@ -210,6 +217,9 @@ function resetRound() {
   state.crowdRush.phase = 'off';
   state.crowdRush.progress = 0;
   state.crowdRush.busRise = 0;
+
+  state.bombBlast.active = false;
+  state.bombBlast.timer = 0;
 
   state.combo.hits = 0;
   state.combo.damage = 0;
@@ -466,6 +476,36 @@ const fighterCallbacks = {
     sound.playFazOLCrowd(fighter ? fighter.x : STAGE.width * 0.5);
     triggerTableShake(1.1, 26);
   },
+  onBombExplode: (fighter) => {
+    sound.playBombExplode(fighter.x);
+    state.bombBlast.active = true;
+    state.bombBlast.x = fighter.x;
+    state.bombBlast.y = fighter.y - 42;
+    state.bombBlast.timer = state.bombBlast.maxTimer;
+    state.shakeFrames = Math.max(state.shakeFrames, 14);
+    state.shakeStrength = Math.max(state.shakeStrength, 10);
+    triggerTableShake(1.35, 22);
+    for (let i = 0; i < 14; i++) {
+      const a = (Math.PI * 2 * i) / 14 + (Math.random() - 0.5) * 0.25;
+      const spd = 5.5 + Math.random() * 6.5;
+      const c = i % 3 === 0 ? '#fffbe6' : i % 2 === 0 ? '#ffbe2e' : '#ff5226';
+      spawnParticle(i % 2 === 0 ? 'star4' : 'petal', fighter.x, fighter.y - 48, Math.cos(a) * spd, Math.sin(a) * spd - 2.2, 13, a, c, 18);
+    }
+  },
+  onShoryukenRise: (fighter) => {
+    sound.playShoryuken(fighter.x);
+    state.shakeFrames = Math.max(state.shakeFrames, 6);
+    state.shakeStrength = Math.max(state.shakeStrength, 5);
+    for (let i = 0; i < 9; i++) {
+      spawnParticle(i % 2 === 0 ? 'star4' : 'petal', fighter.x + fighter.facing * 24, fighter.y - 36 - i * 12, fighter.facing * (2 + Math.random() * 3), -4 - Math.random() * 5, 11, -Math.PI * 0.45, i % 2 === 0 ? '#ffbe2e' : '#ff5226', 15);
+    }
+  },
+  onTatsumakiSpin: (fighter) => {
+    sound.playTatsumakiSpin(fighter.x);
+    for (let i = 0; i < 5; i++) {
+      spawnParticle('spark', fighter.x + (Math.random() - 0.5) * 64, fighter.y - 68 + (Math.random() - 0.5) * 32, -fighter.facing * (3.5 + Math.random() * 3), (Math.random() - 0.5) * 2, 9, 0, i % 2 === 0 ? '#3ee6ff' : '#fffbe6', 11);
+    }
+  },
   onBeamFire: (fighter) => {
     sound.playOpticBeam(fighter ? fighter.x : STAGE.width * 0.5);
     triggerTableShake(1.1, 24);
@@ -633,7 +673,29 @@ function stepSimulation() {
     hero.moveHitConnected = true;
     const impactX = (Math.max(activeHitbox.x, dummy.hurtbox.x) + Math.min(activeHitbox.x + activeHitbox.w, dummy.hurtbox.x + dummy.hurtbox.w)) * 0.5;
     const impactY = (Math.max(activeHitbox.y, dummy.hurtbox.y) + Math.min(activeHitbox.y + activeHitbox.h, dummy.hurtbox.y + dummy.hurtbox.h)) * 0.5;
-    registerHitOnDummy(hero.currentMove, impactX, impactY, hero.currentMove.tag);
+    const m = hero.currentMove;
+    if (m.isTatsumaki && hero.moveFrame >= m.startup + m.active - m.multiHitInterval) {
+      // Último chute do Tatsumaki joga o Biro longe com Knockdown!
+      registerHitOnDummy(
+        {
+          ...m,
+          pushback: m.finalPushback,
+          launchY: m.finalLaunchY,
+          knockdown: true,
+          hitstop: 8
+        },
+        impactX,
+        impactY,
+        m.tag
+      );
+    } else {
+      registerHitOnDummy(m, impactX, impactY, m.tag);
+    }
+  }
+
+  if (state.bombBlast.active) {
+    state.bombBlast.timer--;
+    if (state.bombBlast.timer <= 0) state.bombBlast.active = false;
   }
 
   // MEGA OPTIC BLAST (Feixe contínuo estilo Ciclope — 48 HITS + metamorfose!)

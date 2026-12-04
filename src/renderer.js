@@ -967,6 +967,11 @@ export class GameRenderer {
       this._drawFighter(ctx, state.hero, state.tick, state.combo.hits);
     }
 
+    // Explosão da Granada (↓ + SP)
+    if (state.bombBlast && state.bombBlast.active) {
+      this._drawBombBlast(ctx, state.bombBlast, state.tick);
+    }
+
     // MEGA OPTIC BLAST (guardado para futuro personagem!)
     if (state.opticBeam && state.opticBeam.active) {
       this._drawOpticBlast(ctx, state.opticBeam, state.tick, state.dummy);
@@ -1768,7 +1773,59 @@ export class GameRenderer {
     ctx.restore();
   }
 
-  // Ponto de Ônibus moderno da Avenida Paulista (ângulo/vidro/marquise da referência real!)
+  // Explosão cinematográfica da Granada (↓ + SP) — 100% chapada estilo anime/arcade!
+  _drawBombBlast(ctx, blast, tick) {
+    const p = 1 - blast.timer / Math.max(1, blast.maxTimer); // 0 -> 1
+    const alpha = Math.max(0, 1 - Math.max(0, p - 0.55) / 0.45);
+    const radius = 34 + Math.sin(Math.min(1, p * 1.45) * Math.PI * 0.5) * 96;
+
+    ctx.save();
+    ctx.translate(blast.x, blast.y);
+    ctx.globalAlpha = alpha;
+
+    // 1. Onda de choque externa
+    ctx.strokeStyle = '#ffbe2e';
+    ctx.lineWidth = Math.max(2, (1 - p) * 10);
+    ctx.beginPath();
+    ctx.arc(0, 0, radius * 1.18, 0, Math.PI * 2);
+    ctx.stroke();
+
+    // 2. Nuvens de fumaça escura nas bordas
+    ctx.fillStyle = '#3c3442';
+    for (let i = 0; i < 6; i++) {
+      const a = (Math.PI * 2 * i) / 6 + p * 0.35;
+      const dist = radius * 0.72;
+      ctx.beginPath();
+      ctx.arc(Math.cos(a) * dist, Math.sin(a) * dist - p * 18, radius * 0.42, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    // 3. Corpo de fogo rubi-laranja
+    ctx.fillStyle = tick % 2 === 0 ? '#e8323e' : '#ff5226';
+    for (let i = 0; i < 5; i++) {
+      const a = (Math.PI * 2 * i) / 5 + 0.3;
+      const dist = radius * 0.36;
+      ctx.beginPath();
+      ctx.arc(Math.cos(a) * dist, Math.sin(a) * dist, radius * 0.55, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    // 4. Núcleo solar dourado
+    ctx.fillStyle = '#ffbe2e';
+    ctx.beginPath();
+    ctx.arc(0, 0, radius * 0.62, 0, Math.PI * 2);
+    ctx.fill();
+
+    // 5. Flash central branco cegante no início
+    if (p < 0.45) {
+      ctx.fillStyle = '#fffbe6';
+      ctx.beginPath();
+      ctx.arc(0, 0, radius * (0.48 - p * 0.7), 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    ctx.restore();
+  }
   _drawBusStop(ctx, cr, tick) {
     const rise = cr.busRise;
     if (rise <= 0.01) return;

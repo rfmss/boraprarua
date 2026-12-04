@@ -229,7 +229,13 @@ export class Fighter {
     }
 
     if (action === 'SP') {
-      return this.grounded ? MOVES.SP : MOVES.AIR_SP;
+      if (!this.grounded) return MOVES.AIR_SP;
+      const forward = (this.facing === 1 && inputState.right) || (this.facing === -1 && inputState.left);
+      const back = (this.facing === 1 && inputState.left) || (this.facing === -1 && inputState.right);
+      if (inputState.down) return MOVES.SP_BOMB;
+      if (forward) return MOVES.SP_SHORYUKEN;
+      if (back) return MOVES.SP_TATSUMAKI;
+      return MOVES.SP;
     }
 
     const inCombo = this.state === 'ATTACK' && this.currentMove && this.moveHitConnected;
@@ -317,7 +323,10 @@ export class Fighter {
         return false;
       }
       const cancels = this.currentMove.cancelInto;
-      return cancels ? cancels.includes(move.id) : false;
+      if (!cancels) return false;
+      if (cancels.includes(move.id)) return true;
+      if (move.isSpecialSp && cancels.includes('SP')) return true;
+      return false;
     }
     return false;
   }
@@ -619,6 +628,43 @@ export class Fighter {
         return;
       }
 
+      // ↓ + SP: GRANADA / BOMBA (explode no frame startup onde ele está!)
+      if (m.isBomb && this.moveFrame === m.startup && callbacks.onBombExplode) {
+        callbacks.onBombExplode(this, m);
+      }
+
+      // → + SP: SHORYUKEN! (sobe em diagonal pro céu com rastro!)
+      if (m.isShoryuken) {
+        if (this.moveFrame === m.startup) {
+          this.vy = -17.4;
+          this.vx = this.facing * 6.8;
+          this.triggerSquash(0.76, 1.30);
+          this.pushAfterimage();
+          if (callbacks.onShoryukenRise) callbacks.onShoryukenRise(this, m);
+        } else if (this.moveFrame > m.startup && this.moveFrame < m.startup + m.active && this.moveFrame % 3 === 0) {
+          this.pushAfterimage();
+        }
+      }
+
+      // ← + SP: TATSUMAKI SENPU-KYAKU! (flutua girando pra frente em multi-hit!)
+      if (m.isTatsumaki) {
+        if (this.moveFrame >= m.startup && this.moveFrame < m.startup + m.active) {
+          const rel = this.moveFrame - m.startup;
+          if (rel === 0) {
+            this.y = Math.min(this.y, STAGE.floorY - 26);
+          }
+          this.vy = 0;
+          this.vx = this.facing * 8.6;
+          if (rel % 4 === 0) this.pushAfterimage();
+          if (m.multiHitInterval && rel > 0 && rel % m.multiHitInterval === 0) {
+            this.moveHasHit = false;
+            if (callbacks.onTatsumakiSpin) callbacks.onTatsumakiSpin(this, m);
+          } else if (rel === 0 && callbacks.onTatsumakiSpin) {
+            callbacks.onTatsumakiSpin(this, m);
+          }
+        }
+      }
+
       // Durante o Mega Optic Blast no ar, flutua firme segurando o recuo do feixe!
       if (m.beam && !this.grounded && this.moveFrame < m.startup + m.active) {
         this.vy = 0;
@@ -646,7 +692,7 @@ export class Fighter {
       }
 
       const totalFrames = m.startup + m.active + m.recovery;
-      if (this.moveFrame >= totalFrames) {
+      if (this.moveFrame >= totalFrames && (!m.isShoryuken || this.grounded)) {
         this.state = this.grounded ? (inp.down ? 'CROUCH' : 'IDLE') : 'JUMP';
         this.currentMove = null;
         this.canSuperJumpCancel = false;

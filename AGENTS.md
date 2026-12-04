@@ -9,7 +9,7 @@ Guia rápido de retomada para qualquer nova sessão de trabalho no repositório 
   GIT_TERMINAL_PROMPT=0 git -C /workspaces/boraprarua -c credential.helper= -c credential.helper='!env -u GITHUB_TOKEN gh auth git-credential' push origin main
   ```
 
-## Estado Fechado e Aprovado (04/12/2026 — `v0.9.7`)
+## Estado Fechado e Aprovado (04/12/2026 — `v0.9.8`)
 
 1. **Identidade & Migração:**
    - Jogo rebatizado para **Bora Pra Rua** e migrado de `rellikfight` para `rfmss/boraprarua`.
@@ -36,6 +36,7 @@ Guia rápido de retomada para qualquer nova sessão de trabalho no repositório 
    - **`GOSTOSO DA PAULISTA` (`hero`) & `BIRO` (`dummy`):** mesma biologia base estilo Funko Pop trocando apenas a ficha declarativa de skin/roupas/acessórios (`CHARACTER_SKINS`).
    - **Especial `FAZ O L` (estilo Tron Bonne *Lunch Rush* + Ponto de Ônibus da Paulista):** entra o Ponto de Ônibus moderno no fundo, Gostoso da Paulista sobe na marquise erguendo o sinal de **"L"** numa mão e tremulando a **Bandeira da Palestina** na outra, com narração estilo WWE (`special_fazol_wwe.ogg`) + coro (`special_fazol_crowd.ogg`) + balões `"FREE PALESTINE!"`, enquanto a multidão (1 sprite único pré-renderizado `crowdStripBuf` + 3 corredores animados ao vivo na ponta/meio/final + 3 bandeiras tremulando = ultra leve em RAM!) atravessa atropelando o oponente em até 24 hits; ao terminar, ele desce de volta à calçada.
    - **Especial antigo (`SUPER_OPTIC_BLAST` / Mega Optic Blast):** preservado integralmente em `src/constants.js`, `src/main.js`, `src/renderer.js` e `assets/sfx/special_optic_beam.ogg` para uso em outro personagem futuro.
+   - **4 Especiais no Botão `SP` (Rajada — `v0.9.8`):** Neutro+`SP` (Hadouken), `↓+SP` (**Granada/Bomba** explodindo em área nos 2 lados), `→+SP` (**Shoryuken** anti-aéreo com chama no punho) e `←+SP` (**Tatsumaki Senpu-kyaku** giratório 3-hits com redemoinho de vento), todos canceláveis a partir dos normais e canceláveis para o `★ FAZ O L`.
 
 ## Próximos Passos ao Retomar
 
