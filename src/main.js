@@ -117,7 +117,8 @@ const state = {
     stripWidth: 520,
     facing: 1,
     closeupTimer: 0,
-    closeupMax: 34
+    closeupMax: 34,
+    comboLinked: false
   },
   bombBlast: {
     active: false,
@@ -462,11 +463,24 @@ const fighterCallbacks = {
     state.superBannerTimer = 64;
     state.shakeFrames = 18;
     state.shakeStrength = 9;
-    // Dá um "respiro" dramático no ar: suspende a queda do Biro durante a carga do Especial aéreo!
-    if (!fighter.grounded || !dummy.grounded) {
-      dummy.airSuspendFrames = (move.startup || 10) + 8;
-      dummy.vy = Math.min(dummy.vy, 0) * 0.2;
-      dummy.stunFrames = Math.max(dummy.stunFrames, 36);
+    // REGRA DE OURO: se o Especial for acionado no meio de um combo, congela/segura o oponente
+    // em Hitstun até o especial conectar — emendando e somando TODOS os hits no mesmo combo!
+    const inCombo =
+      state.combo.hits > 0 ||
+      dummy.state === 'HITSTUN' ||
+      dummy.state === 'KNOCKDOWN' ||
+      !dummy.grounded;
+    if (inCombo) {
+      if (dummy.state !== 'HITSTUN' && dummy.state !== 'KNOCKDOWN') {
+        dummy.state = 'HITSTUN';
+      }
+      dummy.stunFrames = Math.max(dummy.stunFrames, 90);
+      dummy.vx *= 0.25;
+      if (!dummy.grounded) {
+        dummy.airSuspendFrames = (move.startup || 24) + 18;
+        dummy.vy = Math.min(dummy.vy, 0) * 0.15;
+      }
+      state.combo.displayTimer = Math.max(state.combo.displayTimer, 180);
     }
     triggerTableShake(1.15, 24);
     if (move && move.crowdRush) {
@@ -481,6 +495,7 @@ const fighterCallbacks = {
       state.crowdRush.crowdX = state.crowdRush.facing === 1 ? -640 : STAGE.width + 640;
       state.crowdRush.closeupMax = move.superFreeze || 34;
       state.crowdRush.closeupTimer = state.crowdRush.closeupMax;
+      state.crowdRush.comboLinked = inCombo;
       sound.playFazOLStart(fighter ? fighter.x : STAGE.width * 0.5);
     } else {
       sound.playHyperDrama(fighter ? fighter.x : STAGE.width * 0.5);
@@ -833,10 +848,19 @@ function stepSimulation() {
       crState.progress = hero.moveFrame / Math.max(1, m.startup);
       crState.busRise = Math.min(1, crState.progress * 1.35);
       crState.crowdX = crState.facing === 1 ? -c.stripWidth - 140 : STAGE.width + c.stripWidth + 140;
+      if (crState.comboLinked) {
+        dummy.stunFrames = Math.max(dummy.stunFrames, 30);
+        state.combo.displayTimer = Math.max(state.combo.displayTimer, 120);
+      }
     } else if (hero.moveFrame < m.startup + m.active) {
       crState.phase = 'rush';
       crState.progress = (hero.moveFrame - m.startup) / Math.max(1, m.active);
       crState.busRise = 1;
+      if (crState.comboLinked && hero.beamHitsDealt === 0) {
+        // Segura o Biro em hitstun até a passeata alcançar e somar os hits no combo!
+        dummy.stunFrames = Math.max(dummy.stunFrames, 24);
+        state.combo.displayTimer = Math.max(state.combo.displayTimer, 120);
+      }
 
       const startX = crState.facing === 1 ? -c.stripWidth - 60 : STAGE.width + 60;
       const endX = crState.facing === 1 ? STAGE.width + 160 : -c.stripWidth - 160;
@@ -846,13 +870,18 @@ function stepSimulation() {
       state.shakeStrength = Math.max(state.shakeStrength, 4.2);
       triggerTableShake(0.85, 8);
 
-      if (hero.beamHitCooldown > 0) hero.beamHitCooldown--;
-      if (hero.beamHitsDealt < c.totalHits && hero.beamHitCooldown <= 0) {
-        const dBox = dummy.hurtbox;
-        projRect.x = crState.crowdX - 18;
-        projRect.y = STAGE.floorY - 128;
-        projRect.w = c.stripWidth + 36;
-        projRect.h = 132;
+    if (crState.comboLinked && hero.beamHitsDealt === 0 && dummy.y < STAGE.floorY - 110) {
+      // Se o Biro estava lá no alto do Air Rave, traz suavemente pra altura da passeata!
+      dummy.y += (STAGE.floorY - 96 - dummy.y) * 0.14;
+    }
+
+    if (hero.beamHitCooldown > 0) hero.beamHitCooldown--;
+    if (hero.beamHitsDealt < c.totalHits && hero.beamHitCooldown <= 0) {
+      const dBox = dummy.hurtbox;
+      projRect.x = crState.crowdX - 18;
+      projRect.y = STAGE.floorY - 220;
+      projRect.w = c.stripWidth + 36;
+      projRect.h = 224;
 
         if (rectsOverlap(projRect, dBox)) {
           hero.moveHitConnected = true;
