@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#000000" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>Bora Pra Rua</title>
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="icon" type="image/svg+xml" href="./assets/icon.svg" />
+  <link rel="stylesheet" href="./styles/main.css" />
+</head>
+<body>
+  <div id="app" class="app-shell">
+    <!-- Moldura central: 15% preto de cada lado + 70% central com cantos arredondados -->
+    <div id="arena-viewport" class="arena-viewport" aria-label="Arena Bora Pra Rua">
+      <canvas id="game-canvas"></canvas>
+      <div id="two-finger-badge" class="two-finger-badge" aria-hidden="true">DEFESA 2 DEDOS</div>
+    </div>
+
+    <!-- Barra superior ultra-discreta -->
+    <header class="top-utility-bar" aria-label="Opções">
+      <div class="utility-group utility-left">
+        <span class="brand-pill">BORA PRA RUA v0.9</span>
+        <button id="btn-dummy-mode" class="util-btn" type="button" title="Comportamento do Biro">
+          BIRO: <strong id="dummy-mode-label">MISTO</strong>
+        </button>
+        <button id="btn-auto-chain" class="util-btn" type="button" aria-pressed="false" title="Cadeia Automática no LP/ATK">
+          AUTO
+        </button>
+        <button id="btn-round-reset" class="util-btn" type="button" title="Reiniciar round (99s)">
+          ↻ <strong>99s</strong>
+        </button>
+      </div>
+      <div class="utility-group utility-right">
+        <button id="btn-edit-hud" class="util-btn util-edit" type="button" title="Mover e redimensionar controles livremente">
+          EDITAR
+        </button>
+        <button id="btn-hitbox" class="util-btn" type="button" aria-pressed="false" title="Mostrar Hitboxes">BOX</button>
+        <button id="btn-vibrate" class="util-btn active" type="button" title="Alternar vibração (Tudo / Botões / Direcional / Off)">
+          VIB: <strong id="vibrate-mode-label">TUDO</strong>
+        </button>
+        <button id="btn-sound" class="util-btn active" type="button" aria-pressed="true" title="Som">SOM</button>
+        <button id="btn-fullscreen" class="util-btn" type="button" title="Tela Cheia Paisagem">TELA</button>
+      </div>
+    </header>
+
+    <!-- Painel do Editor Livre de Controles (posição, tamanho, opacidade e 2 presets) -->
+    <section id="hud-editor-panel" class="hud-editor-panel" hidden aria-label="Editor de Controles">
+      <div class="editor-row editor-header">
+        <span class="editor-title">EDITOR LIVRE — ARRASTE OS BOTÕES</span>
+        <div class="preset-pills">
+          <button id="preset-arcade" class="preset-btn active" data-preset="arcade" type="button">ARCADE MvC2</button>
+          <button id="preset-kofas" class="preset-btn" data-preset="kofas" type="button">KOF ALLSTAR</button>
+        </div>
+      </div>
+
+      <div class="editor-row editor-sliders">
+        <span id="editor-selected-name" class="selected-chip">D-PAD</span>
+        <label class="slider-wrap">
+          <span>TAM</span>
+          <input id="slider-scale" type="range" min="65" max="155" step="5" value="100" />
+          <strong id="val-scale">100%</strong>
+        </label>
+        <label class="slider-wrap">
+          <span>OPAC</span>
+          <input id="slider-opacity" type="range" min="45" max="100" step="5" value="95" />
+          <strong id="val-opacity">95%</strong>
+        </label>
+      </div>
+
+      <div class="editor-row editor-haptics">
+        <span class="editor-title">VIBRAÇÃO</span>
+        <div class="preset-pills">
+          <button id="btn-vib-all" class="preset-btn active" type="button" aria-pressed="true">TUDO</button>
+          <button id="btn-vib-dpad" class="preset-btn active" type="button" aria-pressed="true">DIRECIONAL</button>
+          <button id="btn-vib-buttons" class="preset-btn active" type="button" aria-pressed="true">BOTÕES</button>
+        </div>
+      </div>
+
+      <div class="editor-row editor-actions">
+        <button id="btn-editor-reset" class="editor-action-btn" type="button">RESETAR</button>
+        <button id="btn-editor-done" class="editor-action-btn primary" type="button">SALVAR E JOGAR</button>
+      </div>
+    </section>
+
+    <!-- Camada de Controles: cada elemento é posicionado livremente (arrastável e redimensionável!) -->
+    <div id="controls-layer" class="controls-layer" aria-label="Controles">
+      <!-- D-PAD ESTILO SUPER NINTENDO (100% chapado, sem gradientes, com ranhuras táteis) -->
+      <div id="dpad-zone" class="hud-control dpad-zone" data-control-id="dpad" data-label="D-PAD SNES" role="application" aria-label="Direcional SNES">
+        <div class="snes-plate">
+          <div class="snes-dpad">
+            <div class="dpad-shadow-v"></div>
+            <div class="dpad-shadow-h"></div>
+            <div class="dpad-cross-v"></div>
+            <div class="dpad-cross-h"></div>
+
+            <div class="dpad-arm dpad-up" data-dir="U">
+              <span class="dpad-grooves"></span>
+              <span class="dpad-tri"></span>
+            </div>
+            <div class="dpad-arm dpad-down" data-dir="D">
+              <span class="dpad-grooves"></span>
+              <span class="dpad-tri"></span>
+            </div>
+            <div class="dpad-arm dpad-left" data-dir="L">
+              <span class="dpad-grooves"></span>
+              <span class="dpad-tri"></span>
+            </div>
+            <div class="dpad-arm dpad-right" data-dir="R">
+              <span class="dpad-grooves"></span>
+              <span class="dpad-tri"></span>
+            </div>
+
+            <div class="dpad-center">
+              <div id="dpad-thumb-dot" class="dpad-thumb-dot"></div>
+            </div>
+
+            <span class="diag-dot diag-ul" data-diag="UL"></span>
+            <span class="diag-dot diag-ur" data-diag="UR"></span>
+            <span class="diag-dot diag-dl" data-diag="DL"></span>
+            <span class="diag-dot diag-dr" data-diag="DR"></span>
+          </div>
+        </div>
+      </div>
+
+      <!-- 6 BOTÕES ARCADE / SUPER FAMICOM (100% chapados, afundam fisicamente ao toque, arrastáveis individualmente!) -->
+      <button id="btn-lp" class="hud-control fight-btn btn-lp" data-control-id="LP" data-action="LP" data-label="LP / ATK" type="button">
+        <span class="btn-cap">
+          <span class="btn-glint"></span>
+          <span class="btn-code">LP</span>
+          <span class="btn-sub">SOCO ×2</span>
+        </span>
+      </button>
+
+      <button id="btn-hp" class="hud-control fight-btn btn-hp" data-control-id="HP" data-action="HP" data-label="HP / FORTE" type="button">
+        <span class="btn-cap">
+          <span class="btn-glint"></span>
+          <span class="btn-code">HP</span>
+          <span class="btn-sub">FORTE</span>
+        </span>
+      </button>
+
+      <button id="btn-sp" class="hud-control fight-btn btn-sp" data-control-id="SP" data-action="SP" data-label="SP / RAGE" type="button">
+        <span class="btn-cap">
+          <span class="btn-glint"></span>
+          <span class="btn-code">SP</span>
+          <span class="btn-sub">RAGE</span>
+        </span>
+      </button>
+
+      <button id="btn-lk" class="hud-control fight-btn btn-lk" data-control-id="LK" data-action="LK" data-label="LK / ROLAR" type="button">
+        <span class="btn-cap">
+          <span class="btn-glint"></span>
+          <span class="btn-code">LK</span>
+          <span class="btn-sub">CHUTE ×2</span>
+        </span>
+      </button>
+
+      <button id="btn-hk" class="hud-control fight-btn btn-hk" data-control-id="HK" data-action="HK" data-label="HK / SUBIR" type="button">
+        <span class="btn-cap">
+          <span class="btn-glint"></span>
+          <span class="btn-code">HK</span>
+          <span class="btn-sub">SUBIR</span>
+        </span>
+      </button>
+
+      <button id="btn-super" class="hud-control fight-btn btn-super" data-control-id="SUPER" data-action="SUPER" data-label="RAGE SUPER" type="button">
+        <span class="btn-cap">
+          <span class="btn-glint"></span>
+          <span class="btn-code">★</span>
+          <span class="btn-sub">RAGE</span>
+        </span>
+      </button>
+    </div>
+
+    <!-- Aviso suave para modo retrato -->
+    <div id="portrait-guard" class="portrait-guard" hidden>
+      <div class="portrait-card">
+        <div class="rotate-icon">📱↻</div>
+        <h2>Gire o celular para Paisagem</h2>
+        <p>O <strong>Bora Pra Rua</strong> foi feito para jogar na horizontal com botões Arcade/SNES configuráveis.</p>
+        <button id="btn-dismiss-portrait" class="portrait-btn" type="button">Jogar assim mesmo</button>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="./src/main.js"></script>
+</body>
+</html>
