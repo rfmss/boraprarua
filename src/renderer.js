@@ -4,6 +4,7 @@
 // - Camada Acetato estilo Fiona Staples: torcida firme no chão (sem pular!), caramelo abanando o rabo e Mesa de Bar com cerveja & bolinhos de feijoada que chacoalha a cada pancada!
 
 import { INTRO_FIGHT_FRAMES, INTRO_TITLE_FRAMES, PALETTE, ROUND_TIME_SECONDS, STAGE } from './constants.js';
+import { CharacterRigRenderer } from './character-rig.js';
 
 // Posições normalizadas das lampadinhas no varal do toldo de assets/stage-barzinho.webp
 const BAR_BULBS = [
@@ -751,6 +752,9 @@ export class GameRenderer {
     this.barTableImg = this._loadImage('./assets/bar-table.webp');
     this.carameloImg = this._loadImage('./assets/caramelo.webp');
     this.carameloTailImg = this._loadImage('./assets/caramelo-tail.webp');
+
+    // 3. Motor de Lutadores Mo.co (~6 cabeças) × MK (Gostoso da Paulista & Biro — Zero-GC)
+    this.charRig = new CharacterRigRenderer();
   }
 
   _loadImage(src) {
@@ -1166,11 +1170,11 @@ export class GameRenderer {
       const img = fighter.afterimages[i];
       if (!img.active) continue;
       ctx.save();
-      ctx.globalAlpha = img.alpha * 0.55;
+      ctx.globalAlpha = img.alpha * 0.45;
       ctx.translate(img.x, img.y);
       ctx.scale(img.facing, 1);
-      ctx.fillStyle = fighter.state === 'DASH' ? PALETTE.heroLight : '#3ee6ff';
-      drawRoundedRect(ctx, -28, -118, 56, 98, 28);
+      ctx.fillStyle = fighter.state === 'DASH' ? '#ff6b63' : '#3ee6ff';
+      drawRoundedRect(ctx, -20, -144, 40, 134, 18);
       ctx.fill();
       ctx.restore();
     }
@@ -1632,111 +1636,12 @@ export class GameRenderer {
   }
 
   _drawFighter(ctx, fighter, tick) {
-    const pose = computePose(fighter, tick);
-    const isFlash = fighter.hitFlash > 0 && fighter.hitFlash % 2 === 1;
-
-    const base = isFlash ? '#ffffff' : fighter.isDummy ? PALETTE.dummyBase : PALETTE.heroBase;
-    const shade = isFlash ? '#ffe6f0' : fighter.isDummy ? PALETTE.dummyShade : PALETTE.heroShade;
-    const light = isFlash ? '#ffffff' : fighter.isDummy ? PALETTE.dummyLight : PALETTE.heroLight;
-    const outline = PALETTE.outline;
-
     ctx.save();
     ctx.translate(fighter.x, fighter.y);
     ctx.scale(fighter.facing * fighter.scaleX, fighter.scaleY);
 
-    if (pose.isJumpBall) {
-      const r = 30;
-      ctx.save();
-      ctx.translate(0, pose.bodyY);
-      ctx.rotate(pose.ballAngle);
-
-      ctx.fillStyle = base;
-      ctx.strokeStyle = outline;
-      ctx.lineWidth = 5;
-      ctx.beginPath();
-      ctx.arc(0, 0, r, 0, Math.PI * 2);
-      ctx.fill();
-
-      ctx.fillStyle = shade;
-      ctx.beginPath();
-      ctx.arc(0, 0, r - 3, 0.35, Math.PI + 0.35);
-      ctx.fill();
-
-      ctx.fillStyle = light;
-      ctx.beginPath();
-      ctx.ellipse(-6, -13, 11, 5.5, -0.35, 0, Math.PI * 2);
-      ctx.fill();
-
-      ctx.beginPath();
-      ctx.arc(0, 0, r, 0, Math.PI * 2);
-      ctx.stroke();
-
-      ctx.strokeStyle = fighter.isSuperJumping ? '#28e7ff' : '#ffffff';
-      ctx.lineWidth = 4;
-      ctx.lineCap = 'round';
-      ctx.beginPath();
-      ctx.arc(0, 0, r + 7, -0.6, 0.85);
-      ctx.stroke();
-      ctx.beginPath();
-      ctx.arc(0, 0, r + 7, Math.PI - 0.6, Math.PI + 0.85);
-      ctx.stroke();
-
-      ctx.restore();
-      ctx.restore();
-      return;
-    }
-
-    if (!fighter.isDummy) {
-      this._drawBalloonHero(ctx, pose, tick, base, shade, light, outline);
-    } else {
-      drawCapsuleLimb(ctx, pose.blSx, pose.blSy, pose.blEx, pose.blEy, 18, shade, outline);
-      drawCapsuleLimb(ctx, pose.baSx, pose.baSy, pose.baEx, pose.baEy, 16, shade, outline);
-      drawCapsuleLimb(ctx, pose.flSx, pose.flSy, pose.flEx, pose.flEy, 19, base, outline);
-
-      ctx.save();
-      ctx.translate(pose.bodyX, pose.bodyY);
-      ctx.rotate(pose.bodyTilt);
-
-      const bw = pose.bodyW;
-      const bh = pose.bodyH;
-      const radius = Math.min(bw, bh) * 0.49;
-
-      drawRoundedRect(ctx, -bw * 0.5, -bh * 0.5, bw, bh, radius);
-      ctx.fillStyle = base;
-      ctx.fill();
-
-      ctx.fillStyle = shade;
-      drawRoundedRect(ctx, -bw * 0.44, -bh * 0.34, bw * 0.34, bh * 0.72, bw * 0.17);
-      ctx.fill();
-
-      ctx.fillStyle = light;
-      ctx.beginPath();
-      ctx.ellipse(bw * 0.08, -bh * 0.33, bw * 0.22, bh * 0.1, -0.14, 0, Math.PI * 2);
-      ctx.fill();
-
-      drawRoundedRect(ctx, -bw * 0.5, -bh * 0.5, bw, bh, radius);
-      ctx.strokeStyle = outline;
-      ctx.lineWidth = 5;
-      ctx.stroke();
-
-      const faceY = -bh * 0.2;
-      ctx.strokeStyle = outline;
-      ctx.lineWidth = 3;
-      ctx.lineCap = 'round';
-      ctx.beginPath();
-      ctx.moveTo(2, faceY); ctx.lineTo(22, faceY);
-      ctx.moveTo(12, faceY - 8); ctx.lineTo(12, faceY + 8);
-      ctx.stroke();
-
-      ctx.strokeStyle = '#586475';
-      ctx.lineWidth = 2.5;
-      ctx.beginPath();
-      ctx.arc(6, 8, 9, 0, Math.PI * 2);
-      ctx.stroke();
-      ctx.restore();
-
-      drawCapsuleLimb(ctx, pose.faSx, pose.faSy, pose.faEx, pose.faEy, 17, base, outline);
-    }
+    // Manequim Mo.co (~6 cabeças) × MK (Zero-GC, contorno externo único, zero strokes internos!)
+    this.charRig.draw(ctx, fighter, tick);
 
     // Escudo Cristalino AFK Journey + Supercell (ZERO contorno preto interno — pura luz em facetas!)
     if (fighter.guardActive && fighter.state !== 'ATTACK' && fighter.state !== 'HITSTUN') {

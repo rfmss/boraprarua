@@ -9,7 +9,7 @@ Guia rápido de retomada para qualquer nova sessão de trabalho no repositório 
   GIT_TERMINAL_PROMPT=0 git -C /workspaces/boraprarua -c credential.helper= -c credential.helper='!env -u GITHUB_TOKEN gh auth git-credential' push origin main
   ```
 
-## Estado Fechado e Aprovado (04/12/2026 — `v0.9.4`)
+## Estado Fechado e Aprovado (04/12/2026 — `v0.9.6`)
 
 1. **Identidade & Migração:**
    - Jogo rebatizado para **Bora Pra Rua** e migrado de `rellikfight` para `rfmss/boraprarua`.
@@ -21,24 +21,23 @@ Guia rápido de retomada para qualquer nova sessão de trabalho no repositório 
      - Escala oficial de Hits (`getComboTitle` em `src/main.js`):
        - `1`: **TOMA** | `2`: **MELHORE** | `3`: **TRIPLO** | `4`: **QUATRÃO** | `5`: **COMBO** | `6`: **6 É TRUCO** | `7`: **MORRE DESGRAÇA** | `8`: **INFERNO** | `9+`: **BRUTAL**
 
-2. **Carcaça Física Game Boy Horizontal (APROVADA E FECHADA — `v0.9.4`):**
+2. **Carcaça Física Game Boy Horizontal & Editor Livre (`v0.9.5`):**
    - **Zero tela preta, zero `#000000` e zero `#ffffff` absolutos** (neurociência visual calibrada pelo contraste suave do E-Ink do Escrevaral).
    - **Toggle `☀ DIA` ↔ `🌙 NOITE`** salvo em `localStorage` (`bpr_gb_theme`): Cinza-Sálvia Lavado (`#c5cac1`) ↔ Grafite-Sálvia Noturno Opaco (`#262b29`).
-   - **Telinha central `65%`** (`17.5%` de carcaça de cada lado) com chanfro físico para dentro, bezel chumbo DMG, listras vinho/marinho, LED `BATT` e fendas do alto-falante.
-   - **Controles "impressos no plástico":** D-Pad grafite fosco Nintendo + 6 botões coloridos em tom pastel fosco realista, cada um com sua própria cova/alojamento na cor da carcaça; teclas superiores em borracha estilo `SELECT / START` (zero cara de SaaS).
-   - **Responsividade Tablet (padrão VAIO TL10 `2000×1200` / `1600×960`, 5:3):** câmera à prova de corte (`src/renderer.js`), telinha panorâmica (`height: min(calc(100dvh - 16px), 44vw)`), controles em `clamp()` e `ResizeObserver`.
-   - **Editor Livre (`src/hud-editor.js`):** modo agrupado **`6 BOTÕES`** (redimensiona e move toda a grade dos 6 botões junta, mantendo o D-Pad da esquerda independente).
+   - **Telinha central ampliada no Tablet VAIO TL10 (`5:3` / `16:10`):** `@media (max-aspect-ratio: 18/10) and (min-width: 820px)` sobe para `width: 70%` e `height: min(calc(100dvh - 20px), 52vw)` (+27% de área visível no tablet, preservando celular 20:9 em 65%/44vw e câmera à prova de corte).
+   - **Editor Livre Blindado (`src/hud-editor.js`):** fluxo transacional com snapshot ao abrir, botão **`CANCELAR`** (e `Escape` / fechar `EDITAR` sem sobrescrever), **`SALVAR PADRÃO`** que fixa o estado atual como padrão persistente por preset (`customByPreset`), proteção contra reset ao clicar no preset ativo e **`RESETAR` em 2 toques** (`CONFIRMAR RESET?`), além do modo agrupado **`6 BOTÕES`**.
 
-3. **Áudio & Trilha Sonora:**
+3. **Áudio & Trilha Sonora (`v0.9.5`):**
    - **BGM Aleatória por entrada:** `assets/bgm/rage-against-it-all.mp3` e `assets/bgm/rage-against-it-all-2.mp3` em streaming leve (`HTMLAudioElement` → `bgmBus` com *Audio Ducking* e pausa automática ao ocultar aba/desligar `SOM`).
-   - 31 SFX reais CC0 em pool Zero-GC de 12 canais (`src/audio.js`).
+   - **32 SFX reais equalizados e normalizados** (OGG Vorbis 44.1kHz Mono, `highpass=45Hz`, RMS padronizado por categoria e true-peak limiter `-1.5 dB` — zero clipping, zero sobressalto): novos sons cinematográficos de Poder (`SP`/Hadouken), Especial (`★`/Rajadão com laser + trovão), socos, chutes, defesa, queda e `ui_time_over.ogg`.
 
-4. **Boneco Padrão & Primeiro Lutador (APROVADOS em `teste-anatomia.html`):**
-   - **Manequim Padrão:** proporções *mo.co* (~6 cabeças, ref. `docs/refs/ref-moco-manequim-trio.jpg` e `docs/refs/ref-moco-proporcoes.jpg`) em postura 3/4 *Mortal Kombat* (tronco aberto pra câmera + rosto de lado pro oponente), pernas longas firmes sem abrir pros lados, mãos angulares e pés/tênis marcados, **bolas de sinuca dentro de um balão com contorno externo único e zero strokes internos** (`source-atop` em buffers pré-alocados; cada `ellipse()` sempre em `beginPath()` isolado).
-   - **Primeiro Lutador Personalizado:** **`GOSTOSO DA PAULISTA`** (ref. `docs/refs/ref-personagem-brasil-mascarado.jpg`) — balaclava vermelha com ponta caindo em V no peito + óculos escuros + tronco sem camisa bronzeado (definição sutil só por sombra cel-shaded) + calça cinza com faixa lateral + tênis branco com recorte azul royal.
+4. **Lutadores Portados para a Arena (`v0.9.6` — `src/character-rig.js`):**
+   - **Motor Mo.co (~6 cabeças) × Postura MK (`CharacterRigRenderer`, Zero-GC):** 3 buffers offscreen pré-alocados, contorno externo único (`#22121f`), zero strokes internos (`source-atop`), IK de 2 ossos e poses completas (guarda MK, andar, agachar, dash/backdash, roll KOF, pulo/super jump, guarda alta/baixa, hitstun, knockdown, Magic Series chão/ar, rasteira, uppercut Launcher, Hadouken e **RAJADÃO** disparando direto dos óculos escuros estilo Ciclope!).
+   - **`GOSTOSO DA PAULISTA` (`hero`):** 100% fiel ao modelo aprovado em `teste-anatomia.html` (pele bronzeada, balaclava vermelha em V, óculos escuros que brilham no RAJADÃO, calça cinza com listra lateral e tênis branco/azul royal).
+   - **`BIRO` (`dummy`):** portado para o mesmo manequim padrão Mo.co × MK com skin urbana própria (regata cinza-ardósia com faixa dourada, cabelo curto + faixa esportiva, rosto expressivo que reage ao hitstun/defesa, calça grafite e tênis claro/dourado).
 
 ## Próximos Passos ao Retomar
 
-1. **Portar o corpo do `GOSTOSO DA PAULISTA` (manequim Mo.co × MK) para dentro da arena (`src/renderer.js`):** substituir o boneco antigo adaptando todas as poses de movimentação e combate (guarda MK, andar, agachar, dash, pulo, Magic Series chão/ar, Launcher, Rajadão e Explode), mantendo Zero-GC e zero strokes internos.
-2. **Aplicar o mesmo manequim padrão ao `BIRO`** (com paleta/skin própria) e começar novos lutadores do elenco.
-3. **Sistema de Finalizações (`EXPLODE`):** projetar e implementar a mecânica de *Fatality* do Bora Pra Rua.
+1. **Ajuste fino de poses/alcance em jogo real no VAIO TL10** (conferir silhueta, proporção no palco e sons equalizados no tablet).
+2. **Sistema de Finalizações (`EXPLODE`):** projetar e implementar a mecânica de *Fatality* do Bora Pra Rua (já temos os SFX pesados/impactos brutos no ZIP de Downloads prontos para curadoria quando entrar o `EXPLODE`!).
+3. **Novos lutadores do elenco (`BIBI` e próximos)** reaproveitando `CHARACTER_SKINS` em `src/character-rig.js`.

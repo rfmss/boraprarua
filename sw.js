@@ -1,4 +1,4 @@
-const CACHE_NAME = 'bora-pra-rua-v0.9.5';
+const CACHE_NAME = 'bora-pra-rua-v0.9.6';
 const ASSETS = [
   './',
   './index.html',
@@ -51,6 +51,7 @@ const ASSETS = [
   './src/hud-editor.js',
   './src/input.js',
   './src/fighter.js',
+  './src/character-rig.js',
   './src/renderer.js'
 ];
 
