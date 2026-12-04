@@ -36,17 +36,19 @@ Guia rápido de retomada para qualquer nova sessão de trabalho no repositório 
    - **Molde Base "Funko Pop" (corpo sempre íntegro — zero `squashX/Y` afinando o boneco, zero braços/pernas Dhalsim):** elasticidade controlada **apenas** nas mãos (punhos/tapão) e pés (tênis/chutão) nos combos, pulo em bolinha giratória estilo MK e agachar plástico.
    - **Identidade visual Estrela Branca + Vermelho (`v0.9.11`):** todos os golpes, impactos (hitsparks), Hadouken (estrela reta na labareda vermelha), Granada/Bomba (estrela branca crescendo e sumindo sobre explosão vermelha), Shoryuken e Tatsumaki unificados na estrela branca de 5 pontas com fundo vermelho.
    - **Guia Ilustrado de Golpes, Combos & Aviso Legal (`? GOLPES` — `v0.9.15`):** encarte estilo manual de Game Boy mostrando os 6 botões coloridos, os 4 especiais do `SP` + `★ FAZ O L`, receitas visuais de combo de chão/ar/especial e aviso jurídico completo de paródia/sátira cultural (art. 5º, IV e IX da CF e art. 47 da Lei 9.610/98).
-   - **Regra de Ouro de Combo → Especial (`v0.9.14`):** acionar o Especial durante qualquer combo (chão ou ar) congela/segura o oponente em `HITSTUN` até o especial conectar, garantindo a emenda e a soma de todos os hits no contador.
+   - **Barra Superior Enxuta, `⛶ TELA` Fullscreen & Painel `⚙ OPÇÕES` (`v0.9.13`):** botão `⛶ TELA` / `⛶ SAIR` funcionando tanto em pé quanto deitado (sem travar orientação); barra superior só com o essencial (`90s`, `BIRO`, `? GOLPES`, `DIA/NOITE`, `SOM`, `⛶ TELA`, `⚙ OPÇÕES`); painel `⚙ OPÇÕES` organizado em 4 seções limpas; pulsos hápticos reforçados (`22–30ms` / `[30,26,48]` no Super).
+   - **Regra de Ouro de Combo → Especial Blindada (`v0.9.14` + `v0.9.16`):** acionar `★` durante qualquer combo (chão, `SP`, Launcher ou Air Rave) cancela com buffer estendido (`+10` frames), impede bloqueio em `HITSTUN`/`KNOCKDOWN`, congela/puxa o oponente para dentro da passeata (`pullToY`), dispara sempre o hit final na cauda da multidão e mantém o total de hits (`displayHits`) visível por ~1,2s após o fim do combo.
    - **Especial `FAZ O L` — Cinemática em 4 atos com Artes Fiona Staples:**
-     1. **Close-up de 0.55s (`assets/fazol-closeup.webp`):** faixa diagonal anime dando zoom no rosto furioso do Gostoso da Paulista + áudio teste `"Palestina livre!"` (`special_fazol_call.ogg`, aguardando gravação definitiva de locutor).
-     2. **Rajadão Palestina atrás de tudo + Ponto de Ônibus em contra-plongée (`assets/fazol-bus-stop.webp`):** feixe monumental nas cores da bandeira da Palestina rasgando o fundo; Gostoso da Paulista sobe na marquise com a **mão fazendo `"L"` dobrada de tamanho** e a outra tremulando a bandeira da Palestina (sem balões de texto).
-     3. **Passeata Fiona Staples (`assets/fazol-passeata.webp`):** arte única arrastando tremendo pela calçada com **bandeiras do Brasil e da Palestina tremulando ao vivo**, poeira e FX reais de impacto (24 hits).
+     1. **Close-up de 0.55s (`assets/fazol-closeup.webp`):** faixa diagonal anime dando zoom no rosto furioso do Gostoso da Paulista (sem letreiro por cima do rosto) + áudio teste `"Palestina livre!"` (`special_fazol_call.ogg`, aguardando gravação definitiva).
+     2. **Rajadão Palestina atrás de tudo + Ponto de Ônibus em contra-plongée (`assets/fazol-bus-stop.webp`):** feixe monumental nas cores da bandeira da Palestina rasgando o fundo; Gostoso da Paulista sobe na marquise com o **sticker recortado da mão fazendo `"L"` (`assets/fazol-hand-l.webp`)** preso ao pulso e a outra tremulando a bandeira da Palestina (sem balões de texto).
+     3. **Passeata Fiona Staples (`assets/fazol-passeata.webp`):** arte única arrastando tremendo pela calçada com **bandeiras do Brasil e da Palestina tremulando ao vivo** (sem bolinhas de poeira nos pés) e FX reais de impacto.
      4. **Descida:** ao terminar a passeata, ele salta de volta pra calçada.
    - **Especial antigo (`SUPER_OPTIC_BLAST` / Mega Optic Blast):** preservado integralmente para uso em outro personagem futuro.
    - **4 Especiais no Botão `SP` (Rajada):** Neutro+`SP` (Hadouken Estrela), `↓+SP` (**Granada/Bomba**), `→+SP` (**Shoryuken** com corpo firme) e `←+SP` (**Tatsumaki Senpu-kyaku** giratório 3-hits).
 
-## Próximos Passos ao Retomar
+## Próximos Passos ao Retomar (05/12/2026)
 
-1. **Ajuste fino de poses/alcance em jogo real no VAIO TL10** (conferir silhueta, proporção no palco e sons equalizados no tablet).
-2. **Sistema de Finalizações (`EXPLODE`):** projetar e implementar a mecânica de *Fatality* do Bora Pra Rua (já temos os SFX pesados/impactos brutos no ZIP de Downloads prontos para curadoria quando entrar o `EXPLODE`!).
-3. **Novos lutadores do elenco (`BIBI` e próximos)** reaproveitando `CHARACTER_SKINS` em `src/character-rig.js`.
+1. **Encaixar os áudios gravados pelo autor (prioridade imediata amanhã):** processar, equalizar/normalizar em OGG 44.1kHz Mono e integrar as falas humanas de locutor e do Gostoso da Paulista seguindo `docs/ROTEIRO-VOZES.md` (substituindo o teste `special_fazol_call.ogg` e adicionando as demais chamadas de round/combo/golpes).
+2. **Validar em jogo real a `v0.9.16`** (emenda Combo → Especial, `? GOLPES`, modo retrato Game Boy e `⛶ TELA` no celular e no VAIO TL10).
+3. **Sistema de Finalizações (`EXPLODE`):** projetar e implementar a mecânica de *Fatality* do Bora Pra Rua (SFX pesados prontos no ZIP de Downloads).
+4. **Novos lutadores do elenco (`BIBI` e próximos)** reaproveitando `CHARACTER_SKINS` em `src/character-rig.js` e o especial guardado `SUPER_OPTIC_BLAST`.
