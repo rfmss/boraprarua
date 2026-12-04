@@ -4,7 +4,7 @@
 // - Camada Acetato estilo Fiona Staples: torcida firme no chão (sem pular!), caramelo abanando o rabo e Mesa de Bar com cerveja & bolinhos de feijoada que chacoalha a cada pancada!
 
 import { INTRO_FIGHT_FRAMES, INTRO_TITLE_FRAMES, PALETTE, ROUND_TIME_SECONDS, STAGE } from './constants.js';
-import { CharacterRigRenderer, drawPalestineFlag } from './character-rig.js';
+import { CharacterRigRenderer, drawPalestineFlag, drawBrazilFlag } from './character-rig.js';
 
 // Posições normalizadas das lampadinhas no varal do toldo de assets/stage-barzinho.webp
 const BAR_BULBS = [
@@ -753,107 +753,13 @@ export class GameRenderer {
     this.carameloImg = this._loadImage('./assets/caramelo.webp');
     this.carameloTailImg = this._loadImage('./assets/caramelo-tail.webp');
 
-    // 3. Motor de Lutadores Mo.co (~6 cabeças) × MK (Gostoso da Paulista & Biro — Zero-GC)
+    // 3. Motor de Lutadores Mo.co × Mega Man (Gostoso da Paulista & Biro — Zero-GC)
     this.charRig = new CharacterRigRenderer();
 
-    // 4. Sprite único pré-renderizado da Multidão do especial FAZ O L (economia de RAM + 60 FPS cravados!)
-    this.crowdStripBuf = this._buildCrowdStripBuffer();
-  }
-
-  // Pré-renderiza 1 única vez a imagem densa da multidão chibi estilo Tron Bonne (Mvc2) — ZERO gasto por frame!
-  _buildCrowdStripBuffer() {
-    const c = document.createElement('canvas');
-    c.width = 520;
-    c.height = 176;
-    const g = c.getContext('2d');
-    const outline = '#22121f';
-
-    const shirts = ['#e53333', '#1a8a44', '#262b36', '#f2f4f7', '#d99b26', '#2b66c4', '#c93852', '#2f7d58'];
-    const skins = ['#dba077', '#b87a52', '#f0c4a3', '#8c5538', '#d49a70', '#c48a62'];
-    const pants = ['#2b3140', '#485266', '#616c80', '#242830'];
-    const hats = ['#e53333', '#1a8a44', '#1f232e', '#f7c33c', null, null];
-
-    const drawMiniRunner = (x, y, s, idx, isBack) => {
-      const shirt = shirts[idx % shirts.length];
-      const skin = skins[idx % skins.length];
-      const pant = pants[idx % pants.length];
-      const hat = hats[idx % hats.length];
-      const legPhase = (idx % 2 === 0) ? 1 : -1;
-
-      g.save();
-      g.translate(x, y);
-      g.scale(s, s);
-      if (isBack) g.globalAlpha = 0.88;
-
-      // Contorno externo único do bonequinho chibi
-      g.fillStyle = outline;
-      // Perninhas correndo
-      g.beginPath(); g.ellipse(-7 * legPhase, -8, 7.5, 5.5, 0.35 * legPhase, 0, Math.PI * 2); g.fill();
-      g.beginPath(); g.ellipse(9 * legPhase, -10, 7.5, 5.5, -0.35 * legPhase, 0, Math.PI * 2); g.fill();
-      // Tronco + cabeça chibi + braços erguidos
-      drawRoundedRect(g, -13, -39, 26, 30, 11); g.fill();
-      g.beginPath(); g.arc(2, -48, 16.5, 0, Math.PI * 2); g.fill();
-      g.beginPath(); g.ellipse(15, -36, 7.5, 11.5, 0.45, 0, Math.PI * 2); g.fill();
-      g.beginPath(); g.ellipse(-13, -34, 6.8, 10.5, -0.45, 0, Math.PI * 2); g.fill();
-
-      // Preenchimento chapado (ZERO strokes internos!)
-      g.fillStyle = pant;
-      g.beginPath(); g.ellipse(-7 * legPhase, -8, 5.2, 3.6, 0.35 * legPhase, 0, Math.PI * 2); g.fill();
-      g.beginPath(); g.ellipse(9 * legPhase, -10, 5.2, 3.6, -0.35 * legPhase, 0, Math.PI * 2); g.fill();
-
-      g.fillStyle = shirt;
-      drawRoundedRect(g, -10.5, -36.5, 21, 25, 9); g.fill();
-
-      // Braços erguidos empolgados
-      g.fillStyle = skin;
-      g.beginPath(); g.ellipse(14.5, -36, 4.8, 8.6, 0.45, 0, Math.PI * 2); g.fill();
-      g.beginPath(); g.ellipse(-12.5, -34, 4.4, 7.8, -0.45, 0, Math.PI * 2); g.fill();
-
-      // Cabeça
-      g.fillStyle = skin;
-      g.beginPath(); g.arc(2, -48, 13.6, 0, Math.PI * 2); g.fill();
-
-      // Boné / cabelo / bandana
-      if (hat) {
-        g.fillStyle = hat;
-        g.beginPath(); g.arc(1, -52, 13.5, Math.PI * 0.95, Math.PI * 2.08); g.closePath(); g.fill();
-        g.fillRect(2, -55, 14, 4);
-      } else {
-        g.fillStyle = '#241e2b';
-        g.beginPath(); g.arc(1, -52, 13.4, Math.PI * 0.92, Math.PI * 2.02); g.closePath(); g.fill();
-      }
-
-      // Olhinhos e boca aberta gritando (estilo Servbot / HQ!)
-      g.fillStyle = outline;
-      g.beginPath(); g.arc(7, -48, 2.3, 0, Math.PI * 2); g.fill();
-      g.beginPath(); g.arc(12.5, -48, 2.0, 0, Math.PI * 2); g.fill();
-      g.beginPath(); g.ellipse(10, -41.5, 3.8, 3.2, 0, 0, Math.PI * 2); g.fill();
-
-      // Plaquinha de protesto em alguns bonequinhos
-      if (idx % 4 === 1) {
-        g.fillStyle = outline;
-        g.fillRect(11, -86, 4, 42);
-        drawRoundedRect(g, -6, -98, 42, 22, 4); g.fill();
-        g.fillStyle = '#f5f2e6';
-        drawRoundedRect(g, -3.5, -95.5, 37, 17, 3); g.fill();
-        g.fillStyle = '#1a8a44';
-        g.fillRect(0, -91, 30, 3.5);
-        g.fillStyle = '#e02832';
-        g.fillRect(0, -85, 22, 3.5);
-      }
-
-      g.restore();
-    };
-
-    // Fileira de trás (dá volume e sensação de multidão enorme!)
-    for (let i = 0; i < 10; i++) {
-      drawMiniRunner(44 + i * 47, 152 - (i % 2) * 5, 0.88, i + 3, true);
-    }
-    // Fileira da frente (nítida e bem cheia!)
-    for (let i = 0; i < 9; i++) {
-      drawMiniRunner(62 + i * 48, 170 - (i % 2) * 4, 1.0, i, false);
-    }
-    return c;
+    // 4. Artes Fiona Staples do Especial FAZ O L (carregamento único, super leves em RAM!)
+    this.fazolCloseupImg = this._loadImage('./assets/fazol-closeup.webp');
+    this.fazolBusStopImg = this._loadImage('./assets/fazol-bus-stop.webp');
+    this.fazolPasseataImg = this._loadImage('./assets/fazol-passeata.webp');
   }
 
   _loadImage(src) {
@@ -938,8 +844,9 @@ export class GameRenderer {
       this._drawHyperDeck(ctx);
     }
 
-    // Ponto de Ônibus da Avenida Paulista no plano de fundo (atrás de todos!) durante o especial FAZ O L!
+    // Rajadão nas cores da Bandeira da Palestina ATRÁS DE TUDO + Ponto de Ônibus Fiona Staples em contra-plongée!
     if (state.crowdRush && state.crowdRush.active) {
+      this._drawPalestineRajadaoBg(ctx, state.crowdRush, state.tick);
       this._drawBusStop(ctx, state.crowdRush, state.tick);
     }
 
@@ -952,12 +859,9 @@ export class GameRenderer {
     // Rastros fantasmas (Super Jump, Dash, Roll)
     this._drawAfterimages(ctx, state.hero);
 
-    // Lutadores (durante o FAZ O L, o Gostoso da Paulista posa no alto do ponto de ônibus atrás da multidão!)
+    // Lutadores (durante o FAZ O L, o Gostoso da Paulista posa limpo no alto do ponto de ônibus atrás da passeata!)
     if (state.crowdRush && state.crowdRush.active) {
       this._drawFighter(ctx, state.hero, state.tick, state.combo.hits);
-      if (state.crowdRush.phase !== 'descend') {
-        this._drawShoutBubble(ctx, state.hero.x + state.hero.facing * 26, state.hero.y - 168, 'FREE PALESTINE!', state.tick);
-      }
       this._drawFighter(ctx, state.dummy, state.tick, 0);
       if (state.crowdRush.phase === 'rush') {
         this._drawCrowdRush(ctx, state.crowdRush, state.tick);
@@ -994,6 +898,11 @@ export class GameRenderer {
     }
 
     ctx.restore();
+
+    // Close-up dramático de 0.55s no rosto furioso do Gostoso da Paulista convocando ajuda (estilo anime / MvC)!
+    if (state.crowdRush && state.crowdRush.closeupTimer > 0) {
+      this._drawFazOLCloseup(ctx, cw, ch, state.crowdRush, state.tick);
+    }
 
     // HUD limpa 100% chapada
     this._drawHUD(ctx, cw, ch, state);
@@ -1826,236 +1735,198 @@ export class GameRenderer {
 
     ctx.restore();
   }
+  // Efeito Rajadão gigante atrás de tudo nas cores da Bandeira da Palestina (Preto, Branco, Verde + cunha Vermelha!)
+  _drawPalestineRajadaoBg(ctx, cr, tick) {
+    const dir = cr.facing;
+    const intensity = cr.phase === 'rush' ? 1.0 : cr.busRise * 0.72;
+    if (intensity <= 0.02) return;
+
+    const cy = STAGE.floorY - 122;
+    const pulse = Math.sin(tick * 1.25) * 9 * intensity;
+    const totalH = (210 * intensity) + pulse;
+    const stripeH = totalH / 3;
+    const leftX = -260;
+    const fullW = STAGE.width + 520;
+
+    ctx.save();
+    ctx.globalAlpha = 0.88 * intensity;
+
+    // Aura externa verde-esmeralda radiante
+    ctx.fillStyle = 'rgba(24, 156, 76, 0.30)';
+    ctx.fillRect(leftX, cy - totalH * 0.64, fullW, totalH * 1.28);
+
+    // 3 faixas monumentais do Rajadão Palestina (Preto, Branco luminoso, Verde vibrante)
+    ctx.fillStyle = '#12131a';
+    ctx.fillRect(leftX, cy - totalH * 0.5, fullW, stripeH + 1);
+
+    ctx.fillStyle = tick % 4 < 2 ? '#f5f7fa' : '#ffffff';
+    ctx.fillRect(leftX, cy - totalH * 0.5 + stripeH, fullW, stripeH + 1);
+
+    ctx.fillStyle = tick % 4 < 2 ? '#169648' : '#1eb55a';
+    ctx.fillRect(leftX, cy - totalH * 0.5 + stripeH * 2, fullW, stripeH + 1);
+
+    // Cunha vermelha dramática na origem do Rajadão rasgando pra frente!
+    ctx.fillStyle = '#e52432';
+    ctx.beginPath();
+    if (dir === 1) {
+      ctx.moveTo(leftX, cy - totalH * 0.52);
+      ctx.lineTo(cr.busX + 180 + Math.sin(tick * 0.8) * 18, cy);
+      ctx.lineTo(leftX, cy + totalH * 0.52);
+    } else {
+      ctx.moveTo(leftX + fullW, cy - totalH * 0.52);
+      ctx.lineTo(cr.busX - 180 - Math.sin(tick * 0.8) * 18, cy);
+      ctx.lineTo(leftX + fullW, cy + totalH * 0.52);
+    }
+    ctx.closePath();
+    ctx.fill();
+
+    // Riscos de alta velocidade cruzando o Rajadão
+    ctx.fillStyle = 'rgba(255, 255, 255, 0.55)';
+    for (let i = 0; i < 8; i++) {
+      const speedX = ((tick * 34 + i * 165) % fullW);
+      const sx = dir === 1 ? leftX + speedX : leftX + fullW - speedX;
+      const sy = cy - totalH * 0.44 + ((i * 37) % Math.max(20, totalH * 0.88));
+      ctx.fillRect(sx, sy, 90, 4);
+    }
+
+    ctx.restore();
+  }
+
+  // Ponto de Ônibus da Avenida Paulista em contra-plongée (Arte Fiona Staples!)
   _drawBusStop(ctx, cr, tick) {
     const rise = cr.busRise;
     if (rise <= 0.01) return;
-    const outline = '#22121f';
-    const baseY = STAGE.floorY + (1 - rise) * 210;
-    const roofY = baseY + cr.roofOffsetY;
+    const baseY = STAGE.floorY + 18 + (1 - rise) * 230;
     const bx = cr.busX;
-    const w = 224;
-    const left = bx - w * 0.5;
 
     ctx.save();
 
-    // Sombra da marquise na calçada
-    ctx.fillStyle = 'rgba(18, 12, 26, 0.36)';
+    // Sombra pesada do ponto de ônibus na calçada
+    ctx.fillStyle = 'rgba(18, 12, 26, 0.42)';
     ctx.beginPath();
-    ctx.ellipse(bx, STAGE.floorY + 5, 118 * rise, 14 * rise, 0, 0, Math.PI * 2);
+    ctx.ellipse(bx, STAGE.floorY + 6, 138 * rise, 15 * rise, 0, 0, Math.PI * 2);
     ctx.fill();
 
-    // Painel traseiro de vidro temperado (igual ao ponto de ônibus da Av. Paulista!)
-    ctx.fillStyle = outline;
-    drawRoundedRect(ctx, left + 10, roofY + 14, w - 20, baseY - roofY - 14, 4);
-    ctx.fill();
-
-    ctx.fillStyle = '#384659';
-    ctx.fillRect(left + 14, roofY + 18, w - 28, baseY - roofY - 22);
-
-    // Reflexos diagonais no vidro
-    ctx.fillStyle = 'rgba(190, 224, 245, 0.22)';
-    ctx.beginPath();
-    ctx.moveTo(left + 26, roofY + 20);
-    ctx.lineTo(left + 64, roofY + 20);
-    ctx.lineTo(left + 32, baseY - 6);
-    ctx.lineTo(left + 16, baseY - 6);
-    ctx.closePath();
-    ctx.fill();
-
-    ctx.beginPath();
-    ctx.moveTo(left + 112, roofY + 20);
-    ctx.lineTo(left + 134, roofY + 20);
-    ctx.lineTo(left + 98, baseY - 6);
-    ctx.lineTo(left + 78, baseY - 6);
-    ctx.closePath();
-    ctx.fill();
-
-    // Divisórias/pilares metálicos verticais do vidro
-    ctx.fillStyle = '#252b36';
-    ctx.fillRect(left + 14, roofY + 16, 10, baseY - roofY - 16);
-    ctx.fillRect(bx - 4, roofY + 16, 8, baseY - roofY - 16);
-    ctx.fillRect(left + w - 24, roofY + 16, 10, baseY - roofY - 16);
-
-    // Placa estilo parada da Paulista
-    ctx.fillStyle = '#f2f4f7';
-    drawRoundedRect(ctx, left + 30, roofY + 34, 68, 22, 4);
-    ctx.fill();
-    ctx.fillStyle = '#e02832';
-    ctx.fillRect(left + 30, roofY + 34, 68, 6);
-    ctx.fillStyle = '#22121f';
-    ctx.font = '900 8px system-ui, sans-serif';
-    ctx.textAlign = 'center';
-    ctx.fillText('AV. PAULISTA', left + 64, roofY + 51);
-
-    // Banco metálico interno do ponto
-    ctx.fillStyle = '#586273';
-    drawRoundedRect(ctx, left + 28, baseY - 38, w - 56, 10, 3);
-    ctx.fill();
-
-    // Marquise superior inclinada/chanfrada (exatamente onde o Gostoso da Paulista sobe!)
-    ctx.fillStyle = outline;
-    ctx.beginPath();
-    ctx.moveTo(left - 22, roofY - 4);
-    ctx.lineTo(left + w + 22, roofY - 4);
-    ctx.lineTo(left + w + 10, roofY + 24);
-    ctx.lineTo(left - 10, roofY + 24);
-    ctx.closePath();
-    ctx.fill();
-
-    // Face superior metálica da marquise
-    ctx.fillStyle = '#8b95a5';
-    ctx.beginPath();
-    ctx.moveTo(left - 17, roofY);
-    ctx.lineTo(left + w + 17, roofY);
-    ctx.lineTo(left + w + 12, roofY + 8);
-    ctx.lineTo(left - 12, roofY + 8);
-    ctx.closePath();
-    ctx.fill();
-
-    // Borda frontal chanfrada escura (igual à foto da Paulista!)
-    ctx.fillStyle = '#566070';
-    ctx.beginPath();
-    ctx.moveTo(left - 12, roofY + 8);
-    ctx.lineTo(left + w + 12, roofY + 8);
-    ctx.lineTo(left + w + 7, roofY + 20);
-    ctx.lineTo(left - 7, roofY + 20);
-    ctx.closePath();
-    ctx.fill();
-
-    ctx.restore();
-  }
-
-  // Balão HQ vibrante gritando "FREE PALESTINE!"
-  _drawShoutBubble(ctx, x, y, text, tick) {
-    const bob = Math.sin(tick * 0.4) * 3;
-    const pop = 1 + Math.sin(tick * 0.5) * 0.04;
-    ctx.save();
-    ctx.translate(x, y + bob);
-    ctx.scale(pop, pop);
-
-    ctx.font = '900 13px system-ui, sans-serif';
-    const tw = ctx.measureText(text).width;
-    const bw = tw + 22;
-    const bh = 28;
-
-    ctx.fillStyle = '#22121f';
-    drawRoundedRect(ctx, -bw * 0.5 - 3, -bh * 0.5 - 3, bw + 6, bh + 6, 10);
-    ctx.fill();
-
-    // Pontinha do balão
-    ctx.beginPath();
-    ctx.moveTo(-8, bh * 0.5 + 1);
-    ctx.lineTo(-14, bh * 0.5 + 11);
-    ctx.lineTo(4, bh * 0.5 + 1);
-    ctx.closePath();
-    ctx.fill();
-
-    ctx.fillStyle = '#fff9e6';
-    drawRoundedRect(ctx, -bw * 0.5, -bh * 0.5, bw, bh, 8);
-    ctx.fill();
-
-    ctx.fillStyle = '#1a8a44';
-    ctx.fillRect(-bw * 0.5 + 4, -bh * 0.5 + 2, bw - 8, 3);
-    ctx.fillStyle = '#e02832';
-    ctx.fillRect(-bw * 0.5 + 4, bh * 0.5 - 5, bw - 8, 3);
-
-    ctx.fillStyle = '#22121f';
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'middle';
-    ctx.fillText(text, 0, 0.5);
-    ctx.restore();
-  }
-
-  // Bonequinho chibi animado ao vivo (truque de vida: 1 na ponta, 1 no meio, 1 no final!)
-  _drawLiveChibiRunner(ctx, x, y, tick, phaseOffset, shirtCol, hatCol, hasFlag, dir) {
-    const stride = Math.sin(tick * 0.65 + phaseOffset);
-    const bounce = Math.abs(Math.cos(tick * 0.65 + phaseOffset)) * 7;
-    const outline = '#22121f';
-
-    ctx.save();
-    ctx.translate(x, y - bounce);
-    ctx.scale(dir, 1);
-
-    if (hasFlag) {
-      drawPalestineFlag(ctx, 13, -38, 62, 54, 32, tick + phaseOffset * 4, -1, outline);
+    if (this.fazolBusStopImg && this.fazolBusStopImg._ready) {
+      const drawW = 296;
+      const drawH = 228;
+      ctx.translate(bx, baseY);
+      if (cr.facing === -1) ctx.scale(-1, 1);
+      ctx.drawImage(this.fazolBusStopImg, -drawW * 0.5, -drawH, drawW, drawH);
+    } else {
+      const roofY = baseY + cr.roofOffsetY;
+      ctx.fillStyle = '#22121f';
+      drawRoundedRect(ctx, bx - 110, roofY, 220, baseY - roofY, 6);
+      ctx.fill();
+      ctx.fillStyle = '#566070';
+      ctx.fillRect(bx - 106, roofY + 4, 212, 16);
     }
 
-    // Contorno único
-    ctx.fillStyle = outline;
-    ctx.beginPath(); ctx.ellipse(-7 + stride * 9, -8, 8, 5.5, stride * 0.4, 0, Math.PI * 2); ctx.fill();
-    ctx.beginPath(); ctx.ellipse(7 - stride * 9, -9, 8, 5.5, -stride * 0.4, 0, Math.PI * 2); ctx.fill();
-    drawRoundedRect(ctx, -13.5, -40, 27, 31, 11); ctx.fill();
-    ctx.beginPath(); ctx.arc(2, -50, 17, 0, Math.PI * 2); ctx.fill();
-    ctx.beginPath(); ctx.ellipse(15, -37 + stride * 4, 7.5, 11.5, 0.45, 0, Math.PI * 2); ctx.fill();
+    ctx.restore();
+  }
 
-    // Cores chapadas
-    ctx.fillStyle = '#2b3140';
-    ctx.beginPath(); ctx.ellipse(-7 + stride * 9, -8, 5.4, 3.6, stride * 0.4, 0, Math.PI * 2); ctx.fill();
-    ctx.beginPath(); ctx.ellipse(7 - stride * 9, -9, 5.4, 3.6, -stride * 0.4, 0, Math.PI * 2); ctx.fill();
+  // Close-up cinematográfico de 0.55s no rosto furioso do Gostoso da Paulista convocando a galera!
+  _drawFazOLCloseup(ctx, cw, ch, cr, tick) {
+    const p = 1 - cr.closeupTimer / Math.max(1, cr.closeupMax); // 0 -> 1
+    const slideIn = Math.min(1, p * 5.2);
+    const slideOut = p > 0.82 ? Math.max(0, 1 - (p - 0.82) / 0.18) : 1;
+    const ease = slideIn * slideOut;
 
-    ctx.fillStyle = shirtCol;
-    drawRoundedRect(ctx, -11, -37.5, 22, 26, 9); ctx.fill();
+    const bandH = ch * 0.56 * Math.max(0.15, ease);
+    const bandY = (ch - bandH) * 0.5;
+    const zoom = 1.0 + p * 0.14;
+    const shakeX = (Math.sin(tick * 2.1) * 4) * (1 - p * 0.5);
+    const shakeY = (Math.cos(tick * 2.7) * 3) * (1 - p * 0.5);
 
-    ctx.fillStyle = '#dba077';
-    ctx.beginPath(); ctx.ellipse(14.5, -37 + stride * 4, 4.8, 8.6, 0.45, 0, Math.PI * 2); ctx.fill();
-    ctx.beginPath(); ctx.arc(2, -50, 14, 0, Math.PI * 2); ctx.fill();
+    ctx.save();
 
-    ctx.fillStyle = hatCol;
-    ctx.beginPath(); ctx.arc(1, -54, 14, Math.PI * 0.94, Math.PI * 2.08); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = `rgba(10, 8, 16, ${0.68 * ease})`;
+    ctx.fillRect(0, 0, cw, ch);
 
-    // Expressão empolgada gritando!
-    ctx.fillStyle = outline;
-    ctx.beginPath(); ctx.arc(7.5, -50, 2.5, 0, Math.PI * 2); ctx.fill();
-    ctx.beginPath(); ctx.arc(13.2, -50, 2.2, 0, Math.PI * 2); ctx.fill();
-    ctx.beginPath(); ctx.ellipse(10.5, -43, 4.2, 3.6, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath();
+    ctx.moveTo(0, bandY + 18);
+    ctx.lineTo(cw, bandY - 18);
+    ctx.lineTo(cw, bandY + bandH - 18);
+    ctx.lineTo(0, bandY + bandH + 18);
+    ctx.closePath();
+
+    ctx.save();
+    ctx.clip();
+
+    if (this.fazolCloseupImg && this.fazolCloseupImg._ready) {
+      const img = this.fazolCloseupImg;
+      const scaleCover = Math.max(cw / img.width, (bandH + 44) / img.height) * zoom;
+      const dw = img.width * scaleCover;
+      const dh = img.height * scaleCover;
+      ctx.translate(cw * 0.5 + shakeX, ch * 0.5 + shakeY);
+      if (cr.facing === -1) ctx.scale(-1, 1);
+      ctx.drawImage(img, -dw * 0.5, -dh * 0.5, dw, dh);
+    } else {
+      ctx.fillStyle = '#18141f';
+      ctx.fillRect(0, bandY - 24, cw, bandH + 48);
+    }
+
+    if (p < 0.20) {
+      ctx.fillStyle = `rgba(255, 255, 255, ${(1 - p / 0.20) * 0.72})`;
+      ctx.fillRect(0, 0, cw, ch);
+    }
+    ctx.restore();
+
+    ctx.strokeStyle = '#ffffff';
+    ctx.lineWidth = 4;
+    ctx.beginPath();
+    ctx.moveTo(0, bandY + 18); ctx.lineTo(cw, bandY - 18);
+    ctx.moveTo(0, bandY + bandH + 18); ctx.lineTo(cw, bandY + bandH - 18);
+    ctx.stroke();
 
     ctx.restore();
   }
 
-  // Avalanche da Multidão FAZ O L (1 sprite pré-renderizado + 3 corredores animados + bandeiras tremulando!)
+  // Avalanche da Passeata Fiona Staples arrastando tremendo + Bandeiras do Brasil e da Palestina tremulando ao vivo!
   _drawCrowdRush(ctx, cr, tick) {
     const dir = cr.facing;
-    const bounce = Math.abs(Math.sin(tick * 0.58)) * 5.5;
+    const shakeX = Math.sin(tick * 1.95) * 4.0;
+    const bounceY = Math.abs(Math.sin(tick * 0.62)) * 8.0;
     const stripW = cr.stripWidth;
-    const floorY = STAGE.floorY + 2;
+    const drawH = 228;
+    const floorY = STAGE.floorY + 6;
+    const drawX = cr.crowdX + shakeX;
 
     ctx.save();
 
-    // 1. Sombra corrida coletiva no chão
-    ctx.fillStyle = 'rgba(20, 12, 28, 0.34)';
+    // 1. Sombra corrida coletiva na calçada
+    ctx.fillStyle = 'rgba(18, 12, 26, 0.36)';
     ctx.beginPath();
-    ctx.ellipse(cr.crowdX + stripW * 0.5, floorY + 2, stripW * 0.54, 14, 0, 0, Math.PI * 2);
+    ctx.ellipse(drawX + stripW * 0.5, STAGE.floorY + 4, stripW * 0.52, 15, 0, 0, Math.PI * 2);
     ctx.fill();
 
-    // 2. Bandeiras da Palestina tremulando ao vivo ACIMA da massa da multidão
-    drawPalestineFlag(ctx, cr.crowdX + stripW * 0.24, floorY - 82 - bounce * 0.6, 72, 62, 36, tick, -dir, '#22121f');
-    drawPalestineFlag(ctx, cr.crowdX + stripW * 0.56, floorY - 90 - bounce * 0.8, 78, 68, 39, tick + 7, -dir, '#22121f');
-    drawPalestineFlag(ctx, cr.crowdX + stripW * 0.82, floorY - 80 - bounce * 0.5, 68, 58, 34, tick + 15, -dir, '#22121f');
+    // 2. Bandeiras do Brasil e da Palestina tremulando ao vivo ATRÁS/ACIMA da passeata!
+    drawPalestineFlag(ctx, drawX + stripW * 0.16, floorY - 128 - bounceY * 0.7, 86, 74, 44, tick, -dir, '#22121f');
+    drawBrazilFlag(ctx, drawX + stripW * 0.42, floorY - 138 - bounceY * 0.85, 92, 78, 46, tick + 6, -dir, '#22121f');
+    drawPalestineFlag(ctx, drawX + stripW * 0.68, floorY - 134 - bounceY * 0.75, 88, 76, 44, tick + 13, -dir, '#22121f');
+    drawBrazilFlag(ctx, drawX + stripW * 0.88, floorY - 124 - bounceY * 0.65, 82, 70, 42, tick + 19, -dir, '#22121f');
 
-    // 3. Sprite único pré-renderizado da massa de manifestantes (economia máxima de RAM!)
-    ctx.save();
-    if (dir === 1) {
-      ctx.drawImage(this.crowdStripBuf, cr.crowdX, floorY - 174 - bounce, stripW, 174);
-    } else {
-      ctx.translate(cr.crowdX + stripW, 0);
-      ctx.scale(-1, 1);
-      ctx.drawImage(this.crowdStripBuf, 0, floorY - 174 - bounce, stripW, 174);
+    // 3. Arte única Fiona Staples da Passeata arrastando tremendo pela tela!
+    if (this.fazolPasseataImg && this.fazolPasseataImg._ready) {
+      ctx.save();
+      if (dir === 1) {
+        ctx.drawImage(this.fazolPasseataImg, drawX, floorY - drawH - bounceY, stripW, drawH);
+      } else {
+        ctx.translate(drawX + stripW, 0);
+        ctx.scale(-1, 1);
+        ctx.drawImage(this.fazolPasseataImg, 0, floorY - drawH - bounceY, stripW, drawH);
+      }
+      ctx.restore();
     }
-    ctx.restore();
 
-    // 4. Truque visual de vida: 3 corredores animados ao vivo (ponta, meio e atrasadinho do final!)
-    const frontX = dir === 1 ? cr.crowdX + stripW + 18 : cr.crowdX - 18;
-    const midX = cr.crowdX + stripW * 0.50;
-    const tailX = dir === 1 ? cr.crowdX - 24 : cr.crowdX + stripW + 24;
-
-    this._drawLiveChibiRunner(ctx, frontX, floorY, tick, 0.0, '#e53333', '#1a8a44', true, dir);
-    this._drawLiveChibiRunner(ctx, midX, floorY + 2, tick, 2.1, '#1a8a44', '#f7c33c', false, dir);
-    this._drawLiveChibiRunner(ctx, tailX, floorY - 1, tick, 4.2, '#f2f4f7', '#e53333', true, dir);
-
-    // 5. Gritos visuais "FREE PALESTINE!" acompanhando a multidão
-    this._drawShoutBubble(ctx, cr.crowdX + stripW * 0.68, floorY - 166, 'FREE PALESTINE!', tick + 8);
-    if (cr.progress > 0.22 && cr.progress < 0.86) {
-      this._drawShoutBubble(ctx, cr.crowdX + stripW * 0.28, floorY - 144, 'FAZ O L!!', tick + 20);
+    // 4. Nuvens de poeira cinética correndo sob os tênis da passeata
+    ctx.fillStyle = 'rgba(242, 232, 210, 0.72)';
+    for (let i = 0; i < 6; i++) {
+      const px = drawX + ((i * 94 + tick * 12) % stripW);
+      const pr = 11 + (i % 3) * 5;
+      ctx.beginPath();
+      ctx.arc(px, STAGE.floorY - 4 - (i % 2) * 5, pr, 0, Math.PI * 2);
+      ctx.fill();
     }
 
     ctx.restore();
@@ -2118,55 +1989,72 @@ export class GameRenderer {
   }
 
   /**
-   * Hadouken / Orbe Solar estilo AFK Journey + Supercell:
-   * ZERO contorno preto interno! Apenas aura quente + línguas de fogo + pétalas giratórias + estrela branca!
+   * Hadouken do Gostoso da Paulista:
+   * Estrela branca de 5 pontas RETA (sem girar!) em deslocamento horizontal com labareda vermelha atrás!
    */
   _drawProjectile(ctx, proj, tick) {
     ctx.save();
     ctx.translate(proj.x, proj.y);
     ctx.scale(proj.facing, 1);
     const r = proj.radius;
-    const pulse = 1 + Math.sin(tick * 0.48) * 0.10;
-    const wag = Math.sin(tick * 0.7) * 5;
+    const wag = Math.sin(tick * 0.72) * 5.5;
+    const wag2 = Math.cos(tick * 0.95) * 4.0;
 
-    // 1. Aura translúcida externa rubi-laranja
-    ctx.fillStyle = 'rgba(255, 82, 38, 0.26)';
+    // 1. Aura translúcida vermelha-rubi atrás da estrela
+    ctx.fillStyle = 'rgba(229, 36, 50, 0.28)';
     ctx.beginPath();
-    ctx.ellipse(-r * 0.45, 0, r * 2.2, r * 1.45, 0, 0, Math.PI * 2);
+    ctx.ellipse(-r * 0.65, 0, r * 2.45, r * 1.45, 0, 0, Math.PI * 2);
     ctx.fill();
 
-    // 2. Cauda de cometa em 3 línguas de chama ondulantes (sem contorno!)
-    ctx.fillStyle = PALETTE.hadoukenOuter;
+    // 2. Labareda vermelha principal atrás da estrela (línguas de fogo ondulando!)
+    ctx.fillStyle = '#d91c2b';
     ctx.beginPath();
-    ctx.moveTo(4, -r * 0.92);
-    ctx.quadraticCurveTo(-r * 1.3, -r * 0.9 + wag * 0.4, -r * 2.6, -r * 0.25 + wag);
-    ctx.quadraticCurveTo(-r * 1.4, 0, -r * 2.9, wag * 0.5);
-    ctx.quadraticCurveTo(-r * 1.4, r * 0.2, -r * 2.4, r * 0.35 - wag);
-    ctx.quadraticCurveTo(-r * 1.2, r * 0.95, 4, r * 0.92);
+    ctx.moveTo(6, -r * 0.98);
+    ctx.quadraticCurveTo(-r * 1.35, -r * 1.05 + wag * 0.4, -r * 3.1, -r * 0.34 + wag);
+    ctx.quadraticCurveTo(-r * 1.65, -r * 0.08, -r * 3.5, wag2 * 0.65);
+    ctx.quadraticCurveTo(-r * 1.65, r * 0.14, -r * 2.9, r * 0.42 - wag);
+    ctx.quadraticCurveTo(-r * 1.35, r * 1.05, 6, r * 0.98);
     ctx.closePath();
     ctx.fill();
 
-    // 3. Corpo externo ígneo + contorno externo sutil apenas na frente da esfera
-    ctx.fillStyle = PALETTE.hadoukenOuter;
+    // 3. Camada interna da labareda (vermelho-vivo / carmim brilhante!)
+    ctx.fillStyle = '#ff3844';
     ctx.beginPath();
-    ctx.arc(0, 0, r * 1.08 * pulse, 0, Math.PI * 2);
+    ctx.moveTo(4, -r * 0.66);
+    ctx.quadraticCurveTo(-r * 1.0, -r * 0.62 - wag2 * 0.4, -r * 2.25, -r * 0.16 - wag2);
+    ctx.quadraticCurveTo(-r * 1.15, 0, -r * 2.45, wag * 0.4);
+    ctx.quadraticCurveTo(-r * 1.15, r * 0.12, -r * 2.05, r * 0.28 + wag2);
+    ctx.quadraticCurveTo(-r * 0.95, r * 0.66, 4, r * 0.66);
+    ctx.closePath();
     ctx.fill();
 
-    // 4. Camada intermediária dourada-solar (cor dividindo sem risco preto!)
-    ctx.fillStyle = PALETTE.hadoukenMid;
+    // 4. Núcleo de calor atrás da estrela
+    ctx.fillStyle = '#ff8a5b';
     ctx.beginPath();
-    ctx.ellipse(-r * 0.35, 0, r * 1.35, r * 0.65, 0, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.beginPath();
-    ctx.arc(2, 0, r * 0.80 * pulse, 0, Math.PI * 2);
+    ctx.ellipse(-r * 0.45, 0, r * 1.05, r * 0.44, 0, 0, Math.PI * 2);
     ctx.fill();
 
-    // 5. Núcleo marfim-branco + estrela de 4 pontas girando no miolo!
-    ctx.fillStyle = PALETTE.hadoukenInner;
-    ctx.beginPath();
-    ctx.arc(4, 0, r * 0.48, 0, Math.PI * 2);
+    // 5. ESTRELA BRANCA DE 5 PONTAS — NÃO GIRA! Vai reta deslocando-se apenas na horizontal!
+    const drawFivePointStar = (cx, cy, outerR, innerR) => {
+      ctx.beginPath();
+      for (let i = 0; i < 10; i++) {
+        const a = -Math.PI * 0.5 + (i * Math.PI) / 5;
+        const rad = i % 2 === 0 ? outerR : innerR;
+        const px = cx + Math.cos(a) * rad;
+        const py = cy + Math.sin(a) * rad;
+        if (i === 0) ctx.moveTo(px, py);
+        else ctx.lineTo(px, py);
+      }
+      ctx.closePath();
+    };
+
+    drawFivePointStar(3, 0, r * 1.04, r * 0.43);
+    ctx.fillStyle = '#ffffff';
     ctx.fill();
-    drawFourPointStar(ctx, 4, 0, r * 0.92 * pulse, r * 0.28, tick * 0.22);
+    ctx.lineJoin = 'round';
+    ctx.lineWidth = 3.2;
+    ctx.strokeStyle = '#22121f';
+    ctx.stroke();
 
     ctx.restore();
   }

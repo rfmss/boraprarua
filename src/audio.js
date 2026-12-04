@@ -64,8 +64,7 @@ export const SFX_MANIFEST = {
   special_optic_beam: './assets/sfx/special_optic_beam.ogg',
   special_beam_tick: './assets/sfx/special_beam_tick.ogg',
   special_hyper_finish: './assets/sfx/special_hyper_finish.ogg',
-  special_fazol_wwe: './assets/sfx/special_fazol_wwe.ogg',
-  special_fazol_crowd: './assets/sfx/special_fazol_crowd.ogg',
+  special_fazol_call: './assets/sfx/special_fazol_call.ogg',
 
   // Interface
   ui_cursor: './assets/sfx/ui_cursor.ogg',
@@ -587,13 +586,15 @@ export class AudioManager {
   }
 
   playFazOLStart(x) {
-    this._playSample('special_super_flash', { volume: 0.80, pitchMin: 0.99, pitchMax: 1.01, x });
-    this._playSample('special_fazol_wwe', { volume: 1.04, pitchMin: 1.0, pitchMax: 1.0, volMin: 1.0, volMax: 1.0, delay: 0.08, x });
+    this._playSample('special_super_flash', { volume: 0.86, pitchMin: 0.99, pitchMax: 1.01, x });
+    this._playSample('special_fazol_call', { volume: 1.0, pitchMin: 1.0, pitchMax: 1.0, volMin: 1.0, volMax: 1.0, delay: 0.06, x });
     this.duckBgm(3.2, 0.20);
   }
 
   playFazOLCrowd(x) {
-    this._playSample('special_fazol_crowd', { volume: 0.96, pitchMin: 1.0, pitchMax: 1.0, volMin: 1.0, volMax: 1.0, x });
+    // FX cinematográfico puro de passeata/trovão/atropelo (sem coro robótico!)
+    this._playSample('special_optic_beam', { volume: 0.62, rate: 0.88, pitchMin: 0.99, pitchMax: 1.01, x });
+    this._playSample('whoosh_special', { volume: 0.78, rate: 0.86, x });
     this.duckBgm(2.4, 0.22);
   }
 

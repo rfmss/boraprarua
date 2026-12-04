@@ -111,10 +111,12 @@ const state = {
     progress: 0,
     busRise: 0,
     busX: 280,
-    roofOffsetY: -148,
-    crowdX: -600,
-    stripWidth: 500,
-    facing: 1
+    roofOffsetY: -168,
+    crowdX: -620,
+    stripWidth: 520,
+    facing: 1,
+    closeupTimer: 0,
+    closeupMax: 34
   },
   bombBlast: {
     active: false,
@@ -217,6 +219,7 @@ function resetRound() {
   state.crowdRush.phase = 'off';
   state.crowdRush.progress = 0;
   state.crowdRush.busRise = 0;
+  state.crowdRush.closeupTimer = 0;
 
   state.bombBlast.active = false;
   state.bombBlast.timer = 0;
@@ -463,10 +466,12 @@ const fighterCallbacks = {
       state.crowdRush.progress = 0;
       state.crowdRush.busRise = 0.08;
       state.crowdRush.busX = fighter ? fighter.x : STAGE.width * 0.35;
-      state.crowdRush.roofOffsetY = move.crowdRush.roofOffsetY || -148;
-      state.crowdRush.stripWidth = move.crowdRush.stripWidth || 500;
+      state.crowdRush.roofOffsetY = move.crowdRush.roofOffsetY || -168;
+      state.crowdRush.stripWidth = move.crowdRush.stripWidth || 520;
       state.crowdRush.facing = fighter ? fighter.facing : 1;
-      state.crowdRush.crowdX = state.crowdRush.facing === 1 ? -620 : STAGE.width + 620;
+      state.crowdRush.crowdX = state.crowdRush.facing === 1 ? -640 : STAGE.width + 640;
+      state.crowdRush.closeupMax = move.superFreeze || 34;
+      state.crowdRush.closeupTimer = state.crowdRush.closeupMax;
       sound.playFazOLStart(fighter ? fighter.x : STAGE.width * 0.5);
     } else {
       sound.playHyperDrama(fighter ? fighter.x : STAGE.width * 0.5);
@@ -619,6 +624,7 @@ function stepSimulation() {
 
   if (state.superFreeze > 0) {
     state.superFreeze--;
+    if (state.crowdRush.closeupTimer > 0) state.crowdRush.closeupTimer--;
     return;
   }
 

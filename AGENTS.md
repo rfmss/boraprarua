@@ -9,7 +9,7 @@ Guia rápido de retomada para qualquer nova sessão de trabalho no repositório 
   GIT_TERMINAL_PROMPT=0 git -C /workspaces/boraprarua -c credential.helper= -c credential.helper='!env -u GITHUB_TOKEN gh auth git-credential' push origin main
   ```
 
-## Estado Fechado e Aprovado (04/12/2026 — `v0.9.8`)
+## Estado Fechado e Aprovado (04/12/2026 — `v0.9.9`)
 
 1. **Identidade & Migração:**
    - Jogo rebatizado para **Bora Pra Rua** e migrado de `rellikfight` para `rfmss/boraprarua`.
@@ -31,12 +31,16 @@ Guia rápido de retomada para qualquer nova sessão de trabalho no repositório 
    - **BGM Aleatória por entrada:** `assets/bgm/rage-against-it-all.mp3` e `assets/bgm/rage-against-it-all-2.mp3` em streaming leve (`HTMLAudioElement` → `bgmBus` com *Audio Ducking* e pausa automática ao ocultar aba/desligar `SOM`).
    - **32 SFX reais equalizados e normalizados** (OGG Vorbis 44.1kHz Mono, `highpass=45Hz`, RMS padronizado por categoria e true-peak limiter `-1.5 dB` — zero clipping, zero sobressalto): novos sons cinematográficos de Poder (`SP`/Hadouken), Especial (`★`/Rajadão com laser + trovão), socos, chutes, defesa, queda e `ui_time_over.ogg`.
 
-4. **Lutadores & Especial `FAZ O L` (`v0.9.7` — `src/character-rig.js`, `src/renderer.js`):**
-   - **Molde Base "Funko Pop" (meio-termo Mo.co × Mega Man — `CharacterRigRenderer`, Zero-GC):** 3 buffers offscreen pré-alocados, contorno externo único (`#22121f`), zero strokes internos (`source-atop`), pulo em bolinha giratória estilo MK, agachar plástico em mola e **exagero elástico estilo Mega Man nos combos** (mãos/tapão e pés/chutão crescendo dinamicamente com o combo!).
-   - **`GOSTOSO DA PAULISTA` (`hero`) & `BIRO` (`dummy`):** mesma biologia base estilo Funko Pop trocando apenas a ficha declarativa de skin/roupas/acessórios (`CHARACTER_SKINS`).
-   - **Especial `FAZ O L` (estilo Tron Bonne *Lunch Rush* + Ponto de Ônibus da Paulista):** entra o Ponto de Ônibus moderno no fundo, Gostoso da Paulista sobe na marquise erguendo o sinal de **"L"** numa mão e tremulando a **Bandeira da Palestina** na outra, com narração estilo WWE (`special_fazol_wwe.ogg`) + coro (`special_fazol_crowd.ogg`) + balões `"FREE PALESTINE!"`, enquanto a multidão (1 sprite único pré-renderizado `crowdStripBuf` + 3 corredores animados ao vivo na ponta/meio/final + 3 bandeiras tremulando = ultra leve em RAM!) atravessa atropelando o oponente em até 24 hits; ao terminar, ele desce de volta à calçada.
-   - **Especial antigo (`SUPER_OPTIC_BLAST` / Mega Optic Blast):** preservado integralmente em `src/constants.js`, `src/main.js`, `src/renderer.js` e `assets/sfx/special_optic_beam.ogg` para uso em outro personagem futuro.
-   - **4 Especiais no Botão `SP` (Rajada — `v0.9.8`):** Neutro+`SP` (Hadouken), `↓+SP` (**Granada/Bomba** explodindo em área nos 2 lados), `→+SP` (**Shoryuken** anti-aéreo com chama no punho) e `←+SP` (**Tatsumaki Senpu-kyaku** giratório 3-hits com redemoinho de vento), todos canceláveis a partir dos normais e canceláveis para o `★ FAZ O L`.
+4. **Lutadores, Hadouken & Especial `FAZ O L` Cinematográfico (`v0.9.9` — `src/character-rig.js`, `src/renderer.js`):**
+   - **Molde Base "Funko Pop" (corpo sempre íntegro — zero `squashX/Y` afinando o boneco, zero braços/pernas Dhalsim):** elasticidade controlada **apenas** nas mãos (punhos/tapão) e pés (tênis/chutão) nos combos, pulo em bolinha giratória estilo MK e agachar plástico.
+   - **Hadouken (`SP`):** estrela branca de 5 pontas **reta (sem girar!)** deslocando-se puramente na horizontal com labareda vermelha ondulante atrás.
+   - **Especial `FAZ O L` — Cinemática em 4 atos com Artes Fiona Staples:**
+     1. **Close-up de 0.55s (`assets/fazol-closeup.webp`):** faixa diagonal anime dando zoom no rosto furioso do Gostoso da Paulista + áudio teste `"Palestina livre!"` (`special_fazol_call.ogg`, aguardando gravação definitiva de locutor).
+     2. **Rajadão Palestina atrás de tudo + Ponto de Ônibus em contra-plongée (`assets/fazol-bus-stop.webp`):** feixe monumental nas cores da bandeira da Palestina rasgando o fundo; Gostoso da Paulista sobe na marquise com a **mão fazendo `"L"` dobrada de tamanho** e a outra tremulando a bandeira da Palestina (sem balões de texto).
+     3. **Passeata Fiona Staples (`assets/fazol-passeata.webp`):** arte única arrastando tremendo pela calçada com **bandeiras do Brasil e da Palestina tremulando ao vivo**, poeira e FX reais de impacto (24 hits).
+     4. **Descida:** ao terminar a passeata, ele salta de volta pra calçada.
+   - **Especial antigo (`SUPER_OPTIC_BLAST` / Mega Optic Blast):** preservado integralmente para uso em outro personagem futuro.
+   - **4 Especiais no Botão `SP` (Rajada):** Neutro+`SP` (Hadouken Estrela), `↓+SP` (**Granada/Bomba**), `→+SP` (**Shoryuken** com corpo firme) e `←+SP` (**Tatsumaki Senpu-kyaku** giratório 3-hits).
 
 ## Próximos Passos ao Retomar
 

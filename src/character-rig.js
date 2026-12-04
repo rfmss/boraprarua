@@ -286,7 +286,7 @@ function fillAnatomicFist(c, x, y, angle, scale, pad) {
   c.restore();
 }
 
-// Mão erguida fazendo o sinal de "L" bem nítido (para o especial FAZ O L!)
+// Mão erguida fazendo o sinal de "L" bem nítido e dobrado de tamanho (especial FAZ O L!)
 function fillHandSignL(c, x, y, angle, scale, pad) {
   const s = scale;
   const p = pad || 0;
@@ -294,12 +294,12 @@ function fillHandSignL(c, x, y, angle, scale, pad) {
   c.translate(x, y);
   c.rotate(angle);
 
-  // Palma fechada
-  fillQuad(c, -4.5 * s, -3.0 * s, 4.5 * s, -3.0 * s, 4.8 * s, 4.2 * s, -4.2 * s, 4.2 * s, p);
-  // Indicador apontando pra cima (haste vertical do L!)
-  fillQuad(c, -3.6 * s, -13.5 * s, -0.2 * s, -13.5 * s, 0.2 * s, -2.0 * s, -3.8 * s, -2.0 * s, p);
-  // Polegar esticado pro lado (base horizontal do L!)
-  fillQuad(c, 2.0 * s, 0.2 * s, 11.8 * s, 0.4 * s, 11.4 * s, 3.8 * s, 2.0 * s, 3.8 * s, p);
+  // Palma fechada robusta
+  fillQuad(c, -4.8 * s, -2.6 * s, 4.4 * s, -2.6 * s, 4.8 * s, 4.6 * s, -4.6 * s, 4.6 * s, p);
+  // Dedo indicador apontando reto pro céu (haste vertical bem longa e clara do L!)
+  fillQuad(c, -4.4 * s, -15.8 * s, -0.4 * s, -15.8 * s, 0.0 * s, -1.8 * s, -4.6 * s, -1.8 * s, p);
+  // Dedo polegar esticado horizontalmente (base longa do L!)
+  fillQuad(c, 1.8 * s, 0.4 * s, 14.2 * s, 0.4 * s, 13.8 * s, 4.4 * s, 1.8 * s, 4.4 * s, p);
 
   c.restore();
 }
@@ -414,6 +414,73 @@ export function drawPalestineFlag(c, poleX, poleY, poleLen, flagW, flagH, tick, 
   c.lineTo(0, topY + flagH + wy(0));
   c.closePath();
   c.fill();
+
+  c.restore();
+}
+
+// Bandeira do Brasil tremulando com ondas senoidais ao vivo (0% alocação!)
+export function drawBrazilFlag(c, poleX, poleY, poleLen, flagW, flagH, tick, dir = 1, outline = '#22121f') {
+  c.save();
+  c.translate(poleX, poleY);
+
+  // Mastro
+  c.strokeStyle = outline;
+  c.lineWidth = 4.5;
+  c.lineCap = 'round';
+  c.beginPath();
+  c.moveTo(0, 12);
+  c.lineTo(0, -poleLen);
+  c.stroke();
+
+  c.strokeStyle = '#6c7385';
+  c.lineWidth = 2.0;
+  c.beginPath();
+  c.moveTo(0, 11);
+  c.lineTo(0, -poleLen + 1);
+  c.stroke();
+
+  const topY = -poleLen + 2;
+  const segs = 5;
+  const dx = (flagW / segs) * dir;
+  const wavePhase = tick * 0.25 + 1.4;
+  const wy = (i) => Math.sin(wavePhase - i * 0.92) * (1.8 + i * 1.15);
+
+  // Contorno externo
+  c.fillStyle = outline;
+  c.beginPath();
+  c.moveTo(-2 * dir, topY - 2.5);
+  for (let i = 1; i <= segs; i++) c.lineTo(dx * i + 2 * dir, topY - 2.5 + wy(i));
+  for (let i = segs; i >= 0; i--) c.lineTo(dx * i + (i === segs ? 2 * dir : -2 * dir), topY + flagH + 2.5 + wy(i));
+  c.closePath();
+  c.fill();
+
+  // Retângulo verde bandeira
+  c.fillStyle = '#149447';
+  c.beginPath();
+  c.moveTo(0, topY + wy(0));
+  for (let i = 1; i <= segs; i++) c.lineTo(dx * i, topY + wy(i));
+  for (let i = segs; i >= 0; i--) c.lineTo(dx * i, topY + flagH + wy(i));
+  c.closePath();
+  c.fill();
+
+  // Losango amarelo ouro acompanhando a onda central
+  const cx = flagW * 0.5 * dir;
+  const midW = wy(2.5);
+  const cy = topY + flagH * 0.5 + midW;
+  c.fillStyle = '#f7cf2c';
+  c.beginPath();
+  c.moveTo(cx, topY + flagH * 0.12 + midW);
+  c.lineTo(cx + flagW * 0.36 * dir, cy + wy(4) * 0.25);
+  c.lineTo(cx, topY + flagH * 0.88 + midW);
+  c.lineTo(cx - flagW * 0.36 * dir, cy + wy(1) * 0.25);
+  c.closePath();
+  c.fill();
+
+  // Círculo azul celeste + faixa branca
+  c.fillStyle = '#1b41a6';
+  fillCircle(c, cx, cy, flagH * 0.24);
+  c.fillStyle = '#f4f6fa';
+  fillEllipse(c, cx, cy, flagH * 0.23, flagH * 0.055, 0.16 * dir);
 
   c.restore();
 }
@@ -677,31 +744,27 @@ function computeMocoPose(fighter, tick, comboHits) {
     S.face = 'effort';
 
     if (fighter.dashForward) {
-      const lean = p < 0.22 ? -10 : p < 0.78 ? 26 : 12;
-      const drop = p < 0.78 ? 16 : 6;
-      S.squashX = p < 0.78 ? 1.12 : 0.95;
-      S.squashY = p < 0.78 ? 0.90 : 1.05;
+      const lean = p < 0.22 ? -10 : p < 0.78 ? 22 : 10;
+      const drop = p < 0.78 ? 14 : 6;
       S.pelvis.x = -6 + lean * 0.25;
       S.pelvis.y = -102 + drop;
-      S.waist.x = S.pelvis.x + lean * 0.55;
-      S.waist.y = S.pelvis.y - 14;
-      S.chestL.x = S.waist.x - 4 + lean * 0.48;
-      S.chestL.y = S.waist.y - 16;
-      S.chestR.x = S.waist.x + 12 + lean * 0.48;
-      S.chestR.y = S.waist.y - 17;
-      S.headTilt = lean * 0.014;
+      S.waist.x = S.pelvis.x + lean * 0.50;
+      S.waist.y = S.pelvis.y - 15;
+      S.chestL.x = S.waist.x - 4 + lean * 0.42;
+      S.chestL.y = S.waist.y - 17;
+      S.chestR.x = S.waist.x + 12 + lean * 0.42;
+      S.chestR.y = S.waist.y - 18;
+      S.headTilt = lean * 0.012;
       attachShouldersAndHips();
 
-      S.llE.x = -46; S.llE.y = -16; S.llFootAngle = 0.40;
+      S.llE.x = -42; S.llE.y = -15; S.llFootAngle = 0.36;
       S.rlE.x = 26;  S.rlE.y = -11; S.rlFootAngle = -0.10;
-      S.raE.x = S.chestR.x + 40; S.raE.y = S.chestR.y + 2; S.raFistAngle = -0.2;
-      S.laE.x = S.chestL.x - 28; S.laE.y = S.chestL.y + 18; S.laFistAngle = 0.5;
+      S.raE.x = S.chestR.x + 36; S.raE.y = S.chestR.y + 2; S.raFistAngle = -0.2;
+      S.laE.x = S.chestL.x - 24; S.laE.y = S.chestL.y + 18; S.laFistAngle = 0.5;
     } else {
       const arc = Math.sin(p * Math.PI);
-      S.squashX = 1 + arc * 0.08;
-      S.squashY = 1 - arc * 0.06;
-      S.pelvis.x = -14 * arc;
-      S.pelvis.y = -102 - arc * 18;
+      S.pelvis.x = -12 * arc;
+      S.pelvis.y = -102 - arc * 16;
       S.waist.x = S.pelvis.x - 10 * arc;
       S.waist.y = S.pelvis.y - 16;
       S.chestL.x = S.waist.x - 9;
@@ -763,22 +826,19 @@ function computeMocoPose(fighter, tick, comboHits) {
   // 5. CROUCH — POSE PLÁSTICA & ELÁSTICA EM MOLA!
   // =========================================================
   if (fighter.state === 'CROUCH') {
-    const crouchPulse = Math.sin(t * 4.4) * 2.2;
-    S.squashX = 1.09;
-    S.squashY = 0.91;
-    S.pelvis.x = -8; S.pelvis.y = -62 + crouchPulse * 0.5;
-    S.waist.x = 6;   S.waist.y = -76 + crouchPulse * 0.7;
-    S.chestL.x = 1;  S.chestL.y = -91 + crouchPulse;
-    S.chestR.x = 18; S.chestR.y = -92 + crouchPulse;
-    S.headTilt = 0.26;
+    const crouchPulse = Math.sin(t * 4.4) * 2.0;
+    S.pelvis.x = -8; S.pelvis.y = -66 + crouchPulse * 0.5;
+    S.waist.x = 5;   S.waist.y = -81 + crouchPulse * 0.7;
+    S.chestL.x = 0;  S.chestL.y = -97 + crouchPulse;
+    S.chestR.x = 17; S.chestR.y = -98 + crouchPulse;
+    S.headTilt = 0.22;
     attachShouldersAndHips();
 
-    // Base elástica bem aberta pronta pra dar bote!
-    S.llE.x = -34; S.llE.y = -11; S.llFootAngle = 0.12;
-    S.rlE.x = 38;  S.rlE.y = -11; S.rlFootAngle = -0.04;
+    S.llE.x = -32; S.llE.y = -11; S.llFootAngle = 0.10;
+    S.rlE.x = 36;  S.rlE.y = -11; S.rlFootAngle = -0.04;
 
-    S.raE.x = S.chestR.x + 32; S.raE.y = S.chestR.y + 6; S.raFistAngle = -0.25; S.raFistScale = 1.48;
-    S.laE.x = S.chestL.x - 2;  S.laE.y = S.chestL.y + 20; S.laFistAngle = -0.15; S.laFistScale = 1.54;
+    S.raE.x = S.chestR.x + 30; S.raE.y = S.chestR.y + 6; S.raFistAngle = -0.25; S.raFistScale = 1.46;
+    S.laE.x = S.chestL.x - 2;  S.laE.y = S.chestL.y + 20; S.laFistAngle = -0.15; S.laFistScale = 1.50;
     solveLimbsFromTargets();
     return S;
   }
@@ -789,32 +849,28 @@ function computeMocoPose(fighter, tick, comboHits) {
   if (fighter.state === 'BLOCKSTUN' || fighter.guardActive) {
     const low = fighter.guardCrouching;
     S.face = 'focus';
-    S.squashX = low ? 1.08 : 1.03;
-    S.squashY = low ? 0.92 : 0.97;
-    S.pelvis.x = -9; S.pelvis.y = low ? -64 : -96;
+    S.pelvis.x = -9; S.pelvis.y = low ? -68 : -98;
     S.waist.x = -5;  S.waist.y = S.pelvis.y - 15;
     S.chestL.x = S.waist.x - 8; S.chestL.y = S.waist.y - 18;
     S.chestR.x = S.waist.x + 8; S.chestR.y = S.waist.y - 19;
     S.headTilt = -0.08;
     attachShouldersAndHips();
 
-    S.llE.x = -32; S.llE.y = -11;
+    S.llE.x = -30; S.llE.y = -11;
     S.rlE.x = 28;  S.rlE.y = -11;
 
-    S.raE.x = S.chestR.x + 24; S.raE.y = S.chestR.y - 16; S.raFistAngle = -1.25; S.raFistScale = 1.56;
-    S.laE.x = S.chestR.x + 18; S.laE.y = S.chestR.y - 8;  S.laFistAngle = -1.10; S.laFistScale = 1.62;
+    S.raE.x = S.chestR.x + 24; S.raE.y = S.chestR.y - 16; S.raFistAngle = -1.25; S.raFistScale = 1.52;
+    S.laE.x = S.chestR.x + 18; S.laE.y = S.chestR.y - 8;  S.laFistAngle = -1.10; S.laFistScale = 1.56;
     solveLimbsFromTargets();
     return S;
   }
 
   // =========================================================
-  // 7. HITSTUN (C-curve elástica de impacto!)
+  // 7. HITSTUN
   // =========================================================
   if (fighter.state === 'HITSTUN') {
     const recoil = Math.min(1, fighter.stateFrame / 4);
     S.face = 'hurt';
-    S.squashX = 0.92;
-    S.squashY = 1.07;
     S.pelvis.x = 8 * recoil;
     S.pelvis.y = -98;
     S.waist.x = -10 * recoil;
@@ -859,7 +915,7 @@ function computeMocoPose(fighter, tick, comboHits) {
   }
 
   // =========================================================
-  // 9. ATTACK — MODO MEGA MAN! (Tapão, Chutão & Elasticidade!)
+  // 9. ATTACK — CORPO FIRME + ELASTICIDADE CONTROLADA SÓ NAS MÃOS E PÉS! (ZERO DHALSIM!)
   // =========================================================
   if (fighter.state === 'ATTACK' && fighter.currentMove) {
     const m = fighter.currentMove;
@@ -867,118 +923,99 @@ function computeMocoPose(fighter, tick, comboHits) {
     const isActive = fighter.moveFrame >= m.startup && fighter.moveFrame < m.startup + m.active;
     const k = computeThreeStateFactor(fighter.moveFrame, m);
     const posK = Math.max(0, k);
-    // Nos combos (2+ hits) o exagero Mega Man fica ainda mais elástico!
-    const comboJuice = comboHits >= 2 ? 1.18 : 1.0;
+    const comboJuice = comboHits >= 2 ? 1.12 : 1.0;
     S.face = (m.damage >= 75 || m.isLauncher) ? 'effort' : 'focus';
 
     switch (m.pose) {
       case 'punchLight': {
-        // Tapão / Jab elástico estilo Mega Man!
-        S.squashX = 1 + posK * 0.08;
-        S.squashY = 1 - posK * 0.05;
-        S.pelvis.x = -2 + k * 7;
-        S.waist.x = 3 + k * 12;
-        S.chestL.x = S.waist.x - 8 + k * 5;
-        S.chestR.x = S.waist.x + 12 + k * 10;
-        S.headTilt = k * 0.12;
+        S.pelvis.x = -2 + k * 5;
+        S.waist.x = 2 + k * 8;
+        S.chestL.x = S.waist.x - 8 + k * 3;
+        S.chestR.x = S.waist.x + 10 + k * 6;
+        S.headTilt = k * 0.08;
         attachShouldersAndHips();
 
         S.llE.x = -26; S.llE.y = -11;
-        S.rlE.x = 34 + posK * 8; S.rlE.y = -11;
+        S.rlE.x = 32 + posK * 5; S.rlE.y = -11;
 
-        S.raL1 = 29 + posK * 15 * comboJuice;
-        S.raL2 = 30 + posK * 18 * comboJuice;
-        S.raFore.r = 5.8 + posK * 3.8 * comboJuice;
-        S.raE.r = 4.4 + posK * 3.2 * comboJuice;
-        S.raE.x = S.raS.x + 28 + k * 62 * comboJuice;
+        // Comprimento normal do braço — só o punho cresce elástico!
+        S.raFore.r = 5.8 + posK * 2.2 * comboJuice;
+        S.raE.r = 4.5 + posK * 2.4 * comboJuice;
+        S.raE.x = S.raS.x + 26 + k * 28;
         S.raE.y = S.raS.y - 2;
         S.raFistAngle = 0;
-        S.raFistScale = 1.40 + posK * 0.72 * comboJuice;
+        S.raFistScale = 1.40 + posK * 0.56 * comboJuice;
 
-        S.laE.x = S.chestL.x - 12 - posK * 12;
+        S.laE.x = S.chestL.x - 10 - posK * 8;
         S.laE.y = S.chestL.y + 18;
         break;
       }
 
       case 'punchMedium': {
-        // Cruzadão Mega Man com antebraço e punho exagerados!
-        S.squashX = 1 + posK * 0.11;
-        S.squashY = 1 - posK * 0.07;
-        S.pelvis.x = 2 + k * 10;
-        S.waist.x = 6 + k * 16;
-        S.chestL.x = S.waist.x + k * 14;
-        S.chestR.x = S.waist.x + 13 + k * 8;
-        S.headTilt = k * 0.15;
+        S.pelvis.x = 2 + k * 7;
+        S.waist.x = 5 + k * 11;
+        S.chestL.x = S.waist.x - 2 + k * 10;
+        S.chestR.x = S.waist.x + 11 + k * 5;
+        S.headTilt = k * 0.10;
         attachShouldersAndHips();
 
-        S.llE.x = -30; S.llE.y = -11;
-        S.rlE.x = 38 + posK * 10; S.rlE.y = -11;
+        S.llE.x = -28; S.llE.y = -11;
+        S.rlE.x = 36 + posK * 6; S.rlE.y = -11;
 
-        S.laL1 = 31 + posK * 18 * comboJuice;
-        S.laL2 = 32 + posK * 22 * comboJuice;
-        S.laFore.r = 6.2 + posK * 5.2 * comboJuice;
-        S.laE.r = 4.8 + posK * 4.4 * comboJuice;
-        S.laE.x = S.laS.x + 20 + k * 84 * comboJuice;
-        S.laE.y = S.laS.y - 4 - posK * 4;
-        S.laFistAngle = -0.06;
-        S.laFistScale = 1.48 + posK * 0.98 * comboJuice;
+        S.laFore.r = 6.2 + posK * 3.0 * comboJuice;
+        S.laE.r = 4.8 + posK * 3.2 * comboJuice;
+        S.laE.x = S.laS.x + 22 + k * 36;
+        S.laE.y = S.laS.y - 4;
+        S.laFistAngle = -0.05;
+        S.laFistScale = 1.48 + posK * 0.78 * comboJuice;
 
-        S.raE.x = S.chestR.x + 6 - posK * 18;
+        S.raE.x = S.chestR.x + 6 - posK * 14;
         S.raE.y = S.chestR.y + 14;
         break;
       }
 
       case 'punchHeavy': {
-        // MÃOZONA / TAPÃO GIGANTE ESTILO MEGA MAN (Anexo 1!)
-        S.squashX = isStartup ? 0.90 : 1 + posK * 0.14;
-        S.squashY = isStartup ? 1.09 : 1 - posK * 0.08;
-        S.pelvis.x = k * 14;
-        S.pelvis.y = -102 + (isStartup ? 14 : 4);
-        S.waist.x = S.pelvis.x + k * 20;
-        S.waist.y = S.pelvis.y - 15;
-        S.chestL.x = S.waist.x + k * 16;
-        S.chestL.y = S.waist.y - 17;
-        S.chestR.x = S.waist.x + 14 + k * 9;
-        S.chestR.y = S.waist.y - 18;
-        S.headTilt = k * 0.18;
+        S.pelvis.x = k * 10;
+        S.pelvis.y = -102 + (isStartup ? 10 : 3);
+        S.waist.x = S.pelvis.x + k * 13;
+        S.waist.y = S.pelvis.y - 16;
+        S.chestL.x = S.waist.x - 2 + k * 12;
+        S.chestL.y = S.waist.y - 18;
+        S.chestR.x = S.waist.x + 12 + k * 6;
+        S.chestR.y = S.waist.y - 19;
+        S.headTilt = k * 0.12;
         attachShouldersAndHips();
 
-        S.llE.x = -36; S.llE.y = -11; S.llFootAngle = 0.20;
-        S.rlE.x = 42 + posK * 12; S.rlE.y = -11;
+        S.llE.x = -34; S.llE.y = -11; S.llFootAngle = 0.16;
+        S.rlE.x = 38 + posK * 8; S.rlE.y = -11;
 
-        S.laL1 = 32 + posK * 22 * comboJuice;
-        S.laL2 = 34 + posK * 26 * comboJuice;
-        S.laFore.r = 6.5 + posK * 6.8 * comboJuice;
-        S.laE.r = 5.0 + posK * 5.8 * comboJuice;
-        S.laE.x = S.laS.x + 16 + k * 98 * comboJuice;
+        S.laFore.r = 6.4 + posK * 4.0 * comboJuice;
+        S.laE.r = 5.0 + posK * 4.2 * comboJuice;
+        S.laE.x = S.laS.x + 20 + k * 42;
         S.laE.y = S.laS.y - 2;
         S.laFistAngle = 0;
-        S.laFistScale = 1.54 + posK * 1.28 * comboJuice;
+        S.laFistScale = 1.54 + posK * 1.02 * comboJuice;
 
-        S.raE.x = S.chestR.x - 18 - posK * 20;
+        S.raE.x = S.chestR.x - 14 - posK * 14;
         S.raE.y = S.chestR.y + 16;
         break;
       }
 
       case 'kickLight': {
-        S.squashX = 1 + posK * 0.07;
-        S.squashY = 1 - posK * 0.04;
-        S.pelvis.x = -4 + k * 7;
-        S.waist.x = S.pelvis.x - k * 9;
-        S.chestL.x = S.waist.x - 9 - k * 6;
-        S.chestR.x = S.waist.x + 7 - k * 6;
-        S.headTilt = -k * 0.12;
+        S.pelvis.x = -4 + k * 5;
+        S.waist.x = S.pelvis.x - k * 7;
+        S.chestL.x = S.waist.x - 9 - k * 4;
+        S.chestR.x = S.waist.x + 7 - k * 4;
+        S.headTilt = -k * 0.08;
         attachShouldersAndHips();
 
         S.llE.x = -22; S.llE.y = -11;
-        S.rlL1 = 46 + posK * 14 * comboJuice;
-        S.rlL2 = 46 + posK * 18 * comboJuice;
-        S.rlCalf.r = 6.8 + posK * 3.8 * comboJuice;
-        S.rlE.r = 4.4 + posK * 3.0 * comboJuice;
-        S.rlE.x = 24 + k * 84 * comboJuice;
-        S.rlE.y = -24 - posK * 42;
-        S.rlFootAngle = -posK * 0.58;
-        S.rlFootScale = 1.52 + posK * 0.68 * comboJuice;
+        S.rlCalf.r = 6.8 + posK * 2.4 * comboJuice;
+        S.rlE.r = 4.4 + posK * 2.2 * comboJuice;
+        S.rlE.x = 24 + k * 52;
+        S.rlE.y = -24 - posK * 36;
+        S.rlFootAngle = -posK * 0.55;
+        S.rlFootScale = 1.52 + posK * 0.54 * comboJuice;
 
         S.raE.x = S.chestR.x + 22; S.raE.y = S.chestR.y + 8;
         S.laE.x = S.chestL.x - 16; S.laE.y = S.chestL.y + 18;
@@ -986,85 +1023,72 @@ function computeMocoPose(fighter, tick, comboHits) {
       }
 
       case 'kickMedium': {
-        S.squashX = 1 + posK * 0.10;
-        S.squashY = 1 - posK * 0.06;
-        S.pelvis.x = -2 + k * 12;
-        S.pelvis.y = -100 - posK * 5;
-        S.waist.x = S.pelvis.x - k * 16;
-        S.waist.y = S.pelvis.y - 15;
-        S.chestL.x = S.waist.x - 11 - k * 11;
-        S.chestL.y = S.waist.y - 17;
-        S.chestR.x = S.waist.x + 6 - k * 11;
-        S.chestR.y = S.waist.y - 18;
-        S.headTilt = -k * 0.18;
+        S.pelvis.x = -2 + k * 8;
+        S.pelvis.y = -100 - posK * 3;
+        S.waist.x = S.pelvis.x - k * 12;
+        S.waist.y = S.pelvis.y - 16;
+        S.chestL.x = S.waist.x - 10 - k * 7;
+        S.chestL.y = S.waist.y - 18;
+        S.chestR.x = S.waist.x + 6 - k * 7;
+        S.chestR.y = S.waist.y - 19;
+        S.headTilt = -k * 0.14;
         attachShouldersAndHips();
 
         S.llE.x = -24; S.llE.y = -11;
-        S.rlL1 = 48 + posK * 18 * comboJuice;
-        S.rlL2 = 48 + posK * 22 * comboJuice;
-        S.rlCalf.r = 7.0 + posK * 5.2 * comboJuice;
-        S.rlE.r = 4.5 + posK * 4.2 * comboJuice;
-        S.rlE.x = 22 + k * 96 * comboJuice;
-        S.rlE.y = -32 - posK * 86;
-        S.rlFootAngle = -posK * 0.88;
-        S.rlFootScale = 1.56 + posK * 0.96 * comboJuice;
+        S.rlCalf.r = 7.0 + posK * 3.4 * comboJuice;
+        S.rlE.r = 4.5 + posK * 3.0 * comboJuice;
+        S.rlE.x = 22 + k * 60;
+        S.rlE.y = -32 - posK * 68;
+        S.rlFootAngle = -posK * 0.82;
+        S.rlFootScale = 1.56 + posK * 0.78 * comboJuice;
 
         S.raE.x = S.chestR.x + 18; S.raE.y = S.chestR.y + 14;
-        S.laE.x = S.chestL.x - 24; S.laE.y = S.chestL.y + 10;
+        S.laE.x = S.chestL.x - 22; S.laE.y = S.chestL.y + 10;
         break;
       }
 
       case 'kickHeavy': {
-        // CHUTÃO GIGANTE MEGA MAN PRO CÉU!
-        S.squashX = isStartup ? 1.10 : 0.92;
-        S.squashY = isStartup ? 0.90 : 1.12;
-        S.pelvis.x = 4 + k * 14;
-        S.pelvis.y = -98 - posK * 16 + (isStartup ? 18 : 0);
-        S.waist.x = S.pelvis.x - k * 20;
-        S.waist.y = S.pelvis.y - 15;
-        S.chestL.x = S.waist.x - 12 - k * 12;
-        S.chestL.y = S.waist.y - 17;
-        S.chestR.x = S.waist.x + 4 - k * 12;
-        S.chestR.y = S.waist.y - 18;
-        S.headTilt = -k * 0.24;
+        S.pelvis.x = 4 + k * 9;
+        S.pelvis.y = -98 - posK * 10 + (isStartup ? 12 : 0);
+        S.waist.x = S.pelvis.x - k * 14;
+        S.waist.y = S.pelvis.y - 16;
+        S.chestL.x = S.waist.x - 11 - k * 8;
+        S.chestL.y = S.waist.y - 18;
+        S.chestR.x = S.waist.x + 5 - k * 8;
+        S.chestR.y = S.waist.y - 19;
+        S.headTilt = -k * 0.18;
         attachShouldersAndHips();
 
         S.llE.x = -20; S.llE.y = -11;
-        S.rlL1 = 50 + posK * 22 * comboJuice;
-        S.rlL2 = 50 + posK * 24 * comboJuice;
-        S.rlCalf.r = 7.2 + posK * 6.5 * comboJuice;
-        S.rlE.r = 4.8 + posK * 5.5 * comboJuice;
-        S.rlE.x = 22 + k * 92 * comboJuice;
-        S.rlE.y = -34 - posK * 136;
-        S.rlFootAngle = -posK * 1.15;
-        S.rlFootScale = 1.60 + posK * 1.25 * comboJuice;
+        S.rlCalf.r = 7.2 + posK * 4.2 * comboJuice;
+        S.rlE.r = 4.8 + posK * 3.8 * comboJuice;
+        S.rlE.x = 22 + k * 58;
+        S.rlE.y = -34 - posK * 104;
+        S.rlFootAngle = -posK * 1.05;
+        S.rlFootScale = 1.60 + posK * 0.96 * comboJuice;
 
         S.raE.x = S.chestR.x + 14; S.raE.y = S.chestR.y + 20;
-        S.laE.x = S.chestL.x - 26; S.laE.y = S.chestL.y + 16;
+        S.laE.x = S.chestL.x - 24; S.laE.y = S.chestL.y + 16;
         break;
       }
 
       case 'crouchPunch': {
-        S.squashX = 1.10 + posK * 0.07;
-        S.squashY = 0.90;
-        S.pelvis.x = -7 + k * 6; S.pelvis.y = -62;
-        S.waist.x = 6 + k * 12;  S.waist.y = -76;
-        S.chestL.x = S.waist.x - 5 + k * 5; S.chestL.y = -91;
-        S.chestR.x = S.waist.x + 12 + k * 9; S.chestR.y = -92;
-        S.headTilt = 0.24;
+        S.pelvis.x = -7 + k * 4; S.pelvis.y = -66;
+        S.waist.x = 5 + k * 8;   S.waist.y = -81;
+        S.chestL.x = S.waist.x - 5 + k * 3; S.chestL.y = -97;
+        S.chestR.x = S.waist.x + 11 + k * 6; S.chestR.y = -98;
+        S.headTilt = 0.20;
         attachShouldersAndHips();
 
-        S.llE.x = -34; S.llE.y = -11;
-        S.rlE.x = 38;  S.rlE.y = -11;
+        S.llE.x = -32; S.llE.y = -11;
+        S.rlE.x = 36;  S.rlE.y = -11;
 
-        S.raL1 = 29 + posK * 16 * comboJuice;
-        S.raL2 = 30 + posK * 18 * comboJuice;
-        S.raFore.r = 5.8 + posK * 4.0 * comboJuice;
-        S.raE.r = 4.4 + posK * 3.4 * comboJuice;
-        S.raE.x = S.raS.x + 24 + k * 66 * comboJuice;
+        S.raFore.r = 5.8 + posK * 2.4 * comboJuice;
+        S.raE.r = 4.4 + posK * 2.4 * comboJuice;
+        S.raE.x = S.raS.x + 24 + k * 30;
         S.raE.y = S.raS.y + 4;
         S.raFistAngle = 0;
-        S.raFistScale = 1.44 + posK * 0.78 * comboJuice;
+        S.raFistScale = 1.44 + posK * 0.60 * comboJuice;
 
         S.laE.x = S.chestL.x - 8; S.laE.y = S.chestL.y + 18;
         break;
@@ -1073,30 +1097,26 @@ function computeMocoPose(fighter, tick, comboHits) {
       case 'crouchKick':
       case 'sweep': {
         const isSweep = m.pose === 'sweep';
-        S.squashX = 1.12 + posK * 0.08;
-        S.squashY = 0.88;
-        S.pelvis.x = -4 + k * 12;
-        S.pelvis.y = isSweep ? -46 : -56;
-        S.waist.x = S.pelvis.x - 10 - k * 14;
-        S.waist.y = S.pelvis.y - 14;
-        S.chestL.x = S.waist.x - 10 - k * 9;
-        S.chestL.y = S.waist.y - 16;
-        S.chestR.x = S.waist.x + 6 - k * 9;
-        S.chestR.y = S.waist.y - 17;
-        S.headTilt = -0.16;
+        S.pelvis.x = -4 + k * 8;
+        S.pelvis.y = isSweep ? -52 : -60;
+        S.waist.x = S.pelvis.x - 8 - k * 10;
+        S.waist.y = S.pelvis.y - 15;
+        S.chestL.x = S.waist.x - 9 - k * 6;
+        S.chestL.y = S.waist.y - 17;
+        S.chestR.x = S.waist.x + 6 - k * 6;
+        S.chestR.y = S.waist.y - 18;
+        S.headTilt = -0.12;
         attachShouldersAndHips();
 
-        S.llE.x = -36; S.llE.y = -11;
-        S.rlL1 = 48 + posK * (isSweep ? 24 : 15) * comboJuice;
-        S.rlL2 = 48 + posK * (isSweep ? 24 : 16) * comboJuice;
-        S.rlCalf.r = 6.8 + posK * (isSweep ? 6.0 : 3.8) * comboJuice;
-        S.rlE.r = 4.6 + posK * (isSweep ? 5.0 : 3.0) * comboJuice;
-        S.rlE.x = 24 + k * (isSweep ? 106 : 84) * comboJuice;
+        S.llE.x = -34; S.llE.y = -11;
+        S.rlCalf.r = 6.8 + posK * (isSweep ? 3.8 : 2.4) * comboJuice;
+        S.rlE.r = 4.6 + posK * (isSweep ? 3.6 : 2.2) * comboJuice;
+        S.rlE.x = 24 + k * (isSweep ? 62 : 52);
         S.rlE.y = -14;
-        S.rlFootAngle = -posK * 0.36;
-        S.rlFootScale = 1.54 + posK * (isSweep ? 1.18 : 0.68) * comboJuice;
+        S.rlFootAngle = -posK * 0.34;
+        S.rlFootScale = 1.54 + posK * (isSweep ? 0.92 : 0.54) * comboJuice;
 
-        S.laE.x = S.chestL.x - 22;
+        S.laE.x = S.chestL.x - 20;
         S.laE.y = isSweep ? -14 : S.chestL.y + 22;
         S.raE.x = S.chestR.x + 20;
         S.raE.y = S.chestR.y + 14;
@@ -1104,46 +1124,39 @@ function computeMocoPose(fighter, tick, comboHits) {
       }
 
       case 'uppercut': {
-        // Mola super comprimida -> GANCHO MEGA MAN EXPLODINDO PRO CÉU!
         if (isStartup) {
-          S.squashX = 1.16;
-          S.squashY = 0.84;
-          S.pelvis.x = -2; S.pelvis.y = -62;
-          S.waist.x = 10;  S.waist.y = -76;
-          S.chestL.x = 4;  S.chestL.y = -91;
-          S.chestR.x = 20; S.chestR.y = -92;
-          S.headTilt = 0.24;
+          S.pelvis.x = -2; S.pelvis.y = -68;
+          S.waist.x = 8;   S.waist.y = -83;
+          S.chestL.x = 2;  S.chestL.y = -99;
+          S.chestR.x = 18; S.chestR.y = -100;
+          S.headTilt = 0.20;
           attachShouldersAndHips();
 
-          S.llE.x = -32; S.llE.y = -11;
-          S.rlE.x = 36;  S.rlE.y = -11;
-          S.laE.x = S.chestL.x + 12; S.laE.y = S.chestL.y + 34; S.laFistAngle = 0.6;
-          S.raE.x = S.chestR.x + 24; S.raE.y = S.chestR.y + 14;
+          S.llE.x = -30; S.llE.y = -11;
+          S.rlE.x = 34;  S.rlE.y = -11;
+          S.laE.x = S.chestL.x + 12; S.laE.y = S.chestL.y + 32; S.laFistAngle = 0.6;
+          S.raE.x = S.chestR.x + 22; S.raE.y = S.chestR.y + 14;
         } else {
-          S.squashX = 0.88;
-          S.squashY = 1.14;
-          S.pelvis.x = 10 * posK;
-          S.pelvis.y = -110 - posK * 28;
-          S.waist.x = S.pelvis.x + 9 * posK;
-          S.waist.y = S.pelvis.y - 17;
-          S.chestL.x = S.waist.x - 2 + 6 * posK;
-          S.chestL.y = S.waist.y - 19;
-          S.chestR.x = S.waist.x + 13 + 6 * posK;
-          S.chestR.y = S.waist.y - 20;
-          S.headTilt = -0.16 * posK;
+          S.pelvis.x = 8 * posK;
+          S.pelvis.y = -108 - posK * 16;
+          S.waist.x = S.pelvis.x + 7 * posK;
+          S.waist.y = S.pelvis.y - 16;
+          S.chestL.x = S.waist.x - 2 + 5 * posK;
+          S.chestL.y = S.waist.y - 18;
+          S.chestR.x = S.waist.x + 12 + 5 * posK;
+          S.chestR.y = S.waist.y - 19;
+          S.headTilt = -0.12 * posK;
           attachShouldersAndHips();
 
-          S.llE.x = -20; S.llE.y = -11 - posK * 16; S.llFootAngle = 0.28;
-          S.rlE.x = 28;  S.rlE.y = -14 - posK * 26; S.rlFootAngle = 0.22;
+          S.llE.x = -20; S.llE.y = -11 - posK * 12; S.llFootAngle = 0.24;
+          S.rlE.x = 28;  S.rlE.y = -14 - posK * 18; S.rlFootAngle = 0.20;
 
-          S.laL1 = 32 + posK * 20 * comboJuice;
-          S.laL2 = 34 + posK * 24 * comboJuice;
-          S.laFore.r = 6.5 + posK * 6.8 * comboJuice;
-          S.laE.r = 5.0 + posK * 5.8 * comboJuice;
-          S.laE.x = S.laS.x + 26 + posK * 30;
-          S.laE.y = S.laS.y - 44 - posK * 74 * comboJuice;
+          S.laFore.r = 6.5 + posK * 4.0 * comboJuice;
+          S.laE.r = 5.0 + posK * 4.2 * comboJuice;
+          S.laE.x = S.laS.x + 22 + posK * 16;
+          S.laE.y = S.laS.y - 34 - posK * 24;
           S.laFistAngle = -Math.PI * 0.42;
-          S.laFistScale = 1.54 + posK * 1.26 * comboJuice;
+          S.laFistScale = 1.54 + posK * 0.98 * comboJuice;
 
           S.raE.x = S.chestR.x - 14; S.raE.y = S.chestR.y + 22;
         }
@@ -1151,98 +1164,85 @@ function computeMocoPose(fighter, tick, comboHits) {
       }
 
       case 'airKick': {
-        // Abre da bolinha de pulo direto num CHUTÃO AÉREO MEGA MAN!
         const isHeavyAir = m.damage >= 75;
-        S.squashX = 1 + posK * 0.12;
-        S.squashY = 1 - posK * 0.08;
         S.pelvis.x = -2; S.pelvis.y = -102;
-        S.waist.x = -10 - k * 10; S.waist.y = S.pelvis.y - 15;
-        S.chestL.x = S.waist.x - 10; S.chestL.y = S.waist.y - 17;
-        S.chestR.x = S.waist.x + 6;  S.chestR.y = S.waist.y - 18;
-        S.headTilt = -0.14;
+        S.waist.x = -8 - k * 8; S.waist.y = S.pelvis.y - 16;
+        S.chestL.x = S.waist.x - 9; S.chestL.y = S.waist.y - 18;
+        S.chestR.x = S.waist.x + 7; S.chestR.y = S.waist.y - 19;
+        S.headTilt = -0.10;
         attachShouldersAndHips();
 
-        S.llE.x = -36; S.llE.y = -52; S.llFootAngle = 0.48;
-        S.rlL1 = 48 + posK * (isHeavyAir ? 20 : 12) * comboJuice;
-        S.rlL2 = 48 + posK * (isHeavyAir ? 22 : 14) * comboJuice;
-        S.rlCalf.r = 6.8 + posK * (isHeavyAir ? 6.0 : 3.8) * comboJuice;
-        S.rlE.r = 4.6 + posK * (isHeavyAir ? 5.0 : 3.0) * comboJuice;
-        S.rlE.x = 22 + k * (isHeavyAir ? 94 : 74) * comboJuice;
-        S.rlE.y = -50 + posK * 22;
-        S.rlFootAngle = -posK * 0.42;
-        S.rlFootScale = 1.54 + posK * (isHeavyAir ? 1.18 : 0.68) * comboJuice;
+        S.llE.x = -32; S.llE.y = -52; S.llFootAngle = 0.44;
+        S.rlCalf.r = 6.8 + posK * (isHeavyAir ? 4.0 : 2.6) * comboJuice;
+        S.rlE.r = 4.6 + posK * (isHeavyAir ? 3.6 : 2.2) * comboJuice;
+        S.rlE.x = 22 + k * (isHeavyAir ? 60 : 48);
+        S.rlE.y = -50 + posK * 18;
+        S.rlFootAngle = -posK * 0.40;
+        S.rlFootScale = 1.54 + posK * (isHeavyAir ? 0.92 : 0.56) * comboJuice;
 
-        S.raE.x = S.chestR.x + 24; S.raE.y = S.chestR.y - 10;
-        S.laE.x = S.chestL.x - 24; S.laE.y = S.chestL.y - 4;
+        S.raE.x = S.chestR.x + 22; S.raE.y = S.chestR.y - 8;
+        S.laE.x = S.chestL.x - 20; S.laE.y = S.chestL.y - 4;
         break;
       }
 
       case 'hadouken': {
         S.face = 'effort';
         if (isStartup) {
-          S.squashX = 0.92; S.squashY = 1.07;
-          S.pelvis.x = -10; S.pelvis.y = -94;
-          S.waist.x = -16; S.waist.y = S.pelvis.y - 15;
-          S.chestL.x = S.waist.x - 9; S.chestL.y = S.waist.y - 17;
-          S.chestR.x = S.waist.x + 7; S.chestR.y = S.waist.y - 18;
+          S.pelvis.x = -8; S.pelvis.y = -96;
+          S.waist.x = -14; S.waist.y = S.pelvis.y - 16;
+          S.chestL.x = S.waist.x - 9; S.chestL.y = S.waist.y - 18;
+          S.chestR.x = S.waist.x + 7; S.chestR.y = S.waist.y - 19;
           S.headTilt = 0.08;
           attachShouldersAndHips();
 
-          S.llE.x = -32; S.llE.y = -11;
-          S.rlE.x = 34;  S.rlE.y = -11;
+          S.llE.x = -30; S.llE.y = -11;
+          S.rlE.x = 32;  S.rlE.y = -11;
 
           S.raE.x = S.waist.x - 10; S.raE.y = S.waist.y + 4; S.raFistAngle = -0.2;
           S.laE.x = S.waist.x - 18; S.laE.y = S.waist.y + 10; S.laFistAngle = -0.2;
         } else {
-          S.squashX = 1 + posK * 0.12; S.squashY = 1 - posK * 0.07;
-          S.pelvis.x = 4 + posK * 10; S.pelvis.y = -92;
-          S.waist.x = S.pelvis.x + 14 * posK; S.waist.y = S.pelvis.y - 15;
-          S.chestL.x = S.waist.x - 4 + 9 * posK; S.chestL.y = S.waist.y - 17;
-          S.chestR.x = S.waist.x + 12 + 9 * posK; S.chestR.y = S.waist.y - 18;
-          S.headTilt = 0.16 * posK;
+          S.pelvis.x = 4 + posK * 8; S.pelvis.y = -94;
+          S.waist.x = S.pelvis.x + 10 * posK; S.waist.y = S.pelvis.y - 16;
+          S.chestL.x = S.waist.x - 4 + 7 * posK; S.chestL.y = S.waist.y - 18;
+          S.chestR.x = S.waist.x + 11 + 7 * posK; S.chestR.y = S.waist.y - 19;
+          S.headTilt = 0.12 * posK;
           attachShouldersAndHips();
 
-          S.llE.x = -36; S.llE.y = -11; S.llFootAngle = 0.16;
-          S.rlE.x = 40;  S.rlE.y = -11;
+          S.llE.x = -34; S.llE.y = -11; S.llFootAngle = 0.14;
+          S.rlE.x = 38;  S.rlE.y = -11;
 
-          S.raL1 = 30 + posK * 14; S.raL2 = 31 + posK * 16;
-          S.laL1 = 30 + posK * 14; S.laL2 = 31 + posK * 16;
-          S.raE.x = S.chestR.x + 28 + posK * 50; S.raE.y = S.chestR.y + 4; S.raFistAngle = -Math.PI * 0.42;
-          S.laE.x = S.chestR.x + 22 + posK * 52; S.laE.y = S.chestR.y + 12; S.laFistAngle = -Math.PI * 0.42;
-          S.raFistScale = 1.48 + posK * 0.56;
-          S.laFistScale = 1.56 + posK * 0.62;
+          S.raE.x = S.chestR.x + 26 + posK * 24; S.raE.y = S.chestR.y + 4; S.raFistAngle = -Math.PI * 0.42;
+          S.laE.x = S.chestR.x + 20 + posK * 26; S.laE.y = S.chestR.y + 12; S.laFistAngle = -Math.PI * 0.42;
+          S.raFistScale = 1.48 + posK * 0.46;
+          S.laFistScale = 1.54 + posK * 0.50;
         }
         break;
       }
 
       case 'bombBlast': {
-        // ↓ + SP: GRANADA / BOMBA — agacha soltando a granada no pé -> se protege enquanto explode!
+        // ↓ + SP: GRANADA / BOMBA (corpo 100% íntegro!)
         S.face = 'effort';
         if (isStartup) {
           S.showGrenade = true;
-          S.squashX = 1.12; S.squashY = 0.88;
-          S.pelvis.x = -6; S.pelvis.y = -60;
-          S.waist.x = 6;   S.waist.y = -74;
-          S.chestL.x = 2;  S.chestL.y = -89;
-          S.chestR.x = 18; S.chestR.y = -90;
-          S.headTilt = 0.28;
+          S.pelvis.x = -6; S.pelvis.y = -66;
+          S.waist.x = 5;   S.waist.y = -81;
+          S.chestL.x = 1;  S.chestL.y = -97;
+          S.chestR.x = 17; S.chestR.y = -98;
+          S.headTilt = 0.24;
           attachShouldersAndHips();
-          S.llE.x = -34; S.llE.y = -11;
-          S.rlE.x = 36;  S.rlE.y = -11;
-          S.raE.x = 12; S.raE.y = -24; S.raFistAngle = 1.2;
+          S.llE.x = -32; S.llE.y = -11;
+          S.rlE.x = 34;  S.rlE.y = -11;
+          S.raE.x = 12; S.raE.y = -26; S.raFistAngle = 1.2;
           S.laE.x = S.chestL.x - 10; S.laE.y = S.chestL.y + 18;
         } else {
-          const blastPop = isActive ? 1.16 : 1.03;
-          S.squashX = blastPop; S.squashY = 2 - blastPop;
-          S.pelvis.x = -4; S.pelvis.y = -66;
-          S.waist.x = -2;  S.waist.y = -80;
-          S.chestL.x = -10; S.chestL.y = -96;
-          S.chestR.x = 8;   S.chestR.y = -96;
-          S.headTilt = 0.14;
+          S.pelvis.x = -4; S.pelvis.y = -70;
+          S.waist.x = -2;  S.waist.y = -85;
+          S.chestL.x = -10; S.chestL.y = -101;
+          S.chestR.x = 8;   S.chestR.y = -101;
+          S.headTilt = 0.12;
           attachShouldersAndHips();
-          S.llE.x = -34; S.llE.y = -11;
-          S.rlE.x = 36;  S.rlE.y = -11;
-          // Braços cruzados protegendo o rosto durante a explosão!
+          S.llE.x = -32; S.llE.y = -11;
+          S.rlE.x = 34;  S.rlE.y = -11;
           S.raE.x = S.head.x + 12; S.raE.y = S.head.y + 4; S.raFistAngle = -1.2;
           S.laE.x = S.head.x + 6;  S.laE.y = S.head.y + 10; S.laFistAngle = -1.0;
         }
@@ -1250,51 +1250,48 @@ function computeMocoPose(fighter, tick, comboHits) {
       }
 
       case 'shoryuken': {
-        // → + SP: SHORYUKEN! — mola baixa -> sobe rasgando o céu com joelho erguido + punho Mega Man!
+        // → + SP: SHORYUKEN! — CORPO FIRME (zero afinamento!), só o punho cresce pro céu!
         S.face = 'effort';
         if (isStartup) {
-          S.squashX = 1.18; S.squashY = 0.82;
-          S.pelvis.x = -4; S.pelvis.y = -58;
-          S.waist.x = 10;  S.waist.y = -72;
-          S.chestL.x = 4;  S.chestL.y = -86;
-          S.chestR.x = 20; S.chestR.y = -88;
-          S.headTilt = 0.24;
+          S.pelvis.x = -4; S.pelvis.y = -66;
+          S.waist.x = 8;   S.waist.y = -81;
+          S.chestL.x = 2;  S.chestL.y = -97;
+          S.chestR.x = 18; S.chestR.y = -98;
+          S.headTilt = 0.20;
           attachShouldersAndHips();
-          S.llE.x = -34; S.llE.y = -11;
-          S.rlE.x = 36;  S.rlE.y = -11;
-          S.laE.x = S.chestL.x + 18; S.laE.y = S.chestL.y + 34; S.laFistAngle = 0.7;
-          S.raE.x = S.chestR.x + 26; S.raE.y = S.chestR.y + 12;
+          S.llE.x = -32; S.llE.y = -11;
+          S.rlE.x = 34;  S.rlE.y = -11;
+          S.laE.x = S.chestL.x + 16; S.laE.y = S.chestL.y + 30; S.laFistAngle = 0.7;
+          S.raE.x = S.chestR.x + 24; S.raE.y = S.chestR.y + 12;
         } else {
           S.shoryuAura = isActive;
-          const lift = isActive ? 1.0 : 0.65;
-          S.squashX = 0.86; S.squashY = 1.16;
-          S.pelvis.x = 4;  S.pelvis.y = -108;
-          S.waist.x = 10;  S.waist.y = -126;
-          S.chestL.x = 4;  S.chestL.y = -146;
-          S.chestR.x = 18; S.chestR.y = -148;
-          S.headTilt = -0.20;
+          const lift = isActive ? 1.0 : 0.55;
+          S.pelvis.x = 2;  S.pelvis.y = -104;
+          S.waist.x = 6;   S.waist.y = -120;
+          S.chestL.x = 0;  S.chestL.y = -138;
+          S.chestR.x = 16; S.chestR.y = -140;
+          S.headTilt = -0.14;
           attachShouldersAndHips();
 
-          // Perna traseira esticada + joelho da frente dobrado lá no alto (clássico Street Fighter!)
-          S.llE.x = -12; S.llE.y = -14; S.llFootAngle = 0.45;
-          S.rlE.x = 28;  S.rlE.y = -62; S.rlFootAngle = 0.50;
+          // Perna traseira esticada + joelho da frente elevado (pose clássica!)
+          S.llE.x = -12; S.llE.y = -14; S.llFootAngle = 0.42;
+          S.rlE.x = 26;  S.rlE.y = -60; S.rlFootAngle = 0.46;
 
-          S.laL1 = 34 + lift * 20;
-          S.laL2 = 36 + lift * 24;
-          S.laFore.r = 6.8 + lift * 6.5;
-          S.laE.r = 5.2 + lift * 5.8;
-          S.laE.x = S.laS.x + 22;
-          S.laE.y = S.laS.y - 68 - lift * 44;
+          // Comprimento natural do braço (SEM esticar Dhalsim!), só o punho cresce elástico!
+          S.laFore.r = 6.5 + lift * 3.8;
+          S.laE.r = 5.0 + lift * 4.0;
+          S.laE.x = S.laS.x + 18;
+          S.laE.y = S.laS.y - 52;
           S.laFistAngle = -Math.PI * 0.48;
-          S.laFistScale = 1.60 + lift * 1.15;
+          S.laFistScale = 1.56 + lift * 0.92;
 
-          S.raE.x = S.chestR.x - 16; S.raE.y = S.chestR.y + 28;
+          S.raE.x = S.chestR.x - 14; S.raE.y = S.chestR.y + 24;
         }
         break;
       }
 
       case 'tatsumaki': {
-        // ← + SP: TATSUMAKI SENPU-KYAKU! — giro 360° no ar com chutão helicóptero Mega Man!
+        // ← + SP: TATSUMAKI SENPU-KYAKU! — corpo normal girando + chutão controlado!
         S.face = 'effort';
         if (isActive) {
           S.tatsuVortex = true;
@@ -1302,41 +1299,36 @@ function computeMocoPose(fighter, tick, comboHits) {
           S.spinFlip = Math.floor(rel / 4) % 2 === 0 ? 1 : -1;
         }
         S.pelvis.x = 0; S.pelvis.y = -102;
-        S.waist.x = -4; S.waist.y = -118;
-        S.chestL.x = -11; S.chestL.y = -136;
-        S.chestR.x = 7;   S.chestR.y = -136;
-        S.headTilt = 0.06;
+        S.waist.x = -3; S.waist.y = -118;
+        S.chestL.x = -10; S.chestL.y = -136;
+        S.chestR.x = 8;   S.chestR.y = -136;
+        S.headTilt = 0.05;
         attachShouldersAndHips();
 
-        // Perna de apoio dobrada + CHUTÃO HORIZONTAL MEGA MAN esticado girando!
-        S.llE.x = -18; S.llE.y = -48; S.llFootAngle = 0.45;
+        S.llE.x = -18; S.llE.y = -48; S.llFootAngle = 0.42;
         const kickExt = isActive ? 1.0 : 0.45;
-        S.rlL1 = 48 + kickExt * 20;
-        S.rlL2 = 48 + kickExt * 22;
-        S.rlCalf.r = 7.0 + kickExt * 5.5;
-        S.rlE.r = 4.8 + kickExt * 4.5;
-        S.rlE.x = 24 + kickExt * 86;
+        S.rlCalf.r = 6.8 + kickExt * 3.2;
+        S.rlE.r = 4.6 + kickExt * 3.0;
+        S.rlE.x = 24 + kickExt * 58;
         S.rlE.y = -98;
         S.rlFootAngle = -Math.PI * 0.45 * kickExt;
-        S.rlFootScale = 1.58 + kickExt * 0.96;
+        S.rlFootScale = 1.56 + kickExt * 0.78;
 
-        // Braços fechados perto do peito estilo helicóptero clássico
         S.raE.x = S.chestR.x + 14; S.raE.y = S.chestR.y + 18; S.raFistAngle = -0.8;
         S.laE.x = S.chestL.x - 6;  S.laE.y = S.chestL.y + 16; S.laFistAngle = -0.6;
         break;
       }
 
       case 'fazOL': {
-        // === ESPECIAL FAZ O L (EM CIMA DO PONTO DE ÔNIBUS DA PAULISTA!) ===
-        // Referência real: pernas firmes na marquise, uma mão pro alto fazendo o "L"
-        // e a outra erguida tremulando a Bandeira da Palestina!
+        // === ESPECIAL FAZ O L (NO TOPO DO PONTO DE ÔNIBUS DA PAULISTA!) ===
+        // Mão fazendo o "L" DOBRADA DE TAMANHO (elasticidade nítida!) + Bandeira da Palestina na outra mão!
         const hype = Math.sin(tick * 0.34);
         S.face = 'effort';
         S.showSignL = true;
         S.showHoldFlag = true;
         S.clothSway = Math.sin(tick * 0.28) * 5.0;
 
-        S.pelvis.x = 0; S.pelvis.y = -100 + hype * 2.5;
+        S.pelvis.x = 0; S.pelvis.y = -100 + hype * 2.2;
         S.waist.x = 0;  S.waist.y = S.pelvis.y - 16;
         S.chestL.x = -9; S.chestL.y = S.waist.y - 18.5;
         S.chestR.x = 9;  S.chestR.y = S.waist.y - 18.5;
@@ -1346,19 +1338,17 @@ function computeMocoPose(fighter, tick, comboHits) {
         S.llE.x = -22; S.llE.y = -11;
         S.rlE.x = 24;  S.rlE.y = -11;
 
-        // Braço esquerdo (próximo): erguido bem alto fazendo o sinal de "L"!
+        // Braço esquerdo (próximo): bem aberto e erguido exibindo a MÃOZONA DO "L" dobrada de tamanho!
         S.laElbowDir = -1;
-        S.laL1 = 29; S.laL2 = 30;
-        S.laE.x = S.chestL.x - 24 + hype * 2.5;
-        S.laE.y = S.chestL.y - 44 - Math.abs(hype) * 4;
-        S.laFistAngle = -0.10;
-        S.laFistScale = 1.88;
+        S.laE.x = S.chestL.x - 36 + hype * 2.5;
+        S.laE.y = S.chestL.y - 36 - Math.abs(hype) * 4;
+        S.laFistAngle = -0.04;
+        S.laFistScale = 2.65;
 
-        // Braço direito (avançado): erguido segurando o mastro e tremulando a Bandeira da Palestina!
+        // Braço direito (avançado): erguido tremulando a Bandeira da Palestina!
         S.raElbowDir = 1;
-        S.raL1 = 29; S.raL2 = 30;
         S.raE.x = S.chestR.x + 28 + Math.cos(tick * 0.25) * 4;
-        S.raE.y = S.chestR.y - 42 + hype * 5;
+        S.raE.y = S.chestR.y - 40 + hype * 4;
         S.raFistAngle = -1.25;
         S.raFistScale = 1.48;
         break;

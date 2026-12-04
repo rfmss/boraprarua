@@ -627,8 +627,8 @@ export const MOVES = {
     knockdown: true,
     meterCost: 100,
     meterGain: 0,
-    superFreeze: 28,
-    hyperBgDuration: 186,
+    superFreeze: 34,
+    hyperBgDuration: 196,
     hitHeight: 'mid',
     pose: 'fazOL',
     crowdRush: {
@@ -642,8 +642,8 @@ export const MOVES = {
       pushback: 0.6,
       finalPushback: 15,
       launchY: -15.5,
-      roofOffsetY: -148,
-      stripWidth: 500
+      roofOffsetY: -168,
+      stripWidth: 520
     },
     hitbox: null,
     cancelInto: []
