@@ -285,8 +285,7 @@ body {
 .gb-screen-well {
   position: relative;
   width: 65%;
-  /* Celular 20:9 ocupa quase 100% da altura; Tablet VAIO TL10 (5:3 / 16:10) e iPad 4:3
-     mantêm proporção panorâmica de console (~1.55:1) sem esmagar nem cortar os lutadores! */
+  /* Celular 20:9 ocupa quase 100% da altura; abaixo há media query dedicada ao Tablet VAIO TL10 (5:3 / 16:10) */
   height: min(calc(100dvh - 16px), 44vw);
   min-height: 220px;
   padding: clamp(4px, 0.6vw, 7px);
@@ -301,6 +300,24 @@ body {
   align-items: stretch;
   justify-content: stretch;
   z-index: 10;
+}
+
+/* Tablet Paisagem (VAIO TL10 5:3 = 2000x1200 / 1600x960, 16:10 e iPad 4:3):
+   aumenta a telinha central aproveitando melhor a altura e largura do tablet sem invadir os controles */
+@media (max-aspect-ratio: 18/10) and (min-width: 820px) {
+  .gb-screen-well {
+    width: 70%;
+    height: min(calc(100dvh - 20px), 52vw);
+  }
+
+  .utility-group {
+    max-width: 14.2vw;
+  }
+
+  .dpad-zone {
+    width: clamp(130px, 13.8vw, 176px);
+    height: clamp(130px, 13.8vw, 176px);
+  }
 }
 
 .gb-bezel {
@@ -674,6 +691,20 @@ body {
   border-color: var(--panel-ok-side);
   color: var(--panel-ok-ink);
   box-shadow: 0 2px 0 var(--panel-ok-side);
+}
+
+.editor-action-btn.danger-arm {
+  background: var(--panel-accent);
+  border-color: var(--gb-rubber-edit-side);
+  color: #f3eeea;
+  box-shadow: 0 2px 0 var(--gb-rubber-edit-side);
+}
+
+.editor-action-btn.cancel-btn {
+  background: var(--gb-shell-lo);
+  border-color: var(--panel-border);
+  color: var(--panel-ink);
+  box-shadow: 0 2px 0 var(--panel-shadow);
 }
 
 /* =========================================================

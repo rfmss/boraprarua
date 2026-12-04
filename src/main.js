@@ -891,7 +891,7 @@ if (btnTheme) {
 
 btnEditHud.addEventListener('click', () => {
   sound.unlock();
-  if (hudEditor.editing) hudEditor.close();
+  if (hudEditor.editing) hudEditor.cancel();
   else hudEditor.open();
   sound.playToggle(hudEditor.editing);
 });

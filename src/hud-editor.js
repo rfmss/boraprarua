@@ -1,6 +1,11 @@
-// Bora Pra Rua — Editor Livre de HUD (Posição X/Y, Tamanho Individual, Opacidade e 2 Presets calibrados pra carcaça Game Boy 65%)
+// Bora Pra Rua — Editor Livre de HUD (Posição X/Y, Tamanho Individual/Agrupado, Opacidade e 2 Presets)
+// Fluxo seguro:
+// - Estado salvo vira o padrão atual do usuário até clicar e confirmar RESETAR.
+// - Abrir EDITAR cria snapshot: CANCELAR (ou fechar sem salvar) descarta mudanças acidentais.
+// - Clicar no preset já ativo NUNCA reseta suas posições; cada preset guarda seu próprio ajuste customizado.
 
 const STORAGE_KEY = 'bpr_hud_layout_v3';
+const LEGACY_STORAGE_KEYS = ['rellik_hud_layout_v2'];
 const ACTION_BUTTON_IDS = ['LP', 'HP', 'SP', 'LK', 'HK', 'SUPER'];
 
 export const HUD_PRESETS = {
@@ -49,17 +54,52 @@ export const HUD_PRESETS = {
   }
 };
 
-function cloneLayout(presetId) {
-  const src = HUD_PRESETS[presetId] || HUD_PRESETS.arcade;
+function normalizePresetId(presetId) {
+  return presetId === 'kofas' ? 'kofas' : 'arcade';
+}
+
+function clonePresetLayout(presetId) {
+  const id = normalizePresetId(presetId);
+  const src = HUD_PRESETS[id];
   const controls = {};
   Object.keys(src.controls).forEach((k) => {
     controls[k] = { ...src.controls[k] };
   });
   return {
-    preset: presetId,
+    preset: id,
     opacity: src.opacity,
     controls
   };
+}
+
+function sanitizeLayoutData(raw, fallbackPreset) {
+  const presetId = normalizePresetId((raw && raw.preset) || fallbackPreset);
+  const base = clonePresetLayout(presetId);
+  if (!raw || typeof raw !== 'object') return base;
+
+  if (typeof raw.opacity === 'number' && !Number.isNaN(raw.opacity)) {
+    base.opacity = Math.max(45, Math.min(100, Math.round(raw.opacity)));
+  }
+
+  if (raw.controls && typeof raw.controls === 'object') {
+    Object.keys(base.controls).forEach((id) => {
+      const src = raw.controls[id];
+      if (!src) return;
+      const x = Number(src.x);
+      const y = Number(src.y);
+      const scale = Number(src.scale);
+      base.controls[id] = {
+        x: Number.isFinite(x) ? Math.max(5, Math.min(95, x)) : base.controls[id].x,
+        y: Number.isFinite(y) ? Math.max(16, Math.min(93, y)) : base.controls[id].y,
+        scale: Number.isFinite(scale) ? Math.max(0.55, Math.min(1.75, scale)) : base.controls[id].scale
+      };
+    });
+  }
+  return base;
+}
+
+function deepClone(obj) {
+  return JSON.parse(JSON.stringify(obj));
 }
 
 export class HudEditor {
@@ -72,10 +112,14 @@ export class HudEditor {
     this.onUiSound = onUiSound;
 
     this.editing = false;
+    this.dirty = false;
     this.selectedId = 'dpad';
     this.groupButtons = false;
     this.groupSnapshot = null;
     this.dragState = null;
+    this.openSnapshot = null;
+    this.resetArmed = false;
+    this.resetArmTimer = null;
 
     this.elements = new Map();
     controlsLayer.querySelectorAll('.hud-control').forEach((el) => {
@@ -89,10 +133,14 @@ export class HudEditor {
     this.sliderOpacity = document.getElementById('slider-opacity');
     this.valOpacity = document.getElementById('val-opacity');
     this.btnReset = document.getElementById('btn-editor-reset');
+    this.btnCancel = document.getElementById('btn-editor-cancel');
     this.btnDone = document.getElementById('btn-editor-done');
     this.presetBtns = panel.querySelectorAll('.preset-btn[data-preset]');
 
-    this.layout = this._load();
+    const loaded = this._load();
+    this.layout = loaded.layout;
+    this.customByPreset = loaded.customByPreset;
+
     this.applyAll();
     this._bindEvents();
   }
@@ -102,37 +150,106 @@ export class HudEditor {
   }
 
   _load() {
+    let rawStr = null;
     try {
-      const raw = localStorage.getItem(STORAGE_KEY);
-      if (raw) {
-        const parsed = JSON.parse(raw);
-        if (parsed && parsed.controls && parsed.controls.dpad) {
-          const base = cloneLayout(parsed.preset === 'kofas' ? 'kofas' : 'arcade');
-          base.opacity = typeof parsed.opacity === 'number' ? parsed.opacity : 95;
-          Object.keys(base.controls).forEach((id) => {
-            if (parsed.controls[id]) {
-              base.controls[id] = {
-                x: Number(parsed.controls[id].x) || base.controls[id].x,
-                y: Number(parsed.controls[id].y) || base.controls[id].y,
-                scale: Number(parsed.controls[id].scale) || base.controls[id].scale
-              };
-            }
-          });
-          return base;
+      rawStr = localStorage.getItem(STORAGE_KEY);
+      if (!rawStr) {
+        for (let i = 0; i < LEGACY_STORAGE_KEYS.length; i++) {
+          const legacy = localStorage.getItem(LEGACY_STORAGE_KEYS[i]);
+          if (legacy) {
+            rawStr = legacy;
+            break;
+          }
         }
       }
     } catch (_) {}
-    return cloneLayout('arcade');
+
+    const customByPreset = {};
+    if (rawStr) {
+      try {
+        const parsed = JSON.parse(rawStr);
+        if (parsed && parsed.controls && parsed.controls.dpad) {
+          const layout = sanitizeLayoutData(parsed, parsed.preset);
+          if (parsed.customByPreset && typeof parsed.customByPreset === 'object') {
+            Object.keys(HUD_PRESETS).forEach((pid) => {
+              if (parsed.customByPreset[pid]) {
+                customByPreset[pid] = sanitizeLayoutData(parsed.customByPreset[pid], pid);
+              }
+            });
+          }
+          // Garante que o layout ativo salvo também fique preservado como custom daquele preset
+          customByPreset[layout.preset] = deepClone(layout);
+          return { layout, customByPreset };
+        }
+      } catch (_) {}
+    }
+
+    return {
+      layout: clonePresetLayout('arcade'),
+      customByPreset
+    };
   }
 
   _save() {
     try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(this.layout));
+      this.customByPreset[this.layout.preset] = deepClone(this.layout);
+      const payload = {
+        preset: this.layout.preset,
+        opacity: this.layout.opacity,
+        controls: this.layout.controls,
+        customByPreset: this.customByPreset
+      };
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
     } catch (_) {}
+  }
+
+  _markDirty() {
+    this.dirty = true;
+    this.customByPreset[this.layout.preset] = deepClone(this.layout);
+    this._disarmReset();
+    this._syncActionLabels();
+  }
+
+  _syncActionLabels() {
+    if (this.btnDone) {
+      this.btnDone.textContent = this.dirty ? 'SALVAR PADRÃO' : 'SALVAR E JOGAR';
+    }
+  }
+
+  _disarmReset() {
+    this.resetArmed = false;
+    if (this.resetArmTimer) {
+      clearTimeout(this.resetArmTimer);
+      this.resetArmTimer = null;
+    }
+    if (this.btnReset) {
+      this.btnReset.textContent = 'RESETAR';
+      this.btnReset.classList.remove('danger-arm');
+    }
+  }
+
+  _armReset() {
+    this._disarmReset();
+    this.resetArmed = true;
+    if (this.btnReset) {
+      this.btnReset.textContent = 'CONFIRMAR RESET?';
+      this.btnReset.classList.add('danger-arm');
+    }
+    this.resetArmTimer = setTimeout(() => {
+      this._disarmReset();
+    }, 3500);
   }
 
   open() {
     this.editing = true;
+    this.dirty = false;
+    this._disarmReset();
+    // Snapshot imutável do estado atual para CANCELAR restaurar 100% intacto
+    this.openSnapshot = {
+      layout: deepClone(this.layout),
+      customByPreset: deepClone(this.customByPreset)
+    };
+    this._syncActionLabels();
     this.appShell.classList.add('editing-hud');
     this.panel.hidden = false;
     if (this.groupButtons) {
@@ -143,9 +260,13 @@ export class HudEditor {
     if (this.onEditingChange) this.onEditingChange(true);
   }
 
-  close() {
+  // Salva o estado atual como novo padrão persistente do usuário e fecha
+  saveAndClose() {
+    this._disarmReset();
     this.editing = false;
+    this.dirty = false;
     this.dragState = null;
+    this.openSnapshot = null;
     this.appShell.classList.remove('editing-hud');
     this.panel.hidden = true;
     this.elements.forEach((el) => el.classList.remove('selected-control'));
@@ -153,15 +274,65 @@ export class HudEditor {
     if (this.onEditingChange) this.onEditingChange(false);
   }
 
-  applyPreset(presetId) {
-    this.layout = cloneLayout(presetId);
+  // Fecha descartando alterações não salvas (protege contra clique acidental em EDITAR!)
+  cancel() {
+    this._disarmReset();
+    if (this.openSnapshot) {
+      this.layout = deepClone(this.openSnapshot.layout);
+      this.customByPreset = deepClone(this.openSnapshot.customByPreset);
+      this.applyAll();
+    }
+    this.editing = false;
+    this.dirty = false;
+    this.dragState = null;
+    this.openSnapshot = null;
+    this.appShell.classList.remove('editing-hud');
+    this.panel.hidden = true;
+    this.elements.forEach((el) => el.classList.remove('selected-control'));
+    if (this.onEditingChange) this.onEditingChange(false);
+  }
+
+  // Compatibilidade: close() salva (usado apenas quando confirmado)
+  close() {
+    this.saveAndClose();
+  }
+
+  // Troca de preset SEM apagar o layout customizado salvo de cada preset
+  switchPreset(presetId) {
+    const targetId = normalizePresetId(presetId);
+    if (targetId === this.layout.preset) {
+      // Clicar no preset que já está ativo NUNCA reseta suas posições pro template!
+      return;
+    }
+    // Guarda o estado atual do preset de origem antes de trocar
+    this.customByPreset[this.layout.preset] = deepClone(this.layout);
+
+    if (this.customByPreset[targetId]) {
+      this.layout = deepClone(this.customByPreset[targetId]);
+    } else {
+      this.layout = clonePresetLayout(targetId);
+    }
     this.applyAll();
     if (this.groupButtons) {
       this.selectButtonsGroup();
     } else {
       this.selectControl(this.selectedId);
     }
-    this._save();
+    this._markDirty();
+  }
+
+  // Volta explicitamente o preset atual ao template original de fábrica (somente após confirmar RESETAR)
+  resetCurrentPresetToTemplate() {
+    const pid = this.layout.preset;
+    delete this.customByPreset[pid];
+    this.layout = clonePresetLayout(pid);
+    this.applyAll();
+    if (this.groupButtons) {
+      this.selectButtonsGroup();
+    } else {
+      this.selectControl(this.selectedId);
+    }
+    this._markDirty();
   }
 
   applyAll() {
@@ -277,6 +448,7 @@ export class HudEditor {
         this.dragState = {
           id,
           isGroup: dragGroup,
+          moved: false,
           pointerId: e.pointerId,
           startClientX: e.clientX,
           startClientY: e.clientY,
@@ -290,8 +462,13 @@ export class HudEditor {
         if (!this.editing || !this.dragState || this.dragState.pointerId !== e.pointerId) return;
         e.preventDefault();
         e.stopPropagation();
-        const dxPct = ((e.clientX - this.dragState.startClientX) / window.innerWidth) * 100;
-        const dyPct = ((e.clientY - this.dragState.startClientY) / window.innerHeight) * 100;
+        const dxPx = e.clientX - this.dragState.startClientX;
+        const dyPx = e.clientY - this.dragState.startClientY;
+        if (!this.dragState.moved && Math.abs(dxPx) + Math.abs(dyPx) < 3) return;
+        this.dragState.moved = true;
+
+        const dxPct = (dxPx / window.innerWidth) * 100;
+        const dyPct = (dyPx / window.innerHeight) * 100;
 
         if (this.dragState.isGroup && this.dragState.groupOrigins) {
           let minDx = -Infinity;
@@ -334,9 +511,10 @@ export class HudEditor {
         if (!this.dragState || this.dragState.pointerId !== e.pointerId) return;
         e.stopPropagation();
         const wasGroup = this.dragState.isGroup;
+        const moved = this.dragState.moved;
         this.dragState = null;
         if (wasGroup) this._captureGroupSnapshot();
-        this._save();
+        if (moved) this._markDirty();
       };
 
       el.addEventListener('pointerup', endDrag, true);
@@ -376,10 +554,7 @@ export class HudEditor {
         const el = this.elements.get(this.selectedId);
         if (el) el.style.setProperty('--ctrl-scale', String(scale));
       }
-    });
-
-    this.sliderScale.addEventListener('change', () => {
-      this._save();
+      this._markDirty();
     });
 
     this.sliderOpacity.addEventListener('input', () => {
@@ -387,23 +562,48 @@ export class HudEditor {
       this.layout.opacity = pct;
       this.valOpacity.textContent = `${pct}%`;
       document.documentElement.style.setProperty('--hud-opacity', String(pct / 100));
+      this._markDirty();
     });
 
     this.presetBtns.forEach((btn) => {
       btn.addEventListener('click', () => {
-        this.applyPreset(btn.dataset.preset);
-        if (this.onUiSound) this.onUiSound('confirm');
+        const prev = this.layout.preset;
+        this.switchPreset(btn.dataset.preset);
+        if (this.onUiSound) {
+          this.onUiSound(prev !== this.layout.preset ? 'confirm' : 'cursor');
+        }
       });
     });
 
     this.btnReset.addEventListener('click', () => {
-      this.applyPreset(this.layout.preset);
-      if (this.onUiSound) this.onUiSound('cursor');
+      if (!this.resetArmed) {
+        this._armReset();
+        if (this.onUiSound) this.onUiSound('cursor');
+      } else {
+        this._disarmReset();
+        this.resetCurrentPresetToTemplate();
+        if (this.onUiSound) this.onUiSound('confirm');
+      }
     });
+
+    if (this.btnCancel) {
+      this.btnCancel.addEventListener('click', () => {
+        if (this.onUiSound) this.onUiSound('cursor');
+        this.cancel();
+      });
+    }
 
     this.btnDone.addEventListener('click', () => {
       if (this.onUiSound) this.onUiSound('confirm');
-      this.close();
+      this.saveAndClose();
+    });
+
+    window.addEventListener('keydown', (e) => {
+      if (this.editing && e.key === 'Escape') {
+        e.preventDefault();
+        if (this.onUiSound) this.onUiSound('cursor');
+        this.cancel();
+      }
     });
   }
 }

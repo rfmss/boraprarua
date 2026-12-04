@@ -8,8 +8,8 @@
 
 import { STAGE } from './constants.js';
 
-const SFX_MASTER_GAIN = 0.75;
-const BGM_MASTER_GAIN = 0.42;
+const SFX_MASTER_GAIN = 0.78;
+const BGM_MASTER_GAIN = 0.36;
 const CHANNEL_POOL_SIZE = 12;
 
 export const BGM_TRACKS = [
@@ -67,7 +67,8 @@ export const SFX_MANIFEST = {
 
   // Interface
   ui_cursor: './assets/sfx/ui_cursor.ogg',
-  ui_confirm: './assets/sfx/ui_confirm.ogg'
+  ui_confirm: './assets/sfx/ui_confirm.ogg',
+  ui_time_over: './assets/sfx/ui_time_over.ogg'
 };
 
 // Slots reservados para gravações autorais de Vozes & Locução (ver docs/ROTEIRO-VOZES.md)
@@ -550,13 +551,12 @@ export class AudioManager {
   // 5. ESPECIAIS & HYPER
   // =========================================================
   playHadouken(x) {
-    this._playSample('special_fireball_cast', { volume: 0.82, x });
-    this._playSample('whoosh_special', { volume: 0.42, rate: 0.94, x });
+    this._playSample('special_fireball_cast', { volume: 0.90, pitchMin: 0.97, pitchMax: 1.04, x });
     this.playVoice('voice_special_fireball', x);
   }
 
   playFireballHit(x) {
-    this._playSample('special_fireball_hit', { volume: 0.90, x });
+    this._playSample('special_fireball_hit', { volume: 0.92, x });
   }
 
   playProjectileClash(x) {
@@ -564,23 +564,22 @@ export class AudioManager {
   }
 
   playHyperDrama(x) {
-    this._playSample('special_super_flash', { volume: 0.96, pitchMin: 0.98, pitchMax: 1.02, x });
+    this._playSample('special_super_flash', { volume: 0.92, pitchMin: 0.99, pitchMax: 1.01, x });
     this.duckBgm(2.6, 0.25);
     this.playVoice('voice_super_start', x);
   }
 
   playOpticBeam(x) {
-    this._playSample('special_optic_beam', { volume: 0.94, pitchMin: 0.99, pitchMax: 1.01, volMin: 1.0, volMax: 1.0, x });
+    this._playSample('special_optic_beam', { volume: 0.92, pitchMin: 0.99, pitchMax: 1.01, volMin: 1.0, volMax: 1.0, x });
     this.duckBgm(2.2, 0.25);
   }
 
   playBeamTick(x) {
-    this._playSample('special_beam_tick', { volume: 0.42, pitchMin: 0.92, pitchMax: 1.12, x });
+    this._playSample('special_beam_tick', { volume: 0.38, pitchMin: 0.94, pitchMax: 1.10, x });
   }
 
   playHyperFinish(x) {
-    this._playSample('special_hyper_finish', { volume: 1.0, pitchMin: 0.98, pitchMax: 1.02, x });
-    this._playSample('hit_heavy', { volume: 0.78, rate: 0.85, x });
+    this._playSample('special_hyper_finish', { volume: 0.96, pitchMin: 0.99, pitchMax: 1.01, x });
     this.duckBgm(1.2, 0.30);
     this.playAnnouncer('announcer_hyper_finish');
   }
@@ -646,23 +645,14 @@ export class AudioManager {
   }
 
   playTimeOver() {
-    this._playSample('special_clash', {
-      volume: 0.72,
-      rate: 0.80,
-      pitchMin: 0.99,
-      pitchMax: 1.01,
-      volMin: 1.0,
-      volMax: 1.0
-    });
-    this._playSample('ui_confirm', {
-      volume: 0.56,
-      rate: 0.86,
+    this._playSample('ui_time_over', {
+      volume: 0.88,
       pitchMin: 1.0,
       pitchMax: 1.0,
       volMin: 1.0,
       volMax: 1.0
     });
-    this.duckBgm(1.4, 0.30);
+    this.duckBgm(1.5, 0.28);
   }
 
   playIntroSlash() {
