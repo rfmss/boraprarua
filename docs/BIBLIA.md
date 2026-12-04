@@ -1,14 +1,21 @@
-# Bora Pra Rua — Bíblia Viva do Projeto (v0.9.1)
+# Bora Pra Rua — Bíblia Viva do Projeto (v0.9.4)
 
 ## 1. Visão Geral e Engenharia Zero-GC (Anti-Crash Mobile)
 - **Nome:** **Bora Pra Rua** (`https://rafa.pro.br/boraprarua/`).
-- **Filosofia:** Fluidez absoluta a 60 Hz, visual 100% chapado (*cel-shaded / Arcade / Super Nintendo*, zero gradientes), conforto soberano para o jogador (botões totalmente configuráveis) e arquitetura **carrega tudo e reutiliza** (*Object Pooling* de partículas/projéteis, samples reais CC0 decodificados uma única vez em `AudioBuffer`, BGM em streaming leve, cenário estático WebP de 71 KB com micro-animações leves, zero `ctx.clip()` por frame, DPR limitado e pausa automática em aba oculta).
+- **Filosofia:** Fluidez absoluta a 60 Hz, visual 100% chapado (*cel-shaded / Game Boy / Arcade*, zero gradientes), conforto ocular calibrado por neurociência visual (zero `#000000` e zero `#ffffff` absolutos) e arquitetura **carrega tudo e reutiliza** (*Object Pooling* de partículas/projéteis, samples reais CC0 decodificados uma única vez em `AudioBuffer`, BGM em streaming leve, cenário estático WebP de 71 KB com micro-animações leves, zero `ctx.clip()` por frame, DPR limitado e pausa automática em aba oculta).
 
-## 1.0 Identidade Oficial de Combate — Bora Pra Rua
+## 1.0 Identidade Oficial de Combate & Console — Bora Pra Rua (04/12/2026)
+- **Carcaça Física Game Boy Horizontal (Aprovada e Fechada — `v0.9.4`):**
+  - Telinha central `65%` com chanfro físico para dentro (`17.5%` de carcaça de cada lado), bezel chumbo DMG com listras vinho/marinho, LED `BATT` e fendas de alto-falante.
+  - **Toggle `☀ DIA` (Cinza-Sálvia Lavado `#c5cac1`) ↔ `🌙 NOITE` (Grafite-Sálvia Opaco `#262b29`)** salvo em `localStorage`.
+  - **Controles "impressos no plástico":** D-Pad Nintendo grafite fosco + 6 botões coloridos em tom pastel fosco realista com cova na cor da carcaça; teclas superiores físicas de borracha estilo `SELECT / START` (zero cara de SaaS).
+  - **Responsividade Tablet (padrão VAIO TL10 `2000×1200` / `1600×960`, 5:3):** câmera à prova de corte enquadrando sempre os dois lutadores + telinha panorâmica (`height: min(calc(100dvh - 16px), 44vw)`) + controles em `clamp()`.
+  - **Editor Livre:** modo agrupado **`6 BOTÕES`** para escalar e mover toda a grade de botões junta mantendo o D-Pad independente.
 - **Tempo de Round:** **90 segundos** (`90`→`00`, 60 Hz fixos; pausa durante abertura e Super Freeze).
 - **Abertura de Round (estilo *Street Fighter Alpha 3*):**
   1. Em `< 3s` (`2.6s`): entra o letreiro cortante **`BORA`** / **`pra`** *(menor, no meio)* / **`RUA`**.
   2. Logo em seguida (`2.0s`): explode a call to action **`LUTAR!`** liberando os controles e iniciando o relógio de `90s`.
+- **Trilha Sonora BGM Aleatória:** `rage-against-it-all.mp3` e `rage-against-it-all-2.mp3` sorteadas a cada entrada via streaming leve com *Audio Ducking* automático.
 - **Vocabulário Oficial do Jogo:**
   - **Especiais:** **`RAJADÃO`**
   - **Finalizações (*Fatalities*):** **`EXPLODE`**
@@ -22,8 +29,8 @@
     - `7 hits`: **MORRE DESGRAÇA**
     - `8 hits`: **INFERNO**
     - `9+ hits`: **BRUTAL**
-- **Boneco Padrão / Manequim Base:** proporções *mo.co* (~6 cabeças, pernas longas, mãos/pés anatômicos) em postura 3/4 *Mortal Kombat* (tronco aberto pra câmera + rosto virado de lado), lógica de bolas de sinuca no balão com **contorno externo único** e **zero strokes internos** (`teste-anatomia.html`).
-- **Primeiro Lutador Personalizado:** **Gostoso da Paulista** (balaclava vermelha com ponta em V + óculos escuros + tronco sem camisa bronzeado + calça cinza com faixa lateral + tênis branco com recorte azul royal).
+- **Boneco Padrão / Manequim Base (Aprovado em `teste-anatomia.html`):** proporções *mo.co* (~6 cabeças, pernas longas firmes sem abrir pros lados, mãos angulares e pés/tênis marcados) em postura 3/4 *Mortal Kombat* (tronco aberto pra câmera + rosto virado de lado), lógica de bolas de sinuca no balão com **contorno externo único** e **zero strokes internos**.
+- **Primeiro Lutador Personalizado:** **Gostoso da Paulista** (balaclava vermelha com ponta em V + óculos escuros + tronco sem camisa bronzeado + calça cinza com faixa lateral + tênis branco com recorte azul royal). Próximo passo: portar este corpo e suas poses para dentro de `src/renderer.js`.
 
 ## 1.1 Cenário Brazilcore, Camada Acetato (Fiona Staples) & Áudio Real de Luta (v0.6)
 - **Cenário "Barzinho de Esquina" (`assets/stage-barzinho.webp`, 71 KB) + Camada Acetato (`139 KB` no total):**
