@@ -9,7 +9,7 @@ Guia rápido de retomada para qualquer nova sessão de trabalho no repositório 
   GIT_TERMINAL_PROMPT=0 git -C /workspaces/boraprarua -c credential.helper= -c credential.helper='!env -u GITHUB_TOKEN gh auth git-credential' push origin main
   ```
 
-## Estado Fechado e Aprovado (04/12/2026 — `v0.9.14`)
+## Estado Fechado e Aprovado (04/12/2026 — `v0.9.15`)
 
 1. **Identidade & Migração:**
    - Jogo rebatizado para **Bora Pra Rua** e migrado de `rellikfight` para `rfmss/boraprarua`.
@@ -35,6 +35,7 @@ Guia rápido de retomada para qualquer nova sessão de trabalho no repositório 
 4. **Lutadores, Hadouken & Especial `FAZ O L` Cinematográfico (`v0.9.9` — `src/character-rig.js`, `src/renderer.js`):**
    - **Molde Base "Funko Pop" (corpo sempre íntegro — zero `squashX/Y` afinando o boneco, zero braços/pernas Dhalsim):** elasticidade controlada **apenas** nas mãos (punhos/tapão) e pés (tênis/chutão) nos combos, pulo em bolinha giratória estilo MK e agachar plástico.
    - **Identidade visual Estrela Branca + Vermelho (`v0.9.11`):** todos os golpes, impactos (hitsparks), Hadouken (estrela reta na labareda vermelha), Granada/Bomba (estrela branca crescendo e sumindo sobre explosão vermelha), Shoryuken e Tatsumaki unificados na estrela branca de 5 pontas com fundo vermelho.
+   - **Guia Ilustrado de Golpes, Combos & Aviso Legal (`? GOLPES` — `v0.9.15`):** encarte estilo manual de Game Boy mostrando os 6 botões coloridos, os 4 especiais do `SP` + `★ FAZ O L`, receitas visuais de combo de chão/ar/especial e aviso jurídico completo de paródia/sátira cultural (art. 5º, IV e IX da CF e art. 47 da Lei 9.610/98).
    - **Regra de Ouro de Combo → Especial (`v0.9.14`):** acionar o Especial durante qualquer combo (chão ou ar) congela/segura o oponente em `HITSTUN` até o especial conectar, garantindo a emenda e a soma de todos os hits no contador.
    - **Especial `FAZ O L` — Cinemática em 4 atos com Artes Fiona Staples:**
      1. **Close-up de 0.55s (`assets/fazol-closeup.webp`):** faixa diagonal anime dando zoom no rosto furioso do Gostoso da Paulista + áudio teste `"Palestina livre!"` (`special_fazol_call.ogg`, aguardando gravação definitiva de locutor).

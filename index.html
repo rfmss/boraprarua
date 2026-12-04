@@ -51,12 +51,15 @@
     <!-- Controles físicos de borracha/silicone estilo SELECT/START (só o básico útil!) -->
     <header class="top-utility-bar" aria-label="Opções">
       <div class="utility-group utility-left">
-        <span class="brand-pill">BORA PRA RUA <small>v0.9.14</small></span>
+        <span class="brand-pill">BORA PRA RUA <small>v0.9.15</small></span>
         <button id="btn-round-reset" class="util-btn" type="button" title="Reiniciar round (90s)">
           ↻ <strong>90s</strong>
         </button>
         <button id="btn-dummy-mode" class="util-btn" type="button" title="Comportamento do Biro">
           BIRO: <strong id="dummy-mode-label">MISTO</strong>
+        </button>
+        <button id="btn-guide" class="util-btn" type="button" title="Guia ilustrado de golpes e combos">
+          ? <strong>GOLPES</strong>
         </button>
       </div>
       <div class="utility-group utility-right">
@@ -209,6 +212,129 @@
           <span class="btn-sub">RAJADÃO</span>
         </span>
       </button>
+    </div>
+
+    <!-- Guia Ilustrado de Golpes, Combos & Aviso Legal (estilo encarte físico de Game Boy!) -->
+    <div id="guide-modal" class="guide-modal" hidden role="dialog" aria-modal="true" aria-labelledby="guide-title">
+      <div class="guide-card">
+        <header class="guide-header">
+          <div>
+            <span class="guide-kicker">MANUAL DO CARTUCHO</span>
+            <h2 id="guide-title">GOLPES &amp; COMBOS</h2>
+          </div>
+          <button id="btn-guide-close" class="editor-action-btn primary" type="button">JOGAR ✕</button>
+        </header>
+
+        <div class="guide-scroll">
+          <!-- 1. OS 6 BOTÕES -->
+          <section class="guide-block">
+            <h3 class="guide-sec-title">1. OS 6 BOTÕES</h3>
+            <div class="guide-btn-grid">
+              <div class="guide-btn-item">
+                <span class="mini-cap cap-lp">LP</span>
+                <div><strong>Soco</strong><small>2º toque vira Médio</small></div>
+              </div>
+              <div class="guide-btn-item">
+                <span class="mini-cap cap-hp">HP</span>
+                <div><strong>Forte</strong><small>↓+HP joga pro alto</small></div>
+              </div>
+              <div class="guide-btn-item">
+                <span class="mini-cap cap-sp">SP</span>
+                <div><strong>Rajada</strong><small>4 golpes com setas!</small></div>
+              </div>
+              <div class="guide-btn-item">
+                <span class="mini-cap cap-lk">LK</span>
+                <div><strong>Chute</strong><small>2º toque vira Médio</small></div>
+              </div>
+              <div class="guide-btn-item">
+                <span class="mini-cap cap-hk">HK</span>
+                <div><strong>Subir!</strong><small>Lança pro ar (↓ rasteira)</small></div>
+              </div>
+              <div class="guide-btn-item">
+                <span class="mini-cap cap-super">★</span>
+                <div><strong>Especial</strong><small>Barra 100%: FAZ O L!</small></div>
+              </div>
+            </div>
+          </section>
+
+          <!-- 2. GOLPES ESPECIAIS -->
+          <section class="guide-block">
+            <h3 class="guide-sec-title">2. ESPECIAIS — GOSTOSO DA PAULISTA</h3>
+            <div class="guide-moves-list">
+              <div class="guide-move-row">
+                <div class="cmd-seq"><span class="mini-cap cap-sp">SP</span></div>
+                <div class="move-info"><strong>RAJADA ESTRELA</strong><small>Disparo reto horizontal (funciona no ar!)</small></div>
+              </div>
+              <div class="guide-move-row">
+                <div class="cmd-seq"><span class="mini-dir">↓</span><span class="cmd-plus">+</span><span class="mini-cap cap-sp">SP</span></div>
+                <div class="move-info"><strong>GRANADA!</strong><small>Explode bomba estrela ao redor (os 2 lados)</small></div>
+              </div>
+              <div class="guide-move-row">
+                <div class="cmd-seq"><span class="mini-dir">→</span><span class="cmd-plus">+</span><span class="mini-cap cap-sp">SP</span></div>
+                <div class="move-info"><strong>SHORYUKEN!</strong><small>Gancho anti-aéreo subindo pro céu</small></div>
+              </div>
+              <div class="guide-move-row">
+                <div class="cmd-seq"><span class="mini-dir">←</span><span class="cmd-plus">+</span><span class="mini-cap cap-sp">SP</span></div>
+                <div class="move-info"><strong>TATSUMAKI!</strong><small>Chute furacão giratório (3 hits)</small></div>
+              </div>
+              <div class="guide-move-row move-super-row">
+                <div class="cmd-seq"><span class="mini-cap cap-super">★</span></div>
+                <div class="move-info"><strong>SUPER: FAZ O L!!</strong><small>Ponto de ônibus + passeata (24 hits)</small></div>
+              </div>
+            </div>
+          </section>
+
+          <!-- 3. COMO FAZER COMBOS -->
+          <section class="guide-block">
+            <h3 class="guide-sec-title">3. COMO EMENDAR COMBOS</h3>
+            <div class="combo-recipes">
+              <div class="combo-card">
+                <span class="combo-label">COMBO DE CHÃO (aperte em sequência!)</span>
+                <div class="cmd-seq">
+                  <span class="mini-cap cap-lp">LP</span><span class="cmd-arrow">→</span>
+                  <span class="mini-cap cap-lk">LK</span><span class="cmd-arrow">→</span>
+                  <span class="mini-cap cap-lp">LP</span><span class="cmd-arrow">→</span>
+                  <span class="mini-cap cap-lk">LK</span><span class="cmd-arrow">→</span>
+                  <span class="mini-cap cap-hp">HP</span>
+                </div>
+              </div>
+
+              <div class="combo-card">
+                <span class="combo-label">COMBO NO AR (SUBIU, BATEU, DERRUBOU!)</span>
+                <div class="cmd-seq">
+                  <span class="mini-cap cap-hk">HK</span><span class="cmd-arrow">→</span>
+                  <span class="mini-dir">↑</span><span class="cmd-arrow">→</span>
+                  <span class="mini-cap cap-lp">LP</span><span class="cmd-arrow">→</span>
+                  <span class="mini-cap cap-lk">LK</span><span class="cmd-arrow">→</span>
+                  <span class="mini-cap cap-hp">HP</span>
+                </div>
+                <p class="combo-tip">Aperte <strong>↑</strong> logo após o <strong>HK</strong> para dar Super Pulo colado no oponente!</p>
+              </div>
+
+              <div class="combo-card">
+                <span class="combo-label">REGRA DE OURO: EMENDAR NO ESPECIAL</span>
+                <div class="cmd-seq">
+                  <span class="mini-pill">QUALQUER COMBO</span><span class="cmd-arrow">→</span>
+                  <span class="mini-cap cap-sp">SP</span><span class="cmd-plus">ou</span>
+                  <span class="mini-cap cap-super">★</span>
+                </div>
+                <p class="combo-tip">Acionar <strong>★</strong> durante um combo congela o oponente e soma todos os hits!</p>
+              </div>
+
+              <div class="combo-card combo-basics">
+                <span><strong>DEFESA:</strong> segure <span class="mini-dir">←</span> ou toque com <strong>2 dedos</strong> na tela.</span>
+                <span><strong>DASH:</strong> dois toques <span class="mini-dir">→</span><span class="mini-dir">→</span> ou deslize o dedo na tela.</span>
+              </div>
+            </div>
+          </section>
+
+          <!-- 4. AVISO LEGAL / JURÍDICO -->
+          <footer class="guide-legal">
+            <strong>AVISO LEGAL &amp; ISENÇÃO DE RESPONSABILIDADE:</strong>
+            <em>Bora Pra Rua</em> é uma obra artística independente, gratuita, de caráter exclusivamente ficcional, bem-humorado e satírico, voltada ao entretenimento e à paródia cultural brasileira, amparada pela liberdade de expressão artística e pelo direito de paródia (art. 5º, incisos IV e IX, da Constituição Federal e art. 47 da Lei nº 9.610/1998 — Lei de Direitos Autorais). Este jogo não possui finalidade comercial, eleitoral, partidária, jornalística ou difamatória, tampouco representa, endossa ou mantém qualquer vínculo, patrocínio ou autorização de pessoas reais, figuras públicas, partidos políticos, movimentos, instituições ou detentores de marcas. Todos os personagens, falas, cenários e movimentos retratados são criações caricaturais e ficcionais; qualquer semelhança com fatos, símbolos populares ou personalidades constitui livre expressão humorística e sátira cultural sem intuito de ofensa à honra, imagem ou reputação de terceiros.
+          </footer>
+        </div>
+      </div>
     </div>
 
     <!-- Aviso suave para modo retrato (no acabamento fosco do Game Boy) -->

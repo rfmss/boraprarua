@@ -45,6 +45,9 @@ const btnVibButtons = document.getElementById('btn-vib-buttons');
 const btnSound = document.getElementById('btn-sound');
 const btnFullscreen = document.getElementById('btn-fullscreen');
 const fullscreenLabel = document.getElementById('fullscreen-label');
+const btnGuide = document.getElementById('btn-guide');
+const guideModal = document.getElementById('guide-modal');
+const btnGuideClose = document.getElementById('btn-guide-close');
 const portraitGuard = document.getElementById('portrait-guard');
 const btnDismissPortrait = document.getElementById('btn-dismiss-portrait');
 
@@ -1119,8 +1122,51 @@ if (btnTheme) {
   });
 }
 
+let guideOpen = false;
+function setGuideOpen(open) {
+  guideOpen = Boolean(open);
+  if (guideModal) guideModal.hidden = !guideOpen;
+  if (guideOpen && hudEditor.editing) hudEditor.cancel();
+  state.paused = guideOpen || hudEditor.editing;
+  if (btnGuide) btnGuide.classList.toggle('active', guideOpen);
+}
+
+if (btnGuide) {
+  btnGuide.addEventListener('click', () => {
+    sound.unlock();
+    setGuideOpen(!guideOpen);
+    sound.playToggle(guideOpen);
+  });
+}
+
+if (btnGuideClose) {
+  btnGuideClose.addEventListener('click', () => {
+    sound.unlock();
+    setGuideOpen(false);
+    sound.playUiConfirm();
+  });
+}
+
+if (guideModal) {
+  guideModal.addEventListener('click', (e) => {
+    if (e.target === guideModal) {
+      setGuideOpen(false);
+      sound.playUiCursor();
+    }
+  });
+}
+
+window.addEventListener('keydown', (e) => {
+  if (guideOpen && e.key === 'Escape') {
+    e.preventDefault();
+    setGuideOpen(false);
+    sound.playUiCursor();
+  }
+});
+
 btnEditHud.addEventListener('click', () => {
   sound.unlock();
+  if (guideOpen) setGuideOpen(false);
   if (hudEditor.editing) hudEditor.cancel();
   else hudEditor.open();
   sound.playToggle(hudEditor.editing);

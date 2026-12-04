@@ -1248,6 +1248,285 @@ body {
 }
 
 /* =========================================================
+   GUIA ILUSTRADO DE GOLPES & COMBOS (ENCARTE DE GAME BOY!)
+   ========================================================= */
+.guide-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 80;
+  background: rgba(24, 27, 26, 0.72);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: max(12px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) max(12px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left));
+}
+
+.guide-modal[hidden] {
+  display: none;
+}
+
+.guide-card {
+  width: min(560px, 95vw);
+  max-height: min(88dvh, 680px);
+  background: var(--panel-bg);
+  border: 3px solid var(--panel-border);
+  border-radius: 18px;
+  box-shadow:
+    inset 0 2px 0 var(--gb-shell-hi),
+    0 7px 0 var(--panel-shadow);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  color: var(--panel-ink);
+}
+
+.guide-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 11px 14px;
+  background: var(--gb-shell-lo);
+  border-bottom: 2px solid var(--panel-border);
+  flex-shrink: 0;
+}
+
+.guide-kicker {
+  display: block;
+  font-size: 8.5px;
+  font-weight: 900;
+  letter-spacing: 0.16em;
+  color: var(--gb-ink-muted);
+}
+
+.guide-header h2 {
+  font-size: 16px;
+  font-weight: 900;
+  font-style: italic;
+  letter-spacing: 0.04em;
+  color: var(--panel-ink);
+}
+
+.guide-scroll {
+  padding: 12px 14px 16px;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  touch-action: pan-y;
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+}
+
+.guide-block {
+  background: var(--panel-chip-bg);
+  border: 1.5px solid var(--gb-seam);
+  border-radius: 12px;
+  padding: 9px 11px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.guide-sec-title {
+  font-size: 10px;
+  font-weight: 900;
+  letter-spacing: 0.1em;
+  color: var(--panel-accent);
+}
+
+.guide-btn-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 7px;
+}
+
+.guide-btn-item {
+  background: var(--panel-bg);
+  border: 1.5px solid var(--gb-seam);
+  border-radius: 9px;
+  padding: 6px 7px;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.guide-btn-item strong {
+  display: block;
+  font-size: 11px;
+  line-height: 1.1;
+  color: var(--panel-ink);
+}
+
+.guide-btn-item small {
+  display: block;
+  font-size: 9px;
+  line-height: 1.2;
+  color: var(--gb-ink-soft);
+}
+
+/* Miniaturas fiéis dos botões pastéis do Game Boy */
+.mini-cap {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  font-size: 10px;
+  font-weight: 900;
+  border: 1.5px solid rgba(30, 26, 28, 0.35);
+  box-shadow: 0 2px 0 rgba(0, 0, 0, 0.25);
+}
+
+.cap-lp { background: var(--lp-face); color: var(--lp-ink); }
+.cap-hp { background: var(--hp-face); color: var(--hp-ink); }
+.cap-sp { background: var(--sp-face); color: var(--sp-ink); }
+.cap-lk { background: var(--lk-face); color: var(--lk-ink); }
+.cap-hk { background: var(--hk-face); color: var(--hk-ink); }
+.cap-super { background: var(--super-ready-face); color: var(--super-ready-ink); }
+
+.mini-dir {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 24px;
+  height: 24px;
+  padding: 0 5px;
+  border-radius: 6px;
+  background: var(--dpad-cross);
+  color: #eef1ea;
+  font-size: 12px;
+  font-weight: 900;
+  box-shadow: 0 2px 0 var(--dpad-cross-side);
+}
+
+.mini-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 8px;
+  border-radius: 999px;
+  background: var(--gb-rubber);
+  color: var(--gb-rubber-text);
+  font-size: 9px;
+  font-weight: 900;
+  letter-spacing: 0.05em;
+}
+
+.cmd-seq {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+
+.cmd-plus,
+.cmd-arrow {
+  font-size: 11px;
+  font-weight: 900;
+  color: var(--gb-ink-muted);
+}
+
+.guide-moves-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.guide-move-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: var(--panel-bg);
+  border: 1.5px solid var(--gb-seam);
+  border-radius: 9px;
+  padding: 6px 9px;
+}
+
+.guide-move-row .cmd-seq {
+  min-width: 74px;
+  justify-content: center;
+}
+
+.move-super-row {
+  border-color: var(--panel-accent);
+}
+
+.move-info strong {
+  display: block;
+  font-size: 11.5px;
+  color: var(--panel-ink);
+}
+
+.move-info small {
+  display: block;
+  font-size: 9.5px;
+  color: var(--gb-ink-soft);
+}
+
+.combo-recipes {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.combo-card {
+  background: var(--panel-bg);
+  border: 1.5px solid var(--gb-seam);
+  border-radius: 9px;
+  padding: 7px 9px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.combo-label {
+  font-size: 9px;
+  font-weight: 900;
+  letter-spacing: 0.06em;
+  color: var(--gb-ink-muted);
+}
+
+.combo-tip {
+  font-size: 10px;
+  line-height: 1.3;
+  color: var(--gb-ink-soft);
+}
+
+.combo-basics {
+  font-size: 10px;
+  line-height: 1.5;
+  color: var(--panel-ink);
+  gap: 4px;
+}
+
+.guide-legal {
+  margin-top: 2px;
+  padding: 8px 10px;
+  border-top: 1px dashed var(--panel-border);
+  font-size: 8.5px;
+  line-height: 1.45;
+  color: var(--gb-ink-muted);
+  text-align: justify;
+  user-select: text;
+  -webkit-user-select: text;
+}
+
+.guide-legal strong {
+  display: block;
+  margin-bottom: 2px;
+  font-size: 8.5px;
+  letter-spacing: 0.06em;
+  color: var(--gb-ink-soft);
+}
+
+@media (max-width: 520px) {
+  .guide-btn-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+/* =========================================================
    AVISO SUAVE PARA MODO RETRATO (DESATIVADO — AGORA JOGÁVEL EM PÉ!)
    ========================================================= */
 .portrait-guard {
