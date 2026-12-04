@@ -1083,17 +1083,110 @@ body {
 }
 
 /* =========================================================
-   AVISO SUAVE PARA MODO RETRATO (NO TEMA DO GAME BOY)
+   MODO GAME BOY CLÁSSICO VERTICAL (CELULAR EM PÉ — DMG-01!)
+   Em vez de pedir pra girar o celular, a carcaça vira o Game Boy original em pé:
+   barra compacta no topo -> telinha panorâmica na metade superior -> controles embaixo!
+   ========================================================= */
+@media (orientation: portrait) {
+  .app-shell {
+    flex-direction: column;
+    justify-content: flex-start;
+    align-items: center;
+    padding-top: calc(max(8px, env(safe-area-inset-top)) + 68px);
+  }
+
+  .top-utility-bar {
+    top: max(6px, env(safe-area-inset-top));
+    left: max(8px, env(safe-area-inset-left));
+    right: max(8px, env(safe-area-inset-right));
+    flex-direction: column;
+    align-items: stretch;
+    gap: 5px;
+  }
+
+  .utility-group {
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    max-width: none;
+    width: 100%;
+    gap: 4px;
+  }
+
+  .utility-right {
+    align-items: center;
+    justify-content: flex-start;
+  }
+
+  .brand-pill {
+    font-size: 11px;
+    padding: 0 2px;
+    display: flex;
+    align-items: baseline;
+    gap: 5px;
+  }
+
+  .brand-pill small {
+    display: inline;
+    font-size: 8.5px;
+  }
+
+  .util-btn {
+    font-size: 9.5px;
+    padding: 4px 8px;
+  }
+
+  /* Telinha LCD Clássica na metade superior do Game Boy em pé */
+  .gb-screen-well {
+    width: 92vw;
+    height: min(37dvh, 62vw);
+    min-height: 195px;
+    border-radius: 16px 16px 38px 16px;
+    padding: 5px;
+  }
+
+  .gb-bezel {
+    border-radius: 12px 12px 32px 12px;
+    padding: 5px 10px 9px 6px;
+  }
+
+  /* Controles clássicos na metade inferior da carcaça */
+  .dpad-zone {
+    width: clamp(128px, 34vw, 174px);
+    height: clamp(128px, 34vw, 174px);
+  }
+
+  .fight-btn {
+    width: clamp(48px, 13.4vw, 66px);
+    height: clamp(48px, 13.4vw, 66px);
+    padding: 4px;
+  }
+
+  .fight-btn .btn-code {
+    font-size: clamp(12px, 3.6vw, 16px);
+  }
+
+  .fight-btn .btn-sub {
+    font-size: clamp(6.5px, 1.8vw, 8.5px);
+  }
+
+  .hud-editor-panel {
+    width: 94vw;
+    top: calc(max(8px, env(safe-area-inset-top)) + 4px);
+  }
+
+  .gb-speaker-grille {
+    right: 18px;
+    bottom: max(14px, env(safe-area-inset-bottom));
+  }
+}
+
+/* =========================================================
+   AVISO SUAVE PARA MODO RETRATO (DESATIVADO — AGORA JOGÁVEL EM PÉ!)
    ========================================================= */
 .portrait-guard {
-  position: fixed;
-  inset: 0;
-  z-index: 60;
-  background: var(--gb-shell);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 24px;
+  display: none !important;
 }
 
 .portrait-guard[hidden] {

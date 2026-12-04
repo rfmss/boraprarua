@@ -4,9 +4,56 @@
 // - Abrir EDITAR cria snapshot: CANCELAR (ou fechar sem salvar) descarta mudanças acidentais.
 // - Clicar no preset já ativo NUNCA reseta suas posições; cada preset guarda seu próprio ajuste customizado.
 
-const STORAGE_KEY = 'bpr_hud_layout_v3';
+const STORAGE_KEY_LANDSCAPE = 'bpr_hud_layout_v3';
+const STORAGE_KEY_PORTRAIT = 'bpr_hud_layout_portrait_v1';
 const LEGACY_STORAGE_KEYS = ['rellik_hud_layout_v2'];
 const ACTION_BUTTON_IDS = ['LP', 'HP', 'SP', 'LK', 'HK', 'SUPER'];
+
+export const HUD_PRESETS_PORTRAIT = {
+  arcade: {
+    name: 'ARCADE MvC2',
+    opacity: 96,
+    labels: {
+      LP: { code: 'LP', sub: 'SOCO ×2' },
+      HP: { code: 'HP', sub: 'FORTE' },
+      SP: { code: 'SP', sub: 'RAJADA' },
+      LK: { code: 'LK', sub: 'CHUTE ×2' },
+      HK: { code: 'HK', sub: 'SUBIR' },
+      SUPER: { code: '★', sub: 'RAJADÃO' }
+    },
+    controls: {
+      // Metade inferior da carcaça Game Boy Clássico em pé (tela ocupa ~10..50%)
+      dpad:  { x: 22.5, y: 73.0, scale: 1.00 },
+      LP:    { x: 56.5, y: 66.5, scale: 0.98 },
+      HP:    { x: 72.5, y: 63.5, scale: 0.98 },
+      SP:    { x: 88.5, y: 65.5, scale: 0.98 },
+      LK:    { x: 57.5, y: 80.5, scale: 0.98 },
+      HK:    { x: 73.5, y: 77.5, scale: 0.98 },
+      SUPER: { x: 89.5, y: 79.5, scale: 1.02 }
+    }
+  },
+  kofas: {
+    name: 'KOF ALLSTAR',
+    opacity: 96,
+    labels: {
+      LP: { code: 'ATK', sub: 'COMBO' },
+      HP: { code: 'S2', sub: 'FORTE' },
+      SP: { code: 'S1', sub: 'RAJADA' },
+      LK: { code: 'DEF', sub: 'ROLAR' },
+      HK: { code: 'S3', sub: 'SUBIR' },
+      SUPER: { code: '★', sub: 'RAJADÃO' }
+    },
+    controls: {
+      dpad:  { x: 22.5, y: 73.0, scale: 1.00 },
+      LP:    { x: 84.0, y: 79.0, scale: 1.24 },
+      LK:    { x: 60.0, y: 82.0, scale: 0.94 },
+      SP:    { x: 59.0, y: 67.5, scale: 0.92 },
+      HP:    { x: 73.5, y: 61.0, scale: 0.92 },
+      HK:    { x: 88.5, y: 63.5, scale: 0.92 },
+      SUPER: { x: 82.0, y: 52.0, scale: 0.90 }
+    }
+  }
+};
 
 export const HUD_PRESETS = {
   arcade: {
@@ -58,9 +105,18 @@ function normalizePresetId(presetId) {
   return presetId === 'kofas' ? 'kofas' : 'arcade';
 }
 
-function clonePresetLayout(presetId) {
+function getPresetTable(orientation) {
+  return orientation === 'portrait' ? HUD_PRESETS_PORTRAIT : HUD_PRESETS;
+}
+
+function getStorageKey(orientation) {
+  return orientation === 'portrait' ? STORAGE_KEY_PORTRAIT : STORAGE_KEY_LANDSCAPE;
+}
+
+function clonePresetLayout(presetId, orientation = 'landscape') {
   const id = normalizePresetId(presetId);
-  const src = HUD_PRESETS[id];
+  const table = getPresetTable(orientation);
+  const src = table[id];
   const controls = {};
   Object.keys(src.controls).forEach((k) => {
     controls[k] = { ...src.controls[k] };
@@ -72,9 +128,9 @@ function clonePresetLayout(presetId) {
   };
 }
 
-function sanitizeLayoutData(raw, fallbackPreset) {
+function sanitizeLayoutData(raw, fallbackPreset, orientation = 'landscape') {
   const presetId = normalizePresetId((raw && raw.preset) || fallbackPreset);
-  const base = clonePresetLayout(presetId);
+  const base = clonePresetLayout(presetId, orientation);
   if (!raw || typeof raw !== 'object') return base;
 
   if (typeof raw.opacity === 'number' && !Number.isNaN(raw.opacity)) {
@@ -137,7 +193,9 @@ export class HudEditor {
     this.btnDone = document.getElementById('btn-editor-done');
     this.presetBtns = panel.querySelectorAll('.preset-btn[data-preset]');
 
-    const loaded = this._load();
+    this.orientation = (typeof window !== 'undefined' && window.innerHeight > window.innerWidth * 1.05) ? 'portrait' : 'landscape';
+
+    const loaded = this._load(this.orientation);
     this.layout = loaded.layout;
     this.customByPreset = loaded.customByPreset;
 
@@ -145,15 +203,27 @@ export class HudEditor {
     this._bindEvents();
   }
 
+  setOrientation(nextOrientation) {
+    const mode = nextOrientation === 'portrait' ? 'portrait' : 'landscape';
+    if (mode === this.orientation) return;
+    if (this.editing) this.cancel();
+    this.orientation = mode;
+    const loaded = this._load(this.orientation);
+    this.layout = loaded.layout;
+    this.customByPreset = loaded.customByPreset;
+    this.applyAll();
+  }
+
   get preset() {
     return this.layout.preset;
   }
 
-  _load() {
+  _load(orientation = this.orientation) {
+    const key = getStorageKey(orientation);
     let rawStr = null;
     try {
-      rawStr = localStorage.getItem(STORAGE_KEY);
-      if (!rawStr) {
+      rawStr = localStorage.getItem(key);
+      if (!rawStr && orientation === 'landscape') {
         for (let i = 0; i < LEGACY_STORAGE_KEYS.length; i++) {
           const legacy = localStorage.getItem(LEGACY_STORAGE_KEYS[i]);
           if (legacy) {
@@ -169,15 +239,14 @@ export class HudEditor {
       try {
         const parsed = JSON.parse(rawStr);
         if (parsed && parsed.controls && parsed.controls.dpad) {
-          const layout = sanitizeLayoutData(parsed, parsed.preset);
+          const layout = sanitizeLayoutData(parsed, parsed.preset, orientation);
           if (parsed.customByPreset && typeof parsed.customByPreset === 'object') {
             Object.keys(HUD_PRESETS).forEach((pid) => {
               if (parsed.customByPreset[pid]) {
-                customByPreset[pid] = sanitizeLayoutData(parsed.customByPreset[pid], pid);
+                customByPreset[pid] = sanitizeLayoutData(parsed.customByPreset[pid], pid, orientation);
               }
             });
           }
-          // Garante que o layout ativo salvo também fique preservado como custom daquele preset
           customByPreset[layout.preset] = deepClone(layout);
           return { layout, customByPreset };
         }
@@ -185,7 +254,7 @@ export class HudEditor {
     }
 
     return {
-      layout: clonePresetLayout('arcade'),
+      layout: clonePresetLayout('arcade', orientation),
       customByPreset
     };
   }
@@ -199,7 +268,7 @@ export class HudEditor {
         controls: this.layout.controls,
         customByPreset: this.customByPreset
       };
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
+      localStorage.setItem(getStorageKey(this.orientation), JSON.stringify(payload));
     } catch (_) {}
   }
 
@@ -310,7 +379,7 @@ export class HudEditor {
     if (this.customByPreset[targetId]) {
       this.layout = deepClone(this.customByPreset[targetId]);
     } else {
-      this.layout = clonePresetLayout(targetId);
+      this.layout = clonePresetLayout(targetId, this.orientation);
     }
     this.applyAll();
     if (this.groupButtons) {
@@ -325,7 +394,7 @@ export class HudEditor {
   resetCurrentPresetToTemplate() {
     const pid = this.layout.preset;
     delete this.customByPreset[pid];
-    this.layout = clonePresetLayout(pid);
+    this.layout = clonePresetLayout(pid, this.orientation);
     this.applyAll();
     if (this.groupButtons) {
       this.selectButtonsGroup();
@@ -340,7 +409,8 @@ export class HudEditor {
     this.sliderOpacity.value = String(this.layout.opacity);
     this.valOpacity.textContent = `${this.layout.opacity}%`;
 
-    const presetSpec = HUD_PRESETS[this.layout.preset] || HUD_PRESETS.arcade;
+    const table = getPresetTable(this.orientation);
+    const presetSpec = table[this.layout.preset] || table.arcade;
     this.elements.forEach((el, id) => {
       const cfg = this.layout.controls[id];
       if (!cfg) return;

@@ -9,7 +9,7 @@ Guia rápido de retomada para qualquer nova sessão de trabalho no repositório 
   GIT_TERMINAL_PROMPT=0 git -C /workspaces/boraprarua -c credential.helper= -c credential.helper='!env -u GITHUB_TOKEN gh auth git-credential' push origin main
   ```
 
-## Estado Fechado e Aprovado (04/12/2026 — `v0.9.9`)
+## Estado Fechado e Aprovado (04/12/2026 — `v0.9.10`)
 
 1. **Identidade & Migração:**
    - Jogo rebatizado para **Bora Pra Rua** e migrado de `rellikfight` para `rfmss/boraprarua`.
@@ -25,7 +25,8 @@ Guia rápido de retomada para qualquer nova sessão de trabalho no repositório 
    - **Zero tela preta, zero `#000000` e zero `#ffffff` absolutos** (neurociência visual calibrada pelo contraste suave do E-Ink do Escrevaral).
    - **Toggle `☀ DIA` ↔ `🌙 NOITE`** salvo em `localStorage` (`bpr_gb_theme`): Cinza-Sálvia Lavado (`#c5cac1`) ↔ Grafite-Sálvia Noturno Opaco (`#262b29`).
    - **Telinha central ampliada no Tablet VAIO TL10 (`5:3` / `16:10`):** `@media (max-aspect-ratio: 18/10) and (min-width: 820px)` sobe para `width: 70%` e `height: min(calc(100dvh - 20px), 52vw)` (+27% de área visível no tablet, preservando celular 20:9 em 65%/44vw e câmera à prova de corte).
-   - **Editor Livre Blindado (`src/hud-editor.js`):** fluxo transacional com snapshot ao abrir, botão **`CANCELAR`** (e `Escape` / fechar `EDITAR` sem sobrescrever), **`SALVAR PADRÃO`** que fixa o estado atual como padrão persistente por preset (`customByPreset`), proteção contra reset ao clicar no preset ativo e **`RESETAR` em 2 toques** (`CONFIRMAR RESET?`), além do modo agrupado **`6 BOTÕES`**.
+   - **Modo Game Boy Clássico em Pé (Retrato — `v0.9.10`):** removido o aviso de girar o celular; no modo retrato (`@media (orientation: portrait)`), a carcaça vira um Game Boy DMG-01 vertical jogável (barra superior compacta + telinha `92vw` na metade superior + D-Pad e 6 botões em 2×3 na metade inferior, com slot independente `bpr_hud_layout_portrait_v1` no `HudEditor`).
+   - **Editor Livre Blindado (`src/hud-editor.js`):** fluxo transacional com snapshot ao abrir, botão **`CANCELAR`** (e `Escape` / fechar `EDITAR` sem sobrescrever), **`SALVAR PADRÃO`** que fixa o estado atual como padrão persistente por preset (`customByPreset`) e por orientação (retrato/paisagem separados), proteção contra reset ao clicar no preset ativo e **`RESETAR` em 2 toques** (`CONFIRMAR RESET?`), além do modo agrupado **`6 BOTÕES`**.
 
 3. **Áudio & Trilha Sonora (`v0.9.5`):**
    - **BGM Aleatória por entrada:** `assets/bgm/rage-against-it-all.mp3` e `assets/bgm/rage-against-it-all-2.mp3` em streaming leve (`HTMLAudioElement` → `bgmBus` com *Audio Ducking* e pausa automática ao ocultar aba/desligar `SOM`).

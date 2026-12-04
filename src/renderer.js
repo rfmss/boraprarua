@@ -1919,16 +1919,6 @@ export class GameRenderer {
       ctx.restore();
     }
 
-    // 4. Nuvens de poeira cinética correndo sob os tênis da passeata
-    ctx.fillStyle = 'rgba(242, 232, 210, 0.72)';
-    for (let i = 0; i < 6; i++) {
-      const px = drawX + ((i * 94 + tick * 12) % stripW);
-      const pr = 11 + (i % 3) * 5;
-      ctx.beginPath();
-      ctx.arc(px, STAGE.floorY - 4 - (i % 2) * 5, pr, 0, Math.PI * 2);
-      ctx.fill();
-    }
-
     ctx.restore();
   }
 
@@ -2258,8 +2248,9 @@ export class GameRenderer {
       ctx.restore();
     }
 
-    // Banner Monumental AFK Journey + Supercell (ZERO stroke interno, friso dourado + estrelas!)
-    if (state.superBannerTimer > 0 || state.hyperFinishTimer > 0) {
+    // Banner Monumental AFK Journey + Supercell (não desenha por cima do close-up inicial do FAZ O L!)
+    const closeupActive = state.crowdRush && state.crowdRush.closeupTimer > 0;
+    if (!closeupActive && (state.superBannerTimer > 0 || state.hyperFinishTimer > 0)) {
       const isFinish = state.hyperFinishTimer > 0;
       const text = isFinish ? prof.rageFinish : prof.rageBanner;
       ctx.save();

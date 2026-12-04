@@ -1340,8 +1340,8 @@ function computeMocoPose(fighter, tick, comboHits) {
 
         // Braço esquerdo (próximo): bem aberto e erguido exibindo a MÃOZONA DO "L" dobrada de tamanho!
         S.laElbowDir = -1;
-        S.laE.x = S.chestL.x - 36 + hype * 2.5;
-        S.laE.y = S.chestL.y - 36 - Math.abs(hype) * 4;
+        S.laE.x = S.chestL.x - 42 + hype * 2.5;
+        S.laE.y = S.chestL.y - 38 - Math.abs(hype) * 4;
         S.laFistAngle = -0.04;
         S.laFistScale = 2.65;
 

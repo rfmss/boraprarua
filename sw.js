@@ -1,4 +1,4 @@
-const CACHE_NAME = 'bora-pra-rua-v0.9.9';
+const CACHE_NAME = 'bora-pra-rua-v0.9.10';
 const ASSETS = [
   './',
   './index.html',

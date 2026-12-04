@@ -835,12 +835,6 @@ function stepSimulation() {
       state.shakeStrength = Math.max(state.shakeStrength, 4.2);
       triggerTableShake(0.85, 8);
 
-      // Poeira correndo rente à calçada sob a multidão
-      if (state.tick % 3 === 0) {
-        const px = crState.crowdX + Math.random() * c.stripWidth;
-        spawnParticle('dot', px, STAGE.floorY - 6 - Math.random() * 14, -crState.facing * 2.5, -1.2 - Math.random() * 1.5, 9, 0, '#e8dfc8', 11);
-      }
-
       if (hero.beamHitCooldown > 0) hero.beamHitCooldown--;
       if (hero.beamHitsDealt < c.totalHits && hero.beamHitCooldown <= 0) {
         const dBox = dummy.hurtbox;
@@ -1200,11 +1194,12 @@ btnFullscreen.addEventListener('click', async () => {
   } catch (_) {}
 });
 
-let portraitDismissed = false;
 let resizeTimer = null;
 function applyOrientationAndResize() {
   const isPortrait = window.innerHeight > window.innerWidth * 1.05;
-  portraitGuard.hidden = !isPortrait || portraitDismissed;
+  document.body.classList.toggle('portrait-mode', isPortrait);
+  if (portraitGuard) portraitGuard.hidden = true;
+  hudEditor.setOrientation(isPortrait ? 'portrait' : 'landscape');
   renderer.resize();
 }
 
@@ -1213,11 +1208,12 @@ function scheduleResize() {
   resizeTimer = window.setTimeout(applyOrientationAndResize, 120);
 }
 
-btnDismissPortrait.addEventListener('click', () => {
-  portraitDismissed = true;
-  portraitGuard.hidden = true;
-  renderer.resize();
-});
+if (btnDismissPortrait) {
+  btnDismissPortrait.addEventListener('click', () => {
+    if (portraitGuard) portraitGuard.hidden = true;
+    renderer.resize();
+  });
+}
 
 window.addEventListener('resize', scheduleResize);
 window.addEventListener('orientationchange', scheduleResize);
