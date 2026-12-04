@@ -48,64 +48,64 @@
       </div>
     </div>
 
-    <!-- Controles físicos de borracha/silicone estilo SELECT/START embutidos no plástico -->
+    <!-- Controles físicos de borracha/silicone estilo SELECT/START (só o básico útil!) -->
     <header class="top-utility-bar" aria-label="Opções">
       <div class="utility-group utility-left">
-        <span class="brand-pill">BORA PRA RUA <small>v0.9.12</small></span>
-        <button id="btn-dummy-mode" class="util-btn" type="button" title="Comportamento do Biro">
-          BIRO: <strong id="dummy-mode-label">MISTO</strong>
-        </button>
-        <button id="btn-auto-chain" class="util-btn" type="button" aria-pressed="false" title="Cadeia Automática no LP/ATK">
-          AUTO
-        </button>
+        <span class="brand-pill">BORA PRA RUA <small>v0.9.13</small></span>
         <button id="btn-round-reset" class="util-btn" type="button" title="Reiniciar round (90s)">
           ↻ <strong>90s</strong>
         </button>
+        <button id="btn-dummy-mode" class="util-btn" type="button" title="Comportamento do Biro">
+          BIRO: <strong id="dummy-mode-label">MISTO</strong>
+        </button>
       </div>
       <div class="utility-group utility-right">
-        <button id="btn-theme" class="util-btn util-theme" type="button" aria-pressed="false" title="Alternar Game Boy Dia (Sol) e Noite (Lua)">
+        <button id="btn-theme" class="util-btn util-theme" type="button" aria-pressed="false" title="Alternar Game Boy Dia e Noite">
           <span id="theme-icon" aria-hidden="true">☀</span> <strong id="theme-label">DIA</strong>
         </button>
-        <button id="btn-edit-hud" class="util-btn util-edit" type="button" title="Mover e redimensionar controles livremente">
-          EDITAR
+        <button id="btn-sound" class="util-btn active" type="button" aria-pressed="true" title="Ligar/Desligar som">SOM</button>
+        <button id="btn-fullscreen" class="util-btn" type="button" aria-pressed="false" title="Tela cheia (vertical ou horizontal)">
+          <span id="fullscreen-label">⛶ TELA</span>
         </button>
-        <button id="btn-hitbox" class="util-btn" type="button" aria-pressed="false" title="Mostrar Hitboxes">BOX</button>
-        <button id="btn-vibrate" class="util-btn active" type="button" title="Alternar vibração (Tudo / Botões / Direcional / Off)">
-          VIB: <strong id="vibrate-mode-label">TUDO</strong>
+        <button id="btn-edit-hud" class="util-btn util-edit" type="button" title="Opções e editar controles">
+          ⚙ OPÇÕES
         </button>
-        <button id="btn-sound" class="util-btn active" type="button" aria-pressed="true" title="Som">SOM</button>
-        <button id="btn-fullscreen" class="util-btn" type="button" title="Tela Cheia Paisagem">TELA</button>
       </div>
     </header>
 
-    <!-- Painel do Editor Livre de Controles (no mesmo material fosco do Game Boy) -->
-    <section id="hud-editor-panel" class="hud-editor-panel" hidden aria-label="Editor de Controles">
+    <!-- Painel de Opções & Editor Livre de Controles (organizado em blocos limpos!) -->
+    <section id="hud-editor-panel" class="hud-editor-panel" hidden aria-label="Opções e Editor de Controles">
       <div class="editor-row editor-header">
-        <span class="editor-title">EDITOR LIVRE — ARRASTE OS BOTÕES</span>
+        <span class="editor-title">OPÇÕES • ARRASTE OS BOTÕES</span>
         <div class="preset-pills">
-          <button id="preset-arcade" class="preset-btn active" data-preset="arcade" type="button">ARCADE MvC2</button>
-          <button id="preset-kofas" class="preset-btn" data-preset="kofas" type="button">KOF ALLSTAR</button>
+          <button id="preset-arcade" class="preset-btn active" data-preset="arcade" type="button">ARCADE</button>
+          <button id="preset-kofas" class="preset-btn" data-preset="kofas" type="button">KOF</button>
         </div>
       </div>
 
-      <div class="editor-row editor-sliders">
-        <span id="editor-selected-name" class="selected-chip">D-PAD</span>
-        <button id="btn-group-buttons" class="preset-btn" type="button" aria-pressed="false" title="Redimensionar e mover a grade dos 6 botões toda agrupada">6 BOTÕES</button>
-        <label class="slider-wrap">
-          <span>TAM</span>
-          <input id="slider-scale" type="range" min="65" max="155" step="5" value="100" />
-          <strong id="val-scale">100%</strong>
-        </label>
-        <label class="slider-wrap">
-          <span>OPAC</span>
-          <input id="slider-opacity" type="range" min="45" max="100" step="5" value="95" />
-          <strong id="val-opacity">95%</strong>
-        </label>
+      <div class="editor-section">
+        <div class="editor-row editor-target-row">
+          <span id="editor-selected-name" class="selected-chip">D-PAD</span>
+          <button id="btn-group-buttons" class="preset-btn" type="button" aria-pressed="false" title="Redimensionar e mover os 6 botões juntos">MOVER 6 BOTÕES</button>
+        </div>
+
+        <div class="editor-sliders-grid">
+          <label class="slider-wrap">
+            <span>TAMANHO</span>
+            <input id="slider-scale" type="range" min="65" max="155" step="5" value="100" />
+            <strong id="val-scale">100%</strong>
+          </label>
+          <label class="slider-wrap">
+            <span>OPACIDADE</span>
+            <input id="slider-opacity" type="range" min="45" max="100" step="5" value="96" />
+            <strong id="val-opacity">96%</strong>
+          </label>
+        </div>
       </div>
 
-      <div class="editor-row editor-haptics">
+      <div class="editor-section editor-row editor-haptics">
         <span class="editor-title">VIBRAÇÃO</span>
-        <div class="preset-pills">
+        <div class="preset-pills haptics-pills">
           <button id="btn-vib-all" class="preset-btn active" type="button" aria-pressed="true">TUDO</button>
           <button id="btn-vib-dpad" class="preset-btn active" type="button" aria-pressed="true">DIRECIONAL</button>
           <button id="btn-vib-buttons" class="preset-btn active" type="button" aria-pressed="true">BOTÕES</button>
@@ -114,8 +114,10 @@
 
       <div class="editor-row editor-actions">
         <button id="btn-editor-reset" class="editor-action-btn" type="button">RESETAR</button>
-        <button id="btn-editor-cancel" class="editor-action-btn cancel-btn" type="button">CANCELAR</button>
-        <button id="btn-editor-done" class="editor-action-btn primary" type="button">SALVAR E JOGAR</button>
+        <div class="editor-actions-right">
+          <button id="btn-editor-cancel" class="editor-action-btn cancel-btn" type="button">CANCELAR</button>
+          <button id="btn-editor-done" class="editor-action-btn primary" type="button">SALVAR</button>
+        </div>
       </div>
     </section>
 

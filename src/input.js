@@ -232,7 +232,7 @@ export class InputController {
         this.lastDashAt = now;
         this.lastHorizTapAt = 0;
         this.lastHorizTapDir = '';
-        this._vibrate('dpad', 14);
+        this._vibrate('dpad', 22);
       } else {
         this.lastHorizTapDir = horiz;
         this.lastHorizTapAt = now;
@@ -309,7 +309,7 @@ export class InputController {
             this.dpadSwipeFired = true;
             this.lastDashAt = now;
             this._emit(dx > 0 ? 'DASH_R' : 'DASH_L');
-            this._vibrate('dpad', 14);
+            this._vibrate('dpad', 22);
           }
         }
       }
@@ -336,9 +336,9 @@ export class InputController {
     this._trackDirectionGestures(nextDir);
 
     if (CARDINALS.has(nextDir)) {
-      this._vibrate('dpad', 20);
+      this._vibrate('dpad', 24);
     } else if (DIAGONALS.has(nextDir)) {
-      this._vibrate('dpad', 8);
+      this._vibrate('dpad', 16);
     }
 
     this.dpadArms.U.classList.toggle('active', nextDir.includes('U'));
@@ -372,13 +372,14 @@ export class InputController {
           this.lkHoldTimer = window.setTimeout(() => {
             this.lkHoldTimer = null;
           }, 150);
-          this._vibrate('buttons', 10);
+          this._vibrate('buttons', 20);
           return;
         }
 
-        // Todos os botões (inclusive SUPER!) com LATÊNCIA ZERO no pointerdown!
+        // Todos os botões (inclusive SUPER!) com LATÊNCIA ZERO no pointerdown e pulso tátil firme!
         this._emit(action);
-        this._vibrate('buttons', action === 'SUPER' ? 28 : 10);
+        const pulse = action === 'SUPER' ? [30, 26, 48] : (action === 'HP' || action === 'HK' || action === 'SP') ? 30 : 22;
+        this._vibrate('buttons', pulse);
       });
 
       const releaseBtn = (e) => {
@@ -435,7 +436,7 @@ export class InputController {
         const avgDy = sumDy / count;
         const rect = this.arenaViewport.getBoundingClientRect();
         this.twoFingerCrouch = avgDy > 22 || avgY > rect.top + rect.height * 0.62;
-        if (!wasActive) this._vibrate('buttons', 12);
+        if (!wasActive) this._vibrate('buttons', 22);
       } else {
         this.twoFingerCrouch = false;
       }
@@ -479,7 +480,7 @@ export class InputController {
             entry.swiped = true;
             this.lastDashAt = now;
             this._emit(dx > 0 ? 'DASH_R' : 'DASH_L');
-            this._vibrate('dpad', 14);
+            this._vibrate('dpad', 22);
           }
         }
       }

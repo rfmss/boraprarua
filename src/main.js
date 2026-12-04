@@ -44,6 +44,7 @@ const btnVibDpad = document.getElementById('btn-vib-dpad');
 const btnVibButtons = document.getElementById('btn-vib-buttons');
 const btnSound = document.getElementById('btn-sound');
 const btnFullscreen = document.getElementById('btn-fullscreen');
+const fullscreenLabel = document.getElementById('fullscreen-label');
 const portraitGuard = document.getElementById('portrait-guard');
 const btnDismissPortrait = document.getElementById('btn-dismiss-portrait');
 
@@ -1035,14 +1036,16 @@ btnDummyMode.addEventListener('click', () => {
 });
 
 let autoChainOn = false;
-btnAutoChain.addEventListener('click', () => {
-  sound.unlock();
-  autoChainOn = !autoChainOn;
-  input.setAutoChain(autoChainOn);
-  btnAutoChain.classList.toggle('active', autoChainOn);
-  btnAutoChain.setAttribute('aria-pressed', String(autoChainOn));
-  sound.playToggle(autoChainOn);
-});
+if (btnAutoChain) {
+  btnAutoChain.addEventListener('click', () => {
+    sound.unlock();
+    autoChainOn = !autoChainOn;
+    input.setAutoChain(autoChainOn);
+    btnAutoChain.classList.toggle('active', autoChainOn);
+    btnAutoChain.setAttribute('aria-pressed', String(autoChainOn));
+    sound.playToggle(autoChainOn);
+  });
+}
 
 if (btnRoundReset) {
   btnRoundReset.addEventListener('click', () => {
@@ -1094,13 +1097,15 @@ btnEditHud.addEventListener('click', () => {
   sound.playToggle(hudEditor.editing);
 });
 
-btnHitbox.addEventListener('click', () => {
-  sound.unlock();
-  state.showHitboxes = !state.showHitboxes;
-  btnHitbox.classList.toggle('active', state.showHitboxes);
-  btnHitbox.setAttribute('aria-pressed', String(state.showHitboxes));
-  sound.playToggle(state.showHitboxes);
-});
+if (btnHitbox) {
+  btnHitbox.addEventListener('click', () => {
+    sound.unlock();
+    state.showHitboxes = !state.showHitboxes;
+    btnHitbox.classList.toggle('active', state.showHitboxes);
+    btnHitbox.setAttribute('aria-pressed', String(state.showHitboxes));
+    sound.playToggle(state.showHitboxes);
+  });
+}
 
 // Controles independentes de Vibração: Tudo ON/OFF, só Direcional e só Botões (salvo em localStorage!)
 function syncHapticsUI(pulsePreview = false) {
@@ -1129,7 +1134,7 @@ function syncHapticsUI(pulsePreview = false) {
   }
 
   if (pulsePreview && anyOn && typeof navigator !== 'undefined' && typeof navigator.vibrate === 'function') {
-    try { navigator.vibrate(14); } catch (_) {}
+    try { navigator.vibrate([26, 24, 42]); } catch (_) {}
   }
 }
 
@@ -1190,19 +1195,54 @@ btnSound.addEventListener('click', () => {
   if (next) sound.playToggle(true);
 });
 
-btnFullscreen.addEventListener('click', async () => {
-  sound.unlock();
-  try {
-    if (!document.fullscreenElement) {
-      await document.documentElement.requestFullscreen();
-      if (screen.orientation && screen.orientation.lock) {
-        await screen.orientation.lock('landscape').catch(() => {});
+function isFullscreenActive() {
+  return Boolean(document.fullscreenElement || document.webkitFullscreenElement);
+}
+
+function syncFullscreenUI() {
+  if (!btnFullscreen) return;
+  const active = isFullscreenActive();
+  btnFullscreen.classList.toggle('active', active);
+  btnFullscreen.setAttribute('aria-pressed', String(active));
+  if (fullscreenLabel) {
+    fullscreenLabel.textContent = active ? '⛶ SAIR' : '⛶ TELA';
+  }
+}
+
+if (btnFullscreen) {
+  btnFullscreen.addEventListener('click', async () => {
+    sound.unlock();
+    try {
+      const root = document.documentElement;
+      if (!isFullscreenActive()) {
+        if (root.requestFullscreen) {
+          await root.requestFullscreen({ navigationUI: 'hide' }).catch(() => root.requestFullscreen());
+        } else if (root.webkitRequestFullscreen) {
+          root.webkitRequestFullscreen();
+        }
+      } else {
+        if (document.exitFullscreen) {
+          await document.exitFullscreen();
+        } else if (document.webkitExitFullscreen) {
+          document.webkitExitFullscreen();
+        }
       }
-    } else {
-      await document.exitFullscreen();
-    }
-  } catch (_) {}
+      sound.playToggle(!isFullscreenActive());
+    } catch (_) {}
+    syncFullscreenUI();
+    scheduleResize();
+  });
+}
+
+document.addEventListener('fullscreenchange', () => {
+  syncFullscreenUI();
+  scheduleResize();
 });
+document.addEventListener('webkitfullscreenchange', () => {
+  syncFullscreenUI();
+  scheduleResize();
+});
+syncFullscreenUI();
 
 let resizeTimer = null;
 function applyOrientationAndResize() {

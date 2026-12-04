@@ -577,22 +577,32 @@ body {
   top: max(10px, env(safe-area-inset-top));
   left: 50%;
   transform: translateX(-50%);
-  width: min(450px, 62vw);
+  width: min(440px, 64vw);
   background: var(--panel-bg);
   border: 2.5px solid var(--panel-border);
-  border-radius: 14px;
-  padding: 9px 11px;
+  border-radius: 16px;
+  padding: 11px 13px;
   display: flex;
   flex-direction: column;
-  gap: 7px;
+  gap: 9px;
   z-index: 50;
   box-shadow:
     inset 0 2px 0 var(--gb-shell-hi),
-    0 5px 0 var(--panel-shadow);
+    0 6px 0 var(--panel-shadow);
 }
 
 .hud-editor-panel[hidden] {
   display: none;
+}
+
+.editor-section {
+  background: var(--panel-chip-bg);
+  border: 1.5px solid var(--gb-seam);
+  border-radius: 10px;
+  padding: 8px 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
 }
 
 .editor-row {
@@ -600,7 +610,29 @@ body {
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-  flex-wrap: wrap;
+}
+
+.editor-target-row {
+  width: 100%;
+}
+
+.editor-sliders-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  width: 100%;
+}
+
+.editor-haptics {
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.haptics-pills {
+  display: flex;
+  gap: 5px;
+  flex-wrap: nowrap;
 }
 
 .editor-title {
@@ -608,6 +640,7 @@ body {
   font-weight: 900;
   letter-spacing: 0.08em;
   color: var(--panel-ink);
+  white-space: nowrap;
 }
 
 .preset-pills {
@@ -621,10 +654,11 @@ body {
   color: var(--gb-rubber-text);
   font-size: 9.5px;
   font-weight: 800;
-  padding: 4px 9px;
+  padding: 5px 10px;
   border-radius: 999px;
   box-shadow: 0 2px 0 var(--gb-rubber-side);
   cursor: pointer;
+  white-space: nowrap;
 }
 
 .preset-btn.active {
@@ -635,42 +669,50 @@ body {
 }
 
 .selected-chip {
-  background: var(--panel-chip-bg);
+  background: var(--panel-bg);
   border: 1.5px solid var(--panel-border);
   color: var(--panel-ink);
   font-size: 9.5px;
   font-weight: 900;
-  padding: 3px 8px;
-  border-radius: 6px;
-  min-width: 82px;
+  padding: 4px 10px;
+  border-radius: 7px;
+  min-width: 96px;
   text-align: center;
 }
 
 .slider-wrap {
   display: flex;
   align-items: center;
-  gap: 5px;
-  font-size: 9.5px;
-  font-weight: 800;
+  gap: 6px;
+  font-size: 9px;
+  font-weight: 900;
+  letter-spacing: 0.04em;
   color: var(--panel-ink);
-  flex: 1;
-  min-width: 112px;
+  min-width: 0;
 }
 
 .slider-wrap input[type='range'] {
   flex: 1;
+  min-width: 48px;
   accent-color: var(--panel-accent);
   height: 18px;
 }
 
 .slider-wrap strong {
   color: var(--panel-ink);
-  min-width: 34px;
+  min-width: 32px;
   text-align: right;
 }
 
 .editor-actions {
-  justify-content: flex-end;
+  justify-content: space-between;
+  padding-top: 2px;
+}
+
+.editor-actions-right {
+  display: flex;
+  align-items: center;
+  gap: 6px;
 }
 
 .editor-action-btn {
@@ -1174,6 +1216,29 @@ body {
   .hud-editor-panel {
     width: 94vw;
     top: calc(max(8px, env(safe-area-inset-top)) + 4px);
+    padding: 10px 11px;
+  }
+
+  .editor-sliders-grid {
+    grid-template-columns: 1fr;
+    gap: 7px;
+  }
+
+  .editor-haptics {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 6px;
+  }
+
+  .haptics-pills {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 6px;
+  }
+
+  .haptics-pills .preset-btn {
+    text-align: center;
+    padding: 6px 4px;
   }
 
   .gb-speaker-grille {
