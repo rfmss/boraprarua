@@ -1,11 +1,11 @@
-// Rellik Fight v0.2 — Editor Livre de HUD (Posição X/Y, Tamanho Individual, Opacidade e 2 Presets: Arcade MvC2 & KOF Allstar)
+// Bora Pra Rua — Editor Livre de HUD (Posição X/Y, Tamanho Individual, Opacidade e 2 Presets calibrados pra carcaça Game Boy 65%)
 
-const STORAGE_KEY = 'rellik_hud_layout_v2';
+const STORAGE_KEY = 'bpr_hud_layout_v3';
 
 export const HUD_PRESETS = {
   arcade: {
     name: 'ARCADE MvC2',
-    opacity: 95,
+    opacity: 96,
     labels: {
       LP: { code: 'LP', sub: 'SOCO ×2' },
       HP: { code: 'HP', sub: 'FORTE' },
@@ -15,18 +15,19 @@ export const HUD_PRESETS = {
       SUPER: { code: '★', sub: 'RAJADÃO' }
     },
     controls: {
-      dpad:  { x: 11.5, y: 74, scale: 1.0 },
-      LP:    { x: 75.5, y: 63, scale: 1.0 },
-      HP:    { x: 84.5, y: 59, scale: 1.0 },
-      SP:    { x: 93.5, y: 61, scale: 1.0 },
-      LK:    { x: 76.5, y: 82, scale: 1.0 },
-      HK:    { x: 85.5, y: 79, scale: 1.0 },
-      SUPER: { x: 94.0, y: 81, scale: 1.05 }
+      // Abas da carcaça Game Boy: 0..17.5% (esq) e 82.5..100% (dir)
+      dpad:  { x: 9.2,  y: 71, scale: 0.94 },
+      LP:    { x: 80.5, y: 63, scale: 0.92 },
+      HP:    { x: 87.8, y: 59, scale: 0.92 },
+      SP:    { x: 95.0, y: 62, scale: 0.92 },
+      LK:    { x: 81.2, y: 81, scale: 0.92 },
+      HK:    { x: 88.5, y: 78, scale: 0.92 },
+      SUPER: { x: 95.2, y: 81, scale: 0.96 }
     }
   },
   kofas: {
     name: 'KOF ALLSTAR',
-    opacity: 95,
+    opacity: 96,
     labels: {
       LP: { code: 'ATK', sub: 'COMBO' },
       HP: { code: 'S2', sub: 'FORTE' },
@@ -36,13 +37,13 @@ export const HUD_PRESETS = {
       SUPER: { code: '★', sub: 'RAJADÃO' }
     },
     controls: {
-      dpad:  { x: 11.5, y: 74, scale: 1.0 },
-      LP:    { x: 90.0, y: 78, scale: 1.38 }, // Botão grande âncora estilo KOF Allstar!
-      LK:    { x: 76.5, y: 83, scale: 0.96 }, // Defesa / Rolamento ao lado esquerdo do ATK
-      SP:    { x: 76.5, y: 62, scale: 0.92 }, // Skill 1 em arco
-      HP:    { x: 84.5, y: 51, scale: 0.92 }, // Skill 2 no topo do arco
-      HK:    { x: 94.0, y: 54, scale: 0.92 }, // Skill 3 Launcher
-      SUPER: { x: 88.5, y: 31, scale: 0.95 }  // Hyper Finisher no alto
+      dpad:  { x: 9.2,  y: 71, scale: 0.94 },
+      LP:    { x: 91.5, y: 78, scale: 1.28 },
+      LK:    { x: 80.8, y: 83, scale: 0.90 },
+      SP:    { x: 81.0, y: 63, scale: 0.88 },
+      HP:    { x: 87.8, y: 52, scale: 0.88 },
+      HK:    { x: 95.0, y: 56, scale: 0.88 },
+      SUPER: { x: 90.5, y: 34, scale: 0.90 }
     }
   }
 };

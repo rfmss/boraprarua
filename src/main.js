@@ -31,6 +31,10 @@ const btnDummyMode = document.getElementById('btn-dummy-mode');
 const dummyModeLabel = document.getElementById('dummy-mode-label');
 const btnAutoChain = document.getElementById('btn-auto-chain');
 const btnRoundReset = document.getElementById('btn-round-reset');
+const btnTheme = document.getElementById('btn-theme');
+const themeIcon = document.getElementById('theme-icon');
+const themeLabel = document.getElementById('theme-label');
+const metaThemeColor = document.getElementById('meta-theme-color');
 const btnEditHud = document.getElementById('btn-edit-hud');
 const btnHitbox = document.getElementById('btn-hitbox');
 const btnVibrate = document.getElementById('btn-vibrate');
@@ -847,6 +851,41 @@ if (btnRoundReset) {
     sound.unlock();
     resetRound();
     sound.playUiConfirm();
+  });
+}
+
+// Toggle físico Game Boy: ☀ DIA (Cinza-Sálvia Lavado) ↔ 🌙 NOITE (Grafite-Sálvia Opaco)
+const THEME_STORAGE_KEY = 'bpr_gb_theme';
+function applyGbTheme(mode, persist = true) {
+  const next = mode === 'night' ? 'night' : 'day';
+  document.body.dataset.gbTheme = next;
+  if (metaThemeColor) {
+    metaThemeColor.setAttribute('content', next === 'night' ? '#262b29' : '#c5cac1');
+  }
+  if (themeIcon) themeIcon.textContent = next === 'night' ? '🌙' : '☀';
+  if (themeLabel) themeLabel.textContent = next === 'night' ? 'NOITE' : 'DIA';
+  if (btnTheme) {
+    btnTheme.classList.toggle('active', next === 'night');
+    btnTheme.setAttribute('aria-pressed', String(next === 'night'));
+  }
+  if (persist) {
+    try { localStorage.setItem(THEME_STORAGE_KEY, next); } catch (_) {}
+  }
+}
+
+let initialGbTheme = 'day';
+try {
+  const savedTheme = localStorage.getItem(THEME_STORAGE_KEY);
+  if (savedTheme === 'night' || savedTheme === 'day') initialGbTheme = savedTheme;
+} catch (_) {}
+applyGbTheme(initialGbTheme, false);
+
+if (btnTheme) {
+  btnTheme.addEventListener('click', () => {
+    sound.unlock();
+    const isNight = document.body.dataset.gbTheme === 'night';
+    applyGbTheme(isNight ? 'day' : 'night', true);
+    sound.playToggle(!isNight);
   });
 }
 

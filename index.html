@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <meta name="theme-color" content="#000000" />
+  <meta id="meta-theme-color" name="theme-color" content="#c5cac1" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -12,18 +12,46 @@
   <link rel="icon" type="image/svg+xml" href="./assets/icon.svg" />
   <link rel="stylesheet" href="./styles/main.css" />
 </head>
-<body>
+<body data-gb-theme="day">
   <div id="app" class="app-shell">
-    <!-- Moldura central: 15% preto de cada lado + 70% central com cantos arredondados -->
-    <div id="arena-viewport" class="arena-viewport" aria-label="Arena Bora Pra Rua">
-      <canvas id="game-canvas"></canvas>
-      <div id="two-finger-badge" class="two-finger-badge" aria-hidden="true">DEFESA 2 DEDOS</div>
+    <!-- Detalhe industrial sutil do plástico do Game Boy (fendas do alto-falante) -->
+    <div class="gb-speaker-grille" aria-hidden="true">
+      <span></span><span></span><span></span><span></span><span></span>
     </div>
 
-    <!-- Barra superior ultra-discreta -->
+    <!-- Moldura física do Game Boy (65% central = 17.5% de carcaça de cada lado!) com chanfro para dentro -->
+    <div class="gb-screen-well">
+      <div class="gb-bezel">
+        <div class="gb-bezel-header" aria-hidden="true">
+          <div class="gb-stripes">
+            <span class="gb-stripe-wine"></span>
+            <span class="gb-stripe-navy"></span>
+          </div>
+          <span class="gb-bezel-label">DOT MATRIX • BORA PRA RUA</span>
+          <div class="gb-stripes">
+            <span class="gb-stripe-wine"></span>
+            <span class="gb-stripe-navy"></span>
+          </div>
+        </div>
+
+        <div class="gb-bezel-body">
+          <div class="gb-battery-col" aria-hidden="true">
+            <span class="gb-battery-led"></span>
+            <span class="gb-battery-text">BATT</span>
+          </div>
+
+          <div id="arena-viewport" class="arena-viewport" aria-label="Arena Bora Pra Rua">
+            <canvas id="game-canvas"></canvas>
+            <div id="two-finger-badge" class="two-finger-badge" aria-hidden="true">DEFESA 2 DEDOS</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Controles físicos de borracha/silicone estilo SELECT/START embutidos no plástico -->
     <header class="top-utility-bar" aria-label="Opções">
       <div class="utility-group utility-left">
-        <span class="brand-pill">BORA PRA RUA v0.9.1</span>
+        <span class="brand-pill">BORA PRA RUA <small>v0.9.2</small></span>
         <button id="btn-dummy-mode" class="util-btn" type="button" title="Comportamento do Biro">
           BIRO: <strong id="dummy-mode-label">MISTO</strong>
         </button>
@@ -35,6 +63,9 @@
         </button>
       </div>
       <div class="utility-group utility-right">
+        <button id="btn-theme" class="util-btn util-theme" type="button" aria-pressed="false" title="Alternar Game Boy Dia (Sol) e Noite (Lua)">
+          <span id="theme-icon" aria-hidden="true">☀</span> <strong id="theme-label">DIA</strong>
+        </button>
         <button id="btn-edit-hud" class="util-btn util-edit" type="button" title="Mover e redimensionar controles livremente">
           EDITAR
         </button>
@@ -47,7 +78,7 @@
       </div>
     </header>
 
-    <!-- Painel do Editor Livre de Controles (posição, tamanho, opacidade e 2 presets) -->
+    <!-- Painel do Editor Livre de Controles (no mesmo material fosco do Game Boy) -->
     <section id="hud-editor-panel" class="hud-editor-panel" hidden aria-label="Editor de Controles">
       <div class="editor-row editor-header">
         <span class="editor-title">EDITOR LIVRE — ARRASTE OS BOTÕES</span>
@@ -86,10 +117,10 @@
       </div>
     </section>
 
-    <!-- Camada de Controles: cada elemento é posicionado livremente (arrastável e redimensionável!) -->
+    <!-- Camada de Controles: impressos no plástico do Game Boy (cova + relevo + botões pastéis realistas!) -->
     <div id="controls-layer" class="controls-layer" aria-label="Controles">
-      <!-- D-PAD ESTILO SUPER NINTENDO (100% chapado, sem gradientes, com ranhuras táteis) -->
-      <div id="dpad-zone" class="hud-control dpad-zone" data-control-id="dpad" data-label="D-PAD SNES" role="application" aria-label="Direcional SNES">
+      <!-- D-PAD NINTENDO GAME BOY REALISTA -->
+      <div id="dpad-zone" class="hud-control dpad-zone" data-control-id="dpad" data-label="D-PAD GAME BOY" role="application" aria-label="Direcional Game Boy">
         <div class="snes-plate">
           <div class="snes-dpad">
             <div class="dpad-shadow-v"></div>
@@ -126,7 +157,7 @@
         </div>
       </div>
 
-      <!-- 6 BOTÕES ARCADE / SUPER FAMICOM (100% chapados, afundam fisicamente ao toque, arrastáveis individualmente!) -->
+      <!-- 6 BOTÕES NINTENDO / GAME BOY PASTÉIS REALISTAS (embutidos no plástico!) -->
       <button id="btn-lp" class="hud-control fight-btn btn-lp" data-control-id="LP" data-action="LP" data-label="LP / ATK" type="button">
         <span class="btn-cap">
           <span class="btn-glint"></span>
@@ -143,7 +174,7 @@
         </span>
       </button>
 
-      <button id="btn-sp" class="hud-control fight-btn btn-sp" data-control-id="SP" data-action="SP" data-label="SP / RAJADÃO" type="button">
+      <button id="btn-sp" class="hud-control fight-btn btn-sp" data-control-id="SP" data-action="SP" data-label="SP / RAJADA" type="button">
         <span class="btn-cap">
           <span class="btn-glint"></span>
           <span class="btn-code">SP</span>
@@ -176,12 +207,12 @@
       </button>
     </div>
 
-    <!-- Aviso suave para modo retrato -->
+    <!-- Aviso suave para modo retrato (no acabamento fosco do Game Boy) -->
     <div id="portrait-guard" class="portrait-guard" hidden>
       <div class="portrait-card">
         <div class="rotate-icon">📱↻</div>
         <h2>Gire o celular para Paisagem</h2>
-        <p>O <strong>Bora Pra Rua</strong> foi feito para jogar na horizontal com botões Arcade/SNES configuráveis.</p>
+        <p>O <strong>Bora Pra Rua</strong> foi feito para jogar na horizontal segurando o console com controles Game Boy configuráveis.</p>
         <button id="btn-dismiss-portrait" class="portrait-btn" type="button">Jogar assim mesmo</button>
       </div>
     </div>
