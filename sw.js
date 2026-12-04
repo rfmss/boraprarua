@@ -1,4 +1,4 @@
-const CACHE_NAME = 'bora-pra-rua-v0.9.6';
+const CACHE_NAME = 'bora-pra-rua-v0.9.7';
 const ASSETS = [
   './',
   './index.html',
@@ -37,6 +37,8 @@ const ASSETS = [
   './assets/sfx/special_optic_beam.ogg',
   './assets/sfx/special_beam_tick.ogg',
   './assets/sfx/special_super_flash.ogg',
+  './assets/sfx/special_fazol_wwe.ogg',
+  './assets/sfx/special_fazol_crowd.ogg',
   './assets/sfx/ui_confirm.ogg',
   './assets/sfx/ui_cursor.ogg',
   './assets/sfx/ui_time_over.ogg',

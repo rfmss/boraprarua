@@ -424,11 +424,13 @@ export class Fighter {
 
     this.triggerSquash(1.16, 0.88);
 
-    if (move.id === 'SUPER') {
-      // No ar, pausa a queda para o Mega Optic Blast varrer a tela estiloso!
+    if (move.id === 'SUPER' || move.id === 'SUPER_OPTIC_BLAST') {
       if (!this.grounded) {
         this.vy = 0;
         this.vx = 0;
+      }
+      if (move.crowdRush) {
+        this._crowdStartY = this.y;
       }
       callbacks.onSuperStart(this, move);
     } else if (move.id === 'SP' || move.id === 'AIR_SP') {
@@ -577,6 +579,45 @@ export class Fighter {
     if (this.state === 'ATTACK' && this.currentMove) {
       this.moveFrame++;
       const m = this.currentMove;
+
+      // Especial FAZ O L: sobe no ponto de ônibus -> posa no alto -> desce de volta pra calçada!
+      if (m.crowdRush) {
+        const cr = m.crowdRush;
+        const roofY = STAGE.floorY + cr.roofOffsetY;
+        const startY = this._crowdStartY !== undefined ? this._crowdStartY : STAGE.floorY;
+        this.vx = 0;
+        this.vy = 0;
+
+        if (this.moveFrame < m.startup) {
+          const p = this.moveFrame / Math.max(1, m.startup);
+          const arc = Math.sin(p * Math.PI) * 46;
+          this.y = startY + (roofY - startY) * (1 - (1 - p) * (1 - p)) - arc;
+        } else if (this.moveFrame < m.startup + m.active) {
+          if (this.moveFrame === m.startup && callbacks.onCrowdRushFire) {
+            callbacks.onCrowdRushFire(this, m);
+          }
+          this.y = roofY;
+        } else {
+          const p = Math.min(1, (this.moveFrame - m.startup - m.active) / Math.max(1, m.recovery));
+          const arc = Math.sin(p * Math.PI) * 42;
+          this.y = roofY + (STAGE.floorY - roofY) * (p * p) - arc;
+          if (p >= 1) {
+            this.y = STAGE.floorY;
+            this.triggerSquash(1.24, 0.80);
+            if (callbacks.onLand) callbacks.onLand(this, true);
+          }
+        }
+
+        const totalFrames = m.startup + m.active + m.recovery;
+        if (this.moveFrame >= totalFrames) {
+          this.y = STAGE.floorY;
+          this.state = inp.down ? 'CROUCH' : 'IDLE';
+          this.currentMove = null;
+          this.canSuperJumpCancel = false;
+          this.stateFrame = 0;
+        }
+        return;
+      }
 
       // Durante o Mega Optic Blast no ar, flutua firme segurando o recuo do feixe!
       if (m.beam && !this.grounded && this.moveFrame < m.startup + m.active) {

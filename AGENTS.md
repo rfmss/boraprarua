@@ -9,7 +9,7 @@ Guia rápido de retomada para qualquer nova sessão de trabalho no repositório 
   GIT_TERMINAL_PROMPT=0 git -C /workspaces/boraprarua -c credential.helper= -c credential.helper='!env -u GITHUB_TOKEN gh auth git-credential' push origin main
   ```
 
-## Estado Fechado e Aprovado (04/12/2026 — `v0.9.6`)
+## Estado Fechado e Aprovado (04/12/2026 — `v0.9.7`)
 
 1. **Identidade & Migração:**
    - Jogo rebatizado para **Bora Pra Rua** e migrado de `rellikfight` para `rfmss/boraprarua`.
@@ -31,10 +31,11 @@ Guia rápido de retomada para qualquer nova sessão de trabalho no repositório 
    - **BGM Aleatória por entrada:** `assets/bgm/rage-against-it-all.mp3` e `assets/bgm/rage-against-it-all-2.mp3` em streaming leve (`HTMLAudioElement` → `bgmBus` com *Audio Ducking* e pausa automática ao ocultar aba/desligar `SOM`).
    - **32 SFX reais equalizados e normalizados** (OGG Vorbis 44.1kHz Mono, `highpass=45Hz`, RMS padronizado por categoria e true-peak limiter `-1.5 dB` — zero clipping, zero sobressalto): novos sons cinematográficos de Poder (`SP`/Hadouken), Especial (`★`/Rajadão com laser + trovão), socos, chutes, defesa, queda e `ui_time_over.ogg`.
 
-4. **Lutadores Portados para a Arena (`v0.9.6` — `src/character-rig.js`):**
-   - **Motor Mo.co (~6 cabeças) × Postura MK (`CharacterRigRenderer`, Zero-GC):** 3 buffers offscreen pré-alocados, contorno externo único (`#22121f`), zero strokes internos (`source-atop`), IK de 2 ossos e poses completas (guarda MK, andar, agachar, dash/backdash, roll KOF, pulo/super jump, guarda alta/baixa, hitstun, knockdown, Magic Series chão/ar, rasteira, uppercut Launcher, Hadouken e **RAJADÃO** disparando direto dos óculos escuros estilo Ciclope!).
-   - **`GOSTOSO DA PAULISTA` (`hero`):** 100% fiel ao modelo aprovado em `teste-anatomia.html` (pele bronzeada, balaclava vermelha em V, óculos escuros que brilham no RAJADÃO, calça cinza com listra lateral e tênis branco/azul royal).
-   - **`BIRO` (`dummy`):** portado para o mesmo manequim padrão Mo.co × MK com skin urbana própria (regata cinza-ardósia com faixa dourada, cabelo curto + faixa esportiva, rosto expressivo que reage ao hitstun/defesa, calça grafite e tênis claro/dourado).
+4. **Lutadores & Especial `FAZ O L` (`v0.9.7` — `src/character-rig.js`, `src/renderer.js`):**
+   - **Molde Base "Funko Pop" (meio-termo Mo.co × Mega Man — `CharacterRigRenderer`, Zero-GC):** 3 buffers offscreen pré-alocados, contorno externo único (`#22121f`), zero strokes internos (`source-atop`), pulo em bolinha giratória estilo MK, agachar plástico em mola e **exagero elástico estilo Mega Man nos combos** (mãos/tapão e pés/chutão crescendo dinamicamente com o combo!).
+   - **`GOSTOSO DA PAULISTA` (`hero`) & `BIRO` (`dummy`):** mesma biologia base estilo Funko Pop trocando apenas a ficha declarativa de skin/roupas/acessórios (`CHARACTER_SKINS`).
+   - **Especial `FAZ O L` (estilo Tron Bonne *Lunch Rush* + Ponto de Ônibus da Paulista):** entra o Ponto de Ônibus moderno no fundo, Gostoso da Paulista sobe na marquise erguendo o sinal de **"L"** numa mão e tremulando a **Bandeira da Palestina** na outra, com narração estilo WWE (`special_fazol_wwe.ogg`) + coro (`special_fazol_crowd.ogg`) + balões `"FREE PALESTINE!"`, enquanto a multidão (1 sprite único pré-renderizado `crowdStripBuf` + 3 corredores animados ao vivo na ponta/meio/final + 3 bandeiras tremulando = ultra leve em RAM!) atravessa atropelando o oponente em até 24 hits; ao terminar, ele desce de volta à calçada.
+   - **Especial antigo (`SUPER_OPTIC_BLAST` / Mega Optic Blast):** preservado integralmente em `src/constants.js`, `src/main.js`, `src/renderer.js` e `assets/sfx/special_optic_beam.ogg` para uso em outro personagem futuro.
 
 ## Próximos Passos ao Retomar
 

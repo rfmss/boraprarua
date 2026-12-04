@@ -105,6 +105,17 @@ const state = {
     facing: 1,
     halfHeight: 72
   },
+  crowdRush: {
+    active: false,
+    phase: 'off', // 'ascend' | 'rush' | 'descend'
+    progress: 0,
+    busRise: 0,
+    busX: 280,
+    roofOffsetY: -148,
+    crowdX: -600,
+    stripWidth: 500,
+    facing: 1
+  },
   showHitboxes: false,
   fps: 60,
   combo: {
@@ -194,6 +205,11 @@ function resetRound() {
   state.opticBeam.active = false;
   state.opticBeam.phase = 'off';
   state.opticBeam.progress = 0;
+
+  state.crowdRush.active = false;
+  state.crowdRush.phase = 'off';
+  state.crowdRush.progress = 0;
+  state.crowdRush.busRise = 0;
 
   state.combo.hits = 0;
   state.combo.damage = 0;
@@ -431,7 +447,24 @@ const fighterCallbacks = {
       dummy.stunFrames = Math.max(dummy.stunFrames, 36);
     }
     triggerTableShake(1.15, 24);
-    sound.playHyperDrama(fighter ? fighter.x : STAGE.width * 0.5);
+    if (move && move.crowdRush) {
+      state.crowdRush.active = true;
+      state.crowdRush.phase = 'ascend';
+      state.crowdRush.progress = 0;
+      state.crowdRush.busRise = 0.08;
+      state.crowdRush.busX = fighter ? fighter.x : STAGE.width * 0.35;
+      state.crowdRush.roofOffsetY = move.crowdRush.roofOffsetY || -148;
+      state.crowdRush.stripWidth = move.crowdRush.stripWidth || 500;
+      state.crowdRush.facing = fighter ? fighter.facing : 1;
+      state.crowdRush.crowdX = state.crowdRush.facing === 1 ? -620 : STAGE.width + 620;
+      sound.playFazOLStart(fighter ? fighter.x : STAGE.width * 0.5);
+    } else {
+      sound.playHyperDrama(fighter ? fighter.x : STAGE.width * 0.5);
+    }
+  },
+  onCrowdRushFire: (fighter) => {
+    sound.playFazOLCrowd(fighter ? fighter.x : STAGE.width * 0.5);
+    triggerTableShake(1.1, 26);
   },
   onBeamFire: (fighter) => {
     sound.playOpticBeam(fighter ? fighter.x : STAGE.width * 0.5);
@@ -703,6 +736,99 @@ function stepSimulation() {
   } else {
     beamState.active = false;
     beamState.phase = 'off';
+  }
+
+  // ESPECIAL FAZ O L (Ponto de Ônibus da Paulista + Multidão estilo Tron Bonne MvC2!)
+  const crState = state.crowdRush;
+  if (hero.state === 'ATTACK' && hero.currentMove && hero.currentMove.crowdRush) {
+    const m = hero.currentMove;
+    const c = m.crowdRush;
+    crState.active = true;
+    crState.roofOffsetY = c.roofOffsetY;
+    crState.stripWidth = c.stripWidth;
+    crState.facing = hero.facing;
+    crState.busX = hero.x;
+
+    if (hero.moveFrame < m.startup) {
+      crState.phase = 'ascend';
+      crState.progress = hero.moveFrame / Math.max(1, m.startup);
+      crState.busRise = Math.min(1, crState.progress * 1.35);
+      crState.crowdX = crState.facing === 1 ? -c.stripWidth - 140 : STAGE.width + c.stripWidth + 140;
+    } else if (hero.moveFrame < m.startup + m.active) {
+      crState.phase = 'rush';
+      crState.progress = (hero.moveFrame - m.startup) / Math.max(1, m.active);
+      crState.busRise = 1;
+
+      const startX = crState.facing === 1 ? -c.stripWidth - 60 : STAGE.width + 60;
+      const endX = crState.facing === 1 ? STAGE.width + 160 : -c.stripWidth - 160;
+      crState.crowdX = startX + (endX - startX) * crState.progress;
+
+      state.shakeFrames = Math.max(state.shakeFrames, 2);
+      state.shakeStrength = Math.max(state.shakeStrength, 4.2);
+      triggerTableShake(0.85, 8);
+
+      // Poeira correndo rente à calçada sob a multidão
+      if (state.tick % 3 === 0) {
+        const px = crState.crowdX + Math.random() * c.stripWidth;
+        spawnParticle('dot', px, STAGE.floorY - 6 - Math.random() * 14, -crState.facing * 2.5, -1.2 - Math.random() * 1.5, 9, 0, '#e8dfc8', 11);
+      }
+
+      if (hero.beamHitCooldown > 0) hero.beamHitCooldown--;
+      if (hero.beamHitsDealt < c.totalHits && hero.beamHitCooldown <= 0) {
+        const dBox = dummy.hurtbox;
+        projRect.x = crState.crowdX - 18;
+        projRect.y = STAGE.floorY - 128;
+        projRect.w = c.stripWidth + 36;
+        projRect.h = 132;
+
+        if (rectsOverlap(projRect, dBox)) {
+          hero.moveHitConnected = true;
+          hero.beamHitsDealt++;
+          hero.beamHitCooldown = c.hitInterval;
+
+          // Último hit quando atinge totalHits OU quando a cauda da multidão está terminando de passar pelo Biro
+          const tailNearEnd = crState.progress > 0.78;
+          const isFinalHit = hero.beamHitsDealt >= c.totalHits || tailNearEnd;
+          if (isFinalHit) hero.beamHitsDealt = c.totalHits;
+
+          registerHitOnDummy(
+            {
+              damage: isFinalHit ? c.finalDamage : c.damage,
+              chip: c.chip,
+              hitstun: c.hitstun,
+              blockstun: c.blockstun,
+              hitstop: isFinalHit ? 14 : 0,
+              pushback: isFinalHit ? c.finalPushback : c.pushback,
+              pullToY: isFinalHit ? undefined : STAGE.floorY,
+              launchY: isFinalHit ? c.launchY : 0,
+              knockdown: isFinalHit,
+              meterGain: 0,
+              hitHeight: 'mid',
+              isSuper: true,
+              isBeamTick: !isFinalHit,
+              isHyperFinish: isFinalHit,
+              quietAudio: !isFinalHit && (hero.beamHitsDealt % 2 === 0)
+            },
+            dummy.x + (Math.random() - 0.5) * 26,
+            STAGE.floorY - 38 - Math.random() * 68,
+            isFinalHit ? hero.profile.rageFinish : hero.profile.rageBanner
+          );
+
+          if (isFinalHit) {
+            state.hyperFinishTimer = 54;
+            state.hyperBgTimer = Math.max(state.hyperBgTimer, 56);
+          }
+        }
+      }
+    } else {
+      crState.phase = 'descend';
+      crState.progress = Math.min(1, (hero.moveFrame - m.startup - m.active) / Math.max(1, m.recovery));
+      crState.busRise = Math.max(0, 1 - crState.progress * 1.15);
+    }
+  } else {
+    crState.active = false;
+    crState.phase = 'off';
+    crState.busRise = 0;
   }
 
   // Projéteis (Pool fixo)

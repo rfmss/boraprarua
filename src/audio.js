@@ -64,6 +64,8 @@ export const SFX_MANIFEST = {
   special_optic_beam: './assets/sfx/special_optic_beam.ogg',
   special_beam_tick: './assets/sfx/special_beam_tick.ogg',
   special_hyper_finish: './assets/sfx/special_hyper_finish.ogg',
+  special_fazol_wwe: './assets/sfx/special_fazol_wwe.ogg',
+  special_fazol_crowd: './assets/sfx/special_fazol_crowd.ogg',
 
   // Interface
   ui_cursor: './assets/sfx/ui_cursor.ogg',
@@ -567,6 +569,17 @@ export class AudioManager {
     this._playSample('special_super_flash', { volume: 0.92, pitchMin: 0.99, pitchMax: 1.01, x });
     this.duckBgm(2.6, 0.25);
     this.playVoice('voice_super_start', x);
+  }
+
+  playFazOLStart(x) {
+    this._playSample('special_super_flash', { volume: 0.80, pitchMin: 0.99, pitchMax: 1.01, x });
+    this._playSample('special_fazol_wwe', { volume: 1.04, pitchMin: 1.0, pitchMax: 1.0, volMin: 1.0, volMax: 1.0, delay: 0.08, x });
+    this.duckBgm(3.2, 0.20);
+  }
+
+  playFazOLCrowd(x) {
+    this._playSample('special_fazol_crowd', { volume: 0.96, pitchMin: 1.0, pitchMax: 1.0, volMin: 1.0, volMax: 1.0, x });
+    this.duckBgm(2.4, 0.22);
   }
 
   playOpticBeam(x) {

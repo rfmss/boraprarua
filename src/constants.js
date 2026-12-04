@@ -42,10 +42,10 @@ export const CHARACTERS = {
   GOSTOSO_DA_PAULISTA: {
     id: 'GOSTOSO_DA_PAULISTA',
     name: 'GOSTOSO DA PAULISTA',
-    rageReady: '★ RAJADÃO PRONTO!',
-    rageBanner: 'RAJADÃO!!',
-    rageFinish: 'EXPLODE!!',
-    specialTag: 'RAJADÃO!'
+    rageReady: '★ FAZ O L PRONTO!',
+    rageBanner: 'FAZ O L!!',
+    rageFinish: 'FREE PALESTINE!!',
+    specialTag: 'FAZ O L!'
   },
   TRAL: {
     id: 'TRAL',
@@ -531,9 +531,49 @@ export const MOVES = {
     cancelInto: ['SUPER']
   },
 
-  // === ESPECIAL SUPREMO: RAJADÃO!! (48 HITS + FINALIZAÇÃO EXPLODE!) ===
+  // === ESPECIAL DO GOSTOSO DA PAULISTA: FAZ O L!! (ESTILO TRON BONNE MvC2 + PONTO DE ÔNIBUS DA PAULISTA!) ===
   SUPER: {
     id: 'SUPER',
+    name: 'FAZ O L',
+    tag: 'FAZ O L!!',
+    startup: 24,   // Ponto de ônibus sobe + Gostoso da Paulista salta pro topo fazendo o L e erguendo a bandeira!
+    active: 124,   // Multidão (sprite único + 3 corredores animados + bandeiras) atropela em ~24 hits!
+    recovery: 28,  // Último bonequinho sai -> Gostoso da Paulista desce do ponto de ônibus pro chão!
+    damage: 380,
+    chip: 48,
+    hitstun: 34,
+    blockstun: 16,
+    hitstop: 12,
+    pushback: 14,
+    launchY: -15.5,
+    knockdown: true,
+    meterCost: 100,
+    meterGain: 0,
+    superFreeze: 28,
+    hyperBgDuration: 186,
+    hitHeight: 'mid',
+    pose: 'fazOL',
+    crowdRush: {
+      totalHits: 24,
+      hitInterval: 4,
+      damage: 13,
+      finalDamage: 68,
+      chip: 2,
+      hitstun: 28,
+      blockstun: 14,
+      pushback: 0.6,
+      finalPushback: 15,
+      launchY: -15.5,
+      roofOffsetY: -148,
+      stripWidth: 500
+    },
+    hitbox: null,
+    cancelInto: []
+  },
+
+  // === ESPECIAL GUARDADO PARA FUTURO PERSONAGEM: MEGA OPTIC BLAST (RAJADÃO 48 HITS!) ===
+  SUPER_OPTIC_BLAST: {
+    id: 'SUPER_OPTIC_BLAST',
     name: 'RAJADÃO',
     tag: 'RAJADÃO!!',
     startup: 10,
@@ -550,7 +590,7 @@ export const MOVES = {
     meterCost: 100,
     meterGain: 0,
     superFreeze: 26,
-    hyperBgDuration: 174, // +1.1 segundo a mais de espetáculo dramático!
+    hyperBgDuration: 174,
     hitHeight: 'mid',
     pose: 'opticBlast',
     beam: {
