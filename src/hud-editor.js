@@ -1,6 +1,7 @@
 // Bora Pra Rua — Editor Livre de HUD (Posição X/Y, Tamanho Individual, Opacidade e 2 Presets calibrados pra carcaça Game Boy 65%)
 
 const STORAGE_KEY = 'bpr_hud_layout_v3';
+const ACTION_BUTTON_IDS = ['LP', 'HP', 'SP', 'LK', 'HK', 'SUPER'];
 
 export const HUD_PRESETS = {
   arcade: {
@@ -72,6 +73,8 @@ export class HudEditor {
 
     this.editing = false;
     this.selectedId = 'dpad';
+    this.groupButtons = false;
+    this.groupSnapshot = null;
     this.dragState = null;
 
     this.elements = new Map();
@@ -80,13 +83,14 @@ export class HudEditor {
     });
 
     this.elSelectedName = document.getElementById('editor-selected-name');
+    this.btnGroupButtons = document.getElementById('btn-group-buttons');
     this.sliderScale = document.getElementById('slider-scale');
     this.valScale = document.getElementById('val-scale');
     this.sliderOpacity = document.getElementById('slider-opacity');
     this.valOpacity = document.getElementById('val-opacity');
     this.btnReset = document.getElementById('btn-editor-reset');
     this.btnDone = document.getElementById('btn-editor-done');
-    this.presetBtns = panel.querySelectorAll('.preset-btn');
+    this.presetBtns = panel.querySelectorAll('.preset-btn[data-preset]');
 
     this.layout = this._load();
     this.applyAll();
@@ -131,7 +135,11 @@ export class HudEditor {
     this.editing = true;
     this.appShell.classList.add('editing-hud');
     this.panel.hidden = false;
-    this.selectControl(this.selectedId);
+    if (this.groupButtons) {
+      this.selectButtonsGroup();
+    } else {
+      this.selectControl(this.selectedId);
+    }
     if (this.onEditingChange) this.onEditingChange(true);
   }
 
@@ -148,7 +156,11 @@ export class HudEditor {
   applyPreset(presetId) {
     this.layout = cloneLayout(presetId);
     this.applyAll();
-    this.selectControl(this.selectedId);
+    if (this.groupButtons) {
+      this.selectButtonsGroup();
+    } else {
+      this.selectControl(this.selectedId);
+    }
     this._save();
   }
 
@@ -180,8 +192,51 @@ export class HudEditor {
     if (this.onPresetChange) this.onPresetChange(this.layout.preset);
   }
 
+  _captureGroupSnapshot() {
+    let sumX = 0;
+    let sumY = 0;
+    let sumScale = 0;
+    const items = {};
+    ACTION_BUTTON_IDS.forEach((id) => {
+      const cfg = this.layout.controls[id];
+      sumX += cfg.x;
+      sumY += cfg.y;
+      sumScale += cfg.scale;
+      items[id] = { x: cfg.x, y: cfg.y, scale: cfg.scale };
+    });
+    const count = ACTION_BUTTON_IDS.length;
+    this.groupSnapshot = {
+      cx: sumX / count,
+      cy: sumY / count,
+      avgScale: Math.max(0.2, sumScale / count),
+      items
+    };
+  }
+
+  _syncGroupButtonUI() {
+    if (!this.btnGroupButtons) return;
+    this.btnGroupButtons.classList.toggle('active', this.groupButtons);
+    this.btnGroupButtons.setAttribute('aria-pressed', String(this.groupButtons));
+  }
+
+  selectButtonsGroup() {
+    this.groupButtons = true;
+    this._captureGroupSnapshot();
+    this._syncGroupButtonUI();
+    this.elements.forEach((el, key) => {
+      el.classList.toggle('selected-control', this.editing && ACTION_BUTTON_IDS.includes(key));
+    });
+    this.elSelectedName.textContent = 'GRADE 6 BOT';
+    const pct = Math.max(65, Math.min(155, Math.round((this.groupSnapshot.avgScale * 100) / 5) * 5));
+    this.sliderScale.value = String(pct);
+    this.valScale.textContent = `${pct}%`;
+  }
+
   selectControl(id) {
     if (!this.layout.controls[id]) return;
+    this.groupButtons = false;
+    this.groupSnapshot = null;
+    this._syncGroupButtonUI();
     this.selectedId = id;
     this.elements.forEach((el, key) => {
       el.classList.toggle('selected-control', this.editing && key === id);
@@ -194,21 +249,40 @@ export class HudEditor {
   }
 
   _bindEvents() {
+    if (this.btnGroupButtons) {
+      this.btnGroupButtons.addEventListener('click', () => {
+        if (this.onUiSound) this.onUiSound('confirm');
+        if (this.groupButtons) {
+          this.selectControl(ACTION_BUTTON_IDS.includes(this.selectedId) ? this.selectedId : 'LP');
+        } else {
+          this.selectButtonsGroup();
+        }
+      });
+    }
+
     this.elements.forEach((el, id) => {
       el.addEventListener('pointerdown', (e) => {
         if (!this.editing) return;
         e.preventDefault();
         e.stopPropagation();
-        this.selectControl(id);
+        const isActionBtn = ACTION_BUTTON_IDS.includes(id);
+        const dragGroup = this.groupButtons && isActionBtn;
+        if (!dragGroup) {
+          this.selectControl(id);
+        } else {
+          this._captureGroupSnapshot();
+        }
         if (this.onUiSound) this.onUiSound('cursor');
         el.setPointerCapture(e.pointerId);
         this.dragState = {
           id,
+          isGroup: dragGroup,
           pointerId: e.pointerId,
           startClientX: e.clientX,
           startClientY: e.clientY,
           originX: this.layout.controls[id].x,
-          originY: this.layout.controls[id].y
+          originY: this.layout.controls[id].y,
+          groupOrigins: dragGroup ? { ...this.groupSnapshot.items } : null
         };
       }, true);
 
@@ -218,18 +292,50 @@ export class HudEditor {
         e.stopPropagation();
         const dxPct = ((e.clientX - this.dragState.startClientX) / window.innerWidth) * 100;
         const dyPct = ((e.clientY - this.dragState.startClientY) / window.innerHeight) * 100;
-        const nextX = Math.max(5, Math.min(95, this.dragState.originX + dxPct));
-        const nextY = Math.max(16, Math.min(93, this.dragState.originY + dyPct));
-        this.layout.controls[id].x = nextX;
-        this.layout.controls[id].y = nextY;
-        el.style.setProperty('--ctrl-x', `${nextX.toFixed(1)}%`);
-        el.style.setProperty('--ctrl-y', `${nextY.toFixed(1)}%`);
+
+        if (this.dragState.isGroup && this.dragState.groupOrigins) {
+          let minDx = -Infinity;
+          let maxDx = Infinity;
+          let minDy = -Infinity;
+          let maxDy = Infinity;
+          ACTION_BUTTON_IDS.forEach((bid) => {
+            const orig = this.dragState.groupOrigins[bid];
+            minDx = Math.max(minDx, 5 - orig.x);
+            maxDx = Math.min(maxDx, 95 - orig.x);
+            minDy = Math.max(minDy, 16 - orig.y);
+            maxDy = Math.min(maxDy, 93 - orig.y);
+          });
+          const clampedDx = Math.max(minDx, Math.min(maxDx, dxPct));
+          const clampedDy = Math.max(minDy, Math.min(maxDy, dyPct));
+
+          ACTION_BUTTON_IDS.forEach((bid) => {
+            const orig = this.dragState.groupOrigins[bid];
+            const nx = orig.x + clampedDx;
+            const ny = orig.y + clampedDy;
+            this.layout.controls[bid].x = nx;
+            this.layout.controls[bid].y = ny;
+            const bEl = this.elements.get(bid);
+            if (bEl) {
+              bEl.style.setProperty('--ctrl-x', `${nx.toFixed(1)}%`);
+              bEl.style.setProperty('--ctrl-y', `${ny.toFixed(1)}%`);
+            }
+          });
+        } else {
+          const nextX = Math.max(5, Math.min(95, this.dragState.originX + dxPct));
+          const nextY = Math.max(16, Math.min(93, this.dragState.originY + dyPct));
+          this.layout.controls[id].x = nextX;
+          this.layout.controls[id].y = nextY;
+          el.style.setProperty('--ctrl-x', `${nextX.toFixed(1)}%`);
+          el.style.setProperty('--ctrl-y', `${nextY.toFixed(1)}%`);
+        }
       }, true);
 
       const endDrag = (e) => {
         if (!this.dragState || this.dragState.pointerId !== e.pointerId) return;
         e.stopPropagation();
+        const wasGroup = this.dragState.isGroup;
         this.dragState = null;
+        if (wasGroup) this._captureGroupSnapshot();
         this._save();
       };
 
@@ -240,10 +346,40 @@ export class HudEditor {
     this.sliderScale.addEventListener('input', () => {
       const pct = Number(this.sliderScale.value);
       const scale = pct / 100;
-      this.layout.controls[this.selectedId].scale = scale;
       this.valScale.textContent = `${pct}%`;
-      const el = this.elements.get(this.selectedId);
-      if (el) el.style.setProperty('--ctrl-scale', String(scale));
+
+      if (this.groupButtons) {
+        if (!this.groupSnapshot) this._captureGroupSnapshot();
+        const snap = this.groupSnapshot;
+        const ratio = scale / snap.avgScale;
+        const spread = 1 + (ratio - 1) * 0.65;
+
+        ACTION_BUTTON_IDS.forEach((bid) => {
+          const orig = snap.items[bid];
+          const nextScale = Math.max(0.55, Math.min(1.75, orig.scale * ratio));
+          const nextX = Math.max(5, Math.min(95, snap.cx + (orig.x - snap.cx) * spread));
+          const nextY = Math.max(16, Math.min(93, snap.cy + (orig.y - snap.cy) * spread));
+
+          this.layout.controls[bid].scale = nextScale;
+          this.layout.controls[bid].x = nextX;
+          this.layout.controls[bid].y = nextY;
+
+          const bEl = this.elements.get(bid);
+          if (bEl) {
+            bEl.style.setProperty('--ctrl-scale', String(nextScale));
+            bEl.style.setProperty('--ctrl-x', `${nextX.toFixed(1)}%`);
+            bEl.style.setProperty('--ctrl-y', `${nextY.toFixed(1)}%`);
+          }
+        });
+      } else {
+        this.layout.controls[this.selectedId].scale = scale;
+        const el = this.elements.get(this.selectedId);
+        if (el) el.style.setProperty('--ctrl-scale', String(scale));
+      }
+    });
+
+    this.sliderScale.addEventListener('change', () => {
+      this._save();
     });
 
     this.sliderOpacity.addEventListener('input', () => {
