@@ -3,7 +3,7 @@
 // - Especial: Mega Optic Blast (Ciclope / MvC2) — 48 HITS + metamorfose de ida e volta + olhos arregalados!
 // - Camada Acetato estilo Fiona Staples: torcida firme no chão (sem pular!), caramelo abanando o rabo e Mesa de Bar com cerveja & bolinhos de feijoada que chacoalha a cada pancada!
 
-import { PALETTE, STAGE } from './constants.js';
+import { INTRO_FIGHT_FRAMES, INTRO_TITLE_FRAMES, PALETTE, ROUND_TIME_SECONDS, STAGE } from './constants.js';
 
 // Posições normalizadas das lampadinhas no varal do toldo de assets/stage-barzinho.webp
 const BAR_BULBS = [
@@ -1913,9 +1913,9 @@ export class GameRenderer {
     this._drawHealthBar(ctx, padX, topY, barW, barH, state.hero, false);
     this._drawHealthBar(ctx, cw - padX - barW, topY, barW, barH, state.dummy, true);
 
-    // Cronômetro central de 99s estilo AFK Journey + Supercell (100% chapado, stroke só por fora!)
-    const timer = state.timer || { seconds: 99, timeOver: false, urgentPulse: 0 };
-    const secs = Math.max(0, Math.min(99, Math.floor(timer.seconds)));
+    // Cronômetro central de 90s estilo AFK Journey + Supercell (100% chapado, stroke só por fora!)
+    const timer = state.timer || { seconds: ROUND_TIME_SECONDS, timeOver: false, urgentPulse: 0 };
+    const secs = Math.max(0, Math.min(ROUND_TIME_SECONDS, Math.floor(timer.seconds)));
     const secStr = secs < 10 ? `0${secs}` : `${secs}`;
     const isUrgent = secs <= 10 && secs > 0;
     const isTimeOver = Boolean(timer.timeOver);
@@ -1995,16 +1995,16 @@ export class GameRenderer {
     }
 
     const prof = state.hero.profile || {
-      rageReady: '★ RAGE AGAINST PRONTO!',
-      rageBanner: 'RAGE AGAINST IT ALL!!',
-      rageFinish: 'MEGA RAGE FINISH!!'
+      rageReady: '★ RAJADÃO PRONTO!',
+      rageBanner: 'RAJADÃO!!',
+      rageFinish: 'EXPLODE!!'
     };
 
     ctx.fillStyle = isFull ? PALETTE.goldLight : '#e6dcc8';
     ctx.font = `900 ${Math.max(9, Math.round(superH * 0.90))}px system-ui, sans-serif`;
     ctx.textAlign = 'left';
     ctx.textBaseline = 'top';
-    ctx.fillText(isFull ? prof.rageReady : `SUPER ${Math.floor(state.hero.superMeter)}%`, padX + 2, superY + superH + 4);
+    ctx.fillText(isFull ? prof.rageReady : `RAJADÃO ${Math.floor(state.hero.superMeter)}%`, padX + 2, superY + superH + 4);
 
     if (state.combo.displayTimer > 0 && state.combo.hits > 0) {
       const pop = Math.min(1, state.combo.popScale);
@@ -2112,6 +2112,13 @@ export class GameRenderer {
       ctx.restore();
     }
 
+    // Letreiro de abertura de round estilo Street Fighter Alpha 3:
+    // Fase 1 (<3s): BORA / pra (menor no meio) / RUA
+    // Fase 2 (2s): LUTAR!
+    if (state.intro && state.intro.phase !== 'done') {
+      this._drawRoundIntro(ctx, cw, ch, state);
+    }
+
     if (state.launcherHintTimer > 0) {
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
@@ -2184,22 +2191,199 @@ export class GameRenderer {
       ctx.fill();
     }
 
-    // Nome do personagem (TRAL / BIRO) limpo e integrado!
-    const nameSize = Math.max(10, Math.round(h * 0.62));
+    // Nome do personagem (ex.: GOSTOSO DA PAULISTA / BIRO) limpo e integrado sem vazar da barra!
+    const nameSize = Math.max(10, Math.round(h * 0.58));
+    const maxNameW = Math.max(40, w - 18);
     ctx.font = `900 ${nameSize}px system-ui, sans-serif`;
     ctx.textBaseline = 'middle';
     ctx.lineWidth = 3.5;
     ctx.strokeStyle = PALETTE.outline;
     if (flipRight) {
       ctx.textAlign = 'right';
-      ctx.strokeText(fighter.name, x + w - 8, y + h * 0.52);
+      ctx.strokeText(fighter.name, x + w - 8, y + h * 0.52, maxNameW);
       ctx.fillStyle = '#fff9e6';
-      ctx.fillText(fighter.name, x + w - 8, y + h * 0.52);
+      ctx.fillText(fighter.name, x + w - 8, y + h * 0.52, maxNameW);
     } else {
       ctx.textAlign = 'left';
-      ctx.strokeText(fighter.name, x + 8, y + h * 0.52);
+      ctx.strokeText(fighter.name, x + 8, y + h * 0.52, maxNameW);
       ctx.fillStyle = '#fff9e6';
-      ctx.fillText(fighter.name, x + 8, y + h * 0.52);
+      ctx.fillText(fighter.name, x + 8, y + h * 0.52, maxNameW);
     }
+  }
+
+  /**
+   * Letreiro de abertura estilo Street Fighter Alpha 3 (Zero 3):
+   * - Fase 'title' (<3s): faixas diagonais cortantes + "BORA" (topo), "pra" (menor, no meio) e "RUA" (base)
+   * - Fase 'fight' (2s): explosão de impacto + call to action "LUTAR!" liberando a arena!
+   */
+  _drawRoundIntro(ctx, cw, ch, state) {
+    const { phase, frame } = state.intro;
+    const cx = cw * 0.5;
+    const cy = ch * 0.45;
+
+    ctx.save();
+
+    if (phase === 'title') {
+      const total = INTRO_TITLE_FRAMES;
+      const inT = Math.min(1, frame / 18);
+      const easeIn = 1 - Math.pow(1 - inT, 3);
+      const outStart = total - 18;
+      const outT = frame > outStart ? Math.min(1, (frame - outStart) / 18) : 0;
+      const easeOut = outT * outT;
+
+      const bandAlpha = outT > 0 ? Math.max(0, 1 - easeOut) : Math.min(1, frame / 10);
+      const bandH = Math.max(108, ch * 0.34);
+
+      // Faixa diagonal estilo Street Fighter Alpha 3 (100% chapada!)
+      ctx.save();
+      ctx.translate(cx, cy);
+      ctx.rotate(-0.055);
+      ctx.globalAlpha = bandAlpha * 0.90;
+
+      ctx.fillStyle = '#111833';
+      ctx.fillRect(-cw * 0.7, -bandH * 0.5, cw * 1.4, bandH);
+
+      // Frisos elétricos SFA3 (vermelho em cima + dourado embaixo + listras velozes)
+      ctx.fillStyle = '#e8323e';
+      ctx.fillRect(-cw * 0.7, -bandH * 0.5, cw * 1.4, 7);
+      ctx.fillStyle = PALETTE.gold;
+      ctx.fillRect(-cw * 0.7, bandH * 0.5 - 7, cw * 1.4, 7);
+
+      // Linhas de velocidade passando rápido atrás do título
+      ctx.fillStyle = 'rgba(255, 242, 176, 0.22)';
+      for (let i = 0; i < 6; i++) {
+        const ly = -bandH * 0.36 + i * (bandH * 0.14);
+        const lw = cw * (0.18 + (i % 3) * 0.10);
+        const lx = ((frame * (24 + i * 5) + i * 180) % (cw * 1.3)) - cw * 0.65;
+        ctx.fillRect(lx, ly, lw, 3);
+      }
+
+      // Flash rápido no encaixe central (frames 17..23)
+      if (frame >= 17 && frame <= 23) {
+        ctx.fillStyle = `rgba(255, 250, 230, ${(24 - frame) * 0.08})`;
+        ctx.fillRect(-cw * 0.7, -bandH * 0.5, cw * 1.4, bandH);
+      }
+
+      const boraOffsetX = (1 - easeIn) * (-cw * 0.55) + easeOut * (cw * 0.58);
+      const ruaOffsetX = (1 - easeIn) * (cw * 0.55) - easeOut * (cw * 0.58);
+
+      const praIn = Math.min(1, Math.max(0, (frame - 5) / 14));
+      const praScale = (1 - Math.pow(1 - praIn, 3)) * (1 - easeOut * 0.85);
+
+      const bigSize = Math.max(30, Math.round(ch * 0.118));
+      const midSize = Math.max(15, Math.round(ch * 0.052));
+      const rowGap = Math.max(24, Math.round(bigSize * 0.72));
+
+      ctx.globalAlpha = bandAlpha;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+
+      // 1) "BORA" (grande, topo)
+      ctx.save();
+      ctx.translate(boraOffsetX, -rowGap);
+      ctx.font = `900 italic ${bigSize}px system-ui, sans-serif`;
+      // Sombra sólida deslocada estilo SFA3
+      ctx.fillStyle = '#c41c2c';
+      ctx.fillText('BORA', 5, 5);
+      ctx.lineWidth = Math.max(5, Math.round(bigSize * 0.14));
+      ctx.lineJoin = 'round';
+      ctx.strokeStyle = PALETTE.outline;
+      ctx.strokeText('BORA', 0, 0);
+      ctx.fillStyle = '#fffdf4';
+      ctx.fillText('BORA', 0, 0);
+      ctx.restore();
+
+      // 2) "pra" (MENOR, NO MEIO — selo/faixa central contrastada!)
+      if (praScale > 0.02) {
+        ctx.save();
+        ctx.scale(praScale, praScale);
+        const pillW = Math.max(66, Math.round(midSize * 3.1));
+        const pillH = Math.max(22, Math.round(midSize * 1.25));
+        ctx.fillStyle = PALETTE.outline;
+        drawRoundedRect(ctx, -pillW * 0.5 - 3, -pillH * 0.5 - 3, pillW + 6, pillH + 6, 8);
+        ctx.fill();
+        ctx.fillStyle = '#e8323e';
+        drawRoundedRect(ctx, -pillW * 0.5, -pillH * 0.5, pillW, pillH, 6);
+        ctx.fill();
+
+        ctx.font = `900 italic ${midSize}px system-ui, sans-serif`;
+        ctx.lineWidth = 3.5;
+        ctx.strokeStyle = PALETTE.outline;
+        ctx.strokeText('pra', 0, 1);
+        ctx.fillStyle = PALETTE.goldLight;
+        ctx.fillText('pra', 0, 1);
+        ctx.restore();
+      }
+
+      // 3) "RUA" (grande, embaixo)
+      ctx.save();
+      ctx.translate(ruaOffsetX, rowGap);
+      ctx.font = `900 italic ${Math.round(bigSize * 1.08)}px system-ui, sans-serif`;
+      ctx.fillStyle = '#d44c19';
+      ctx.fillText('RUA', 5, 5);
+      ctx.lineWidth = Math.max(5, Math.round(bigSize * 0.15));
+      ctx.lineJoin = 'round';
+      ctx.strokeStyle = PALETTE.outline;
+      ctx.strokeText('RUA', 0, 0);
+      ctx.fillStyle = PALETTE.gold;
+      ctx.fillText('RUA', 0, 0);
+      ctx.restore();
+
+      ctx.restore();
+    } else if (phase === 'fight') {
+      const total = INTRO_FIGHT_FRAMES;
+      const slamT = Math.min(1, frame / 11);
+      const easeSlam = 1 - Math.pow(1 - slamT, 3);
+      const outStart = total - 24;
+      const outT = frame > outStart ? Math.min(1, (frame - outStart) / 24) : 0;
+
+      const alpha = outT > 0 ? Math.max(0, 1 - outT) : 1;
+      const slamScale = (2.15 - 1.15 * easeSlam) * (1 + outT * 0.22);
+      const jitterX = frame < 14 ? (Math.sin(frame * 2.7) * (14 - frame) * 0.45) : 0;
+      const jitterY = frame < 14 ? (Math.cos(frame * 3.1) * (14 - frame) * 0.35) : 0;
+
+      ctx.save();
+      ctx.translate(cx + jitterX, cy + jitterY);
+      ctx.rotate(-0.045);
+      ctx.globalAlpha = alpha;
+
+      // Anel de choque + raios curtos no punch inicial (frames 0..26)
+      if (frame < 26) {
+        const p = frame / 26;
+        ctx.strokeStyle = `rgba(247, 195, 60, ${(1 - p) * 0.85})`;
+        ctx.lineWidth = Math.max(2, (1 - p) * 10);
+        ctx.beginPath();
+        ctx.ellipse(0, 0, 48 + p * cw * 0.34, 24 + p * ch * 0.16, 0, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+
+      // Faixa vermelha-rubi cortante atrás do "LUTAR!"
+      const stripeH = Math.max(52, ch * 0.16);
+      ctx.fillStyle = 'rgba(218, 32, 52, 0.88)';
+      ctx.fillRect(-cw * 0.65, -stripeH * 0.5, cw * 1.3, stripeH);
+      ctx.fillStyle = PALETTE.gold;
+      ctx.fillRect(-cw * 0.65, -stripeH * 0.5, cw * 1.3, 5);
+      ctx.fillRect(-cw * 0.65, stripeH * 0.5 - 5, cw * 1.3, 5);
+
+      ctx.scale(slamScale, slamScale);
+      const fightSize = Math.max(38, Math.round(ch * 0.155));
+      ctx.font = `900 italic ${fightSize}px system-ui, sans-serif`;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+
+      // Sombra 3D arcade + contorno espesso + preenchimento ouro-marfim
+      ctx.fillStyle = '#991426';
+      ctx.fillText('LUTAR!', 6, 6);
+      ctx.lineWidth = Math.max(6, Math.round(fightSize * 0.14));
+      ctx.lineJoin = 'round';
+      ctx.strokeStyle = PALETTE.outline;
+      ctx.strokeText('LUTAR!', 0, 0);
+      ctx.fillStyle = frame < 5 ? '#ffffff' : PALETTE.goldLight;
+      ctx.fillText('LUTAR!', 0, 0);
+
+      ctx.restore();
+    }
+
+    ctx.restore();
   }
 }

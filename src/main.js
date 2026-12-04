@@ -1,6 +1,18 @@
 // Rellik Fight v0.2 — Motor 60Hz Zero-GC (Object Pooling, Visibility Pause, Air Rave MvC2, Hyper Drama e Editor de HUD)
 
-import { CHARACTERS, DUMMY_MODES, FPS, PALETTE, ROUND_TIME_FRAMES, ROUND_TIME_SECONDS, STAGE, STEP } from './constants.js';
+import {
+  CHARACTERS,
+  DUMMY_MODES,
+  FPS,
+  INTRO_FIGHT_FRAMES,
+  INTRO_FIGHT_LOCK_FRAMES,
+  INTRO_TITLE_FRAMES,
+  PALETTE,
+  ROUND_TIME_FRAMES,
+  ROUND_TIME_SECONDS,
+  STAGE,
+  STEP
+} from './constants.js';
 import { SoundFX } from './audio.js';
 import { InputController } from './input.js';
 import { HudEditor } from './hud-editor.js';
@@ -105,6 +117,11 @@ const state = {
     timeOverTimer: 0,
     winnerText: '',
     urgentPulse: 0
+  },
+  intro: {
+    phase: 'title', // 'title' (<3s: BORA pra RUA) | 'fight' (2s: LUTAR!) | 'done'
+    frame: 0,
+    controlsLocked: true
   }
 };
 
@@ -139,9 +156,15 @@ input = new InputController({
 input.setPreset(hudEditor.preset);
 
 input.onAction = (action) => {
-  if (state.timer.timeOver) return;
+  if (state.timer.timeOver || state.intro.controlsLocked) return;
   input.enqueueAction(action, state.tick);
 };
+
+function startRoundIntro() {
+  state.intro.phase = 'title';
+  state.intro.frame = 0;
+  state.intro.controlsLocked = true;
+}
 
 function resetRound() {
   hero.resetForRound(280, 1);
@@ -180,6 +203,8 @@ function resetRound() {
   state.timer.timeOverTimer = 0;
   state.timer.winnerText = '';
   state.timer.urgentPulse = 0;
+
+  startRoundIntro();
 
   if (input && input.buffer) {
     input.buffer.length = 0;
@@ -262,17 +287,17 @@ function triggerTableShake(strength = 0.85, frames = 16) {
   state.tableShakeStrength = Math.max(state.tableShakeStrength, strength);
 }
 
-function getComboTitle(hits, moveTag) {
-  const prof = hero.profile || CHARACTERS.TRAL;
-  if (hits >= 48) return prof.rageFinish;
-  if (hits >= 30) return prof.rageBanner;
-  if (hits >= 18) return 'MEGA RAGE!!';
-  if (hits >= 10) return 'OVERDRIVE RAGE!!';
-  if (hits >= 7) return 'SUPER RAGE!!';
-  if (hits >= 5) return 'PURE RAGE!';
-  if (hits >= 3) return 'RAGE CHAIN!';
-  if (hits === 2) return 'DOUBLE HIT!';
-  return moveTag || '';
+function getComboTitle(hits) {
+  if (hits >= 9) return 'BRUTAL';
+  if (hits === 8) return 'INFERNO';
+  if (hits === 7) return 'MORRE DESGRAÇA';
+  if (hits === 6) return '6 É TRUCO';
+  if (hits === 5) return 'COMBO';
+  if (hits === 4) return 'QUATRÃO';
+  if (hits === 3) return 'TRIPLO';
+  if (hits === 2) return 'MELHORE';
+  if (hits === 1) return 'TOMA';
+  return '';
 }
 
 function registerHitOnDummy(hitSpec, impactX, impactY, moveTag) {
@@ -470,7 +495,43 @@ function stepSimulation() {
     if (pt.life <= 0) pt.active = false;
   }
 
-  // Fim de tempo (TIME OVER!): exibe resultado e reinicia o round de 99s automaticamente
+  // Abertura estilo Street Fighter Alpha 3:
+  // 1) <3s: letreiro "BORA / pra / RUA" (controles travados, relógio em 90s)
+  // 2) 2s: call to action "LUTAR!" -> libera a tela pro jogo começar!
+  if (state.intro.phase !== 'done') {
+    state.intro.frame++;
+    if (state.intro.phase === 'title') {
+      if (state.intro.frame === 2) {
+        sound.playIntroSlash();
+      }
+      if (state.intro.frame >= INTRO_TITLE_FRAMES) {
+        state.intro.phase = 'fight';
+        state.intro.frame = 0;
+        state.intro.controlsLocked = true;
+        state.shakeFrames = Math.max(state.shakeFrames, 10);
+        state.shakeStrength = Math.max(state.shakeStrength, 6);
+        sound.playFightCall();
+      }
+    } else if (state.intro.phase === 'fight') {
+      if (state.intro.frame >= INTRO_FIGHT_LOCK_FRAMES) {
+        state.intro.controlsLocked = false;
+      }
+      if (state.intro.frame >= INTRO_FIGHT_FRAMES) {
+        state.intro.phase = 'done';
+        state.intro.controlsLocked = false;
+      }
+    }
+
+    if (state.intro.controlsLocked) {
+      if (input && input.buffer && input.buffer.length > 0) {
+        input.buffer.length = 0;
+      }
+      input.updateSuperReadyUI(hero.superMeter >= 100);
+      return;
+    }
+  }
+
+  // Fim de tempo (TIME OVER!): exibe resultado e reinicia o round de 90s automaticamente
   if (state.timer.timeOver) {
     state.timer.timeOverTimer--;
     if (state.timer.timeOverTimer <= 0) {
@@ -484,7 +545,7 @@ function stepSimulation() {
     return;
   }
 
-  // Cronômetro oficial de 99s (60Hz fixos; pausa durante Super Freeze estilo MvC2!)
+  // Cronômetro oficial de 90s (60Hz fixos; pausa durante abertura e Super Freeze!)
   if (state.timer.framesLeft > 0) {
     state.timer.framesLeft--;
     const nextSec = Math.ceil(state.timer.framesLeft / FPS);
@@ -679,7 +740,7 @@ function stepSimulation() {
         },
         p.x,
         p.y,
-        isLastHyperHit ? hero.profile.rageFinish : p.isSuper ? 'MEGA RAGE!' : hero.profile.specialTag
+        isLastHyperHit ? hero.profile.rageFinish : p.isSuper ? 'RAJADÃO!!' : hero.profile.specialTag
       );
 
       if (isLastHyperHit) {

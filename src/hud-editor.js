@@ -9,10 +9,10 @@ export const HUD_PRESETS = {
     labels: {
       LP: { code: 'LP', sub: 'SOCO ×2' },
       HP: { code: 'HP', sub: 'FORTE' },
-      SP: { code: 'SP', sub: 'RAGE' },
+      SP: { code: 'SP', sub: 'RAJADA' },
       LK: { code: 'LK', sub: 'CHUTE ×2' },
       HK: { code: 'HK', sub: 'SUBIR' },
-      SUPER: { code: '★', sub: 'RAGE' }
+      SUPER: { code: '★', sub: 'RAJADÃO' }
     },
     controls: {
       dpad:  { x: 11.5, y: 74, scale: 1.0 },
@@ -30,10 +30,10 @@ export const HUD_PRESETS = {
     labels: {
       LP: { code: 'ATK', sub: 'COMBO' },
       HP: { code: 'S2', sub: 'FORTE' },
-      SP: { code: 'S1', sub: 'RAGE' },
+      SP: { code: 'S1', sub: 'RAJADA' },
       LK: { code: 'DEF', sub: 'ROLAR' },
       HK: { code: 'S3', sub: 'SUBIR' },
-      SUPER: { code: '★', sub: 'RAGE' }
+      SUPER: { code: '★', sub: 'RAJADÃO' }
     },
     controls: {
       dpad:  { x: 11.5, y: 74, scale: 1.0 },

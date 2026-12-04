@@ -2,8 +2,11 @@
 
 export const FPS = 60;
 export const STEP = 1 / FPS;
-export const ROUND_TIME_SECONDS = 99;
+export const ROUND_TIME_SECONDS = 90;
 export const ROUND_TIME_FRAMES = ROUND_TIME_SECONDS * FPS;
+export const INTRO_TITLE_FRAMES = 156; // 2.6s (< 3s): letreiro SF Alpha 3 "BORA / pra / RUA"
+export const INTRO_FIGHT_FRAMES = 120; // 2.0s: call to action "LUTAR!"
+export const INTRO_FIGHT_LOCK_FRAMES = 16; // ~0.26s do impacto de "LUTAR!" antes de liberar a luta
 
 export const STAGE = {
   width: 840,
@@ -34,34 +37,34 @@ export const DUMMY_MODES = [
   { id: 'AGACHADO', label: 'AGACHADO' }
 ];
 
-// Perfis / Templates de RAGE por personagem (expansível para o roster do Bora Pra Rua!)
+// Perfis / Templates de RAJADÃO (Especiais) & EXPLODE (Finalizações) — Bora Pra Rua
 export const CHARACTERS = {
   GOSTOSO_DA_PAULISTA: {
     id: 'GOSTOSO_DA_PAULISTA',
     name: 'GOSTOSO DA PAULISTA',
-    rageReady: '★ RAGE AGAINST PRONTO!',
-    rageBanner: 'RAGE AGAINST IT ALL!!',
-    rageFinish: 'MEGA RAGE FINISH!!',
-    specialTag: 'RAGE SHOT!'
+    rageReady: '★ RAJADÃO PRONTO!',
+    rageBanner: 'RAJADÃO!!',
+    rageFinish: 'EXPLODE!!',
+    specialTag: 'RAJADÃO!'
   },
   TRAL: {
     id: 'TRAL',
     name: 'TRAL',
-    rageReady: '★ RAGE AGAINST PRONTO!',
-    rageBanner: 'RAGE AGAINST IT ALL!!',
-    rageFinish: 'MEGA RAGE FINISH!!',
-    specialTag: 'RAGE SHOT!'
+    rageReady: '★ RAJADÃO PRONTO!',
+    rageBanner: 'RAJADÃO!!',
+    rageFinish: 'EXPLODE!!',
+    specialTag: 'RAJADÃO!'
   },
   BIRO: {
     id: 'BIRO',
     name: 'BIRO',
-    rageReady: '★ RAGE PRONTO!',
-    rageBanner: 'RAGE!!',
-    rageFinish: 'MEGA RAGE FINISH!!',
-    specialTag: 'RAGE SHOT!'
+    rageReady: '★ RAJADÃO PRONTO!',
+    rageBanner: 'RAJADÃO!!',
+    rageFinish: 'EXPLODE!!',
+    specialTag: 'RAJADÃO!'
   }
   // Próximo personagem planejado (docs/BIBLIA.md):
-  // BIBI: { id: 'BIBI', name: 'BIBI', rageReady: '★ RAGE AGAINST PRONTO!', rageBanner: 'RAGE AGAINST MEN!!', rageFinish: 'MEGA RAGE FINISH!!' }
+  // BIBI: { id: 'BIBI', name: 'BIBI', rageReady: '★ RAJADÃO PRONTO!', rageBanner: 'RAJADÃO!!', rageFinish: 'EXPLODE!!' }
 };
 
 // Paleta 100% chapada (zero gradientes no canvas e na UI!)
@@ -455,11 +458,11 @@ export const MOVES = {
     cancelInto: ['AIR_SP', 'SUPER']
   },
 
-  // === ESPECIAIS (RAGE BALL NO CHÃO E NO AR) ===
+  // === ESPECIAIS (RAJADÃO NO CHÃO E NO AR) ===
   SP: {
     id: 'SP',
-    name: 'Rage Ball',
-    tag: 'RAGE SHOT!',
+    name: 'Rajadão',
+    tag: 'RAJADÃO!',
     startup: 9,
     active: 5,
     recovery: 15,
@@ -493,8 +496,8 @@ export const MOVES = {
   },
   AIR_SP: {
     id: 'AIR_SP',
-    name: 'Air Rage Ball',
-    tag: 'AIR RAGE!',
+    name: 'Rajadão Aéreo',
+    tag: 'RAJADÃO!',
     startup: 7,
     active: 5,
     recovery: 12,
@@ -528,11 +531,11 @@ export const MOVES = {
     cancelInto: ['SUPER']
   },
 
-  // === ESPECIAL RAGE: RAGE AGAINST IT ALL!! (48 HITS + METAMORFOSE!) ===
+  // === ESPECIAL SUPREMO: RAJADÃO!! (48 HITS + FINALIZAÇÃO EXPLODE!) ===
   SUPER: {
     id: 'SUPER',
-    name: 'RAGE AGAINST IT ALL',
-    tag: 'RAGE AGAINST IT ALL!!',
+    name: 'RAJADÃO',
+    tag: 'RAJADÃO!!',
     startup: 10,
     active: 112,
     recovery: 22,

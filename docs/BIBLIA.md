@@ -1,8 +1,29 @@
-# Rellik Fight — Bíblia Viva do Projeto (v0.8)
+# Bora Pra Rua — Bíblia Viva do Projeto (v0.9.1)
 
 ## 1. Visão Geral e Engenharia Zero-GC (Anti-Crash Mobile)
-- **Nome:** **Rellik Fight** (`https://rafa.pro.br/rellikfight/`).
-- **Filosofia:** Fluidez absoluta a 60 Hz, visual 100% chapado (*cel-shaded / Arcade / Super Nintendo*, zero gradientes), conforto soberano para o jogador (botões totalmente configuráveis) e arquitetura **carrega tudo e reutiliza** (*Object Pooling* de partículas/projéteis, samples reais CC0 decodificados uma única vez em `AudioBuffer`, cenário estático WebP de 71 KB com micro-animações leves, zero `ctx.clip()` por frame, DPR limitado e pausa automática em aba oculta).
+- **Nome:** **Bora Pra Rua** (`https://rafa.pro.br/boraprarua/`).
+- **Filosofia:** Fluidez absoluta a 60 Hz, visual 100% chapado (*cel-shaded / Arcade / Super Nintendo*, zero gradientes), conforto soberano para o jogador (botões totalmente configuráveis) e arquitetura **carrega tudo e reutiliza** (*Object Pooling* de partículas/projéteis, samples reais CC0 decodificados uma única vez em `AudioBuffer`, BGM em streaming leve, cenário estático WebP de 71 KB com micro-animações leves, zero `ctx.clip()` por frame, DPR limitado e pausa automática em aba oculta).
+
+## 1.0 Identidade Oficial de Combate — Bora Pra Rua
+- **Tempo de Round:** **90 segundos** (`90`→`00`, 60 Hz fixos; pausa durante abertura e Super Freeze).
+- **Abertura de Round (estilo *Street Fighter Alpha 3*):**
+  1. Em `< 3s` (`2.6s`): entra o letreiro cortante **`BORA`** / **`pra`** *(menor, no meio)* / **`RUA`**.
+  2. Logo em seguida (`2.0s`): explode a call to action **`LUTAR!`** liberando os controles e iniciando o relógio de `90s`.
+- **Vocabulário Oficial do Jogo:**
+  - **Especiais:** **`RAJADÃO`**
+  - **Finalizações (*Fatalities*):** **`EXPLODE`**
+  - **Escala oficial de Hits:**
+    - `1 hit`: **TOMA**
+    - `2 hits`: **MELHORE**
+    - `3 hits`: **TRIPLO**
+    - `4 hits`: **QUATRÃO**
+    - `5 hits`: **COMBO**
+    - `6 hits`: **6 É TRUCO**
+    - `7 hits`: **MORRE DESGRAÇA**
+    - `8 hits`: **INFERNO**
+    - `9+ hits`: **BRUTAL**
+- **Boneco Padrão / Manequim Base:** proporções *mo.co* (~6 cabeças, pernas longas, mãos/pés anatômicos) em postura 3/4 *Mortal Kombat* (tronco aberto pra câmera + rosto virado de lado), lógica de bolas de sinuca no balão com **contorno externo único** e **zero strokes internos** (`teste-anatomia.html`).
+- **Primeiro Lutador Personalizado:** **Gostoso da Paulista** (balaclava vermelha com ponta em V + óculos escuros + tronco sem camisa bronzeado + calça cinza com faixa lateral + tênis branco com recorte azul royal).
 
 ## 1.1 Cenário Brazilcore, Camada Acetato (Fiona Staples) & Áudio Real de Luta (v0.6)
 - **Cenário "Barzinho de Esquina" (`assets/stage-barzinho.webp`, 71 KB) + Camada Acetato (`139 KB` no total):**

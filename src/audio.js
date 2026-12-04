@@ -664,6 +664,47 @@ export class AudioManager {
     });
     this.duckBgm(1.4, 0.30);
   }
+
+  playIntroSlash() {
+    this._playSample('whoosh_special', {
+      volume: 0.56,
+      rate: 1.12,
+      pitchMin: 1.0,
+      pitchMax: 1.0,
+      volMin: 1.0,
+      volMax: 1.0
+    });
+    this._playSample('ui_cursor', {
+      volume: 0.36,
+      rate: 0.95,
+      pitchMin: 1.0,
+      pitchMax: 1.0,
+      volMin: 1.0,
+      volMax: 1.0
+    });
+  }
+
+  playFightCall() {
+    if (!this.playAnnouncer('announcer_fight')) {
+      this._playSample('special_clash', {
+        volume: 0.80,
+        rate: 1.06,
+        pitchMin: 1.0,
+        pitchMax: 1.0,
+        volMin: 1.0,
+        volMax: 1.0
+      });
+      this._playSample('ui_confirm', {
+        volume: 0.62,
+        rate: 1.12,
+        pitchMin: 1.0,
+        pitchMax: 1.0,
+        volMin: 1.0,
+        volMax: 1.0
+      });
+    }
+    this.duckBgm(0.75, 0.38);
+  }
 }
 
 // Mantém compatibilidade com importações existentes
