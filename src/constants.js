@@ -138,7 +138,7 @@ export const MOVES = {
     meterGain: 6,
     hitHeight: 'high',
     pose: 'punchLight',
-    hitbox: { x: 24, y: -96, w: 68, h: 30 },
+    hitbox: { x: 16, y: -98, w: 82, h: 36 },
     cancelInto: ['LK', 'CROUCH_LK', 'MP', 'MK', 'HP', 'HK', 'LAUNCHER', 'CROUCH_HK', 'SP', 'SUPER']
   },
   MP: {
@@ -158,7 +158,7 @@ export const MOVES = {
     meterGain: 9,
     hitHeight: 'mid',
     pose: 'punchMedium',
-    hitbox: { x: 24, y: -98, w: 78, h: 34 },
+    hitbox: { x: 16, y: -100, w: 92, h: 40 },
     cancelInto: ['MK', 'HP', 'HK', 'LAUNCHER', 'CROUCH_HK', 'SP', 'SUPER']
   },
   HP: {
@@ -178,7 +178,7 @@ export const MOVES = {
     meterGain: 12,
     hitHeight: 'mid',
     pose: 'punchHeavy',
-    hitbox: { x: 22, y: -100, w: 90, h: 40 },
+    hitbox: { x: 14, y: -102, w: 104, h: 46 },
     cancelInto: ['HK', 'LAUNCHER', 'CROUCH_HK', 'SP', 'SUPER']
   },
 
@@ -199,7 +199,7 @@ export const MOVES = {
     meterGain: 7,
     hitHeight: 'low',
     pose: 'kickLight',
-    hitbox: { x: 22, y: -38, w: 74, h: 30 },
+    hitbox: { x: 14, y: -42, w: 88, h: 36 },
     cancelInto: ['MP', 'MK', 'HP', 'HK', 'LAUNCHER', 'CROUCH_HK', 'SP', 'SUPER']
   },
   MK: {
@@ -219,7 +219,7 @@ export const MOVES = {
     meterGain: 9,
     hitHeight: 'mid',
     pose: 'kickMedium',
-    hitbox: { x: 22, y: -72, w: 84, h: 36 },
+    hitbox: { x: 14, y: -76, w: 98, h: 42 },
     cancelInto: ['HP', 'HK', 'LAUNCHER', 'CROUCH_HK', 'SP', 'SUPER']
   },
   HK: {
@@ -241,7 +241,7 @@ export const MOVES = {
     meterGain: 14,
     hitHeight: 'mid',
     pose: 'kickHeavy',
-    hitbox: { x: 18, y: -124, w: 88, h: 86 },
+    hitbox: { x: 10, y: -132, w: 104, h: 98 },
     cancelInto: ['SP', 'SUPER']
   },
 
@@ -303,7 +303,7 @@ export const MOVES = {
     meterGain: 15,
     hitHeight: 'mid',
     pose: 'uppercut',
-    hitbox: { x: 16, y: -146, w: 72, h: 102 },
+    hitbox: { x: 10, y: -152, w: 88, h: 112 },
     cancelInto: ['SP', 'SUPER']
   },
   CROUCH_HK: {
@@ -341,13 +341,13 @@ export const MOVES = {
     hitstun: 24,
     blockstun: 12,
     hitstop: 4,
-    pushback: 2.4,
-    airFloat: -7.8,
-    heroFloat: -7.2,
+    pushback: 1.0,
+    airFloat: -8.0,
+    heroFloat: -7.5,
     meterGain: 6,
     hitHeight: 'overhead',
     pose: 'punchLight',
-    hitbox: { x: 18, y: -96, w: 82, h: 52 },
+    hitbox: { x: 4, y: -116, w: 110, h: 86 },
     cancelInto: ['AIR_LK', 'AIR_MP', 'AIR_MK', 'AIR_HP', 'AIR_HK', 'AIR_SP', 'SUPER']
   },
   AIR_MP: {
@@ -362,13 +362,13 @@ export const MOVES = {
     hitstun: 28,
     blockstun: 13,
     hitstop: 5,
-    pushback: 2.4,
-    airFloat: -8.2,
-    heroFloat: -7.6,
+    pushback: 1.1,
+    airFloat: -8.4,
+    heroFloat: -7.8,
     meterGain: 8,
     hitHeight: 'overhead',
     pose: 'punchMedium',
-    hitbox: { x: 18, y: -98, w: 86, h: 54 },
+    hitbox: { x: 4, y: -118, w: 114, h: 88 },
     cancelInto: ['AIR_MK', 'AIR_HP', 'AIR_HK', 'AIR_SP', 'SUPER']
   },
   AIR_LK: {
@@ -383,13 +383,13 @@ export const MOVES = {
     hitstun: 26,
     blockstun: 12,
     hitstop: 4,
-    pushback: 2.3,
-    airFloat: -8.0,
-    heroFloat: -7.4,
+    pushback: 1.0,
+    airFloat: -8.2,
+    heroFloat: -7.6,
     meterGain: 7,
     hitHeight: 'overhead',
     pose: 'airKick',
-    hitbox: { x: 16, y: -74, w: 84, h: 56 },
+    hitbox: { x: 4, y: -102, w: 112, h: 86 },
     cancelInto: ['AIR_MP', 'AIR_MK', 'AIR_HP', 'AIR_HK', 'AIR_SP', 'SUPER']
   },
   AIR_MK: {
@@ -404,13 +404,13 @@ export const MOVES = {
     hitstun: 29,
     blockstun: 14,
     hitstop: 6,
-    pushback: 2.6,
-    airFloat: -8.4,
-    heroFloat: -7.8,
+    pushback: 1.2,
+    airFloat: -8.6,
+    heroFloat: -8.0,
     meterGain: 9,
     hitHeight: 'overhead',
     pose: 'kickHeavy',
-    hitbox: { x: 16, y: -88, w: 90, h: 60 },
+    hitbox: { x: 4, y: -112, w: 118, h: 90 },
     cancelInto: ['AIR_HP', 'AIR_HK', 'AIR_SP', 'SUPER']
   },
   AIR_HP: {
@@ -432,7 +432,7 @@ export const MOVES = {
     meterGain: 14,
     hitHeight: 'overhead',
     pose: 'punchHeavy',
-    hitbox: { x: 16, y: -96, w: 90, h: 64 },
+    hitbox: { x: 4, y: -118, w: 118, h: 92 },
     cancelInto: ['AIR_SP', 'SUPER']
   },
   AIR_HK: {
@@ -454,7 +454,7 @@ export const MOVES = {
     meterGain: 15,
     hitHeight: 'overhead',
     pose: 'airKick',
-    hitbox: { x: 14, y: -86, w: 94, h: 64 },
+    hitbox: { x: 2, y: -112, w: 122, h: 92 },
     cancelInto: ['AIR_SP', 'SUPER']
   },
 

@@ -265,20 +265,28 @@ function spawnParticle(kind, x, y, vx, vy, size, rot, color, life) {
 }
 
 function spawnImpact(x, y, blocked, heavy) {
-  const color = blocked ? PALETTE.blockSpark : PALETTE.hitSpark;
-  const accent = blocked ? '#ffffff' : '#ff4d5a';
-  spawnParticle('ring', x, y, 0, 0, heavy ? 40 : 24, 0, color, 13);
-  if (heavy) {
-    spawnParticle('ring', x, y, 0, 0, 26, 0, '#ffffff', 9);
-    spawnParticle('star4', x, y, 0, 0, 22, 0.2, '#ffffff', 10);
+  if (blocked) {
+    spawnParticle('ring', x, y, 0, 0, heavy ? 38 : 24, 0, PALETTE.blockSpark, 12);
+    for (let i = 0; i < (heavy ? 8 : 5); i++) {
+      const angle = (Math.PI * 2 * i) / (heavy ? 8 : 5) + (Math.random() - 0.5) * 0.3;
+      const speed = (heavy ? 5.2 : 3.6) + Math.random() * 3.5;
+      spawnParticle('petal', x, y, Math.cos(angle) * speed, Math.sin(angle) * speed, heavy ? 10 : 7.5, angle, i % 2 === 0 ? PALETTE.blockSpark : '#ffffff', 12);
+    }
+    return;
   }
+
+  // Tema assinatura do Gostoso da Paulista: fundo vermelho vibrante + Estrela Branca de 5 pontas crescendo e sumindo!
+  spawnParticle('ring', x, y, 0, 0, heavy ? 44 : 26, 0, '#e52432', 13);
+  spawnParticle('dot', x, y, 0, 0, heavy ? 34 : 20, 0, '#d91c2b', 10);
+  spawnParticle('star5', x, y, 0, 0, heavy ? 22 : 13, 0, '#ffffff', heavy ? 14 : 11);
+
   const count = heavy ? 10 : 6;
   for (let i = 0; i < count; i++) {
     const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.35;
     const speed = (heavy ? 6.0 : 4.0) + Math.random() * 4.4;
-    const kind = i % 3 === 0 ? 'star4' : 'petal';
-    const c = i % 3 === 0 ? '#ffffff' : i % 2 === 0 ? color : accent;
-    spawnParticle(kind, x, y, Math.cos(angle) * speed, Math.sin(angle) * speed, heavy ? 12 : 8.5, angle, c, 14);
+    const kind = i % 3 === 0 ? 'star5' : 'petal';
+    const c = kind === 'star5' ? '#ffffff' : i % 2 === 0 ? '#e52432' : '#ff3844';
+    spawnParticle(kind, x, y, Math.cos(angle) * speed, Math.sin(angle) * speed, heavy ? 11 : 8, angle, c, 14);
   }
 }
 
@@ -493,8 +501,8 @@ const fighterCallbacks = {
     for (let i = 0; i < 14; i++) {
       const a = (Math.PI * 2 * i) / 14 + (Math.random() - 0.5) * 0.25;
       const spd = 5.5 + Math.random() * 6.5;
-      const c = i % 3 === 0 ? '#fffbe6' : i % 2 === 0 ? '#ffbe2e' : '#ff5226';
-      spawnParticle(i % 2 === 0 ? 'star4' : 'petal', fighter.x, fighter.y - 48, Math.cos(a) * spd, Math.sin(a) * spd - 2.2, 13, a, c, 18);
+      const isStar = i % 2 === 0;
+      spawnParticle(isStar ? 'star5' : 'petal', fighter.x, fighter.y - 48, Math.cos(a) * spd, Math.sin(a) * spd - 2.2, isStar ? 12 : 13, a, isStar ? '#ffffff' : '#e52432', 18);
     }
   },
   onShoryukenRise: (fighter) => {
@@ -502,13 +510,15 @@ const fighterCallbacks = {
     state.shakeFrames = Math.max(state.shakeFrames, 6);
     state.shakeStrength = Math.max(state.shakeStrength, 5);
     for (let i = 0; i < 9; i++) {
-      spawnParticle(i % 2 === 0 ? 'star4' : 'petal', fighter.x + fighter.facing * 24, fighter.y - 36 - i * 12, fighter.facing * (2 + Math.random() * 3), -4 - Math.random() * 5, 11, -Math.PI * 0.45, i % 2 === 0 ? '#ffbe2e' : '#ff5226', 15);
+      const isStar = i % 2 === 0;
+      spawnParticle(isStar ? 'star5' : 'petal', fighter.x + fighter.facing * 24, fighter.y - 36 - i * 12, fighter.facing * (2 + Math.random() * 3), -4 - Math.random() * 5, 11, -Math.PI * 0.45, isStar ? '#ffffff' : '#e52432', 15);
     }
   },
   onTatsumakiSpin: (fighter) => {
     sound.playTatsumakiSpin(fighter.x);
-    for (let i = 0; i < 5; i++) {
-      spawnParticle('spark', fighter.x + (Math.random() - 0.5) * 64, fighter.y - 68 + (Math.random() - 0.5) * 32, -fighter.facing * (3.5 + Math.random() * 3), (Math.random() - 0.5) * 2, 9, 0, i % 2 === 0 ? '#3ee6ff' : '#fffbe6', 11);
+    for (let i = 0; i < 6; i++) {
+      const isStar = i % 2 === 0;
+      spawnParticle(isStar ? 'star5' : 'petal', fighter.x + (Math.random() - 0.5) * 64, fighter.y - 68 + (Math.random() - 0.5) * 32, -fighter.facing * (3.5 + Math.random() * 3), (Math.random() - 0.5) * 2, 9, 0, isStar ? '#ffffff' : '#e52432', 12);
     }
   },
   onBeamFire: (fighter) => {

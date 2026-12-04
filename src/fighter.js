@@ -361,14 +361,14 @@ export class Fighter {
     this.airFloatCount = 0;
     this.vy = STAGE.superJumpVelocity;
 
-    // Perseguição limpa pós-Launcher: alinha horizontalmente sem foguete exagerado!
+    // Perseguição limpa pós-Launcher: sobe colado no oponente para combos aéreos bem grudentos!
     const holdingBack = inp && ((this.facing === 1 && inp.left) || (this.facing === -1 && inp.right));
     if (holdingBack) {
       this.vx = -this.facing * STAGE.jumpHorizontalSpeed;
     } else {
-      const targetX = opponent.x - this.facing * 46;
+      const targetX = opponent.x - this.facing * 42;
       const dx = targetX - this.x;
-      this.vx = Math.max(-9.5, Math.min(9.5, dx * 0.10));
+      this.vx = Math.max(-11.0, Math.min(11.0, dx * 0.13));
     }
     this.triggerSquash(0.74, 1.30);
     this.pushAfterimage();
@@ -416,13 +416,17 @@ export class Fighter {
     // - Em MODO COMBO NO AR (oponente suspenso): habilita o "fap" (leve sustentação + aproximação) para pegar fácil no ar!
     if (!this.grounded) {
       this.airAttacksUsed++;
-      if (this.isInAirComboMode(opponent) && this.airFloatCount < 6) {
-        this.vy = Math.min(this.vy, move.heroFloat ? move.heroFloat * 0.86 : -5.6);
-        // Micro-atração horizontal suave para nunca errar por 5 pixels no Air Rave!
+      if (this.isInAirComboMode(opponent) && this.airFloatCount < 8) {
+        this.vy = Math.min(this.vy, move.heroFloat ? move.heroFloat * 0.90 : -6.2);
+        // Atração magnética suave no ar (horizontal + vertical) para o Air Rave ficar bem grudento!
         if (opponent) {
-          const desiredX = opponent.x - this.facing * 52;
-          const pull = Math.max(-3.2, Math.min(3.2, (desiredX - this.x) * 0.07));
-          this.vx = this.vx * 0.65 + pull;
+          const desiredX = opponent.x - this.facing * 44;
+          const pullX = Math.max(-5.0, Math.min(5.0, (desiredX - this.x) * 0.12));
+          this.vx = this.vx * 0.52 + pullX;
+          const dy = (opponent.y + 8) - this.y;
+          if (Math.abs(dy) > 10) {
+            this.vy += Math.max(-3.2, Math.min(3.2, dy * 0.08));
+          }
         }
         this.airFloatCount++;
       } else if (move.id === 'AIR_SP' && this.airFloatCount === 0) {

@@ -1682,56 +1682,57 @@ export class GameRenderer {
     ctx.restore();
   }
 
-  // Explosão cinematográfica da Granada (↓ + SP) — 100% chapada estilo anime/arcade!
+  // Explosão da Granada (↓ + SP) — Tema Estrela Branca de 5 Pontas + Fundo Vermelho (estrela cresce e some!)
   _drawBombBlast(ctx, blast, tick) {
     const p = 1 - blast.timer / Math.max(1, blast.maxTimer); // 0 -> 1
-    const alpha = Math.max(0, 1 - Math.max(0, p - 0.55) / 0.45);
-    const radius = 34 + Math.sin(Math.min(1, p * 1.45) * Math.PI * 0.5) * 96;
+    const alpha = Math.max(0, 1 - Math.max(0, p - 0.35) / 0.65);
+    const radius = 36 + Math.sin(Math.min(1, p * 1.4) * Math.PI * 0.5) * 102;
 
     ctx.save();
     ctx.translate(blast.x, blast.y);
     ctx.globalAlpha = alpha;
 
-    // 1. Onda de choque externa
-    ctx.strokeStyle = '#ffbe2e';
-    ctx.lineWidth = Math.max(2, (1 - p) * 10);
+    // 1. Onda de choque externa vermelha
+    ctx.strokeStyle = '#ff3844';
+    ctx.lineWidth = Math.max(2, (1 - p) * 11);
     ctx.beginPath();
-    ctx.arc(0, 0, radius * 1.18, 0, Math.PI * 2);
+    ctx.arc(0, 0, radius * 1.16, 0, Math.PI * 2);
     ctx.stroke();
 
-    // 2. Nuvens de fumaça escura nas bordas
-    ctx.fillStyle = '#3c3442';
+    // 2. Nuvem explosiva de fundo vermelho escuro -> vermelho vibrante
+    ctx.fillStyle = '#b51422';
     for (let i = 0; i < 6; i++) {
-      const a = (Math.PI * 2 * i) / 6 + p * 0.35;
-      const dist = radius * 0.72;
+      const a = (Math.PI * 2 * i) / 6 + 0.2;
+      const dist = radius * 0.56;
       ctx.beginPath();
-      ctx.arc(Math.cos(a) * dist, Math.sin(a) * dist - p * 18, radius * 0.42, 0, Math.PI * 2);
+      ctx.arc(Math.cos(a) * dist, Math.sin(a) * dist, radius * 0.46, 0, Math.PI * 2);
       ctx.fill();
     }
 
-    // 3. Corpo de fogo rubi-laranja
-    ctx.fillStyle = tick % 2 === 0 ? '#e8323e' : '#ff5226';
-    for (let i = 0; i < 5; i++) {
-      const a = (Math.PI * 2 * i) / 5 + 0.3;
-      const dist = radius * 0.36;
-      ctx.beginPath();
-      ctx.arc(Math.cos(a) * dist, Math.sin(a) * dist, radius * 0.55, 0, Math.PI * 2);
-      ctx.fill();
-    }
-
-    // 4. Núcleo solar dourado
-    ctx.fillStyle = '#ffbe2e';
+    ctx.fillStyle = tick % 2 === 0 ? '#d91c2b' : '#ff3342';
     ctx.beginPath();
-    ctx.arc(0, 0, radius * 0.62, 0, Math.PI * 2);
+    ctx.arc(0, 0, radius * 0.86, 0, Math.PI * 2);
     ctx.fill();
 
-    // 5. Flash central branco cegante no início
-    if (p < 0.45) {
-      ctx.fillStyle = '#fffbe6';
-      ctx.beginPath();
-      ctx.arc(0, 0, radius * (0.48 - p * 0.7), 0, Math.PI * 2);
-      ctx.fill();
+    // 3. A MESMA ESTRELA BRANCA DE 5 PONTAS (reta, sem girar!) aumentando e sumindo com a explosão!
+    const starOuter = radius * (0.58 + p * 0.48);
+    const starInner = starOuter * 0.41;
+    ctx.beginPath();
+    for (let i = 0; i < 10; i++) {
+      const a = -Math.PI * 0.5 + (i * Math.PI) / 5;
+      const rad = i % 2 === 0 ? starOuter : starInner;
+      const px = Math.cos(a) * rad;
+      const py = Math.sin(a) * rad;
+      if (i === 0) ctx.moveTo(px, py);
+      else ctx.lineTo(px, py);
     }
+    ctx.closePath();
+    ctx.fillStyle = '#ffffff';
+    ctx.fill();
+    ctx.lineJoin = 'round';
+    ctx.lineWidth = Math.max(2.2, 4.0 * alpha);
+    ctx.strokeStyle = '#22121f';
+    ctx.stroke();
 
     ctx.restore();
   }
@@ -2061,6 +2062,28 @@ export class GameRenderer {
       ctx.lineWidth = Math.max(1.5, 5 * alpha);
       ctx.beginPath();
       ctx.arc(0, 0, pt.size * (1.85 - alpha), 0, Math.PI * 2);
+      ctx.stroke();
+    } else if (pt.kind === 'star5') {
+      // Estrela branca de 5 pontas assinatura do Gostoso da Paulista (cresce e some, sem girar!)
+      const grow = 0.75 + (1 - alpha) * 0.95;
+      const outerR = pt.size * grow;
+      const innerR = outerR * 0.42;
+      ctx.rotate(-pt.rot); // mantém a estrela reta!
+      ctx.beginPath();
+      for (let i = 0; i < 10; i++) {
+        const a = -Math.PI * 0.5 + (i * Math.PI) / 5;
+        const rad = i % 2 === 0 ? outerR : innerR;
+        const px = Math.cos(a) * rad;
+        const py = Math.sin(a) * rad;
+        if (i === 0) ctx.moveTo(px, py);
+        else ctx.lineTo(px, py);
+      }
+      ctx.closePath();
+      ctx.fillStyle = pt.color;
+      ctx.fill();
+      ctx.lineJoin = 'round';
+      ctx.lineWidth = Math.max(1.6, 2.6 * alpha);
+      ctx.strokeStyle = '#22121f';
       ctx.stroke();
     } else if (pt.kind === 'star4') {
       ctx.fillStyle = pt.color;

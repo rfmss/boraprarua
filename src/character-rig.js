@@ -140,6 +140,34 @@ function fillEllipse(c, x, y, rx, ry, rot) {
   c.fill();
 }
 
+function drawFivePointStar(ctx, cx, cy, outerR, innerR) {
+  ctx.beginPath();
+  for (let i = 0; i < 10; i++) {
+    const a = -Math.PI * 0.5 + (i * Math.PI) / 5;
+    const rad = i % 2 === 0 ? outerR : innerR;
+    const px = cx + Math.cos(a) * rad;
+    const py = cy + Math.sin(a) * rad;
+    if (i === 0) ctx.moveTo(px, py);
+    else ctx.lineTo(px, py);
+  }
+  ctx.closePath();
+}
+
+// Granada vermelha com estrela branca aos pés no startup do ↓ + SP
+function drawRedStarGrenade(c, x, y, tick, outline) {
+  c.fillStyle = outline;
+  fillCircle(c, x, y, 14);
+  c.fillStyle = (tick % 4 < 2) ? '#d91c2b' : '#ff3844';
+  fillCircle(c, x, y, 11);
+  drawFivePointStar(c, x, y, 7.5, 3.1);
+  c.fillStyle = '#ffffff';
+  c.fill();
+  c.lineWidth = 1.6;
+  c.lineJoin = 'round';
+  c.strokeStyle = outline;
+  c.stroke();
+}
+
 function fillQuad(c, x0, y0, x1, y1, x2, y2, x3, y3, pad) {
   c.beginPath();
   c.moveTo(x0, y0);
@@ -1875,14 +1903,9 @@ export class CharacterRigRenderer {
       drawPalestineFlag(targetCtx, S.raE.x + 4, S.raE.y - 6, 86, 72, 42, tick, 1, skin.outline);
     }
 
-    // Granada verde com luz vermelha piscando aos pés no startup do ↓ + SP
+    // Granada vermelha com estrela branca aos pés no startup do ↓ + SP
     if (S.showGrenade) {
-      targetCtx.fillStyle = skin.outline;
-      fillCircle(targetCtx, 10, -14, 13);
-      targetCtx.fillStyle = '#3d5932';
-      fillCircle(targetCtx, 10, -14, 10);
-      targetCtx.fillStyle = (tick % 4 < 2) ? '#ff2b3a' : '#ffbe2e';
-      fillCircle(targetCtx, 10, -24, 4.5);
+      drawRedStarGrenade(targetCtx, 10, -14, tick, skin.outline);
     }
 
     // PASSADA 1: SILHUETA EXTERNA ÚNICA
@@ -1906,29 +1929,42 @@ export class CharacterRigRenderer {
     // PASSADA 4: BRAÇO ESQUERDO (com sinal de "L" no especial FAZ O L!)
     targetCtx.drawImage(this.nearArmBuf, -BUF_OX, -BUF_OY);
 
-    // VFX de chama no punho do SHORYUKEN! (→ + SP)
+    // VFX de estrela branca + labareda vermelha no punho do SHORYUKEN! (→ + SP)
     if (S.shoryuAura) {
-      targetCtx.fillStyle = 'rgba(255, 82, 38, 0.55)';
-      fillEllipse(targetCtx, S.laE.x + 2, S.laE.y - 4, 24, 38, -0.15);
-      targetCtx.fillStyle = '#ffbe2e';
-      fillEllipse(targetCtx, S.laE.x + 2, S.laE.y - 6, 15, 26, -0.15);
-      targetCtx.fillStyle = '#fffbe6';
-      fillEllipse(targetCtx, S.laE.x + 2, S.laE.y - 8, 8, 14, -0.15);
+      targetCtx.fillStyle = 'rgba(217, 28, 43, 0.56)';
+      fillEllipse(targetCtx, S.laE.x + 2, S.laE.y - 2, 26, 40, -0.10);
+      targetCtx.fillStyle = '#e52432';
+      fillEllipse(targetCtx, S.laE.x + 2, S.laE.y - 4, 17, 28, -0.10);
+      drawFivePointStar(targetCtx, S.laE.x + 2, S.laE.y - 8, 16, 6.6);
+      targetCtx.fillStyle = '#ffffff';
+      targetCtx.fill();
+      targetCtx.lineWidth = 2.4;
+      targetCtx.lineJoin = 'round';
+      targetCtx.strokeStyle = skin.outline;
+      targetCtx.stroke();
     }
 
-    // VFX de redemoinho/furacão no TATSUMAKI! (← + SP)
+    // VFX de redemoinho vermelho + estrela branca no TATSUMAKI! (← + SP)
     if (S.tatsuVortex) {
       const pulse = Math.sin(tick * 0.9) * 8;
-      targetCtx.strokeStyle = 'rgba(62, 230, 255, 0.85)';
-      targetCtx.lineWidth = 6;
+      targetCtx.strokeStyle = 'rgba(229, 36, 50, 0.88)';
+      targetCtx.lineWidth = 7;
       targetCtx.lineCap = 'round';
       targetCtx.beginPath();
-      targetCtx.ellipse(0, -96, 84 + pulse, 16, 0, -0.3, Math.PI * 1.1);
+      targetCtx.ellipse(0, -96, 82 + pulse, 16, 0, -0.3, Math.PI * 1.1);
       targetCtx.stroke();
-      targetCtx.strokeStyle = 'rgba(255, 251, 230, 0.88)';
+      targetCtx.strokeStyle = 'rgba(255, 255, 255, 0.92)';
       targetCtx.lineWidth = 4;
       targetCtx.beginPath();
-      targetCtx.ellipse(0, -82, 66 - pulse * 0.6, 13, 0, Math.PI * 0.6, Math.PI * 1.9);
+      targetCtx.ellipse(0, -82, 64 - pulse * 0.6, 13, 0, Math.PI * 0.6, Math.PI * 1.9);
+      targetCtx.stroke();
+
+      drawFivePointStar(targetCtx, S.rlE.x + 6, S.rlE.y - 2, 14, 5.8);
+      targetCtx.fillStyle = '#ffffff';
+      targetCtx.fill();
+      targetCtx.lineWidth = 2.2;
+      targetCtx.lineJoin = 'round';
+      targetCtx.strokeStyle = skin.outline;
       targetCtx.stroke();
     }
 

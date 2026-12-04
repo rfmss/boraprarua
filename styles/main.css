@@ -1092,7 +1092,7 @@ body {
     flex-direction: column;
     justify-content: flex-start;
     align-items: center;
-    padding-top: calc(max(8px, env(safe-area-inset-top)) + 68px);
+    padding-top: calc(max(8px, env(safe-area-inset-top)) + 13dvh);
   }
 
   .top-utility-bar {
@@ -1137,11 +1137,11 @@ body {
     padding: 4px 8px;
   }
 
-  /* Telinha LCD Clássica na metade superior do Game Boy em pé */
+  /* Telinha LCD Clássica posicionada no ponto doce acima dos controles no Game Boy em pé */
   .gb-screen-well {
-    width: 92vw;
-    height: min(37dvh, 62vw);
-    min-height: 195px;
+    width: 93vw;
+    height: min(41dvh, 72vw);
+    min-height: 210px;
     border-radius: 16px 16px 38px 16px;
     padding: 5px;
   }
