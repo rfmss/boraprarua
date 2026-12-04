@@ -1027,6 +1027,10 @@ btnDismissPortrait.addEventListener('click', () => {
 
 window.addEventListener('resize', scheduleResize);
 window.addEventListener('orientationchange', scheduleResize);
+if (typeof ResizeObserver === 'function' && arenaViewport) {
+  const ro = new ResizeObserver(() => renderer.resize());
+  ro.observe(arenaViewport);
+}
 
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => {

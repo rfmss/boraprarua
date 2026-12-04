@@ -285,8 +285,11 @@ body {
 .gb-screen-well {
   position: relative;
   width: 65%;
-  height: calc(100% - 14px);
-  padding: 5px;
+  /* Celular 20:9 ocupa quase 100% da altura; Tablet VAIO TL10 (5:3 / 16:10) e iPad 4:3
+     mantêm proporção panorâmica de console (~1.55:1) sem esmagar nem cortar os lutadores! */
+  height: min(calc(100dvh - 16px), 44vw);
+  min-height: 220px;
+  padding: clamp(4px, 0.6vw, 7px);
   border-radius: 18px 18px 34px 18px;
   background: var(--gb-recess);
   /* Chanfro cavado no plástico da carcaça: sombra em cima/esq, bisel iluminado embaixo/dir */
@@ -465,7 +468,7 @@ body {
 
 /* Logotipo em serigrafia Nintendo estampada direto no plástico da carcaça */
 .brand-pill {
-  font-size: 9.5px;
+  font-size: clamp(9.5px, 1.05vw, 13px);
   font-weight: 900;
   font-style: italic;
   letter-spacing: 0.08em;
@@ -479,7 +482,7 @@ body {
 .brand-pill small {
   display: block;
   font-style: normal;
-  font-size: 7.5px;
+  font-size: clamp(7.5px, 0.8vw, 10px);
   font-weight: 800;
   letter-spacing: 0.12em;
   color: var(--gb-ink-muted);
@@ -492,10 +495,10 @@ body {
   background: var(--gb-rubber);
   color: var(--gb-rubber-text);
   font-family: var(--ui-font);
-  font-size: 9px;
+  font-size: clamp(9px, 0.95vw, 11.5px);
   font-weight: 800;
   letter-spacing: 0.06em;
-  padding: 4px 8px;
+  padding: clamp(4px, 0.5vw, 6px) clamp(8px, 0.95vw, 12px);
   border-radius: 999px;
   box-shadow:
     inset 0 1px 0 var(--gb-rubber-hi),
@@ -713,8 +716,8 @@ body {
    D-PAD NINTENDO GAME BOY (COVA MOLDADA NO PLÁSTICO + CRUZ FOSCA)
    ========================================================= */
 .dpad-zone {
-  width: 148px;
-  height: 148px;
+  width: clamp(132px, 15.2vw, 178px);
+  height: clamp(132px, 15.2vw, 178px);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -722,8 +725,8 @@ body {
 
 /* Truque visual: cova circular usinada na cor exata da carcaça do Game Boy! */
 .snes-plate {
-  width: 138px;
-  height: 138px;
+  width: 93%;
+  height: 93%;
   border-radius: 50%;
   background: var(--gb-recess);
   border-top: 3px solid var(--gb-recess-dark);
@@ -739,8 +742,8 @@ body {
 
 .snes-dpad {
   position: relative;
-  width: 112px;
-  height: 112px;
+  width: 82%;
+  height: 82%;
   pointer-events: none;
 }
 
@@ -925,8 +928,8 @@ body {
    BOTÕES GAME BOY / NINTENDO PASTÉIS REALISTAS (IMPRESSOS NO PLÁSTICO!)
    ========================================================= */
 .fight-btn {
-  width: 60px;
-  height: 60px;
+  width: clamp(54px, 6.0vw, 72px);
+  height: clamp(54px, 6.0vw, 72px);
   border-radius: 50%;
   border-top: 2.5px solid var(--gb-recess-dark);
   border-left: 2.5px solid var(--gb-recess-dark);
@@ -934,7 +937,7 @@ body {
   border-bottom: 2.5px solid var(--gb-recess-lip);
   /* Truque visual: o alojamento tem a cor exata da cava do plástico do Game Boy! */
   background: var(--gb-recess);
-  padding: 5px;
+  padding: clamp(4px, 0.52vw, 6px);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -976,14 +979,14 @@ body {
 }
 
 .fight-btn .btn-code {
-  font-size: 14px;
+  font-size: clamp(13px, 1.45vw, 17px);
   font-weight: 900;
   line-height: 1;
   letter-spacing: 0.02em;
 }
 
 .fight-btn .btn-sub {
-  font-size: 7.5px;
+  font-size: clamp(7px, 0.78vw, 9px);
   font-weight: 800;
   letter-spacing: 0.04em;
   opacity: 0.90;

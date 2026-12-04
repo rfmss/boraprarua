@@ -787,10 +787,10 @@ export class GameRenderer {
     const liftAmount = Math.max(0, STAGE.floorY - 125 - highestY);
     const targetCamY = STAGE.height * 0.5 - Math.min(260, liftAmount * 0.88);
 
-    this.camX += (targetCamX - this.camX) * 0.14;
+    this.camX += (targetCamX - this.camX) * 0.16;
     this.camY += (targetCamY - this.camY) * 0.16;
 
-    const targetZoom = state.superFreeze > 0 ? 1.12 : state.hyperBgTimer > 0 ? 1.03 : 1.0;
+    const targetZoom = state.superFreeze > 0 ? 1.10 : state.hyperBgTimer > 0 ? 1.03 : 1.0;
     this.camZoom += (targetZoom - this.camZoom) * 0.16;
 
     const shakeMag = state.shakeFrames > 0 ? state.shakeStrength * (state.shakeFrames / 10) : 0;
@@ -801,9 +801,23 @@ export class GameRenderer {
     ctx.fillStyle = state.hyperBgTimer > 0 ? PALETTE.hyperBg1 : PALETTE.skyBand1;
     ctx.fillRect(0, 0, cw, ch);
 
-    const coverScale = Math.max(cw / STAGE.width, ch / STAGE.height) * this.camZoom;
-    const camOffsetX = (this.camX - STAGE.width * 0.5) * 0.24;
-    const camOffsetY = this.camY - STAGE.height * 0.5;
+    // Câmera responsiva à prova de corte (celular 20:9, Tablet VAIO TL10 5:3, iPad 4:3 e desktop!):
+    // Garante SEMPRE largura visível suficiente para enquadrar os dois lutadores + respiro lateral!
+    const fightersSpan = Math.abs(state.hero.x - state.dummy.x) + 270;
+    const neededW = Math.max(720, Math.min(STAGE.width + 20, fightersSpan));
+    const widthFitScale = cw / neededW;
+    const heightFitScale = ch / STAGE.height;
+    const coverScale = Math.min(widthFitScale, heightFitScale) * this.camZoom;
+
+    // Quanto mais estreita a janela (ex.: tablet), mais a câmera acompanha o ponto médio dos dois lutadores
+    // e mantém o chão confortavelmente ancorado perto da base da tela (mostrando mais céu acima)!
+    const visibleStageW = cw / coverScale;
+    const visibleStageH = ch / coverScale;
+    const maxPanX = Math.max(0, (STAGE.width + 60 - visibleStageW) * 0.5);
+    const rawOffsetX = (this.camX - STAGE.width * 0.5) * (visibleStageW < STAGE.width ? 0.82 : 0.24);
+    const camOffsetX = Math.max(-maxPanX, Math.min(maxPanX, rawOffsetX));
+    const extraHeightLift = Math.max(0, (visibleStageH - STAGE.height) * 0.42);
+    const camOffsetY = this.camY - STAGE.height * 0.5 - extraHeightLift;
 
     if (state.hyperBgTimer > 0) {
       this._drawHyperBackground(ctx, cw, ch, state.tick, state.superFreeze, state.hyperFinishTimer);
@@ -886,14 +900,14 @@ export class GameRenderer {
     if (this.stageImg._ready) {
       ctx.drawImage(this.stageImg, stageX, stageY, stageW, stageH);
       ctx.fillStyle = '#484c52';
-      ctx.fillRect(-180, stageY + stageH - 2, STAGE.width + 360, 120);
+      ctx.fillRect(-260, stageY + stageH - 2, STAGE.width + 520, 320);
     } else {
       ctx.fillStyle = '#54cbbe';
-      ctx.fillRect(-160, -120, STAGE.width + 320, 440);
+      ctx.fillRect(-260, -120, STAGE.width + 520, 440);
       ctx.fillStyle = '#d9b587';
-      ctx.fillRect(-160, 320, STAGE.width + 320, 110);
+      ctx.fillRect(-260, 320, STAGE.width + 520, 110);
       ctx.fillStyle = '#f2c14e';
-      ctx.fillRect(-160, 430, STAGE.width + 320, 24);
+      ctx.fillRect(-260, 430, STAGE.width + 520, 240);
     }
 
     for (let i = 0; i < BAR_BULBS.length; i++) {
