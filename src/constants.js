@@ -48,6 +48,7 @@ export const CHARACTERS = {
     rageFinish: 'FREE PALESTINE!!',
     specialTag: 'FAZ O L!',
     victoryLine: 'FAZ O L!!',
+    explodeQuote: 'FREE PALESTINE!!',
     portrait: './assets/fazol-closeup.webp'
   },
   LULY: {
@@ -59,6 +60,7 @@ export const CHARACTERS = {
     rageFinish: 'HANG LOOSE!!',
     specialTag: 'CHAPÉU!',
     victoryLine: 'HANG LOOSE!!',
+    explodeQuote: 'LULA MAROMBA!!',
     portrait: './assets/luly-closeup.webp'
   },
   JANERAL: {
@@ -70,7 +72,8 @@ export const CHARACTERS = {
     rageFinish: 'EXÉRCITO DO LULY!!',
     specialTag: 'FAKE NEWS!',
     victoryLine: 'CONTINÊNCIA!!',
-    portrait: null
+    explodeQuote: 'NÃO DÊ PALCO!!',
+    portrait: './assets/janeral-closeup.webp'
   },
   NAMASTREZE: {
     id: 'NAMASTREZE',
@@ -81,7 +84,8 @@ export const CHARACTERS = {
     rageFinish: 'LULYSTÊ!!',
     specialTag: 'ATÉ TEU PAI!',
     victoryLine: 'LULYSTÊ!',
-    portrait: null
+    explodeQuote: 'SIGILO ABERTO!!',
+    portrait: './assets/namastreze-closeup.webp'
   },
   PYX_KARAMELO: {
     id: 'PYX_KARAMELO',
@@ -89,10 +93,11 @@ export const CHARACTERS = {
     shortName: 'PYX & KARAMELO',
     rageReady: '★ MEGA DOG PRONTO!',
     rageBanner: 'MEGA RAJADÃO!!',
-    rageFinish: 'PIX NA CARA!!',
+    rageFinish: 'PIX RECEBIDO!!',
     specialTag: 'ÁGUIA!',
-    victoryLine: 'DUPLA INVOCADA!!',
-    portrait: null
+    victoryLine: 'EM CIMA DA ÁGUIA!!',
+    explodeQuote: 'PIX RECEBIDO!!',
+    portrait: './assets/pyx-karamelo-closeup.webp'
   },
   MALLIPE: {
     id: 'MALLIPE',
@@ -103,7 +108,8 @@ export const CHARACTERS = {
     rageFinish: 'AMOR LIVRE!!',
     specialTag: 'GLOBO 80!',
     victoryLine: 'QUEM AMA CUIDA!',
-    portrait: null
+    explodeQuote: 'CENSURA NUNCA MAIS',
+    portrait: './assets/mallipe-closeup.webp'
   },
   FATIMA: {
     id: 'FATIMA',
@@ -114,7 +120,8 @@ export const CHARACTERS = {
     rageFinish: 'MY NAME IS FATIMA!!',
     specialTag: 'BURCA!',
     victoryLine: 'MY NAME IS FATIMA. I AM NOT BIBI',
-    portrait: null
+    explodeQuote: 'MY NAME IS FATIMA!!',
+    portrait: './assets/fatima-closeup.webp'
   },
   TRAL: {
     id: 'TRAL',
@@ -173,10 +180,10 @@ export const ROSTER = [
     name: 'JANERAL',
     shortName: 'JANERAL',
     badge: '📢',
-    playable: false,
-    eta: 'ETAPA 3',
+    playable: true,
+    eta: 'PRONTO',
     accent: '#189648',
-    portrait: null,
+    portrait: './assets/janeral-closeup.webp',
     rajadao: 'Balões aleatórios: VAGABUNDO • FAKE NEWS • BANDIDO',
     especial: 'PESSOAL, EXPLODE! (Avalanche de likes + farda + selfie com Luly)',
     vitoria: 'Continência'
@@ -186,10 +193,10 @@ export const ROSTER = [
     name: 'NAMASTREZE',
     shortName: 'NAMASTREZE',
     badge: '🧘',
-    playable: false,
-    eta: 'ETAPA 4',
+    playable: true,
+    eta: 'PRONTO',
     accent: '#1a68e0',
-    portrait: null,
+    portrait: './assets/namastreze-closeup.webp',
     rajadao: 'ATÉ TEU PAI! (Pose única lótus + teleporte + Aura Azul)',
     especial: 'ABRE O SIGILO (Meditação + tela escura + fantasmas)',
     vitoria: 'Meditação + "LULYSTÊ"'
@@ -199,10 +206,10 @@ export const ROSTER = [
     name: 'PYX & KARAMELO',
     shortName: 'PYX & KARAMELO',
     badge: '🐾',
-    playable: false,
-    eta: 'ETAPA 5',
+    playable: true,
+    eta: 'PRONTO',
     accent: '#28a745',
-    portrait: null,
+    portrait: './assets/pyx-karamelo-closeup.webp',
     rajadao: 'Dupla simultânea • Arremessa Águia Morta',
     especial: 'Mega Cachorro de Metal + Rajadão Verde e Amarelo',
     vitoria: 'Os dois em cima da Águia Morta'
@@ -212,25 +219,25 @@ export const ROSTER = [
     name: 'MALLIPE',
     shortName: 'MALLIPE',
     badge: '🛼',
-    playable: false,
-    eta: 'ETAPA 6',
+    playable: true,
+    eta: 'PRONTO',
     accent: '#e0366c',
-    portrait: null,
-    rajadao: 'Dupla anos 80 de patins • Giro & Globo Espelhado',
+    portrait: './assets/mallipe-closeup.webp',
+    rajadao: 'Dupla anos 80 de patins • Globo Espelhado',
     especial: 'Globo Espelhado + Patinação + Beijo Demorado Neon',
-    vitoria: 'Testas coladas iluminadas'
+    vitoria: 'Testas coladas iluminadas (EXPLODE: Censura Nunca Mais)'
   },
   {
     id: 'FATIMA',
     name: 'MY NAME IS FATIMA. I AM NOT BIBI',
     shortName: 'FATIMA',
     badge: '🕊',
-    playable: false,
-    eta: 'ETAPA 7',
+    playable: true,
+    eta: 'PRONTO',
     accent: '#2b7de9',
-    portrait: null,
-    rajadao: 'Arremessa a Burca (sufoca estilo Capa Dr. Estranho + traje afegão)',
-    especial: 'NÃO NOS CALARÃO! (Marcha das mulheres + erguer do véu)',
+    portrait: './assets/fatima-closeup.webp',
+    rajadao: 'Arremessa a Burca (sufoca estilo Dr. Estranho + traje afegão)',
+    especial: 'NÃO NOS CALARÃO! (Marcha das mulheres + onda de liberdade)',
     vitoria: 'Traje moderno novaiorquino'
   }
 ];
@@ -976,6 +983,170 @@ export const MOVES = {
     pose: 'hadouken',
     hitbox: null,
     cancelInto: []
+  },
+
+  // === RAJADÕES (SP) EXCLUSIVOS: JANERAL, NAMASTREZE, PYX & KARAMELO, MALLIPE, FATIMA ===
+  SP_JANERAL_BUBBLE: {
+    id: 'SP_JANERAL_BUBBLE',
+    name: 'Balão Viral',
+    tag: 'FAKE NEWS!!',
+    startup: 8, active: 5, recovery: 14,
+    damage: 74, chip: 12, hitstun: 22, blockstun: 14, hitstop: 5, pushback: 7.2, meterGain: 11,
+    hitHeight: 'mid', pose: 'hadouken',
+    projectile: { kind: 'janeralBubble', speed: 12.6, vy: 0, radius: 26, offsetX: 54, offsetY: -96, damage: 74, chip: 12, hitstun: 22, blockstun: 14, hitstop: 5, pushback: 7.2, colorOuter: '#f7c33c', colorInner: '#fff7cc', hits: 1 },
+    hitbox: null, cancelInto: ['SUPER']
+  },
+  AIR_SP_JANERAL_BUBBLE: {
+    id: 'AIR_SP_JANERAL_BUBBLE',
+    name: 'Balão Aéreo',
+    tag: 'VAGABUNDO!!',
+    startup: 7, active: 5, recovery: 12,
+    damage: 70, chip: 11, hitstun: 24, blockstun: 14, hitstop: 5, pushback: 6.2, heroFloat: -4.0, meterGain: 11,
+    hitHeight: 'mid', pose: 'hadouken',
+    projectile: { kind: 'janeralBubble', speed: 12.0, vy: 3.1, radius: 25, offsetX: 48, offsetY: -72, damage: 70, chip: 11, hitstun: 24, blockstun: 14, hitstop: 5, pushback: 6.2, colorOuter: '#f7c33c', colorInner: '#fff7cc', hits: 1 },
+    hitbox: null, cancelInto: ['SUPER']
+  },
+  SP_NAMASTREZE_PAI: {
+    id: 'SP_NAMASTREZE_PAI',
+    name: 'ATÉ TEU PAI',
+    tag: 'ATÉ TEU PAI!!',
+    startup: 8, active: 5, recovery: 14,
+    damage: 78, chip: 13, hitstun: 24, blockstun: 14, hitstop: 6, pushback: 7.5, meterGain: 12,
+    hitHeight: 'mid', pose: 'hadouken',
+    projectile: { kind: 'ateTeuPai', speed: 12.4, vy: 0, radius: 28, offsetX: 56, offsetY: -92, damage: 78, chip: 13, hitstun: 24, blockstun: 14, hitstop: 6, pushback: 7.5, colorOuter: '#2e86ff', colorInner: '#a8e4ff', hits: 1 },
+    hitbox: null, cancelInto: ['SUPER']
+  },
+  AIR_SP_NAMASTREZE_PAI: {
+    id: 'AIR_SP_NAMASTREZE_PAI',
+    name: 'ATÉ TEU PAI Aéreo',
+    tag: 'ATÉ TEU PAI!!',
+    startup: 7, active: 5, recovery: 12,
+    damage: 74, chip: 12, hitstun: 24, blockstun: 14, hitstop: 5, pushback: 6.5, heroFloat: -4.0, meterGain: 12,
+    hitHeight: 'mid', pose: 'hadouken',
+    projectile: { kind: 'ateTeuPai', speed: 11.8, vy: 3.0, radius: 26, offsetX: 48, offsetY: -74, damage: 74, chip: 12, hitstun: 24, blockstun: 14, hitstop: 5, pushback: 6.5, colorOuter: '#2e86ff', colorInner: '#a8e4ff', hits: 1 },
+    hitbox: null, cancelInto: ['SUPER']
+  },
+  SP_PYX_EAGLE: {
+    id: 'SP_PYX_EAGLE',
+    name: 'Águia Morta',
+    tag: 'ÁGUIA!!',
+    startup: 8, active: 5, recovery: 14,
+    damage: 76, chip: 12, hitstun: 24, blockstun: 14, hitstop: 6, pushback: 8.0, meterGain: 12,
+    hitHeight: 'mid', pose: 'hadouken',
+    projectile: { kind: 'deadEagle', speed: 12.8, vy: 0, radius: 26, offsetX: 52, offsetY: -56, damage: 76, chip: 12, hitstun: 24, blockstun: 14, hitstop: 6, pushback: 8.0, colorOuter: '#f7c33c', colorInner: '#fff7cc', hits: 1 },
+    hitbox: null, cancelInto: ['SUPER']
+  },
+  AIR_SP_PYX_EAGLE: {
+    id: 'AIR_SP_PYX_EAGLE',
+    name: 'Águia Aérea',
+    tag: 'ÁGUIA!!',
+    startup: 7, active: 5, recovery: 12,
+    damage: 72, chip: 11, hitstun: 24, blockstun: 14, hitstop: 5, pushback: 6.8, heroFloat: -4.0, meterGain: 12,
+    hitHeight: 'mid', pose: 'hadouken',
+    projectile: { kind: 'deadEagle', speed: 12.0, vy: 3.1, radius: 25, offsetX: 48, offsetY: -56, damage: 72, chip: 11, hitstun: 24, blockstun: 14, hitstop: 5, pushback: 6.8, colorOuter: '#f7c33c', colorInner: '#fff7cc', hits: 1 },
+    hitbox: null, cancelInto: ['SUPER']
+  },
+  SP_MALLIPE_DISCO: {
+    id: 'SP_MALLIPE_DISCO',
+    name: 'Globo Espelhado',
+    tag: 'DISCO 80!!',
+    startup: 8, active: 5, recovery: 14,
+    damage: 44, chip: 8, hitstun: 22, blockstun: 14, hitstop: 5, pushback: 6.0, meterGain: 11,
+    hitHeight: 'mid', pose: 'hadouken',
+    projectile: { kind: 'discoBall', speed: 12.2, vy: 0, radius: 23, offsetX: 52, offsetY: -88, damage: 44, chip: 8, hitstun: 22, blockstun: 14, hitstop: 5, pushback: 6.0, colorOuter: '#ff4cc6', colorInner: '#3ee6ff', hits: 2 },
+    hitbox: null, cancelInto: ['SUPER']
+  },
+  AIR_SP_MALLIPE_DISCO: {
+    id: 'AIR_SP_MALLIPE_DISCO',
+    name: 'Globo Aéreo',
+    tag: 'DISCO 80!!',
+    startup: 7, active: 5, recovery: 12,
+    damage: 42, chip: 8, hitstun: 22, blockstun: 14, hitstop: 5, pushback: 5.5, heroFloat: -4.0, meterGain: 11,
+    hitHeight: 'mid', pose: 'hadouken',
+    projectile: { kind: 'discoBall', speed: 11.8, vy: 3.1, radius: 22, offsetX: 48, offsetY: -72, damage: 42, chip: 8, hitstun: 22, blockstun: 14, hitstop: 5, pushback: 5.5, colorOuter: '#ff4cc6', colorInner: '#3ee6ff', hits: 2 },
+    hitbox: null, cancelInto: ['SUPER']
+  },
+  SP_FATIMA_BURKA: {
+    id: 'SP_FATIMA_BURKA',
+    name: 'Burca Voadora',
+    tag: 'BURCA!!',
+    startup: 9, active: 5, recovery: 15,
+    damage: 48, chip: 10, hitstun: 28, blockstun: 14, hitstop: 6, pushback: 2.0, meterGain: 12,
+    hitHeight: 'mid', pose: 'hadouken',
+    projectile: { kind: 'burkaCloak', speed: 12.8, vy: 0, radius: 28, offsetX: 54, offsetY: -94, damage: 48, chip: 10, hitstun: 28, blockstun: 14, hitstop: 6, pushback: 2.0, colorOuter: '#4784e0', colorInner: '#7bb2ff', hits: 1 },
+    hitbox: null, cancelInto: ['SUPER']
+  },
+  AIR_SP_FATIMA_BURKA: {
+    id: 'AIR_SP_FATIMA_BURKA',
+    name: 'Burca Aérea',
+    tag: 'BURCA!!',
+    startup: 8, active: 5, recovery: 13,
+    damage: 46, chip: 9, hitstun: 28, blockstun: 14, hitstop: 5, pushback: 2.0, heroFloat: -4.0, meterGain: 12,
+    hitHeight: 'mid', pose: 'hadouken',
+    projectile: { kind: 'burkaCloak', speed: 12.0, vy: 3.0, radius: 26, offsetX: 48, offsetY: -74, damage: 46, chip: 9, hitstun: 28, blockstun: 14, hitstop: 5, pushback: 2.0, colorOuter: '#4784e0', colorInner: '#7bb2ff', hits: 1 },
+    hitbox: null, cancelInto: ['SUPER']
+  },
+
+  // === ESPECIAIS (★) DOS 5 NOVOS LUTADORES ===
+  SUPER_JANERAL: {
+    id: 'SUPER_JANERAL',
+    name: 'PESSOAL, EXPLODE!',
+    tag: 'PESSOAL, EXPLODE!!',
+    rosterSuper: 'JANERAL',
+    banner: 'PESSOAL, EXPLODE!!',
+    finishBanner: 'EXÉRCITO DO LULY!!',
+    startup: 14, active: 104, recovery: 20,
+    damage: 360, chip: 45, hitstun: 36, blockstun: 16, hitstop: 12, pushback: 14, launchY: -16.0, knockdown: true,
+    meterCost: 100, meterGain: 0, superFreeze: 32, hyperBgDuration: 170,
+    hitHeight: 'mid', pose: 'hadouken', hitbox: null, cancelInto: []
+  },
+  SUPER_NAMASTREZE: {
+    id: 'SUPER_NAMASTREZE',
+    name: 'ABRE O SIGILO',
+    tag: 'ABRE O SIGILO!!',
+    rosterSuper: 'NAMASTREZE',
+    banner: 'ABRE O SIGILO!!',
+    finishBanner: 'LULYSTÊ!!',
+    startup: 14, active: 104, recovery: 20,
+    damage: 370, chip: 46, hitstun: 36, blockstun: 16, hitstop: 12, pushback: 14, launchY: -15.5, knockdown: true,
+    meterCost: 100, meterGain: 0, superFreeze: 32, hyperBgDuration: 170,
+    hitHeight: 'mid', pose: 'hadouken', hitbox: null, cancelInto: []
+  },
+  SUPER_PYX_KARAMELO: {
+    id: 'SUPER_PYX_KARAMELO',
+    name: 'MEGA RAJADÃO',
+    tag: 'MEGA RAJADÃO!!',
+    rosterSuper: 'PYX_KARAMELO',
+    banner: 'MEGA RAJADÃO!!',
+    finishBanner: 'PIX RECEBIDO!!',
+    startup: 16, active: 96, recovery: 20,
+    damage: 380, chip: 48, hitstun: 36, blockstun: 16, hitstop: 12, pushback: 15, launchY: -16.0, knockdown: true,
+    meterCost: 100, meterGain: 0, superFreeze: 32, hyperBgDuration: 164,
+    hitHeight: 'mid', pose: 'hadouken', hitbox: null, cancelInto: []
+  },
+  SUPER_MALLIPE: {
+    id: 'SUPER_MALLIPE',
+    name: 'BEIJO NEON',
+    tag: 'BEIJO NEON!!',
+    rosterSuper: 'MALLIPE',
+    banner: 'BEIJO NEON!!',
+    finishBanner: 'AMOR LIVRE!!',
+    startup: 14, active: 100, recovery: 20,
+    damage: 365, chip: 45, hitstun: 36, blockstun: 16, hitstop: 12, pushback: 14.5, launchY: -16.0, knockdown: true,
+    meterCost: 100, meterGain: 0, superFreeze: 32, hyperBgDuration: 166,
+    hitHeight: 'mid', pose: 'hadouken', hitbox: null, cancelInto: []
+  },
+  SUPER_FATIMA: {
+    id: 'SUPER_FATIMA',
+    name: 'NÃO NOS CALARÃO',
+    tag: 'NÃO NOS CALARÃO!!',
+    rosterSuper: 'FATIMA',
+    banner: 'NÃO NOS CALARÃO!!',
+    finishBanner: 'MY NAME IS FATIMA!!',
+    startup: 16, active: 108, recovery: 20,
+    damage: 380, chip: 48, hitstun: 36, blockstun: 16, hitstop: 12, pushback: 15, launchY: -16.5, knockdown: true,
+    meterCost: 100, meterGain: 0, superFreeze: 32, hyperBgDuration: 176,
+    hitHeight: 'mid', pose: 'hadouken', hitbox: null, cancelInto: []
   },
 
   // === ESPECIAL GUARDADO PARA FUTURO PERSONAGEM: MEGA OPTIC BLAST (RAJADÃO 48 HITS!) ===

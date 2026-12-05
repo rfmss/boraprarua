@@ -1,4 +1,4 @@
-const CACHE_NAME = 'bora-pra-rua-v0.11.2';
+const CACHE_NAME = 'bora-pra-rua-v0.17.0';
 const ASSETS = [
   './',
   './index.html',
@@ -19,6 +19,13 @@ const ASSETS = [
   './assets/luly-closeup.webp',
   './assets/arma-secreta-vovo.webp',
   './assets/luly-selfie-fg.webp',
+  './assets/janeral-closeup.webp',
+  './assets/janeral-selfie-fg.webp',
+  './assets/namastreze-closeup.webp',
+  './assets/pyx-karamelo-closeup.webp',
+  './assets/mallipe-closeup.webp',
+  './assets/fatima-closeup.webp',
+  './assets/lula-maromba-explode.webp',
   './assets/sfx/announcer_round1.ogg',
   './assets/sfx/guard_crush.ogg',
   './assets/sfx/guard_heavy.ogg',
@@ -63,6 +70,7 @@ const ASSETS = [
   './src/input.js',
   './src/fighter.js',
   './src/character-rig.js',
+  './src/roster-fx.js',
   './src/renderer.js'
 ];
 

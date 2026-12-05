@@ -97,7 +97,7 @@ const PROJECTILE_POOL_SIZE = 8;
 const projectiles = [];
 for (let i = 0; i < PROJECTILE_POOL_SIZE; i++) {
   projectiles.push({
-    active: false, kind: 'star', owner: '', facing: 1, x: 0, y: 0, vx: 0, vy: 0, radius: 20,
+    active: false, kind: 'star', label: '', owner: '', facing: 1, x: 0, y: 0, vx: 0, vy: 0, radius: 20,
     damage: 0, chip: 0, hitstun: 0, blockstun: 0, hitstop: 0, pushback: 0, launchY: 0,
     colorOuter: '#ffbe2e', colorInner: '#fff', hitsLeft: 0, hitCooldown: 0, isSuper: false
   });
@@ -181,6 +181,41 @@ const state = {
     hitCooldown: 0,
     comboLinked: false
   },
+  rosterSuper: {
+    active: false,
+    pid: '',
+    frame: 0,
+    totalFrames: 1,
+    targetX: 560,
+    heroX: 280,
+    facing: 1,
+    waveX: -520,
+    shutterFlash: 0,
+    outfitSwapped: false,
+    closeupTimer: 0,
+    closeupMax: 32,
+    banner: '',
+    finishBanner: '',
+    hitsDealt: 0,
+    hitCooldown: 0,
+    comboLinked: false
+  },
+  burkaTrap: {
+    active: false,
+    timer: 0,
+    maxTimer: 58
+  },
+  finishWindow: {
+    active: false,
+    timer: 0
+  },
+  explode: {
+    active: false,
+    pid: '',
+    timer: 0,
+    maxTimer: 98,
+    quote: 'EXPLODE!!'
+  },
   showHitboxes: false,
   fps: 60,
   combo: {
@@ -255,7 +290,17 @@ input = new InputController({
 input.setPreset(hudEditor.preset);
 
 input.onAction = (action) => {
-  if (state.timer.timeOver || state.intro.controlsLocked || state.victory.active || rosterOpen) return;
+  if (state.timer.timeOver || state.intro.controlsLocked || state.victory.active || state.explode.active || rosterOpen) return;
+  // Janela Mortal Kombat "EXPLODE ELE!!": apertar ★ dispara a Finalização EXPLODE de graça!
+  if (state.finishWindow.active) {
+    if (action === 'SUPER') {
+      triggerExplodeFinisher();
+    } else {
+      state.finishWindow.active = false;
+      triggerVictory('K.O.!!');
+    }
+    return;
+  }
   input.enqueueAction(action, state.tick);
 };
 
@@ -290,15 +335,44 @@ function showVictoryModal() {
 
 function syncSuperButtonLabel() {
   if (!btnSuperSub) return;
+  if (state.finishWindow && state.finishWindow.active) {
+    btnSuperSub.textContent = 'EXPLODE!!';
+    return;
+  }
   const pid = hero.profile ? hero.profile.id : 'GOSTOSO_DA_PAULISTA';
   if (pid === 'LULY') {
     const labels = ['LULY 4', 'VOVÓ', 'REDES'];
     btnSuperSub.textContent = labels[hero.lulySpecialIndex % 3];
   } else if (pid === 'GOSTOSO_DA_PAULISTA') {
     btnSuperSub.textContent = 'FAZ O L';
+  } else if (pid === 'JANERAL') {
+    btnSuperSub.textContent = 'EXPLODE!';
+  } else if (pid === 'NAMASTREZE') {
+    btnSuperSub.textContent = 'SIGILO';
+  } else if (pid === 'PYX_KARAMELO') {
+    btnSuperSub.textContent = 'MEGA DOG';
+  } else if (pid === 'MALLIPE') {
+    btnSuperSub.textContent = 'BEIJO 80';
+  } else if (pid === 'FATIMA') {
+    btnSuperSub.textContent = 'LIBERDADE';
   } else {
     btnSuperSub.textContent = 'RAJADÃO';
   }
+}
+
+function triggerExplodeFinisher() {
+  state.finishWindow.active = false;
+  state.finishWindow.timer = 0;
+  const prof = hero.profile || CHARACTERS.GOSTOSO_DA_PAULISTA;
+  state.explode.active = true;
+  state.explode.pid = prof.id;
+  state.explode.timer = 0;
+  state.explode.maxTimer = prof.id === 'MALLIPE' ? 112 : 96;
+  state.explode.quote = prof.explodeQuote || 'EXPLODE!!';
+  state.shakeFrames = 16;
+  state.shakeStrength = 10;
+  sound.playHyperFinish(hero.x);
+  syncSuperButtonLabel();
 }
 
 function triggerVictory(bannerText = 'K.O.!!') {
@@ -327,6 +401,14 @@ function triggerVictory(bannerText = 'K.O.!!') {
   state.lulySuper.kind = 0;
   state.lulySuper.closeupTimer = 0;
   state.lulySuper.shutterFlash = 0;
+  state.rosterSuper.active = false;
+  state.rosterSuper.pid = '';
+  state.rosterSuper.closeupTimer = 0;
+  state.burkaTrap.active = false;
+  state.burkaTrap.timer = 0;
+  state.finishWindow.active = false;
+  state.finishWindow.timer = 0;
+  state.explode.active = false;
   state.hyperBgTimer = 0;
   state.superBannerTimer = 0;
   state.hyperFinishTimer = 0;
@@ -393,6 +475,22 @@ function resetRound() {
   state.lulySuper.outfitSwapped = false;
   state.lulySuper.hitsDealt = 0;
   state.lulySuper.hitCooldown = 0;
+
+  state.rosterSuper.active = false;
+  state.rosterSuper.pid = '';
+  state.rosterSuper.frame = 0;
+  state.rosterSuper.closeupTimer = 0;
+  state.rosterSuper.shutterFlash = 0;
+  state.rosterSuper.outfitSwapped = false;
+  state.rosterSuper.hitsDealt = 0;
+  state.rosterSuper.hitCooldown = 0;
+
+  state.burkaTrap.active = false;
+  state.burkaTrap.timer = 0;
+  state.finishWindow.active = false;
+  state.finishWindow.timer = 0;
+  state.explode.active = false;
+  state.explode.timer = 0;
 
   state.combo.hits = 0;
   state.combo.damage = 0;
@@ -485,6 +583,12 @@ function spawnProjectileFromPool(fighter, move) {
 
   slot.active = true;
   slot.kind = spec.kind || 'star';
+  if (slot.kind === 'janeralBubble') {
+    const words = ['VAGABUNDO!', 'FAKE NEWS!', 'BANDIDO!'];
+    slot.label = words[Math.floor(Math.random() * words.length)];
+  } else {
+    slot.label = '';
+  }
   slot.owner = fighter.id;
   slot.facing = fighter.facing;
   slot.x = fighter.x + fighter.facing * spec.offsetX;
@@ -625,17 +729,26 @@ function registerHitOnDummy(hitSpec, impactX, impactY, moveTag) {
     }
   }
 
-  // Vitória Garantida: vida do Biro zerou -> trava Biro em K.O. e dispara comemoração!
-  if (dummy.hp <= 0 && !state.victory.active) {
+  // Vitória Garantida + Janela EXPLODE: vida do Biro zerou -> abre chance de EXPLODE!
+  if (dummy.hp <= 0 && !state.victory.active && !state.finishWindow.active && !state.explode.active) {
     dummy.koLocked = true;
     const superCinemaRunning =
       (state.crowdRush && state.crowdRush.active) ||
       (state.lulySuper && state.lulySuper.active) ||
+      (state.rosterSuper && state.rosterSuper.active) ||
       (state.opticBeam && state.opticBeam.active);
     if (superCinemaRunning) {
       state.victory.pendingKo = true;
     } else {
-      triggerVictory('K.O.!!');
+      state.finishWindow.active = true;
+      state.finishWindow.timer = 132; // ~2.2s para apertar ★ e soltar o EXPLODE!
+      dummy.koLocked = false;
+      dummy.state = 'HITSTUN';
+      dummy.stunFrames = 140;
+      dummy.vx = 0;
+      input.updateSuperReadyUI(true);
+      syncSuperButtonLabel();
+      sound.playHyperDrama(hero.x);
     }
   }
 }
@@ -738,6 +851,26 @@ const fighterCallbacks = {
       ls.hitsDealt = 0;
       ls.hitCooldown = 0;
       ls.comboLinked = inCombo;
+      sound.playHyperDrama(fighter ? fighter.x : STAGE.width * 0.5);
+    } else if (move && move.rosterSuper) {
+      const rs = state.rosterSuper;
+      rs.active = true;
+      rs.pid = move.rosterSuper;
+      rs.frame = 0;
+      rs.totalFrames = (move.startup || 14) + (move.active || 100) + (move.recovery || 20);
+      rs.targetX = Math.max(STAGE.leftWall + 64, Math.min(STAGE.rightWall - 64, dummy.x));
+      rs.heroX = fighter ? fighter.x : 260;
+      rs.facing = fighter ? fighter.facing : 1;
+      rs.waveX = rs.facing === 1 ? -540 : STAGE.width + 540;
+      rs.shutterFlash = 0;
+      rs.outfitSwapped = false;
+      rs.closeupMax = move.superFreeze || 32;
+      rs.closeupTimer = rs.closeupMax;
+      rs.banner = move.banner || 'RAJADÃO!!';
+      rs.finishBanner = move.finishBanner || 'EXPLODE!!';
+      rs.hitsDealt = 0;
+      rs.hitCooldown = 0;
+      rs.comboLinked = inCombo;
       sound.playHyperDrama(fighter ? fighter.x : STAGE.width * 0.5);
     } else if (move && move.crowdRush) {
       state.crowdRush.active = true;
@@ -898,6 +1031,30 @@ function stepSimulation() {
     }
   }
 
+  // Finalização EXPLODE (Fatality alto contraste vermelho/preto/ciano — Etapa 8!)
+  if (state.explode.active) {
+    state.explode.timer++;
+    if (state.explode.timer >= state.explode.maxTimer) {
+      state.explode.active = false;
+      triggerVictory('EXPLODE!!');
+    }
+    return;
+  }
+
+  // Janela EXPLODE ELE!! (2.2s livres para apertar ★ e disparar a Finalização EXPLODE!)
+  if (state.finishWindow.active) {
+    state.finishWindow.timer--;
+    dummy.state = 'HITSTUN';
+    dummy.stunFrames = 10;
+    dummy.vx *= 0.8;
+    if (state.finishWindow.timer <= 0) {
+      state.finishWindow.active = false;
+      syncSuperButtonLabel();
+      triggerVictory('K.O.!!');
+    }
+    return;
+  }
+
   // Vitória Garantida em andamento: anima Pose de Vitória + Biro no chão e exibe tela 13ORA!
   if (state.victory.active) {
     state.victory.timer++;
@@ -909,9 +1066,16 @@ function stepSimulation() {
     return;
   }
 
-  // Se o Biro zerou durante uma cinemática de Especial, dispara K.O. assim que a cinemática termina!
-  if (state.victory.pendingKo && !state.crowdRush.active && !state.lulySuper.active && !state.opticBeam.active) {
-    triggerVictory('K.O.!!');
+  // Se o Biro zerou durante uma cinemática de Especial, abre janela EXPLODE (ou dispara K.O.) ao encerrar!
+  if (state.victory.pendingKo && !state.crowdRush.active && !state.lulySuper.active && !state.rosterSuper.active && !state.opticBeam.active) {
+    state.victory.pendingKo = false;
+    state.finishWindow.active = true;
+    state.finishWindow.timer = 132;
+    dummy.koLocked = false;
+    dummy.state = 'HITSTUN';
+    dummy.stunFrames = 140;
+    input.updateSuperReadyUI(true);
+    syncSuperButtonLabel();
     return;
   }
 
@@ -928,6 +1092,7 @@ function stepSimulation() {
     state.superFreeze--;
     if (state.crowdRush.closeupTimer > 0) state.crowdRush.closeupTimer--;
     if (state.lulySuper.closeupTimer > 0) state.lulySuper.closeupTimer--;
+    if (state.rosterSuper.closeupTimer > 0) state.rosterSuper.closeupTimer--;
     return;
   }
 
@@ -1455,15 +1620,128 @@ function stepSimulation() {
     ls.kind = 0;
   }
 
-  // Esconde o chapéu da cabeça do Luly enquanto o projétil do chapéu Panamá está voando!
-  let hatFlying = false;
-  for (let i = 0; i < PROJECTILE_POOL_SIZE; i++) {
-    if (projectiles[i].active && projectiles[i].kind === 'panamaHat') {
-      hatFlying = true;
-      break;
+  // === ESPECIAIS DOS 5 NOVOS LUTADORES (JANERAL, NAMASTREZE, PYX & KARAMELO, MALLIPE, FATIMA!) ===
+  const rs = state.rosterSuper;
+  if (hero.state === 'ATTACK' && hero.currentMove && hero.currentMove.rosterSuper) {
+    const m = hero.currentMove;
+    rs.active = true;
+    rs.frame = hero.moveFrame;
+    if (rs.shutterFlash > 0) rs.shutterFlash--;
+
+    const dealSuperTick = (dmg, isFinal, hitX, hitY) => {
+      hero.moveHitConnected = true;
+      rs.hitsDealt++;
+      registerHitOnDummy(
+        {
+          damage: dmg,
+          chip: 4,
+          hitstun: 34,
+          blockstun: 15,
+          hitstop: isFinal ? 12 : 0,
+          pushback: isFinal ? 14.5 : 0.6,
+          pullToX: isFinal ? undefined : rs.targetX,
+          pullToY: isFinal ? undefined : STAGE.floorY,
+          launchY: isFinal ? -16.0 : 0,
+          knockdown: isFinal,
+          meterGain: 0,
+          hitHeight: 'mid',
+          isSuper: true,
+          isBeamTick: !isFinal,
+          isHyperFinish: isFinal,
+          quietAudio: !isFinal && (rs.hitsDealt % 2 === 0)
+        },
+        hitX,
+        hitY,
+        isFinal ? rs.finishBanner : rs.banner
+      );
+      if (isFinal) {
+        state.hyperFinishTimer = 46;
+        state.hyperBgTimer = Math.max(state.hyperBgTimer, 48);
+      }
+    };
+
+    if (rs.pid === 'JANERAL') {
+      // PESSOAL, EXPLODE! Avalanche de likes soterrando o Biro -> Farda do Exército do Luly + Selfie com Luly!
+      if (rs.frame >= 14 && rs.frame <= 68 && rs.frame % 6 === 2) {
+        const isFinal = rs.frame >= 62;
+        dealSuperTick(isFinal ? 88 : 30, isFinal, rs.targetX + (Math.random() - 0.5) * 40, STAGE.floorY - 56);
+        if (isFinal && !rs.outfitSwapped) {
+          rs.outfitSwapped = true;
+          hero.outfit = 'farda';
+          rs.shutterFlash = 16;
+          sound.playCameraShutter(hero.x);
+        }
+      }
+    } else if (rs.pid === 'NAMASTREZE') {
+      // ABRE O SIGILO: cenário escuro + fantasmas aterrorizando o Biro!
+      if (rs.frame >= 16 && rs.frame <= 94 && rs.frame % 7 === 2) {
+        const isFinal = rs.frame >= 86;
+        dealSuperTick(isFinal ? 90 : 28, isFinal, rs.targetX + (Math.random() - 0.5) * 34, STAGE.floorY - 78);
+      }
+    } else if (rs.pid === 'PYX_KARAMELO') {
+      // MEGA CACHORRO DE METAL + RAJADÃO VERDE E AMARELO (multi-hit feixe!)
+      if (rs.frame === 16) sound.playOpticBeam(hero.x);
+      if (rs.frame >= 18 && rs.frame <= 90 && rs.frame % 3 === 0) {
+        const isFinal = rs.frame >= 87;
+        state.shakeFrames = Math.max(state.shakeFrames, 3);
+        state.shakeStrength = Math.max(state.shakeStrength, 5.2);
+        dealSuperTick(isFinal ? 68 : 13, isFinal, dummy.x, STAGE.floorY - 82 + (Math.random() - 0.5) * 30);
+      }
+    } else if (rs.pid === 'MALLIPE') {
+      // GLOBO ESPELHADO + PATINAÇÃO EM CÍRCULO + BEIJO NEON EXPLODINDO CORAÇÕES!
+      if (rs.frame >= 16 && rs.frame <= 60 && rs.frame % 6 === 4) {
+        hero.x = Math.max(STAGE.leftWall + 20, Math.min(STAGE.rightWall - 20, rs.targetX + Math.cos(rs.frame * 0.25) * 86));
+        dealSuperTick(28, false, rs.targetX, STAGE.floorY - 72);
+      } else if (rs.frame === 66) {
+        sound.playCameraShutter(hero.x);
+        dealSuperTick(112, true, rs.targetX, STAGE.floorY - 84);
+      }
+    } else if (rs.pid === 'FATIMA') {
+      // NÃO NOS CALARÃO!! Marcha das mulheres de burca azul + onda de liberdade!
+      const p = Math.min(1, Math.max(0, (rs.frame - m.startup) / Math.max(1, m.active)));
+      const startX = rs.facing === 1 ? -520 : STAGE.width + 80;
+      const endX = rs.facing === 1 ? STAGE.width + 140 : -520;
+      rs.waveX = startX + (endX - startX) * p;
+      if (rs.frame >= m.startup && rs.frame <= m.startup + m.active - 8 && rs.frame % 6 === 0) {
+        const isFinal = rs.frame >= m.startup + m.active - 14;
+        dealSuperTick(isFinal ? 84 : 20, isFinal, dummy.x, STAGE.floorY - 76);
+      }
+    }
+  } else {
+    rs.active = false;
+    rs.pid = '';
+  }
+
+  // Burca da Fatima sufocando o Biro estilo Capa do Doutor Estranho (enquanto ela luta em traje afegão!)
+  if (state.burkaTrap.active) {
+    state.burkaTrap.timer--;
+    dummy.guardActive = false;
+    dummy.guardCrouching = false;
+    dummy.vx *= 0.4;
+    if (state.burkaTrap.timer > 0 && state.burkaTrap.timer % 14 === 2) {
+      registerHitOnDummy(
+        { damage: 16, chip: 2, hitstun: 24, blockstun: 10, hitstop: 0, pushback: 0.4, meterGain: 2, hitHeight: 'mid' },
+        dummy.x, dummy.y - 84, 'BURCA!'
+      );
+    }
+    if (state.burkaTrap.timer <= 0) {
+      state.burkaTrap.active = false;
+      registerHitOnDummy(
+        { damage: 28, chip: 4, hitstun: 32, blockstun: 12, hitstop: 6, pushback: 5.5, launchY: -8.5, knockdown: true, meterGain: 4, hitHeight: 'mid' },
+        dummy.x, dummy.y - 68, 'SEM AR!'
+      );
     }
   }
+
+  // Esconde o chapéu do Luly enquanto o chapéu voa; ativa traje tradicional afegão da Fatima enquanto a burca está fora!
+  let hatFlying = false;
+  let burkaFlying = state.burkaTrap.active;
+  for (let i = 0; i < PROJECTILE_POOL_SIZE; i++) {
+    if (projectiles[i].active && projectiles[i].kind === 'panamaHat') hatFlying = true;
+    if (projectiles[i].active && projectiles[i].kind === 'burkaCloak') burkaFlying = true;
+  }
   hero.hatThrown = hatFlying;
+  hero.burkaThrown = burkaFlying;
 
   // Projéteis (Pool fixo)
   for (let i = 0; i < PROJECTILE_POOL_SIZE; i++) {
@@ -1510,6 +1788,12 @@ function stepSimulation() {
       if (isLastHyperHit) {
         state.hyperFinishTimer = 38;
         state.hyperBgTimer = Math.max(state.hyperBgTimer, 42);
+      }
+
+      if (p.kind === 'burkaCloak' && !state.burkaTrap.active) {
+        // Burca envolve o Biro inteiro estilo Capa do Doutor Estranho e aperta até cair sem ar!
+        state.burkaTrap.active = true;
+        state.burkaTrap.timer = state.burkaTrap.maxTimer;
       }
 
       p.hitsLeft--;

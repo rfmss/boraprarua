@@ -298,6 +298,94 @@ export const CHARACTER_SKINS = {
     ballA: '#e52432',
     ballB: '#eef1f6',
     ballAccent: '#f7c33c'
+  },
+
+  JANERAL_BASE: {
+    id: 'JANERAL_BASE',
+    isJaneral: true,
+    hasBalaclava: false,
+    hasShades: false,
+    hasShirt: true,
+    hasLongSleeve: false,
+    hasSuit: false,
+    hasUniform: false,
+    pantsBoost: 2.2,
+    outline: '#22121f',
+
+    skinBase: '#dba47e',
+    skinShade: '#b37954',
+    skinDeep: '#875436',
+    skinLight: '#f2c8a6',
+
+    hairBase: '#231b1a',
+    hairShade: '#140f10',
+    hairLight: '#453835',
+
+    // Camisa verde-amarela genérica (sem escudo/marca da CBF!)
+    shirtBase: '#f4d026',
+    shirtShade: '#c9a212',
+    shirtLight: '#ffea75',
+    shirtTrim: '#169646',
+
+    pantsBase: '#233254',
+    pantsShade: '#152038',
+    pantsStripe: '#1c2947',
+    pantsWaist: '#141a2b',
+
+    shoeBase: '#f0f3f8',
+    shoeFar: '#cfd6e3',
+    shoeShade: '#bcc4d4',
+    shoeAccent: '#169646',
+    shoeAccentFar: '#106e33',
+    shoeSole: '#242834',
+
+    ballA: '#f4d026',
+    ballB: '#169646',
+    ballAccent: '#1e50c8'
+  },
+
+  JANERAL_FARDA: {
+    id: 'JANERAL_FARDA',
+    isJaneral: true,
+    hasBalaclava: false,
+    hasShades: false,
+    hasShirt: true,
+    hasLongSleeve: true,
+    hasSuit: false,
+    hasUniform: true,
+    pantsBoost: 2.2,
+    outline: '#22121f',
+
+    skinBase: '#dba47e',
+    skinShade: '#b37954',
+    skinDeep: '#875436',
+    skinLight: '#f2c8a6',
+
+    hairBase: '#231b1a',
+    hairShade: '#140f10',
+    hairLight: '#453835',
+
+    // Farda militar verde-oliva do Exército do Luly com estrelas douradas!
+    shirtBase: '#4f642c',
+    shirtShade: '#36461d',
+    shirtLight: '#6e8742',
+    shirtTrim: '#f7c33c',
+
+    pantsBase: '#3a4a22',
+    pantsShade: '#263315',
+    pantsStripe: '#2e3c1a',
+    pantsWaist: '#1d2610',
+
+    shoeBase: '#231f1e',
+    shoeFar: '#161313',
+    shoeShade: '#120f0f',
+    shoeAccent: '#4b433f',
+    shoeAccentFar: '#322c2a',
+    shoeSole: '#110f0f',
+
+    ballA: '#4f642c',
+    ballB: '#f7c33c',
+    ballAccent: '#e52432'
   }
 };
 
@@ -1325,28 +1413,42 @@ function computeMocoPose(fighter, tick, comboHits) {
   }
 
   // =========================================================
-  // 8B. VICTORY — POSE DE VITÓRIA (GOSTOSO: "L" + BANDEIRA | LULY: HANG LOOSE!)
+  // 8B. VICTORY — POSE DE VITÓRIA (GOSTOSO: "L" | LULY: HANG LOOSE | JANERAL: CONTINÊNCIA!)
   // =========================================================
   if (fighter.state === 'VICTORY') {
     const hype = Math.sin(tick * 0.22);
-    const isLuly = fighter.profile && fighter.profile.id === 'LULY';
-    S.face = isLuly ? 'smile' : 'focus';
-    S.showSignL = !isLuly;
+    const pid = fighter.profile ? fighter.profile.id : 'GOSTOSO_DA_PAULISTA';
+    const isLuly = pid === 'LULY';
+    const isJaneral = pid === 'JANERAL';
+    S.face = isLuly || isJaneral ? 'smile' : 'focus';
+    S.showSignL = !isLuly && !isJaneral;
     S.showHangLoose = isLuly;
-    S.showHoldFlag = !isLuly;
+    S.showHoldFlag = !isLuly && !isJaneral;
     S.clothSway = Math.sin(tick * 0.20) * 4.5;
 
-    S.pelvis.x = 0; S.pelvis.y = -100 + hype * 2.0;
+    S.pelvis.x = 0; S.pelvis.y = -100 + hype * 1.6;
     S.waist.x = 0;  S.waist.y = S.pelvis.y - 16;
     S.chestL.x = -9; S.chestL.y = S.waist.y - 18.5;
     S.chestR.x = 9;  S.chestR.y = S.waist.y - 18.5;
     S.headTilt = -0.04;
     attachShouldersAndHips();
 
-    S.llE.x = -24; S.llE.y = -11;
-    S.rlE.x = 26;  S.rlE.y = -11;
+    S.llE.x = -20; S.llE.y = -11;
+    S.rlE.x = 22;  S.rlE.y = -11;
 
-    if (isLuly) {
+    if (isJaneral) {
+      // Janeral: sentido firme batendo CONTINÊNCIA na testa!
+      S.laElbowDir = -1;
+      S.laE.x = S.head.x + 8;
+      S.laE.y = S.head.y - 10;
+      S.laFistAngle = -0.25;
+      S.laFistScale = 1.48;
+
+      S.raElbowDir = 1;
+      S.raE.x = S.chestR.x + 10;
+      S.raE.y = S.pelvis.y + 8;
+      S.raFistAngle = 1.4;
+    } else if (isLuly) {
       // Luly: mão esquerda erguida aberta fazendo o HANG LOOSE (🤙) com sorriso largo!
       S.laElbowDir = -1;
       S.laE.x = S.chestL.x + 28 + hype * 3.0;
@@ -2273,6 +2375,88 @@ export class CharacterRigRenderer {
     c.restore();
   }
 
+  _drawJaneralFaceAndHair(c, skin) {
+    const hx = S.head.x;
+    const hy = S.head.y;
+
+    c.save();
+    c.translate(hx, hy);
+    c.rotate(S.headTilt * 0.65);
+
+    c.fillStyle = skin.skinShade;
+    fillEllipse(c, -11.5, 2.0, 9.2, 18.0, -0.08);
+
+    // Cabelo curto cacheado escuro bem marcante
+    c.fillStyle = skin.hairBase;
+    c.beginPath();
+    c.moveTo(-18.5, 3.0);
+    c.quadraticCurveTo(-19.5, -18.5, -2.0, -21.0);
+    c.quadraticCurveTo(12.5, -20.5, 15.5, -12.0);
+    c.quadraticCurveTo(6.5, -13.5, 0.5, -11.2);
+    c.quadraticCurveTo(-7.0, -10.0, -9.8, -3.5);
+    c.lineTo(-10.5, 3.5);
+    c.closePath();
+    c.fill();
+    // Cachinhos estilizados no topo
+    fillCircle(c, -10, -16, 4.8);
+    fillCircle(c, -2, -18, 5.2);
+    fillCircle(c, 6, -16.5, 4.8);
+    fillCircle(c, 12, -13, 3.8);
+
+    // Barba curta escura fechada
+    c.fillStyle = skin.hairBase;
+    c.globalAlpha = 0.85;
+    c.beginPath();
+    c.moveTo(-9.5, 6.2);
+    c.quadraticCurveTo(-9.5, 17.5, 5.2, 19.2);
+    c.quadraticCurveTo(17.5, 18.2, 18.0, 8.8);
+    c.quadraticCurveTo(15.2, 5.6, 9.2, 6.0);
+    c.quadraticCurveTo(2.5, 7.6, -4.5, 8.8);
+    c.closePath();
+    c.fill();
+    c.globalAlpha = 1;
+
+    // Boca gritando no ataque / sorriso confiante na vitória
+    if (S.face === 'effort') {
+      c.fillStyle = skin.outline;
+      fillEllipse(c, 11.2, 10.6, 4.4, 3.6, 0);
+      c.fillStyle = '#f5f7fb';
+      c.fillRect(8.0, 7.8, 6.4, 1.8);
+    } else {
+      c.fillStyle = '#f5f7fb';
+      c.beginPath();
+      c.moveTo(6.4, 9.2);
+      c.quadraticCurveTo(11.4, 14.0, 15.8, 9.0);
+      c.quadraticCurveTo(11.4, 9.8, 6.4, 9.2);
+      c.closePath();
+      c.fill();
+    }
+
+    // Olhos expressivos + sobrancelhas escuras firmes
+    const lx = 5.4;
+    const rx = 12.8;
+    const ey = 0.4;
+    c.fillStyle = skin.outline;
+    fillEllipse(c, lx, ey, 2.0, 2.6, 0);
+    fillEllipse(c, rx, ey, 1.7, 2.4, 0);
+    c.fillStyle = '#f5f7fb';
+    fillCircle(c, lx + 0.6, ey - 0.8, 0.9);
+    fillCircle(c, rx + 0.5, ey - 0.8, 0.75);
+
+    c.strokeStyle = skin.hairBase;
+    c.lineWidth = 2.8;
+    c.lineCap = 'round';
+    const browDrop = S.face === 'effort' ? 2.2 : 0.6;
+    c.beginPath();
+    c.moveTo(lx - 3.6, ey - 5.2);
+    c.lineTo(lx + 3.0, ey - 3.4 + browDrop);
+    c.moveTo(rx + 2.2, ey - 5.2);
+    c.lineTo(rx - 2.0, ey - 3.4 + browDrop);
+    c.stroke();
+
+    c.restore();
+  }
+
   _drawHangLooseHand(c, skin, tick) {
     const wobble = Math.sin(tick * 0.26) * 0.14;
     c.save();
@@ -2653,6 +2837,9 @@ export class CharacterRigRenderer {
       if (fighter.outfit === 'redes') return CHARACTER_SKINS.LULY_REDES;
       return CHARACTER_SKINS.LULY_BASE;
     }
+    if (pid === 'JANERAL') {
+      return fighter.outfit === 'farda' ? CHARACTER_SKINS.JANERAL_FARDA : CHARACTER_SKINS.JANERAL_BASE;
+    }
     return CHARACTER_SKINS.GOSTOSO_DA_PAULISTA;
   }
 
@@ -2879,7 +3066,17 @@ export class CharacterRigRenderer {
           bctx.fillRect(-100, neckLineY, 200, waistLineY - neckLineY + 4);
           bctx.fillStyle = skin.shirtShade;
           fillEllipse(bctx, S.chestL.x - 10, S.chestL.y + 8, 13, 28, -0.06);
-          if (skin.bellyBoost) {
+          if (skin.hasUniform) {
+            // Farda do Exército do Luly: bolsos militares, gola, botões e estrelas douradas!
+            bctx.fillStyle = skin.shirtShade;
+            bctx.fillRect(S.chestL.x - 4, S.chestL.y + 5, 11, 12);
+            bctx.fillRect(S.chestR.x - 1, S.chestR.y + 5, 11, 12);
+            bctx.fillStyle = '#f7c33c';
+            drawFivePointStar(bctx, S.chestL.x + 2, S.neck.y + 9, 3.6, 1.5); bctx.fill();
+            drawFivePointStar(bctx, S.chestR.x + 4, S.neck.y + 9, 3.6, 1.5); bctx.fill();
+            bctx.fillStyle = '#1b1d24';
+            bctx.fillRect(S.chestR.x - 2, S.chestR.y + 1, 13, 4.2);
+          } else if (skin.bellyBoost) {
             // Sombra embaixo da barriguinha + destaque suave na curva + botões da camisa!
             fillEllipse(bctx, S.waist.x + 8, waistLineY - 2, 16, 6.2, 0.06);
             bctx.fillStyle = skin.shirtLight;
@@ -2970,6 +3167,8 @@ export class CharacterRigRenderer {
           fillEllipse(bctx, S.head.x + 2.8, S.head.y - 12.2, 9.0, 3.4, -0.16);
         } else if (skin.isLuly) {
           this._drawLulyFaceAndBeard(bctx, skin);
+        } else if (skin.isJaneral) {
+          this._drawJaneralFaceAndHair(bctx, skin);
         } else {
           bctx.fillStyle = shadeSkin;
           fillEllipse(bctx, S.head.x - 12.5, S.head.y + 2, 11, 19, -0.10);
@@ -3084,7 +3283,7 @@ export class CharacterRigRenderer {
       this._drawPaulistaShades(targetCtx, skin, tick);
     } else if (skin.hasStarGlasses) {
       this._drawStarGlasses(targetCtx, skin);
-    } else if (!skin.hasSuit && !skin.isLuly) {
+    } else if (!skin.hasSuit && !skin.isLuly && !skin.isJaneral) {
       this._drawBiroFace(targetCtx, skin);
     }
     if (skin.hasPanamaHat && !fighter.hatThrown) {

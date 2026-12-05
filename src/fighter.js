@@ -73,10 +73,13 @@ export class Fighter {
     this.autoRegen = false; // O Bem Sempre Vence: vida do Biro desce até 0 para disparar a Vitória!
     this.koLocked = false;
 
-    // Estado de vestuário persistente & ciclo de especiais (ex.: Luly!)
+    // Estado de vestuário persistente, duplas simultâneas, teleporte zen & burca!
     this.outfit = 'base';
     this.lulySpecialIndex = 0;
     this.hatThrown = false;
+    this.duoTurn = 0;
+    this.teleportFlash = 0;
+    this.burkaThrown = false;
 
     // Retângulos pré-alocados (ZERO alocação de memória por frame!)
     this._hurtbox = { x: 0, y: 0, w: 62, h: 146 };
@@ -134,6 +137,9 @@ export class Fighter {
     this.outfit = 'base';
     this.lulySpecialIndex = 0;
     this.hatThrown = false;
+    this.duoTurn = 0;
+    this.teleportFlash = 0;
+    this.burkaThrown = false;
     this.dummyBlockTimer = this.dummyMode === 'MISTO' ? 60 : 0;
     this.dummyCrouchBlock = false;
   }
@@ -254,6 +260,11 @@ export class Fighter {
         const idx = this.lulySpecialIndex % 3;
         return idx === 0 ? MOVES.SUPER_LULY_1 : idx === 1 ? MOVES.SUPER_LULY_2 : MOVES.SUPER_LULY_3;
       }
+      if (pid === 'JANERAL') return MOVES.SUPER_JANERAL;
+      if (pid === 'NAMASTREZE') return MOVES.SUPER_NAMASTREZE;
+      if (pid === 'PYX_KARAMELO') return MOVES.SUPER_PYX_KARAMELO;
+      if (pid === 'MALLIPE') return MOVES.SUPER_MALLIPE;
+      if (pid === 'FATIMA') return MOVES.SUPER_FATIMA;
       return MOVES.SUPER;
     }
 
@@ -263,14 +274,26 @@ export class Fighter {
 
     if (action === 'SP') {
       if (!this.grounded) {
-        return pid === 'LULY' ? MOVES.AIR_SP_LULY_HAT : MOVES.AIR_SP;
+        if (pid === 'LULY') return MOVES.AIR_SP_LULY_HAT;
+        if (pid === 'JANERAL') return MOVES.AIR_SP_JANERAL_BUBBLE;
+        if (pid === 'NAMASTREZE') return MOVES.AIR_SP_NAMASTREZE_PAI;
+        if (pid === 'PYX_KARAMELO') return MOVES.AIR_SP_PYX_EAGLE;
+        if (pid === 'MALLIPE') return MOVES.AIR_SP_MALLIPE_DISCO;
+        if (pid === 'FATIMA') return MOVES.AIR_SP_FATIMA_BURKA;
+        return MOVES.AIR_SP;
       }
       const forward = (this.facing === 1 && inputState.right) || (this.facing === -1 && inputState.left);
       const back = (this.facing === 1 && inputState.left) || (this.facing === -1 && inputState.right);
       if (inputState.down) return MOVES.SP_BOMB;
       if (forward) return MOVES.SP_SHORYUKEN;
       if (back) return MOVES.SP_TATSUMAKI;
-      return pid === 'LULY' ? MOVES.SP_LULY_HAT : MOVES.SP;
+      if (pid === 'LULY') return MOVES.SP_LULY_HAT;
+      if (pid === 'JANERAL') return MOVES.SP_JANERAL_BUBBLE;
+      if (pid === 'NAMASTREZE') return MOVES.SP_NAMASTREZE_PAI;
+      if (pid === 'PYX_KARAMELO') return MOVES.SP_PYX_EAGLE;
+      if (pid === 'MALLIPE') return MOVES.SP_MALLIPE_DISCO;
+      if (pid === 'FATIMA') return MOVES.SP_FATIMA_BURKA;
+      return MOVES.SP;
     }
 
     const inCombo = this.state === 'ATTACK' && this.currentMove && this.moveHitConnected;
@@ -380,6 +403,18 @@ export class Fighter {
   }
 
   startDash(dirX, callbacks) {
+    const pid = this.profile ? this.profile.id : '';
+    if (pid === 'NAMASTREZE') {
+      // Namastreze muda de lugar no cenário SE TELETRANSPORTANDO sem sair da pose de lótus!
+      this.x = Math.max(STAGE.leftWall, Math.min(STAGE.rightWall, this.x + dirX * 145));
+      this.vx = 0;
+      this.teleportFlash = 10;
+      this.state = 'IDLE';
+      this.stateFrame = 0;
+      this.pushAfterimage();
+      if (callbacks.onDash) callbacks.onDash(this, dirX === this.facing);
+      return;
+    }
     this.state = 'DASH';
     this.stateFrame = 0;
     this.currentMove = null;
@@ -456,6 +491,17 @@ export class Fighter {
       // Avança automaticamente o ciclo 1 -> 2 -> 3 -> 1 para o próximo aperto de ★!
       this.lulySpecialIndex = (this.lulySpecialIndex + 1) % 3;
     }
+    // Motor de Duplas Simultâneas (Pyx & Karamelo / Mallipe): alterna golpe a golpe no combo!
+    const pid = this.profile ? this.profile.id : '';
+    if (pid === 'PYX_KARAMELO' || pid === 'MALLIPE') {
+      if (move.id === 'LP' || move.id === 'CROUCH_LP' || move.id === 'AIR_LP') {
+        this.duoTurn = 0; // Soco fraco: Pyx / Parceiro 1
+      } else if (move.id === 'LK' || move.id === 'CROUCH_LK' || move.id === 'AIR_LK') {
+        this.duoTurn = 1; // Chute fraco: Karamelo / Parceiro 2
+      } else {
+        this.duoTurn = (this.duoTurn + 1) % 2;
+      }
+    }
 
     if (move.lunge) {
       this.vx = this.facing * move.lunge;
@@ -513,6 +559,7 @@ export class Fighter {
     this.stateFrame++;
     if (this.canSuperJumpCancelTimer > 0) this.canSuperJumpCancelTimer--;
     this.hitFlash = Math.max(0, this.hitFlash - 1);
+    if (this.teleportFlash > 0) this.teleportFlash--;
     this.scaleX += (1 - this.scaleX) * 0.22;
     this.scaleY += (1 - this.scaleY) * 0.22;
     this.displayHp += (this.hp - this.displayHp) * 0.14;
@@ -731,8 +778,8 @@ export class Fighter {
         }
       }
 
-      // Durante o Mega Optic Blast ou Especiais do Luly no ar, segura firme no ar!
-      if ((m.beam || m.lulySpecial) && !this.grounded && this.moveFrame < m.startup + m.active) {
+      // Durante o Mega Optic Blast ou Especiais no ar, segura firme no ar!
+      if ((m.beam || m.lulySpecial || m.rosterSuper) && !this.grounded && this.moveFrame < m.startup + m.active) {
         this.vy = 0;
         this.vx *= 0.6;
       }
@@ -793,9 +840,24 @@ export class Fighter {
       } else if (inp.left || inp.right) {
         const dirX = inp.right ? 1 : -1;
         const movingForward = dirX === this.facing;
-        this.vx = dirX * (movingForward ? STAGE.walkForwardSpeed : STAGE.walkBackSpeed);
-        if (this.state !== 'WALK') this.stateFrame = 0;
-        this.state = 'WALK';
+        const pid = this.profile ? this.profile.id : '';
+        if (pid === 'NAMASTREZE') {
+          // Namastreze se move em saltos de teleporte zen mantendo a pose de lótus!
+          if (this.state !== 'WALK') this.stateFrame = 0;
+          this.state = 'WALK';
+          this.vx = dirX * 1.4;
+          if (this.stateFrame % 14 === 1) {
+            this.x = Math.max(STAGE.leftWall, Math.min(STAGE.rightWall, this.x + dirX * 68));
+            this.teleportFlash = 7;
+            this.pushAfterimage();
+            if (callbacks.onDash) callbacks.onDash(this, movingForward);
+          }
+        } else {
+          const skateBoost = pid === 'MALLIPE' ? 1.18 : 1.0;
+          this.vx = dirX * (movingForward ? STAGE.walkForwardSpeed : STAGE.walkBackSpeed) * skateBoost;
+          if (this.state !== 'WALK') this.stateFrame = 0;
+          this.state = 'WALK';
+        }
         this.crouching = false;
         if (this.stateFrame % 14 === 1 && callbacks.onStep) {
           callbacks.onStep(this);
@@ -833,6 +895,7 @@ export class Fighter {
   updateDummy(opponent, callbacks) {
     this.stateFrame++;
     this.hitFlash = Math.max(0, this.hitFlash - 1);
+    if (this.teleportFlash > 0) this.teleportFlash--;
     this.scaleX += (1 - this.scaleX) * 0.22;
     this.scaleY += (1 - this.scaleY) * 0.22;
     this.displayHp += (this.hp - this.displayHp) * 0.12;

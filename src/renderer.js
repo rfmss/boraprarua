@@ -5,6 +5,18 @@
 
 import { INTRO_FIGHT_FRAMES, INTRO_TITLE_FRAMES, PALETTE, ROUND_TIME_SECONDS, STAGE } from './constants.js';
 import { CharacterRigRenderer, drawPalestineFlag, drawBrazilFlag } from './character-rig.js';
+import {
+  drawBurkaTrapOnBiro,
+  drawExplodeFinisher,
+  drawFatimaFighter,
+  drawJaneralSelfieOverlay,
+  drawMallipeDuo,
+  drawNamastrezeFighter,
+  drawPyxKarameloDuo,
+  drawRosterCloseup,
+  drawRosterSuperArena,
+  drawSpecialProjectile
+} from './roster-fx.js';
 
 // Puffs pré-alocados da dissipação em anel oval estilo Capcom (Zero-GC!)
 const STAR_BURST_PUFFS = [
@@ -765,6 +777,13 @@ export class GameRenderer {
     this.lulyCloseupImg = this._loadImage('./assets/luly-closeup.webp');
     this.armaSecretaVovoImg = this._loadImage('./assets/arma-secreta-vovo.webp');
     this.lulySelfieFgImg = this._loadImage('./assets/luly-selfie-fg.webp');
+    this.janeralCloseupImg = this._loadImage('./assets/janeral-closeup.webp');
+    this.janeralSelfieFgImg = this._loadImage('./assets/janeral-selfie-fg.webp');
+    this.namastrezeCloseupImg = this._loadImage('./assets/namastreze-closeup.webp');
+    this.pyxKarameloCloseupImg = this._loadImage('./assets/pyx-karamelo-closeup.webp');
+    this.mallipeCloseupImg = this._loadImage('./assets/mallipe-closeup.webp');
+    this.fatimaCloseupImg = this._loadImage('./assets/fatima-closeup.webp');
+    this.lulaMarombaExplodeImg = this._loadImage('./assets/lula-maromba-explode.webp');
   }
 
   _loadImage(src) {
@@ -875,9 +894,20 @@ export class GameRenderer {
       this._drawFighter(ctx, state.dummy, state.tick, 0);
       this._drawFighter(ctx, state.hero, state.tick, state.combo.hits);
       this._drawLulySuperArena(ctx, state.lulySuper, state.tick);
+    } else if (state.rosterSuper && state.rosterSuper.active) {
+      this._drawFighter(ctx, state.dummy, state.tick, 0);
+      if (state.rosterSuper.pid !== 'PYX_KARAMELO') {
+        this._drawFighter(ctx, state.hero, state.tick, state.combo.hits);
+      }
+      drawRosterSuperArena(ctx, state.rosterSuper, state.dummy, state.tick, this);
     } else {
       this._drawFighter(ctx, state.dummy, state.tick, 0);
       this._drawFighter(ctx, state.hero, state.tick, state.combo.hits);
+    }
+
+    // Burca da Fatima sufocando o Biro estilo Capa do Doutor Estranho!
+    if (state.burkaTrap && state.burkaTrap.active) {
+      drawBurkaTrapOnBiro(ctx, state.dummy, state.burkaTrap, state.tick);
     }
 
     // Explosão da Granada (↓ + SP)
@@ -920,8 +950,29 @@ export class GameRenderer {
       this._drawLulySelfieOverlay(ctx, cw, ch, state.lulySuper, state.tick);
     }
 
+    // Close-ups & Selfie dos 5 novos lutadores (Janeral, Namastreze, Pyx & Karamelo, Mallipe, Fatima!)
+    if (state.rosterSuper && state.rosterSuper.closeupTimer > 0) {
+      const imgMap = {
+        JANERAL: this.janeralCloseupImg,
+        NAMASTREZE: this.namastrezeCloseupImg,
+        PYX_KARAMELO: this.pyxKarameloCloseupImg,
+        MALLIPE: this.mallipeCloseupImg,
+        FATIMA: this.fatimaCloseupImg
+      };
+      drawRosterCloseup(ctx, cw, ch, state.rosterSuper, imgMap[state.rosterSuper.pid]);
+    } else if (state.rosterSuper && state.rosterSuper.active && state.rosterSuper.pid === 'JANERAL') {
+      drawJaneralSelfieOverlay(ctx, cw, ch, state.rosterSuper, state.tick, this.janeralSelfieFgImg);
+    }
+
+    // Finalização EXPLODE (Fatality alto contraste vermelho/preto/ciano — tela cheia!)
+    if (state.explode && state.explode.active) {
+      drawExplodeFinisher(ctx, cw, ch, state.explode, state.tick, this);
+    }
+
     // HUD limpa 100% chapada
-    this._drawHUD(ctx, cw, ch, state);
+    if (!state.explode || !state.explode.active) {
+      this._drawHUD(ctx, cw, ch, state);
+    }
   }
 
   _drawStage(ctx, state, camOffset) {
@@ -1656,8 +1707,19 @@ export class GameRenderer {
     // Zero squash/stretch artificial no corpo — mantém proporções 100% naturais!
     ctx.scale(fighter.facing, 1);
 
-    // Molde Funko Pop (meio-termo Mo.co × Mega Man) + elasticidade nos combos!
-    this.charRig.draw(ctx, fighter, tick, comboHits);
+    // Molde Funko Pop (Gostoso, Luly, Janeral, Biro) ou Rigs Exclusivos (Namastreze, Pyx & Karamelo, Mallipe, Fatima!)
+    const pid = !fighter.isDummy && fighter.profile ? fighter.profile.id : '';
+    if (pid === 'NAMASTREZE') {
+      drawNamastrezeFighter(ctx, fighter, tick);
+    } else if (pid === 'PYX_KARAMELO') {
+      drawPyxKarameloDuo(ctx, fighter, tick);
+    } else if (pid === 'MALLIPE') {
+      drawMallipeDuo(ctx, fighter, tick);
+    } else if (pid === 'FATIMA') {
+      drawFatimaFighter(ctx, fighter, tick);
+    } else {
+      this.charRig.draw(ctx, fighter, tick, comboHits);
+    }
 
     // Escudo Cristalino AFK Journey + Supercell (ZERO contorno preto interno — pura luz em facetas!)
     if (fighter.guardActive && fighter.state !== 'ATTACK' && fighter.state !== 'HITSTUN') {
@@ -2240,6 +2302,7 @@ export class GameRenderer {
    * Hadouken do Gostoso da Paulista / Chapéu Panamá do Luly:
    */
   _drawProjectile(ctx, proj, tick) {
+    if (drawSpecialProjectile(ctx, proj, tick)) return;
     if (proj.kind === 'panamaHat') {
       ctx.save();
       ctx.translate(proj.x, proj.y);
@@ -2662,12 +2725,15 @@ export class GameRenderer {
     // Banner Monumental AFK Journey + Supercell (não desenha por cima do close-up inicial dos Especiais!)
     const closeupActive =
       (state.crowdRush && state.crowdRush.closeupTimer > 0) ||
-      (state.lulySuper && state.lulySuper.closeupTimer > 0);
+      (state.lulySuper && state.lulySuper.closeupTimer > 0) ||
+      (state.rosterSuper && state.rosterSuper.closeupTimer > 0);
     if (!closeupActive && (state.superBannerTimer > 0 || state.hyperFinishTimer > 0)) {
       const isFinish = state.hyperFinishTimer > 0;
       const text = state.lulySuper && state.lulySuper.active
         ? (isFinish ? state.lulySuper.finishBanner : state.lulySuper.banner)
-        : (isFinish ? prof.rageFinish : prof.rageBanner);
+        : state.rosterSuper && state.rosterSuper.active
+          ? (isFinish ? state.rosterSuper.finishBanner : state.rosterSuper.banner)
+          : (isFinish ? prof.rageFinish : prof.rageBanner);
       ctx.save();
       ctx.translate(cw * 0.5, ch * 0.29);
       ctx.rotate(-0.032);
@@ -2695,6 +2761,33 @@ export class GameRenderer {
       ctx.strokeText(text, 0, 1);
       ctx.fillStyle = isFinish ? '#fffdf4' : PALETTE.goldLight;
       ctx.fillText(text, 0, 1);
+      ctx.restore();
+    }
+
+    // Prompt Mortal Kombat "EXPLODE ELE!!" (janela de 2.2s para apertar ★ e disparar a Finalização EXPLODE!)
+    if (state.finishWindow && state.finishWindow.active) {
+      const pulse = 1 + Math.sin(state.tick * 0.45) * 0.06;
+      ctx.save();
+      ctx.translate(cw * 0.5, ch * 0.30);
+      ctx.scale(pulse, pulse);
+      ctx.rotate(-0.028);
+      ctx.fillStyle = state.tick % 8 < 4 ? '#b82630' : '#100e18';
+      ctx.fillRect(-cw * 0.56, -38, cw * 1.12, 76);
+      ctx.fillStyle = '#56c4e8';
+      ctx.fillRect(-cw * 0.56, -38, cw * 1.12, 4);
+      ctx.fillRect(-cw * 0.56, 34, cw * 1.12, 4);
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      const tSz = Math.max(22, Math.round(ch * 0.088));
+      ctx.font = `900 italic ${tSz}px system-ui, sans-serif`;
+      ctx.lineWidth = 6;
+      ctx.strokeStyle = '#100e18';
+      ctx.strokeText('EXPLODE ELE!!', 0, -8);
+      ctx.fillStyle = '#f5f7fa';
+      ctx.fillText('EXPLODE ELE!!', 0, -8);
+      ctx.font = `900 ${Math.max(11, Math.round(ch * 0.036))}px system-ui, sans-serif`;
+      ctx.fillStyle = '#56c4e8';
+      ctx.fillText('APERTE ★ AGORA PARA FINALIZAR!', 0, 22);
       ctx.restore();
     }
 
