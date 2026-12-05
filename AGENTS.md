@@ -88,3 +88,7 @@ Guia rápido de retomada para qualquer nova sessão de trabalho no repositório 
     - `assets/gostoso-explode.webp` (cena do Gostoso da Paulista)
     - `assets/janeral-explode.webp` (cena do Janeral / Janones)
     - `assets/namastreze-explode.webp` (cena do Namastreze)
+    - **3 closes ilustrados pela Fiona para o Especial (`★`) do Mallipe** (não o `EXPLODE`):
+      1. `assets/mallipe-sp-close1-beijo.webp` — close romântico do beijo na boca;
+      2. `assets/mallipe-sp-close2-dorso.webp` — close artístico respeitoso se tocando com o dorso desnudo;
+      3. `assets/mallipe-sp-close3-costas.webp` — quadro artístico respeitoso dos dois de costas com emoji/adesivo de pêssego 🍑 cobrindo o bumbum.

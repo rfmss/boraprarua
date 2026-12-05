@@ -76,7 +76,10 @@ Documento oficial fechado com o autor contendo todas as decisões de elenco, ide
   - Ambos de meias listradas anos 80 e patins pretos.
 - **Rajadão (`SP`):** Giro sincronizado de patins / arremesso de **globo espelhado anos 80**.
 - **Close-up (`★`):** Close-up dos dois sob luzes de pista neon anos 80.
-- **Especial (`★`):** Desce o **globo espelhado**, luzes de pista, eles patinam em círculo ao redor do Biro e fecham com o **beijo demorado** explodindo corações/luzes neon.
+- **Especial (`★`):** Desce o **globo espelhado**, luzes de pista anos 80 e patinação ao redor do Biro, disparando uma sequência cinematográfica de **3 closes/quadros ilustrados pela Fiona** (arte de quadrinho respeitosa, sem vulgaridade, celebrando afeto e anatomia artística):
+  1. **Close 1 (`assets/mallipe-sp-close1-beijo.webp`):** close romântico do **beijo na boca** entre os dois;
+  2. **Close 2 (`assets/mallipe-sp-close2-dorso.webp`):** close artístico respeitoso dos dois **se tocando com o dorso desnudo** (luz quente/neon anos 80);
+  3. **Close 3 (`assets/mallipe-sp-close3-costas.webp`):** quadro artístico bem-humorado dos dois **de costas**, com **adesivo/emoji de pêssego 🍑** cobrindo o bumbum (humor pop respeitoso, sem desrespeito).
 - **Pose de Vitória:** Pose/close iluminado de **testas coladas**.
 - **`EXPLODE` (Mini Teatrinho Fiona Staples):** Cena estática ilustrada pela Fiona dos dois deitados juntos na cama de um quarto de motel anos 80 com abajur aceso (`assets/mallipe-explode.webp`) → firula de luz piscando, `*CLICK!*`, blackout total e texto neon **`CENSURA NUNCA MAIS`**.
 
