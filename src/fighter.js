@@ -60,6 +60,7 @@ export class Fighter {
     this.scaleX = 1;
     this.scaleY = 1;
     this.hitFlash = 0;
+    this.hitVariant = 0;
     this.guardActive = false;
     this.guardCrouching = false;
     this.twoFingerGuard = false;
@@ -117,6 +118,7 @@ export class Fighter {
     this.scaleX = 1;
     this.scaleY = 1;
     this.hitFlash = 0;
+    this.hitVariant = 0;
     this.guardActive = false;
     this.guardCrouching = false;
     this.twoFingerGuard = false;
@@ -902,6 +904,9 @@ export class Fighter {
     this.guardCrouching = false;
     this.hp = Math.max(1, this.hp - (hitSpec.damage || 40));
     this.hitFlash = 6;
+    // Alterna entre 6 poses diferentes de apanhar sem repetir a mesma duas vezes seguidas
+    const step = 1 + (Math.random() < 0.45 ? 1 : 0);
+    this.hitVariant = ((this.hitVariant || 0) + step) % 6;
 
     // Sucção (Vacuum) no Especial: puxa o Biro pra perto do coração do feixe/passeata em vez de repelir!
     if (hitSpec.pullToX !== undefined) {
