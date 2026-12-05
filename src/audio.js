@@ -67,6 +67,7 @@ export const SFX_MANIFEST = {
   special_hyper_finish: './assets/sfx/special_hyper_finish.ogg',
   special_fazol_call: './assets/sfx/special_fazol_call.ogg',
   special_fazol_brasil: './assets/sfx/special_fazol_brasil.ogg',
+  special_urna_pililim: './assets/sfx/special_urna_pililim.ogg',
 
   // Interface
   ui_cursor: './assets/sfx/ui_cursor.ogg',
@@ -128,10 +129,11 @@ export class AudioManager {
     this.pendingRoundIntro = false;
     this.rawPreloadCache = Object.create(null);
 
-    // Pré-baixa imediatamente a abertura e as vozes do Especial FAZ O L (sem precisar esperar AudioContext!)
+    // Pré-baixa imediatamente a abertura e os áudios principais dos Especiais (sem precisar esperar AudioContext!)
     this._prefetchRaw('announcer_round1', VOICE_MANIFEST.announcer_round1);
     this._prefetchRaw('special_fazol_call', SFX_MANIFEST.special_fazol_call);
     this._prefetchRaw('special_fazol_brasil', SFX_MANIFEST.special_fazol_brasil);
+    this._prefetchRaw('special_urna_pililim', SFX_MANIFEST.special_urna_pililim);
   }
 
   _prefetchRaw(key, url) {
@@ -697,8 +699,20 @@ export class AudioManager {
     this.duckBgm(3.1, 0.16);
   }
 
-  // Som inconfundível "pililim" da Urna Eletrônica (Especial 1 & Especial 2 do Luly — síntese limpa Zero-GC!)
+  // Som oficial "pililililim" da Urna Eletrônica (sample real normalizado no pool protegido + fallback sintetizado!)
   playUrnaPililim() {
+    if (this._playSample('special_urna_pililim', {
+      volume: 1.12,
+      pitchMin: 1.0,
+      pitchMax: 1.0,
+      volMin: 1.0,
+      volMax: 1.0,
+      priority: true,
+      x: STAGE.width * 0.5
+    })) {
+      this.duckBgm(1.1, 0.24);
+      return;
+    }
     if (!this.enabled || !this.ctx || !this.sfxBus) return;
     if (this.ctx.state === 'suspended') {
       this.ctx.resume().catch(() => {});
