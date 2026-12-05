@@ -84,7 +84,8 @@ Guia rápido de retomada para qualquer nova sessão de trabalho no repositório 
     - **Pyx & Karamelo:** `assets/pyx-karamelo-explode.webp` (Pyx verde bravo + Karamelo triunfantes em cima da águia nocauteada com olhos X + o de terno caído atrás → firula de impacto + faíscas + balão **`AU AU PIX!!`**)
   - **Pendentes para gerar na próxima janela da cota de imagem (reset ~21:57 UTC, já especificadas em `docs/PLANO-ELENCO.md` e com slots prontos em `src/roster-fx.js`):**
     - `assets/megazord-dog.webp` (sprite recortado da Fiona pro Megazord / Mega Cachorro de Metal do Especial do Pyx & Karamelo)
-    - `assets/fatima-explode.webp` (cena de liberdade da Fatima)
+    - `assets/fatima-closeup.webp` (**REFAZER**: tirar a bandeira de Israel das meninas que abraçam a Fátima e colocar a **bandeira da Palestina** no lugar!)
+    - `assets/fatima-explode.webp` (cena de liberdade da Fatima — com bandeira do Brasil e **bandeira da Palestina**, **sem bandeira de Israel**!)
     - `assets/gostoso-explode.webp` (cena do Gostoso da Paulista)
     - `assets/janeral-explode.webp` (cena do Janeral / Janones)
     - `assets/namastreze-explode.webp` (cena do Namastreze)

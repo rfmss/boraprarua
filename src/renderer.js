@@ -3047,32 +3047,7 @@ export class GameRenderer {
       ctx.restore();
     }
 
-    // Prompt Mortal Kombat "EXPLODE ELE!!" (janela de 2.2s para apertar ★ e disparar a Finalização EXPLODE!)
-    if (state.finishWindow && state.finishWindow.active) {
-      const pulse = 1 + Math.sin(state.tick * 0.45) * 0.06;
-      ctx.save();
-      ctx.translate(cw * 0.5, ch * 0.30);
-      ctx.scale(pulse, pulse);
-      ctx.rotate(-0.028);
-      ctx.fillStyle = state.tick % 8 < 4 ? '#b82630' : '#100e18';
-      ctx.fillRect(-cw * 0.56, -38, cw * 1.12, 76);
-      ctx.fillStyle = '#56c4e8';
-      ctx.fillRect(-cw * 0.56, -38, cw * 1.12, 4);
-      ctx.fillRect(-cw * 0.56, 34, cw * 1.12, 4);
-      ctx.textAlign = 'center';
-      ctx.textBaseline = 'middle';
-      const tSz = Math.max(22, Math.round(ch * 0.088));
-      ctx.font = `900 italic ${tSz}px system-ui, sans-serif`;
-      ctx.lineWidth = 6;
-      ctx.strokeStyle = '#100e18';
-      ctx.strokeText('EXPLODE ELE!!', 0, -8);
-      ctx.fillStyle = '#f5f7fa';
-      ctx.fillText('EXPLODE ELE!!', 0, -8);
-      ctx.font = `900 ${Math.max(11, Math.round(ch * 0.036))}px system-ui, sans-serif`;
-      ctx.fillStyle = '#56c4e8';
-      ctx.fillText('APERTE ★ AGORA PARA FINALIZAR!', 0, 22);
-      ctx.restore();
-    }
+    // Prompt de EXPLODE agora é exibido como pausa limpa + botão único centralizado (#explode-prompt)!
 
     // Banner K.O.! / VITÓRIA! na arena durante a pose triunfante antes do cartão 13ORA
     if (state.victory && state.victory.active && !state.victory.modalShown) {

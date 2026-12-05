@@ -43,6 +43,13 @@
           <div id="arena-viewport" class="arena-viewport" aria-label="Arena Bora Pra Rua">
             <canvas id="game-canvas"></canvas>
             <div id="two-finger-badge" class="two-finger-badge" aria-hidden="true">DEFESA 2 DEDOS</div>
+            <div id="explode-prompt" class="explode-prompt-overlay" hidden aria-live="assertive">
+              <span class="explode-prompt-kicker">FIM DO ROUND!</span>
+              <button id="btn-explode-now" class="explode-cta-btn" type="button">
+                <span class="explode-cta-main">★ EXPLODE!! ★</span>
+                <span class="explode-cta-sub">TOQUE AQUI OU APERTE ★</span>
+              </button>
+            </div>
           </div>
         </div>
       </div>
@@ -51,7 +58,7 @@
     <!-- Controles físicos de borracha/silicone estilo SELECT/START (só o básico útil!) -->
     <header class="top-utility-bar" aria-label="Opções">
       <div class="utility-group utility-left">
-        <span class="brand-pill">BORA PRA RUA <small>v0.20.1</small></span>
+        <span class="brand-pill">BORA PRA RUA <small>v0.20.2</small></span>
         <button id="btn-roster" class="util-btn" type="button" title="Escolher lutador do elenco">
           ★ <strong>ELENCO</strong>
         </button>

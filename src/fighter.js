@@ -14,9 +14,9 @@ export class Fighter {
     this.vy = 0;
     this.facing = facing;
 
-    this.maxHp = 1000;
-    this.hp = 1000;
-    this.displayHp = 1000;
+    this.maxHp = isDummy ? 2400 : 1000;
+    this.hp = this.maxHp;
+    this.displayHp = this.maxHp;
     this.superMeter = isDummy ? 0 : 100;
 
     this.state = 'IDLE'; // IDLE | WALK | CROUCH | JUMP | DASH | ROLL | ATTACK | HITSTUN | BLOCKSTUN | KNOCKDOWN

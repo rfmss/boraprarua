@@ -52,6 +52,8 @@ const victoryStatDmg = document.getElementById('victory-stat-dmg');
 const victoryStatTime = document.getElementById('victory-stat-time');
 const btnVictoryRematch = document.getElementById('btn-victory-rematch');
 const btnVictoryRoster = document.getElementById('btn-victory-roster');
+const explodePrompt = document.getElementById('explode-prompt');
+const btnExplodeNow = document.getElementById('btn-explode-now');
 const btnSuperSub = document.querySelector('#btn-super .btn-sub');
 const btnTheme = document.getElementById('btn-theme');
 const themeIcon = document.getElementById('theme-icon');
@@ -291,18 +293,44 @@ input.setPreset(hudEditor.preset);
 
 input.onAction = (action) => {
   if (state.timer.timeOver || state.intro.controlsLocked || state.victory.active || state.explode.active || rosterOpen) return;
-  // Janela Mortal Kombat "EXPLODE ELE!!": apertar ★ dispara a Finalização EXPLODE de graça!
+  // Pausa de fim de round com botão único ★ EXPLODE!! (só ★ ou o botão da tela disparam — nunca pula sem querer!)
   if (state.finishWindow.active) {
     if (action === 'SUPER') {
       triggerExplodeFinisher();
-    } else {
-      state.finishWindow.active = false;
-      triggerVictory('K.O.!!');
     }
     return;
   }
   input.enqueueAction(action, state.tick);
 };
+
+function openFinishWindow() {
+  state.finishWindow.active = true;
+  state.finishWindow.timer = 0;
+  dummy.koLocked = false;
+  dummy.state = 'HITSTUN';
+  dummy.stunFrames = 999;
+  dummy.vx = 0;
+  dummy.vy = 0;
+  if (input && input.buffer) input.buffer.length = 0;
+  input.updateSuperReadyUI(true);
+  syncSuperButtonLabel();
+  if (explodePrompt) explodePrompt.hidden = false;
+  sound.playHyperDrama(hero.x);
+}
+
+function hideFinishWindow() {
+  state.finishWindow.active = false;
+  state.finishWindow.timer = 0;
+  if (explodePrompt) explodePrompt.hidden = true;
+}
+
+if (btnExplodeNow) {
+  btnExplodeNow.addEventListener('click', () => {
+    if (!state.finishWindow.active) return;
+    sound.unlock();
+    triggerExplodeFinisher();
+  });
+}
 
 function hideVictoryModal() {
   if (victoryModal) victoryModal.hidden = true;
@@ -361,8 +389,7 @@ function syncSuperButtonLabel() {
 }
 
 function triggerExplodeFinisher() {
-  state.finishWindow.active = false;
-  state.finishWindow.timer = 0;
+  hideFinishWindow();
   const prof = hero.profile || CHARACTERS.GOSTOSO_DA_PAULISTA;
   state.explode.active = true;
   state.explode.pid = prof.id;
@@ -406,8 +433,7 @@ function triggerVictory(bannerText = 'K.O.!!') {
   state.rosterSuper.closeupTimer = 0;
   state.burkaTrap.active = false;
   state.burkaTrap.timer = 0;
-  state.finishWindow.active = false;
-  state.finishWindow.timer = 0;
+  hideFinishWindow();
   state.explode.active = false;
   state.hyperBgTimer = 0;
   state.superBannerTimer = 0;
@@ -487,8 +513,7 @@ function resetRound() {
 
   state.burkaTrap.active = false;
   state.burkaTrap.timer = 0;
-  state.finishWindow.active = false;
-  state.finishWindow.timer = 0;
+  hideFinishWindow();
   state.explode.active = false;
   state.explode.timer = 0;
 
@@ -752,15 +777,7 @@ function registerHitOnDummy(hitSpec, impactX, impactY, moveTag) {
     if (superCinemaRunning) {
       state.victory.pendingKo = true;
     } else {
-      state.finishWindow.active = true;
-      state.finishWindow.timer = 132; // ~2.2s para apertar ★ e soltar o EXPLODE!
-      dummy.koLocked = false;
-      dummy.state = 'HITSTUN';
-      dummy.stunFrames = 140;
-      dummy.vx = 0;
-      input.updateSuperReadyUI(true);
-      syncSuperButtonLabel();
-      sound.playHyperDrama(hero.x);
+      openFinishWindow();
     }
   }
 }
@@ -1057,17 +1074,12 @@ function stepSimulation() {
     return;
   }
 
-  // Janela EXPLODE ELE!! (2.2s livres para apertar ★ e disparar a Finalização EXPLODE!)
+  // Pausa limpa de fim de round: tela pausada só com o botão gigante ★ EXPLODE!! esperando o jogador curtir o teatrinho!
   if (state.finishWindow.active) {
-    state.finishWindow.timer--;
+    state.finishWindow.timer++;
     dummy.state = 'HITSTUN';
-    dummy.stunFrames = 10;
-    dummy.vx *= 0.8;
-    if (state.finishWindow.timer <= 0) {
-      state.finishWindow.active = false;
-      syncSuperButtonLabel();
-      triggerVictory('K.O.!!');
-    }
+    dummy.stunFrames = 20;
+    dummy.vx = 0;
     return;
   }
 
@@ -1082,16 +1094,10 @@ function stepSimulation() {
     return;
   }
 
-  // Se o Biro zerou durante uma cinemática de Especial, abre janela EXPLODE (ou dispara K.O.) ao encerrar!
+  // Se o Biro zerou durante uma cinemática de Especial, pausa e mostra o botão único ★ EXPLODE!! ao encerrar!
   if (state.victory.pendingKo && !state.crowdRush.active && !state.lulySuper.active && !state.rosterSuper.active && !state.opticBeam.active) {
     state.victory.pendingKo = false;
-    state.finishWindow.active = true;
-    state.finishWindow.timer = 132;
-    dummy.koLocked = false;
-    dummy.state = 'HITSTUN';
-    dummy.stunFrames = 140;
-    input.updateSuperReadyUI(true);
-    syncSuperButtonLabel();
+    openFinishWindow();
     return;
   }
 

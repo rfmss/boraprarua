@@ -2087,6 +2087,80 @@ body {
   transform: translateY(2px);
 }
 
+/* =========================================================
+   PAUSA DRAMÁTICA DE FIM DE ROUND + BOTÃO ÚNICO "★ EXPLODE!! ★"
+   ========================================================= */
+.explode-prompt-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 25;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  background: rgba(16, 14, 24, 0.56);
+  pointer-events: auto;
+}
+
+.explode-prompt-overlay[hidden] {
+  display: none;
+}
+
+.explode-prompt-kicker {
+  background: #100e18;
+  color: #56c4e8;
+  border: 2.5px solid #56c4e8;
+  border-radius: 999px;
+  padding: 4px 14px;
+  font-size: clamp(10px, 1.4vw, 13px);
+  font-weight: 900;
+  letter-spacing: 0.10em;
+  text-transform: uppercase;
+}
+
+.explode-cta-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  padding: clamp(12px, 2.2vw, 18px) clamp(26px, 4.4vw, 44px);
+  border-radius: 16px;
+  border: 4px solid #100e18;
+  background: #b82630;
+  color: #f5f2eb;
+  box-shadow: 0 6px 0 #100e18, 0 0 0 4px #56c4e8;
+  cursor: pointer;
+  animation: explodeCtaPulse 700ms ease-in-out infinite alternate;
+}
+
+.explode-cta-btn:active {
+  transform: translateY(3px);
+  box-shadow: 0 3px 0 #100e18, 0 0 0 4px #56c4e8;
+}
+
+.explode-cta-main {
+  font-size: clamp(20px, 3.6vw, 34px);
+  font-weight: 900;
+  font-style: italic;
+  letter-spacing: 0.04em;
+  line-height: 1.05;
+  text-shadow: 2px 2px 0 #100e18;
+}
+
+.explode-cta-sub {
+  font-size: clamp(9.5px, 1.25vw, 12px);
+  font-weight: 900;
+  letter-spacing: 0.08em;
+  color: #ffe88a;
+}
+
+@keyframes explodeCtaPulse {
+  from { transform: scale(1); }
+  to { transform: scale(1.06); }
+}
+
 @media (max-width: 600px) {
   .roster-grid {
     grid-template-columns: repeat(2, 1fr);

@@ -87,10 +87,10 @@ Documento oficial fechado com o autor contendo todas as decisões de elenco, ide
 - **Nome Oficial:** **`MY NAME IS FATIMA. I AM NOT BIBI`** (curto na barra de vida: `FATIMA (NOT BIBI)`).
 - **Visual em Luta:** Burca **azul-celeste plissada** com telinha nos olhos.
 - **Rajadão (`SP`):** Ela arremessa a **própria burca**, que voa e envolve o Biro inteiro apertando-o até ele cair sem ar no chão (estilo Capa do Doutor Estranho). Enquanto a burca está no Biro, ela fica usando um **traje típico tradicional afegão** (anterior à obrigatoriedade da burca, ricamente bordado) até a burca retornar.
-- **Close-up (`★`):** Close-up firme erguendo o véu azul.
-- **Especial (`★` — `NÃO NOS CALARÃO`):** Marcha das mulheres de burca azul + ela erguendo o véu azul cercada por mulheres diversas (incluindo a bandeira do Brasil) enquanto uma onda luminosa varre o Biro.
+- **Close-up (`★`):** Close-up firme erguendo o véu azul cercada por mulheres diversas (**bandeira do Brasil + bandeira da Palestina** — **sem bandeira de Israel** em nenhum desenho da Fátima!).
+- **Especial (`★` — `NÃO NOS CALARÃO`):** Marcha das mulheres de burca azul + ela erguendo o véu azul cercada por mulheres diversas (incluindo a bandeira do Brasil e a **bandeira da Palestina**, sem bandeira de Israel) enquanto uma onda luminosa varre o Biro.
 - **Pose de Vitória:** Ela vestindo um **traje lindo de mulher moderna novaiorquina**, com a frase **`MY NAME IS FATIMA. I AM NOT BIBI`**.
-- **`EXPLODE` (Mini Teatrinho Fiona Staples):** Cena épica ilustrada pela Fiona dela arrancando/erguendo o véu azul em liberdade cercada por luz e mulheres diversas, com o Biro caído envolto pela burca ao fundo (`assets/fatima-explode.webp`) + firula de clarão dourado e frase **`MY NAME IS FATIMA. I AM NOT BIBI`**.
+- **`EXPLODE` (Mini Teatrinho Fiona Staples):** Cena épica ilustrada pela Fiona dela arrancando/erguendo o véu azul em liberdade cercada por luz e mulheres diversas (**bandeira do Brasil + bandeira da Palestina**, sem bandeira de Israel), com o Biro caído envolto pela burca ao fundo (`assets/fatima-explode.webp`) + firula de clarão dourado e frase **`MY NAME IS FATIMA. I AM NOT BIBI`**.
 
 ---
 
