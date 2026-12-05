@@ -1579,3 +1579,527 @@ body {
   font-size: 12px;
   cursor: pointer;
 }
+
+/* =========================================================
+   TELA DE SELEÇÃO DE PERSONAGENS (BONÉ BORA PRA RUA + GRID VERMELHO!)
+   ========================================================= */
+.roster-modal,
+.victory-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  background: rgba(24, 27, 26, 0.80);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: max(10px, env(safe-area-inset-top)) max(10px, env(safe-area-inset-right)) max(10px, env(safe-area-inset-bottom)) max(10px, env(safe-area-inset-left));
+}
+
+.roster-modal[hidden],
+.victory-modal[hidden] {
+  display: none;
+}
+
+.roster-card {
+  width: min(680px, 96vw);
+  max-height: min(92dvh, 660px);
+  background: #c81828;
+  border: 3.5px solid #22121f;
+  border-radius: 18px;
+  box-shadow: 0 8px 0 #180d16;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  color: #f5f2eb;
+}
+
+.roster-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 14px;
+  background: #1a2138;
+  border-bottom: 3px solid #22121f;
+  flex-shrink: 0;
+}
+
+.roster-brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.roster-cap-logo {
+  width: clamp(58px, 11vw, 84px);
+  height: auto;
+  flex-shrink: 0;
+  display: block;
+}
+
+.roster-brand-text {
+  min-width: 0;
+}
+
+.roster-kicker {
+  display: block;
+  font-size: 9px;
+  font-weight: 900;
+  letter-spacing: 0.14em;
+  color: #f7c33c;
+}
+
+.roster-header h1 {
+  font-size: clamp(14px, 2.5vw, 19px);
+  font-weight: 900;
+  font-style: italic;
+  letter-spacing: 0.03em;
+  color: #f5f2eb;
+  line-height: 1.1;
+}
+
+.roster-vs-pill {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  background: #27304d;
+  border: 2px solid #f7c33c;
+  border-radius: 12px;
+  padding: 5px 9px;
+  flex-shrink: 0;
+}
+
+.roster-vs-pill .vs-tag {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: #e52432;
+  color: #f5f2eb;
+  font-weight: 900;
+  font-style: italic;
+  font-size: 11px;
+  border: 1.5px solid #22121f;
+}
+
+.roster-vs-pill strong {
+  display: block;
+  font-size: 11px;
+  line-height: 1.05;
+  color: #f5f2eb;
+}
+
+.roster-vs-pill small {
+  display: block;
+  font-size: 7.5px;
+  font-weight: 800;
+  letter-spacing: 0.05em;
+  color: #f7c33c;
+}
+
+.roster-grid {
+  padding: 10px 12px;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  touch-action: pan-y;
+}
+
+.roster-slot {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  gap: 5px;
+  padding: 7px 6px 8px;
+  border-radius: 12px;
+  background: #df2232;
+  border: 2.5px solid #22121f;
+  box-shadow: 0 3px 0 #7c0e18;
+  color: #f5f2eb;
+  cursor: pointer;
+  text-align: center;
+  transition: transform 60ms ease;
+}
+
+.roster-slot:active {
+  transform: translateY(2px);
+}
+
+.roster-slot.selected {
+  background: #f5f2eb;
+  color: #1c1420;
+  border-color: #f7c33c;
+  box-shadow: 0 0 0 2.5px #22121f, 0 4px 0 #7c0e18;
+}
+
+.roster-slot.locked {
+  background: #9f1824;
+  color: #f0d7da;
+}
+
+.roster-slot.locked.selected {
+  background: #f2e8dc;
+  color: #24141e;
+}
+
+.slot-thumb {
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  border-radius: 8px;
+  background: #1a2138;
+  border: 2px solid #22121f;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.slot-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 22%;
+  display: block;
+}
+
+.slot-emblem {
+  font-size: clamp(22px, 4vw, 30px);
+  line-height: 1;
+}
+
+.slot-name {
+  font-size: 9.5px;
+  font-weight: 900;
+  line-height: 1.1;
+  letter-spacing: 0.02em;
+}
+
+.slot-eta {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  padding: 2px 5px;
+  border-radius: 999px;
+  font-size: 7.5px;
+  font-weight: 900;
+  letter-spacing: 0.04em;
+  border: 1.5px solid #22121f;
+  background: #1a2138;
+  color: #f7c33c;
+}
+
+.slot-eta.ready {
+  background: #169a32;
+  color: #f5f2eb;
+}
+
+.roster-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 14px;
+  background: #1a2138;
+  border-top: 3px solid #22121f;
+  flex-shrink: 0;
+}
+
+.roster-preview {
+  min-width: 0;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.roster-preview-top {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  flex-wrap: wrap;
+}
+
+.roster-preview-top strong {
+  font-size: 12.5px;
+  font-weight: 900;
+  color: #f5f2eb;
+  letter-spacing: 0.02em;
+}
+
+.roster-status-pill {
+  padding: 2px 7px;
+  border-radius: 999px;
+  font-size: 8.5px;
+  font-weight: 900;
+  background: #2f3b5c;
+  color: #f7c33c;
+  border: 1.5px solid #22121f;
+}
+
+.roster-status-pill.ready {
+  background: #169a32;
+  color: #f5f2eb;
+}
+
+.roster-move-line {
+  font-size: 9.5px;
+  line-height: 1.25;
+  color: #d6dde8;
+}
+
+.roster-move-line span:first-child {
+  font-weight: 900;
+  color: #f7c33c;
+}
+
+.roster-start-btn {
+  padding: 11px 18px;
+  border-radius: 12px;
+  border: 2.5px solid #22121f;
+  background: #18a836;
+  color: #f5f2eb;
+  font-weight: 900;
+  font-style: italic;
+  font-size: 13px;
+  letter-spacing: 0.04em;
+  box-shadow: 0 4px 0 #0d5e1e;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.roster-start-btn:active:not(:disabled) {
+  transform: translateY(2px);
+  box-shadow: 0 2px 0 #0d5e1e;
+}
+
+.roster-start-btn:disabled {
+  background: #4b556b;
+  color: #cfd6e3;
+  box-shadow: 0 3px 0 #262c3a;
+  cursor: not-allowed;
+}
+
+/* =========================================================
+   TELA DE VITÓRIA GARANTIDA (ESTILO 13ORA: FUNDO VERDE + DUOTONE AZUL!)
+   ========================================================= */
+.victory-card {
+  position: relative;
+  width: min(470px, 94vw);
+  max-height: min(92dvh, 620px);
+  background: #15a32a;
+  border: 4px solid #1b1420;
+  border-radius: 20px;
+  box-shadow: 0 9px 0 #0c4d17;
+  padding: 16px 16px 18px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  overflow-y: auto;
+  color: #f5f2eb;
+  text-align: center;
+}
+
+.v-star {
+  position: absolute;
+  color: #e52432;
+  font-size: 24px;
+  line-height: 1;
+  pointer-events: none;
+  text-shadow: 2px 2px 0 #1b1420;
+}
+
+.v-star-1 { top: 10px; left: 18px; transform: rotate(-14deg); }
+.v-star-2 { top: 14px; right: 20px; font-size: 28px; transform: rotate(12deg); }
+.v-star-3 { bottom: 72px; right: 16px; font-size: 20px; transform: rotate(-10deg); }
+
+.victory-wordmark {
+  font-size: clamp(44px, 11vw, 64px);
+  font-weight: 900;
+  line-height: 0.88;
+  letter-spacing: -0.04em;
+  text-shadow: 4px 4px 0 #1b1420;
+}
+
+.vw-13 {
+  color: #e52432;
+}
+
+.vw-ora {
+  color: #f5f2eb;
+}
+
+.victory-sub {
+  font-size: 13px;
+  font-weight: 900;
+  letter-spacing: 0.14em;
+  background: #1b1420;
+  color: #f7c33c;
+  padding: 4px 12px;
+  border-radius: 999px;
+}
+
+.victory-hero-row {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  background: rgba(20, 42, 24, 0.28);
+  border: 2.5px solid #1b1420;
+  border-radius: 14px;
+  padding: 10px;
+  text-align: left;
+}
+
+.victory-portrait-wrap {
+  width: 88px;
+  height: 88px;
+  border-radius: 14px;
+  background: #1d4ed8;
+  border: 3.5px solid #f5f2eb;
+  box-shadow: 0 0 0 2.5px #1b1420;
+  overflow: hidden;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.victory-portrait-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 20%;
+  /* Duotone azul estilo pôster 13ORA! */
+  filter: grayscale(1) sepia(1) hue-rotate(192deg) saturate(4.2) brightness(0.94) contrast(1.18);
+  display: block;
+}
+
+.victory-portrait-badge {
+  font-size: 40px;
+  line-height: 1;
+}
+
+.victory-hero-info {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.victory-winner-kicker {
+  font-size: 8.5px;
+  font-weight: 900;
+  letter-spacing: 0.14em;
+  color: #f7c33c;
+}
+
+.victory-winner-name {
+  font-size: 15px;
+  font-weight: 900;
+  line-height: 1.1;
+  color: #f5f2eb;
+  text-shadow: 2px 2px 0 #1b1420;
+}
+
+.victory-winner-line {
+  display: inline-block;
+  align-self: flex-start;
+  margin-top: 2px;
+  padding: 3px 8px;
+  border-radius: 8px;
+  background: #e52432;
+  color: #f5f2eb;
+  font-size: 10.5px;
+  font-weight: 900;
+  font-style: italic;
+  border: 2px solid #1b1420;
+}
+
+.victory-stats {
+  width: 100%;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 7px;
+}
+
+.v-stat {
+  background: #f5f2eb;
+  color: #1b1420;
+  border: 2.5px solid #1b1420;
+  border-radius: 10px;
+  padding: 6px 5px;
+}
+
+.v-stat span {
+  display: block;
+  font-size: 8px;
+  font-weight: 900;
+  letter-spacing: 0.06em;
+  color: #4f5866;
+}
+
+.v-stat strong {
+  display: block;
+  font-size: 14px;
+  font-weight: 900;
+  color: #1436a6;
+}
+
+.victory-actions {
+  width: 100%;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-top: 2px;
+}
+
+.victory-btn {
+  padding: 11px 10px;
+  border-radius: 12px;
+  border: 2.5px solid #1b1420;
+  font-weight: 900;
+  font-size: 12px;
+  letter-spacing: 0.03em;
+  cursor: pointer;
+}
+
+.victory-btn.primary {
+  background: #f7c33c;
+  color: #1b1420;
+  box-shadow: 0 4px 0 #9c7212;
+}
+
+.victory-btn.secondary {
+  background: #1a2138;
+  color: #f5f2eb;
+  box-shadow: 0 4px 0 #0d1220;
+}
+
+.victory-btn:active {
+  transform: translateY(2px);
+}
+
+@media (max-width: 600px) {
+  .roster-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .roster-footer {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .roster-start-btn {
+    width: 100%;
+    text-align: center;
+  }
+  .roster-vs-pill {
+    display: none;
+  }
+}

@@ -45,14 +45,6 @@ const ACETATE_PARTS = {
   },
   barTable: {
     x: 342, yBase: 374, w: 86, h: 110
-  },
-  caramelo: {
-    x: 452, yBase: 372, w: 50, h: 72,
-    tail: {
-      pivotBaseX: 0.8050, pivotBaseY: 0.7850,
-      rectW: 0.2545, rectH: 0.2508,
-      pivotPartX: 0.2339, pivotPartY: 0.7927
-    }
   }
 };
 
@@ -761,8 +753,6 @@ export class GameRenderer {
     this.crowdRightImg = this._loadImage('./assets/crowd-right.webp');
     this.crowdRightArmImg = this._loadImage('./assets/crowd-right-arm.webp');
     this.barTableImg = this._loadImage('./assets/bar-table.webp');
-    this.carameloImg = this._loadImage('./assets/caramelo.webp');
-    this.carameloTailImg = this._loadImage('./assets/caramelo-tail.webp');
 
     // 3. Motor de Lutadores Mo.co × Mega Man (Gostoso da Paulista & Biro — Zero-GC)
     this.charRig = new CharacterRigRenderer();
@@ -771,6 +761,7 @@ export class GameRenderer {
     this.fazolCloseupImg = this._loadImage('./assets/fazol-closeup.webp');
     this.fazolBusStopImg = this._loadImage('./assets/fazol-bus-stop.webp');
     this.fazolPasseataImg = this._loadImage('./assets/fazol-passeata.webp');
+    this.fazolSlingBgImg = this._loadImage('./assets/fazol-sling-bg.webp');
   }
 
   _loadImage(src) {
@@ -1091,38 +1082,6 @@ export class GameRenderer {
         ctx.arc(20, -cfg.h + 34 - ((tick * 3 + 9) % 12), 1.9, 0, Math.PI * 2);
         ctx.fill();
       }
-      ctx.restore();
-    }
-
-    // 4. Cachorro Caramelo Brasileiro (estilo Fiona Staples) — firme na calçada, abanando o rabo!
-    if (this.carameloImg._ready) {
-      const cfg = ACETATE_PARTS.caramelo;
-      const breathScaleY = 1 + Math.sin(tick * 0.09 + 0.8) * 0.015;
-      const tailWag = Math.sin(tick * 0.20) * 0.16;
-
-      ctx.fillStyle = 'rgba(30, 20, 15, 0.24)';
-      ctx.beginPath();
-      ctx.ellipse(cfg.x + cfg.w * 0.45, cfg.yBase - 1, cfg.w * 0.42, 5.5, 0, 0, Math.PI * 2);
-      ctx.fill();
-
-      ctx.save();
-      ctx.translate(cfg.x + cfg.w * 0.5, cfg.yBase);
-      ctx.scale(1, breathScaleY);
-
-      if (this.carameloTailImg._ready) {
-        const t = cfg.tail;
-        const px = -cfg.w * 0.5 + t.pivotBaseX * cfg.w;
-        const py = -cfg.h + t.pivotBaseY * cfg.h;
-        const tw = t.rectW * cfg.w;
-        const th = t.rectH * cfg.h;
-        ctx.save();
-        ctx.translate(px, py);
-        ctx.rotate(tailWag);
-        ctx.drawImage(this.carameloTailImg, -t.pivotPartX * tw, -t.pivotPartY * th, tw, th);
-        ctx.restore();
-      }
-
-      ctx.drawImage(this.carameloImg, -cfg.w * 0.5, -cfg.h, cfg.w, cfg.h);
       ctx.restore();
     }
   }
@@ -1748,58 +1707,77 @@ export class GameRenderer {
 
     ctx.restore();
   }
-  // Efeito Rajadão gigante atrás de tudo nas cores da Bandeira da Palestina (Preto, Branco, Verde + cunha Vermelha!)
+  // Fundo monumental do Especial FAZ O L:
+  // 1) Ilustração gigante em cores chapadas estilo Fiona Staples (bandeira + funda na fumaça) atrás de tudo
+  // 2) Faixa de luz/rajadão nas cores da Palestina REDUZIDA e suave para valorizar a ilustração!
   _drawPalestineRajadaoBg(ctx, cr, tick) {
     const dir = cr.facing;
-    const intensity = cr.phase === 'rush' ? 1.0 : cr.busRise * 0.72;
+    const intensity = cr.phase === 'rush' ? 1.0 : cr.busRise * 0.78;
     if (intensity <= 0.02) return;
 
-    const cy = STAGE.floorY - 122;
-    const pulse = Math.sin(tick * 1.25) * 9 * intensity;
-    const totalH = (210 * intensity) + pulse;
-    const stripeH = totalH / 3;
     const leftX = -260;
     const fullW = STAGE.width + 520;
 
+    // 1. Ilustração gigante estilo Fiona Staples preenchendo o céu/fundo do especial
+    if (this.fazolSlingBgImg && this.fazolSlingBgImg._ready) {
+      const bgW = 1080;
+      const bgH = 608;
+      const driftX = (cr.progress || 0) * 28 * dir;
+      const cx = STAGE.width * 0.5 + driftX * 0.4;
+      const topY = STAGE.floorY - bgH + 62;
+
+      ctx.save();
+      ctx.globalAlpha = Math.min(0.95, 0.25 + intensity * 0.72);
+      ctx.translate(cx, topY + bgH * 0.5);
+      if (dir === -1) ctx.scale(-1, 1);
+      ctx.drawImage(this.fazolSlingBgImg, -bgW * 0.5, -bgH * 0.5, bgW, bgH);
+      ctx.restore();
+    }
+
+    // 2. Efeito de luz / Rajadão Palestina reduzido e elegante (sem ofuscar a arte gigante atrás!)
+    const cy = STAGE.floorY - 118;
+    const pulse = Math.sin(tick * 1.1) * 5 * intensity;
+    const totalH = (128 * intensity) + pulse;
+    const stripeH = totalH / 3;
+
     ctx.save();
-    ctx.globalAlpha = 0.88 * intensity;
+    ctx.globalAlpha = 0.30 * intensity;
 
-    // Aura externa verde-esmeralda radiante
-    ctx.fillStyle = 'rgba(24, 156, 76, 0.30)';
-    ctx.fillRect(leftX, cy - totalH * 0.64, fullW, totalH * 1.28);
+    ctx.fillStyle = 'rgba(24, 156, 76, 0.22)';
+    ctx.fillRect(leftX, cy - totalH * 0.58, fullW, totalH * 1.16);
 
-    // 3 faixas monumentais do Rajadão Palestina (Preto, Branco luminoso, Verde vibrante)
     ctx.fillStyle = '#12131a';
     ctx.fillRect(leftX, cy - totalH * 0.5, fullW, stripeH + 1);
 
-    ctx.fillStyle = tick % 4 < 2 ? '#f5f7fa' : '#ffffff';
+    ctx.fillStyle = '#f5f7fa';
     ctx.fillRect(leftX, cy - totalH * 0.5 + stripeH, fullW, stripeH + 1);
 
-    ctx.fillStyle = tick % 4 < 2 ? '#169648' : '#1eb55a';
+    ctx.fillStyle = '#169648';
     ctx.fillRect(leftX, cy - totalH * 0.5 + stripeH * 2, fullW, stripeH + 1);
 
-    // Cunha vermelha dramática na origem do Rajadão rasgando pra frente!
+    // Cunha vermelha suave na origem
     ctx.fillStyle = '#e52432';
     ctx.beginPath();
     if (dir === 1) {
       ctx.moveTo(leftX, cy - totalH * 0.52);
-      ctx.lineTo(cr.busX + 180 + Math.sin(tick * 0.8) * 18, cy);
+      ctx.lineTo(cr.busX + 120 + Math.sin(tick * 0.8) * 12, cy);
       ctx.lineTo(leftX, cy + totalH * 0.52);
     } else {
       ctx.moveTo(leftX + fullW, cy - totalH * 0.52);
-      ctx.lineTo(cr.busX - 180 - Math.sin(tick * 0.8) * 18, cy);
+      ctx.lineTo(cr.busX - 120 - Math.sin(tick * 0.8) * 12, cy);
       ctx.lineTo(leftX + fullW, cy + totalH * 0.52);
     }
     ctx.closePath();
     ctx.fill();
 
-    // Riscos de alta velocidade cruzando o Rajadão
-    ctx.fillStyle = 'rgba(255, 255, 255, 0.55)';
-    for (let i = 0; i < 8; i++) {
-      const speedX = ((tick * 34 + i * 165) % fullW);
+    // Riscos sutis de velocidade cruzando o fundo
+    ctx.globalAlpha = 0.26 * intensity;
+    ctx.fillStyle = '#f5f7fa';
+    for (let i = 0; i < 6; i++) {
+      const speedX = ((tick * 30 + i * 210) % fullW);
       const sx = dir === 1 ? leftX + speedX : leftX + fullW - speedX;
-      const sy = cy - totalH * 0.44 + ((i * 37) % Math.max(20, totalH * 0.88));
-      ctx.fillRect(sx, sy, 90, 4);
+      const sy = cy - totalH * 0.42 + ((i * 31) % Math.max(20, totalH * 0.84));
+      ctx.fillRect(sx, sy, 76, 3);
     }
 
     ctx.restore();
@@ -2403,8 +2381,42 @@ export class GameRenderer {
       ctx.restore();
     }
 
-    // Banner Monumental TIME OVER! (quando a minutagem de 99s zera)
-    if (state.timer && state.timer.timeOver) {
+    // Banner K.O.! / VITÓRIA! na arena durante a pose triunfante antes do cartão 13ORA
+    if (state.victory && state.victory.active && !state.victory.modalShown) {
+      const pop = Math.min(1, state.victory.timer / 14);
+      const scalePop = 1 + (1 - pop) * 0.25;
+      ctx.save();
+      ctx.translate(cw * 0.5, ch * 0.30);
+      ctx.scale(scalePop, scalePop);
+      ctx.rotate(-0.03);
+
+      ctx.fillStyle = 'rgba(20, 152, 42, 0.94)';
+      ctx.fillRect(-cw * 0.58, -36, cw * 1.16, 72);
+      ctx.fillStyle = '#f5f7fa';
+      ctx.fillRect(-cw * 0.58, -36, cw * 1.16, 4);
+      ctx.fillRect(-cw * 0.58, 32, cw * 1.16, 4);
+
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      const titleSize = Math.max(24, Math.round(ch * 0.092));
+      ctx.font = `900 italic ${titleSize}px system-ui, sans-serif`;
+      ctx.lineWidth = 6;
+      ctx.strokeStyle = PALETTE.outline;
+      ctx.strokeText(state.victory.banner || 'VITÓRIA!!', 0, -6);
+      ctx.fillStyle = '#f5f7fa';
+      ctx.fillText(state.victory.banner || 'VITÓRIA!!', 0, -6);
+
+      const subSize = Math.max(11, Math.round(ch * 0.036));
+      ctx.font = `900 ${subSize}px system-ui, sans-serif`;
+      ctx.lineWidth = 4;
+      ctx.strokeText(prof.victoryLine || prof.name, 0, 22);
+      ctx.fillStyle = PALETTE.goldLight;
+      ctx.fillText(prof.victoryLine || prof.name, 0, 22);
+      ctx.restore();
+    }
+
+    // Banner Monumental TIME OVER! (quando a minutagem de 90s zera)
+    if (state.timer && state.timer.timeOver && !(state.victory && state.victory.active)) {
       ctx.save();
       ctx.translate(cw * 0.5, ch * 0.36);
       ctx.rotate(-0.025);

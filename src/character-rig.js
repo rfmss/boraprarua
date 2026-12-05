@@ -1134,6 +1134,43 @@ function computeMocoPose(fighter, tick, comboHits) {
   }
 
   // =========================================================
+  // 8B. VICTORY — POSE DE VITÓRIA (GOSTOSO DA PAULISTA: "L" + BANDEIRA!)
+  // =========================================================
+  if (fighter.state === 'VICTORY') {
+    const hype = Math.sin(tick * 0.22);
+    S.face = 'focus';
+    S.showSignL = true;
+    S.showHoldFlag = true;
+    S.clothSway = Math.sin(tick * 0.20) * 4.5;
+
+    S.pelvis.x = 0; S.pelvis.y = -100 + hype * 2.0;
+    S.waist.x = 0;  S.waist.y = S.pelvis.y - 16;
+    S.chestL.x = -9; S.chestL.y = S.waist.y - 18.5;
+    S.chestR.x = 9;  S.chestR.y = S.waist.y - 18.5;
+    S.headTilt = -0.04;
+    attachShouldersAndHips();
+
+    S.llE.x = -24; S.llE.y = -11;
+    S.rlE.x = 26;  S.rlE.y = -11;
+
+    // Braço esquerdo erguido com a mãozona fazendo o "L" triunfante
+    S.laElbowDir = -1;
+    S.laE.x = S.chestL.x - 36 + hype * 2.0;
+    S.laE.y = S.chestL.y - 36 - Math.abs(hype) * 3.5;
+    S.laFistAngle = -0.06;
+    S.laFistScale = 2.4;
+
+    // Braço direito erguido com a bandeira tremulando ao vento
+    S.raElbowDir = 1;
+    S.raE.x = S.chestR.x + 28 + Math.cos(tick * 0.18) * 3.5;
+    S.raE.y = S.chestR.y - 28;
+    S.raFistAngle = -1.1;
+
+    solveLimbsFromTargets();
+    return S;
+  }
+
+  // =========================================================
   // 9. ATTACK — CORPO FIRME + ELASTICIDADE CONTROLADA SÓ NAS MÃOS E PÉS! (ZERO DHALSIM!)
   // =========================================================
   if (fighter.state === 'ATTACK' && fighter.currentMove) {

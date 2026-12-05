@@ -8,6 +8,7 @@ import {
   INTRO_FIGHT_LOCK_FRAMES,
   INTRO_TITLE_FRAMES,
   PALETTE,
+  ROSTER,
   ROUND_TIME_FRAMES,
   ROUND_TIME_SECONDS,
   STAGE,
@@ -31,6 +32,26 @@ const btnDummyMode = document.getElementById('btn-dummy-mode');
 const dummyModeLabel = document.getElementById('dummy-mode-label');
 const btnAutoChain = document.getElementById('btn-auto-chain');
 const btnRoundReset = document.getElementById('btn-round-reset');
+const btnRoster = document.getElementById('btn-roster');
+const rosterModal = document.getElementById('roster-modal');
+const rosterGrid = document.getElementById('roster-grid');
+const rosterSelName = document.getElementById('roster-sel-name');
+const rosterSelStatus = document.getElementById('roster-sel-status');
+const rosterSelSp = document.getElementById('roster-sel-sp');
+const rosterSelSuper = document.getElementById('roster-sel-super');
+const rosterSelVictory = document.getElementById('roster-sel-victory');
+const btnRosterStart = document.getElementById('btn-roster-start');
+
+const victoryModal = document.getElementById('victory-modal');
+const victoryPortraitImg = document.getElementById('victory-portrait-img');
+const victoryPortraitBadge = document.getElementById('victory-portrait-badge');
+const victoryWinnerName = document.getElementById('victory-winner-name');
+const victoryWinnerLine = document.getElementById('victory-winner-line');
+const victoryStatCombo = document.getElementById('victory-stat-combo');
+const victoryStatDmg = document.getElementById('victory-stat-dmg');
+const victoryStatTime = document.getElementById('victory-stat-time');
+const btnVictoryRematch = document.getElementById('btn-victory-rematch');
+const btnVictoryRoster = document.getElementById('btn-victory-roster');
 const btnTheme = document.getElementById('btn-theme');
 const themeIcon = document.getElementById('theme-icon');
 const themeLabel = document.getElementById('theme-label');
@@ -154,18 +175,35 @@ const state = {
     phase: 'title', // 'title' (<3s: BORA pra RUA) | 'fight' (2s: LUTAR!) | 'done'
     frame: 0,
     controlsLocked: true
+  },
+  victory: {
+    active: false,
+    timer: 0,
+    modalShown: false,
+    banner: 'VITÓRIA!!',
+    maxCombo: 0,
+    totalDamage: 0,
+    pendingKo: false
   }
 };
 
 let input = null;
+let rosterOpen = true;
+let hasStartedFirstMatch = false;
+let selectedRosterId = 'GOSTOSO_DA_PAULISTA';
+let guideOpen = false;
+
+function syncPausedState() {
+  state.paused = Boolean(rosterOpen || guideOpen || (hudEditor && hudEditor.editing));
+}
 
 // Editor livre de posição, tamanho e 2 presets (Arcade MvC2 / KOF Allstar)
 const hudEditor = new HudEditor({
   appShell,
   panel: hudEditorPanel,
   controlsLayer,
-  onEditingChange: (isEditing) => {
-    state.paused = isEditing;
+  onEditingChange: () => {
+    syncPausedState();
   },
   onPresetChange: (preset) => {
     if (input) input.setPreset(preset);
@@ -188,9 +226,77 @@ input = new InputController({
 input.setPreset(hudEditor.preset);
 
 input.onAction = (action) => {
-  if (state.timer.timeOver || state.intro.controlsLocked) return;
+  if (state.timer.timeOver || state.intro.controlsLocked || state.victory.active || rosterOpen) return;
   input.enqueueAction(action, state.tick);
 };
+
+function hideVictoryModal() {
+  if (victoryModal) victoryModal.hidden = true;
+  state.victory.modalShown = false;
+}
+
+function showVictoryModal() {
+  state.victory.modalShown = true;
+  if (!victoryModal) return;
+  const prof = hero.profile || CHARACTERS.GOSTOSO_DA_PAULISTA;
+  const rosterEntry = ROSTER.find((r) => r.id === prof.id) || ROSTER[0];
+  if (victoryWinnerName) victoryWinnerName.textContent = prof.name;
+  if (victoryWinnerLine) victoryWinnerLine.textContent = prof.victoryLine || prof.rageBanner || 'VITÓRIA!';
+  if (victoryStatCombo) victoryStatCombo.textContent = `${state.victory.maxCombo} HITS`;
+  if (victoryStatDmg) victoryStatDmg.textContent = String(state.victory.totalDamage);
+  if (victoryStatTime) victoryStatTime.textContent = `${state.timer.seconds}s`;
+  if (victoryPortraitImg && victoryPortraitBadge) {
+    if (prof.portrait) {
+      victoryPortraitImg.src = prof.portrait;
+      victoryPortraitImg.hidden = false;
+      victoryPortraitBadge.hidden = true;
+    } else {
+      victoryPortraitImg.hidden = true;
+      victoryPortraitBadge.textContent = rosterEntry ? rosterEntry.badge : '★';
+      victoryPortraitBadge.hidden = false;
+    }
+  }
+  victoryModal.hidden = false;
+}
+
+function triggerVictory(bannerText = 'K.O.!!') {
+  if (state.victory.active) return;
+  state.victory.active = true;
+  state.victory.timer = 0;
+  state.victory.modalShown = false;
+  state.victory.banner = bannerText;
+  state.victory.pendingKo = false;
+
+  dummy.hp = 0;
+  dummy.koLocked = true;
+  dummy.state = 'KNOCKDOWN';
+  dummy.guardActive = false;
+  dummy.guardCrouching = false;
+
+  hero.startVictory();
+
+  state.opticBeam.active = false;
+  state.opticBeam.phase = 'off';
+  state.crowdRush.active = false;
+  state.crowdRush.phase = 'off';
+  state.crowdRush.busRise = 0;
+  state.crowdRush.closeupTimer = 0;
+  state.hyperBgTimer = 0;
+  state.superBannerTimer = 0;
+  state.hyperFinishTimer = 0;
+  state.launcherHintTimer = 0;
+
+  for (let i = 0; i < PROJECTILE_POOL_SIZE; i++) {
+    projectiles[i].active = false;
+  }
+  if (input && input.buffer) {
+    input.buffer.length = 0;
+  }
+
+  state.shakeFrames = Math.max(state.shakeFrames, 12);
+  state.shakeStrength = Math.max(state.shakeStrength, 8);
+  sound.playHyperFinish(hero.x);
+}
 
 function startRoundIntro() {
   state.intro.phase = 'title';
@@ -246,6 +352,15 @@ function resetRound() {
   state.timer.timeOverTimer = 0;
   state.timer.winnerText = '';
   state.timer.urgentPulse = 0;
+
+  state.victory.active = false;
+  state.victory.timer = 0;
+  state.victory.modalShown = false;
+  state.victory.banner = 'VITÓRIA!!';
+  state.victory.maxCombo = 0;
+  state.victory.totalDamage = 0;
+  state.victory.pendingKo = false;
+  hideVictoryModal();
 
   startRoundIntro();
 
@@ -444,8 +559,24 @@ function registerHitOnDummy(hitSpec, impactX, impactY, moveTag) {
     state.combo.displayTimer = 140;
     state.combo.popScale = 1;
 
+    state.victory.maxCombo = Math.max(state.victory.maxCombo, state.combo.hits);
+    state.victory.totalDamage += result.damage;
+
     if (state.combo.hits === 5) {
       sound.playAnnouncer('announcer_amazing');
+    }
+  }
+
+  // Vitória Garantida: vida do Biro zerou -> trava Biro em K.O. e dispara comemoração!
+  if (dummy.hp <= 0 && !state.victory.active) {
+    dummy.koLocked = true;
+    const superCinemaRunning =
+      (state.crowdRush && state.crowdRush.active) ||
+      (state.opticBeam && state.opticBeam.active);
+    if (superCinemaRunning) {
+      state.victory.pendingKo = true;
+    } else {
+      triggerVictory('K.O.!!');
     }
   }
 }
@@ -678,11 +809,28 @@ function stepSimulation() {
     }
   }
 
-  // Fim de tempo (TIME OVER!): exibe resultado e reinicia o round de 90s automaticamente
+  // Vitória Garantida em andamento: anima Pose de Vitória + Biro no chão e exibe tela 13ORA!
+  if (state.victory.active) {
+    state.victory.timer++;
+    hero.updateHero(input, dummy, state.tick, fighterCallbacks);
+    dummy.updateDummy(hero, fighterCallbacks);
+    if (state.victory.timer === 70 && !state.victory.modalShown) {
+      showVictoryModal();
+    }
+    return;
+  }
+
+  // Se o Biro zerou durante uma cinemática de Especial, dispara K.O. assim que a cinemática termina!
+  if (state.victory.pendingKo && !state.crowdRush.active && !state.opticBeam.active) {
+    triggerVictory('K.O.!!');
+    return;
+  }
+
+  // Fim de tempo (TIME OVER!): o bem sempre vence o mal -> Vitória Garantida!
   if (state.timer.timeOver) {
     state.timer.timeOverTimer--;
     if (state.timer.timeOverTimer <= 0) {
-      resetRound();
+      triggerVictory('VITÓRIA!!');
     }
     return;
   }
@@ -706,13 +854,10 @@ function stepSimulation() {
         sound.playTimerTick();
       }
       if (nextSec <= 0) {
+        // Regra de Ouro: o bem sempre vence o mal (nunca dar vitória nem empate ao Biro!)
         state.timer.timeOver = true;
-        state.timer.timeOverTimer = 150;
-        state.timer.winnerText = hero.hp > dummy.hp
-          ? `${hero.name} VENCEU!`
-          : dummy.hp > hero.hp
-            ? `${dummy.name} VENCEU!`
-            : 'EMPATE!';
+        state.timer.timeOverTimer = 42;
+        state.timer.winnerText = `${hero.name} VENCEU!`;
         state.opticBeam.active = false;
         state.opticBeam.phase = 'off';
         for (let i = 0; i < PROJECTILE_POOL_SIZE; i++) {
@@ -1184,14 +1329,155 @@ if (btnTheme) {
   });
 }
 
-let guideOpen = false;
 function setGuideOpen(open) {
   guideOpen = Boolean(open);
   if (guideModal) guideModal.hidden = !guideOpen;
   if (guideOpen && hudEditor.editing) hudEditor.cancel();
-  state.paused = guideOpen || hudEditor.editing;
+  syncPausedState();
   if (btnGuide) btnGuide.classList.toggle('active', guideOpen);
 }
+
+// =========================================================
+// TELA DE SELEÇÃO DE PERSONAGENS (7 SLOTS • GRID VERMELHO) & VITÓRIA 13ORA
+// =========================================================
+function updateRosterPreview(entry) {
+  if (!entry) return;
+  if (rosterSelName) rosterSelName.textContent = entry.name;
+  if (rosterSelStatus) {
+    rosterSelStatus.textContent = entry.playable ? 'PRONTO' : entry.eta;
+    rosterSelStatus.classList.toggle('ready', entry.playable);
+  }
+  if (rosterSelSp) rosterSelSp.textContent = entry.rajadao;
+  if (rosterSelSuper) rosterSelSuper.textContent = entry.especial;
+  if (rosterSelVictory) rosterSelVictory.textContent = entry.vitoria;
+  if (btnRosterStart) {
+    btnRosterStart.disabled = !entry.playable;
+    btnRosterStart.textContent = entry.playable ? 'BORA PRA RUA! ▶' : `EM BREVE (${entry.eta})`;
+  }
+}
+
+function renderRosterGrid() {
+  if (!rosterGrid) return;
+  rosterGrid.innerHTML = '';
+  for (let i = 0; i < ROSTER.length; i++) {
+    const entry = ROSTER[i];
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = `roster-slot${entry.playable ? '' : ' locked'}${entry.id === selectedRosterId ? ' selected' : ''}`;
+    btn.setAttribute('role', 'option');
+    btn.setAttribute('aria-selected', String(entry.id === selectedRosterId));
+
+    const thumb = document.createElement('span');
+    thumb.className = 'slot-thumb';
+    if (entry.portrait) {
+      const img = document.createElement('img');
+      img.src = entry.portrait;
+      img.alt = entry.name;
+      thumb.appendChild(img);
+    } else {
+      const em = document.createElement('span');
+      em.className = 'slot-emblem';
+      em.textContent = entry.badge;
+      thumb.appendChild(em);
+    }
+
+    const eta = document.createElement('span');
+    eta.className = `slot-eta${entry.playable ? ' ready' : ''}`;
+    eta.textContent = entry.eta;
+
+    const label = document.createElement('span');
+    label.className = 'slot-name';
+    label.textContent = entry.shortName;
+
+    btn.appendChild(eta);
+    btn.appendChild(thumb);
+    btn.appendChild(label);
+
+    btn.addEventListener('click', () => {
+      sound.unlock();
+      const wasSelected = selectedRosterId === entry.id;
+      selectedRosterId = entry.id;
+      renderRosterGrid();
+      updateRosterPreview(entry);
+      if (wasSelected && entry.playable) {
+        confirmRosterSelection();
+      } else {
+        sound.playUiCursor();
+      }
+    });
+
+    rosterGrid.appendChild(btn);
+  }
+  const activeEntry = ROSTER.find((r) => r.id === selectedRosterId) || ROSTER[0];
+  updateRosterPreview(activeEntry);
+}
+
+function setRosterOpen(open) {
+  rosterOpen = Boolean(open);
+  if (rosterModal) rosterModal.hidden = !rosterOpen;
+  if (rosterOpen) {
+    hideVictoryModal();
+    if (guideOpen) setGuideOpen(false);
+    if (hudEditor.editing) hudEditor.cancel();
+    renderRosterGrid();
+  }
+  syncPausedState();
+  if (btnRoster) btnRoster.classList.toggle('active', rosterOpen);
+}
+
+function confirmRosterSelection() {
+  const entry = ROSTER.find((r) => r.id === selectedRosterId);
+  if (!entry || !entry.playable) return;
+  sound.unlock();
+  const profile = CHARACTERS[entry.id] || CHARACTERS.GOSTOSO_DA_PAULISTA;
+  hero.profile = profile;
+  hero.name = profile.name;
+  hasStartedFirstMatch = true;
+  sound.playUiConfirm();
+  setRosterOpen(false);
+  resetRound();
+}
+
+if (btnRoster) {
+  btnRoster.addEventListener('click', () => {
+    sound.unlock();
+    setRosterOpen(!rosterOpen);
+    sound.playToggle(rosterOpen);
+  });
+}
+
+if (btnRosterStart) {
+  btnRosterStart.addEventListener('click', () => {
+    confirmRosterSelection();
+  });
+}
+
+if (rosterModal) {
+  rosterModal.addEventListener('click', (e) => {
+    if (e.target === rosterModal && hasStartedFirstMatch) {
+      setRosterOpen(false);
+      sound.playUiCursor();
+    }
+  });
+}
+
+if (btnVictoryRematch) {
+  btnVictoryRematch.addEventListener('click', () => {
+    sound.unlock();
+    sound.playUiConfirm();
+    resetRound();
+  });
+}
+
+if (btnVictoryRoster) {
+  btnVictoryRoster.addEventListener('click', () => {
+    sound.unlock();
+    sound.playUiCursor();
+    setRosterOpen(true);
+  });
+}
+
+setRosterOpen(true);
 
 if (btnGuide) {
   btnGuide.addEventListener('click', () => {
@@ -1222,6 +1508,10 @@ window.addEventListener('keydown', (e) => {
   if (guideOpen && e.key === 'Escape') {
     e.preventDefault();
     setGuideOpen(false);
+    sound.playUiCursor();
+  } else if (rosterOpen && hasStartedFirstMatch && e.key === 'Escape') {
+    e.preventDefault();
+    setRosterOpen(false);
     sound.playUiCursor();
   }
 });

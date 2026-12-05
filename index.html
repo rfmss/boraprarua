@@ -51,7 +51,10 @@
     <!-- Controles físicos de borracha/silicone estilo SELECT/START (só o básico útil!) -->
     <header class="top-utility-bar" aria-label="Opções">
       <div class="utility-group utility-left">
-        <span class="brand-pill">BORA PRA RUA <small>v0.9.29</small></span>
+        <span class="brand-pill">BORA PRA RUA <small>v0.10.0</small></span>
+        <button id="btn-roster" class="util-btn" type="button" title="Escolher lutador do elenco">
+          ★ <strong>ELENCO</strong>
+        </button>
         <button id="btn-round-reset" class="util-btn" type="button" title="Reiniciar round (90s)">
           ↻ <strong>90s</strong>
         </button>
@@ -212,6 +215,91 @@
           <span class="btn-sub">RAJADÃO</span>
         </span>
       </button>
+    </div>
+
+    <!-- Tela de Seleção de Personagens (Logo Boné Azul + Grid Vermelho Arcade — 7 Slots vs Biro!) -->
+    <div id="roster-modal" class="roster-modal" role="dialog" aria-modal="true" aria-labelledby="roster-title">
+      <div class="roster-card">
+        <header class="roster-header">
+          <div class="roster-brand">
+            <img class="roster-cap-logo" src="./assets/logo-bone.webp" alt="Logo Bora Pra Rua" width="96" height="77" />
+            <div class="roster-brand-text">
+              <span class="roster-kicker">ELENCO OFICIAL • 7 SLOTS</span>
+              <h1 id="roster-title">ESCOLHA SEU LUTADOR</h1>
+            </div>
+          </div>
+          <div class="roster-vs-pill" aria-label="Oponente fixo: Biro">
+            <span class="vs-tag">VS</span>
+            <div>
+              <strong>BIRO</strong>
+              <small>O BEM SEMPRE VENCE</small>
+            </div>
+          </div>
+        </header>
+
+        <div id="roster-grid" class="roster-grid" role="listbox" aria-label="Lutadores disponíveis"></div>
+
+        <footer class="roster-footer">
+          <div class="roster-preview">
+            <div class="roster-preview-top">
+              <strong id="roster-sel-name">GOSTOSO DA PAULISTA</strong>
+              <span id="roster-sel-status" class="roster-status-pill ready">PRONTO</span>
+            </div>
+            <p class="roster-move-line"><span>SP:</span> <span id="roster-sel-sp"></span></p>
+            <p class="roster-move-line"><span>★:</span> <span id="roster-sel-super"></span></p>
+            <p class="roster-move-line"><span>VITÓRIA:</span> <span id="roster-sel-victory"></span></p>
+          </div>
+          <button id="btn-roster-start" class="roster-start-btn" type="button">
+            BORA PRA RUA! ▶
+          </button>
+        </footer>
+      </div>
+    </div>
+
+    <!-- Tela de Vitória Garantida (Estilo Gráfico 13ORA: Fundo Verde + Duotone Azul + Estrelas Vermelhas!) -->
+    <div id="victory-modal" class="victory-modal" hidden role="dialog" aria-modal="true" aria-labelledby="victory-title">
+      <div class="victory-card">
+        <span class="v-star v-star-1" aria-hidden="true">★</span>
+        <span class="v-star v-star-2" aria-hidden="true">★</span>
+        <span class="v-star v-star-3" aria-hidden="true">★</span>
+
+        <div class="victory-wordmark" aria-hidden="true">
+          <span class="vw-13">13</span><span class="vw-ora">ORA</span>
+        </div>
+        <h2 id="victory-title" class="victory-sub">VITÓRIA GARANTIDA!</h2>
+
+        <div class="victory-hero-row">
+          <div class="victory-portrait-wrap">
+            <img id="victory-portrait-img" class="victory-portrait-img" src="./assets/fazol-closeup.webp" alt="Vencedor" />
+            <span id="victory-portrait-badge" class="victory-portrait-badge" hidden>✊</span>
+          </div>
+          <div class="victory-hero-info">
+            <span class="victory-winner-kicker">VENCEDOR NA RUA</span>
+            <strong id="victory-winner-name" class="victory-winner-name">GOSTOSO DA PAULISTA</strong>
+            <span id="victory-winner-line" class="victory-winner-line">FAZ O L!!</span>
+          </div>
+        </div>
+
+        <div class="victory-stats">
+          <div class="v-stat">
+            <span>MAIOR COMBO</span>
+            <strong id="victory-stat-combo">0 HITS</strong>
+          </div>
+          <div class="v-stat">
+            <span>DANO NO BIRO</span>
+            <strong id="victory-stat-dmg">0</strong>
+          </div>
+          <div class="v-stat">
+            <span>TEMPO</span>
+            <strong id="victory-stat-time">90s</strong>
+          </div>
+        </div>
+
+        <div class="victory-actions">
+          <button id="btn-victory-rematch" class="victory-btn primary" type="button">REVANCHE ↻</button>
+          <button id="btn-victory-roster" class="victory-btn secondary" type="button">★ TROCAR LUTADOR</button>
+        </div>
+      </div>
     </div>
 
     <!-- Guia Ilustrado de Golpes, Combos & Aviso Legal (estilo encarte físico de Game Boy!) -->

@@ -42,30 +42,198 @@ export const CHARACTERS = {
   GOSTOSO_DA_PAULISTA: {
     id: 'GOSTOSO_DA_PAULISTA',
     name: 'GOSTOSO DA PAULISTA',
+    shortName: 'GOSTOSO',
     rageReady: '★ FAZ O L PRONTO!',
     rageBanner: 'FAZ O L!!',
     rageFinish: 'FREE PALESTINE!!',
-    specialTag: 'FAZ O L!'
+    specialTag: 'FAZ O L!',
+    victoryLine: 'FAZ O L!!',
+    portrait: './assets/fazol-closeup.webp'
+  },
+  LULY: {
+    id: 'LULY',
+    name: 'LULY',
+    shortName: 'LULY',
+    rageReady: '★ ESPECIAL PRONTO!',
+    rageBanner: 'LULY 4!!',
+    rageFinish: 'HANG LOOSE!!',
+    specialTag: 'CHAPÉU!',
+    victoryLine: 'HANG LOOSE!!',
+    portrait: null
+  },
+  JANERAL: {
+    id: 'JANERAL',
+    name: 'JANERAL',
+    shortName: 'JANERAL',
+    rageReady: '★ EXPLODE PRONTO!',
+    rageBanner: 'PESSOAL, EXPLODE!!',
+    rageFinish: 'EXÉRCITO DO LULY!!',
+    specialTag: 'FAKE NEWS!',
+    victoryLine: 'CONTINÊNCIA!!',
+    portrait: null
+  },
+  NAMASTREZE: {
+    id: 'NAMASTREZE',
+    name: 'NAMASTREZE',
+    shortName: 'NAMASTREZE',
+    rageReady: '★ SIGILO PRONTO!',
+    rageBanner: 'ABRE O SIGILO!!',
+    rageFinish: 'LULYSTÊ!!',
+    specialTag: 'ATÉ TEU PAI!',
+    victoryLine: 'LULYSTÊ!',
+    portrait: null
+  },
+  PYX_KARAMELO: {
+    id: 'PYX_KARAMELO',
+    name: 'PYX & KARAMELO',
+    shortName: 'PYX & KARAMELO',
+    rageReady: '★ MEGA DOG PRONTO!',
+    rageBanner: 'MEGA RAJADÃO!!',
+    rageFinish: 'PIX NA CARA!!',
+    specialTag: 'ÁGUIA!',
+    victoryLine: 'DUPLA INVOCADA!!',
+    portrait: null
+  },
+  MALLIPE: {
+    id: 'MALLIPE',
+    name: 'MALLIPE',
+    shortName: 'MALLIPE',
+    rageReady: '★ PISTA 80 PRONTA!',
+    rageBanner: 'BEIJO NEON!!',
+    rageFinish: 'AMOR LIVRE!!',
+    specialTag: 'GLOBO 80!',
+    victoryLine: 'QUEM AMA CUIDA!',
+    portrait: null
+  },
+  FATIMA: {
+    id: 'FATIMA',
+    name: 'MY NAME IS FATIMA. I AM NOT BIBI',
+    shortName: 'FATIMA (NOT BIBI)',
+    rageReady: '★ NÃO NOS CALARÃO!',
+    rageBanner: 'NÃO NOS CALARÃO!!',
+    rageFinish: 'MY NAME IS FATIMA!!',
+    specialTag: 'BURCA!',
+    victoryLine: 'MY NAME IS FATIMA. I AM NOT BIBI',
+    portrait: null
   },
   TRAL: {
     id: 'TRAL',
     name: 'TRAL',
+    shortName: 'TRAL',
     rageReady: '★ RAJADÃO PRONTO!',
     rageBanner: 'RAJADÃO!!',
     rageFinish: 'EXPLODE!!',
-    specialTag: 'RAJADÃO!'
+    specialTag: 'RAJADÃO!',
+    victoryLine: 'BORA PRA RUA!',
+    portrait: null
   },
   BIRO: {
     id: 'BIRO',
     name: 'BIRO',
+    shortName: 'BIRO',
     rageReady: '★ RAJADÃO PRONTO!',
     rageBanner: 'RAJADÃO!!',
     rageFinish: 'EXPLODE!!',
-    specialTag: 'RAJADÃO!'
+    specialTag: 'RAJADÃO!',
+    victoryLine: '',
+    portrait: null
   }
-  // Próximo personagem planejado (docs/BIBLIA.md):
-  // BIBI: { id: 'BIBI', name: 'BIBI', rageReady: '★ RAJADÃO PRONTO!', rageBanner: 'RAJADÃO!!', rageFinish: 'EXPLODE!!' }
 };
+
+// Elenco oficial de 7 slots jogáveis (9 personagens — todos contra o Biro!)
+export const ROSTER = [
+  {
+    id: 'GOSTOSO_DA_PAULISTA',
+    name: 'GOSTOSO DA PAULISTA',
+    shortName: 'GOSTOSO',
+    badge: '✊',
+    playable: true,
+    eta: 'PRONTO',
+    accent: '#e52432',
+    portrait: './assets/fazol-closeup.webp',
+    rajadao: 'Estrela Vermelha • Granada • Shoryuken • Tatsumaki',
+    especial: 'FAZ O L!! (Ponto de ônibus + Passeata 24 hits)',
+    vitoria: 'Mãozona fazendo "L" + Bandeira'
+  },
+  {
+    id: 'LULY',
+    name: 'LULY',
+    shortName: 'LULY',
+    badge: '★',
+    playable: false,
+    eta: 'ETAPA 2',
+    accent: '#d91e2b',
+    portrait: null,
+    rajadao: 'Arremessa o Chapéu Panamá',
+    especial: 'Ciclo 3 Especiais: Luly 4 • Arma Secreta • Lula nas Redes (troca look!)',
+    vitoria: 'Hang Loose'
+  },
+  {
+    id: 'JANERAL',
+    name: 'JANERAL',
+    shortName: 'JANERAL',
+    badge: '📢',
+    playable: false,
+    eta: 'ETAPA 3',
+    accent: '#189648',
+    portrait: null,
+    rajadao: 'Balões aleatórios: VAGABUNDO • FAKE NEWS • BANDIDO',
+    especial: 'PESSOAL, EXPLODE! (Avalanche de likes + farda + selfie com Luly)',
+    vitoria: 'Continência'
+  },
+  {
+    id: 'NAMASTREZE',
+    name: 'NAMASTREZE',
+    shortName: 'NAMASTREZE',
+    badge: '🧘',
+    playable: false,
+    eta: 'ETAPA 4',
+    accent: '#1a68e0',
+    portrait: null,
+    rajadao: 'ATÉ TEU PAI! (Pose única lótus + teleporte + Aura Azul)',
+    especial: 'ABRE O SIGILO (Meditação + tela escura + fantasmas)',
+    vitoria: 'Meditação + "LULYSTÊ"'
+  },
+  {
+    id: 'PYX_KARAMELO',
+    name: 'PYX & KARAMELO',
+    shortName: 'PYX & KARAMELO',
+    badge: '🐾',
+    playable: false,
+    eta: 'ETAPA 5',
+    accent: '#28a745',
+    portrait: null,
+    rajadao: 'Dupla simultânea • Arremessa Águia Morta',
+    especial: 'Mega Cachorro de Metal + Rajadão Verde e Amarelo',
+    vitoria: 'Os dois em cima da Águia Morta'
+  },
+  {
+    id: 'MALLIPE',
+    name: 'MALLIPE',
+    shortName: 'MALLIPE',
+    badge: '🛼',
+    playable: false,
+    eta: 'ETAPA 6',
+    accent: '#e0366c',
+    portrait: null,
+    rajadao: 'Dupla anos 80 de patins • Giro & Globo Espelhado',
+    especial: 'Globo Espelhado + Patinação + Beijo Demorado Neon',
+    vitoria: 'Testas coladas iluminadas'
+  },
+  {
+    id: 'FATIMA',
+    name: 'MY NAME IS FATIMA. I AM NOT BIBI',
+    shortName: 'FATIMA',
+    badge: '🕊',
+    playable: false,
+    eta: 'ETAPA 7',
+    accent: '#2b7de9',
+    portrait: null,
+    rajadao: 'Arremessa a Burca (sufoca estilo Capa Dr. Estranho + traje afegão)',
+    especial: 'NÃO NOS CALARÃO! (Marcha das mulheres + erguer do véu)',
+    vitoria: 'Traje moderno novaiorquino'
+  }
+];
 
 // Paleta 100% chapada (zero gradientes no canvas e na UI!)
 export const PALETTE = {

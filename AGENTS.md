@@ -50,9 +50,8 @@ Guia rápido de retomada para qualquer nova sessão de trabalho no repositório 
    - **Especial antigo (`SUPER_OPTIC_BLAST` / Mega Optic Blast):** preservado integralmente para uso em outro personagem futuro.
    - **4 Especiais no Botão `SP` (Rajada):** Neutro+`SP` (Hadouken Estrela), `↓+SP` (**Granada/Bomba**), `→+SP` (**Shoryuken** com corpo firme) e `←+SP` (**Tatsumaki Senpu-kyaku** giratório 3-hits).
 
-## Próximos Passos ao Retomar (06/12/2026)
+## Próximos Passos ao Retomar (05/12/2026 — Plano de Elenco em `docs/PLANO-ELENCO.md`)
 
-1. **Validar em jogo real a `v0.9.27`:** conferir o Biro caindo rente à calçada e levantando após combos aéreos, as expressões dramáticas de dor nas 6 poses, e o Gostoso com tronco vertical + perninhas recolhidas tanto nos combos aéreos quanto no `AIR_SP`.
-2. **Completar demais vozes & locução (`docs/ROTEIRO-VOZES.md`):** assim que o autor trouxer novos áudios (`announcer_fight`, `announcer_ko`, `announcer_hyper_finish`, grunhidos/falas de golpe), processar em OGG 44.1kHz Mono normalizado e plugar em `VOICE_MANIFEST` / `AVAILABLE_VOICE_SLOTS`.
-3. **Sistema de Finalizações (`EXPLODE`):** projetar e implementar a mecânica de *Fatality* do Bora Pra Rua (SFX pesados prontos no ZIP de Downloads).
-4. **Novos lutadores do elenco (`BIBI` e próximos)** reaproveitando `CHARACTER_SKINS` em `src/character-rig.js` (mesmo molde oficial + indumentária própria como feito no Biro) e o especial guardado `SUPER_OPTIC_BLAST`.
+- **Etapa 1 concluída (`v0.10.0`):** Plano oficial fechado em `docs/PLANO-ELENCO.md`; Logo Boné azul **`BORA PRA RUA`** (`assets/logo-bone.webp` + `assets/icon.svg`); **Tela de Seleção** em grid vermelho com os 7 slots jogáveis sempre contra o Biro (`#roster-modal` + botão `★ ELENCO`); **Vitória Garantida** (vida do Biro chega a 0 sem auto-regen, Biro nunca vence mesmo no `TIME OVER!`, Pose de Vitória do Gostoso fazendo `"L"` + bandeira, e Tela de Vitória estilo **`13ORA`** `#victory-modal`); **Caramelo removido do cenário do Barzinho**; e **Upgrade do Especial `FAZ O L`** com ilustração gigante em cores chapadas estilo Fiona Staples (`assets/fazol-sling-bg.webp`) atrás e efeito de luz reduzido.
+- **Próximo passo imediato — Etapa 2 (`v0.11.0`): `LULY`** (4 looks persistentes em ciclo automático `1→2→3`, `SP` chapéu Panamá, 3 Especiais: *Luly 4*, *Arma Secreta*, *Lula nas Redes*, e Pose de Vitória **Hang Loose**).
+- **Fila restante (`docs/PLANO-ELENCO.md`):** Etapa 3 `JANERAL` → Etapa 4 `NAMASTREZE` → Etapa 5 `PYX & KARAMELO` → Etapa 6 `MALLIPE` → Etapa 7 `MY NAME IS FATIMA. I AM NOT BIBI` → Etapa 8 Finalizações `EXPLODE` (estética alto contraste vermelho/preto/ciano, **Lula Maromba**, **`CENSURA NUNCA MAIS`** do Mallipe e demais).

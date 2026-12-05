@@ -70,6 +70,8 @@ export class Fighter {
     this.dummyBlockTimer = 0;
     this.dummyCrouchBlock = false;
     this.regenDelay = 0;
+    this.autoRegen = false; // O Bem Sempre Vence: vida do Biro desce até 0 para disparar a Vitória!
+    this.koLocked = false;
 
     // Retângulos pré-alocados (ZERO alocação de memória por frame!)
     this._hurtbox = { x: 0, y: 0, w: 62, h: 146 };
@@ -123,8 +125,22 @@ export class Fighter {
     this.guardCrouching = false;
     this.twoFingerGuard = false;
     this.regenDelay = 0;
+    this.koLocked = false;
     this.dummyBlockTimer = this.dummyMode === 'MISTO' ? 60 : 0;
     this.dummyCrouchBlock = false;
+  }
+
+  startVictory() {
+    this.state = 'VICTORY';
+    this.stateFrame = 0;
+    this.currentMove = null;
+    this.crouching = false;
+    this.vx = 0;
+    this.vy = 0;
+    this.y = STAGE.floorY;
+    this.facing = 1;
+    this.guardActive = false;
+    this.guardCrouching = false;
   }
 
   get grounded() {
@@ -481,6 +497,16 @@ export class Fighter {
     const inp = input.getState();
     this.faceOpponent(opponent);
 
+    // Estado de Vitória Garantida: permanece firme na pose de vitória comemorando!
+    if (this.state === 'VICTORY') {
+      this.vx = 0;
+      this.vy = 0;
+      this.y = STAGE.floorY;
+      this.guardActive = false;
+      this.guardCrouching = false;
+      return;
+    }
+
     // Defesa híbrida: segurar para trás OU 2 dedos livres OU segurar botão ROLAR no preset KOFAS
     const holdingBack = (this.facing === 1 && inp.left) || (this.facing === -1 && inp.right);
     this.twoFingerGuard = inp.twoFingerGuard;
@@ -790,12 +816,29 @@ export class Fighter {
 
     this.faceOpponent(opponent);
 
-    if (this.state === 'IDLE' || this.state === 'CROUCH') {
+    if (this.autoRegen && (this.state === 'IDLE' || this.state === 'CROUCH')) {
       if (this.regenDelay > 0) {
         this.regenDelay--;
       } else if (this.hp < this.maxHp) {
         this.hp = Math.min(this.maxHp, this.hp + 18);
       }
+    }
+
+    // Derrotado em K.O.: cai rente à calçada e permanece no chão enquanto o herói comemora!
+    if (this.koLocked) {
+      const wasAirborne = !this.grounded;
+      this.state = 'KNOCKDOWN';
+      this.guardActive = false;
+      this.guardCrouching = false;
+      const bounced = this.applyPhysics(false, callbacks);
+      if (bounced && callbacks && callbacks.onGroundBounce) callbacks.onGroundBounce(this);
+      if (wasAirborne && this.grounded) {
+        this.vx *= 0.3;
+        if (callbacks && callbacks.onKnockdown) callbacks.onKnockdown(this);
+      } else if (this.grounded) {
+        this.vx *= 0.72;
+      }
+      return;
     }
 
     const inJuggle = !this.grounded && (this.state === 'HITSTUN' || this.state === 'KNOCKDOWN');
@@ -910,7 +953,7 @@ export class Fighter {
     this.regenDelay = 120;
 
     if (blocked) {
-      this.hp = Math.max(1, this.hp - (hitSpec.chip || 0));
+      this.hp = Math.max(0, this.hp - (hitSpec.chip || 0));
       this.state = 'BLOCKSTUN';
       this.stunFrames = hitSpec.blockstun || 10;
       this.vx = attackerFacing * (hitSpec.pushback || 5) * 0.85;
@@ -921,7 +964,7 @@ export class Fighter {
     // Acerto limpo quebra qualquer guarda ativa até a recuperação!
     this.guardActive = false;
     this.guardCrouching = false;
-    this.hp = Math.max(1, this.hp - (hitSpec.damage || 40));
+    this.hp = Math.max(0, this.hp - (hitSpec.damage || 40));
     this.hitFlash = 6;
     this.stateFrame = 0;
     // Cicla pelas 6 poses distintas de contorção ao apanhar (garante ver todas num combo!)
