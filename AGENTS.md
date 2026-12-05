@@ -9,7 +9,7 @@ Guia rápido de retomada para qualquer nova sessão de trabalho no repositório 
   GIT_TERMINAL_PROMPT=0 git -C /workspaces/boraprarua -c credential.helper= -c credential.helper='!env -u GITHUB_TOKEN gh auth git-credential' push origin main
   ```
 
-## Estado Fechado e Aprovado (05/12/2026 — `v0.9.22`)
+## Estado Fechado e Aprovado (05/12/2026 — `v0.9.23`)
 
 1. **Identidade & Migração:**
    - Jogo rebatizado para **Bora Pra Rua** e migrado de `rellikfight` para `rfmss/boraprarua`.
@@ -37,7 +37,7 @@ Guia rápido de retomada para qualquer nova sessão de trabalho no repositório 
 
 4. **Lutadores, Hadouken & Especial `FAZ O L` Cinematográfico (`v0.9.9` — `src/character-rig.js`, `src/renderer.js`):**
    - **Molde Base "Funko Pop" (corpo sempre íntegro — zero `squashX/Y` afinando o boneco, zero braços/pernas Dhalsim):** elasticidade controlada **apenas** nas mãos (punhos/tapão) e pés (tênis/chutão) nos combos, pulo em bolinha giratória estilo MK, agachar plástico, **poses aéreas Fei Long (`v0.9.22`)** (`AIR_SP` com perna da frente dobrada sob o tronco + perna de trás em "V" invertido + braço estendido entregando a estrela e o outro alto atrás; combos aéreos sobre base suspensa de coxas abertas e tênis soltos) e **6 poses alternadas de `HITSTUN` para o Biro** (chão e juggle aéreo, nunca repetindo duas iguais seguidas). **Biro (`v0.9.20`)** vestido sobre esse mesmo molde oficial com terno escuro, camisa branca em V, gravata azul royal com balanço, lapela com pin dourado/verde, punho branco + relógio prateado, sapato social polido e cabelo curto grisalho com entradas.
-   - **Identidade visual Estrela Branca + Vermelho (`v0.9.11`):** todos os golpes, impactos (hitsparks), Hadouken (estrela reta na labareda vermelha), Granada/Bomba (estrela branca crescendo e sumindo sobre explosão vermelha), Shoryuken e Tatsumaki unificados na estrela branca de 5 pontas com fundo vermelho.
+   - **Identidade visual Estrela Branca + Vermelho (`v0.9.11` + `v0.9.23`):** todos os golpes, impactos (hitsparks), Hadouken (estrela reta na labareda vermelha, com **dissipação em anel oval de puffs de fogo estilo Capcom** ao acertar o Biro ou tocar a calçada no `AIR_SP`), Granada/Bomba (estrela branca crescendo e sumindo sobre explosão vermelha), Shoryuken e Tatsumaki unificados na estrela branca de 5 pontas com fundo vermelho.
    - **Guia Ilustrado de Golpes, Combos & Aviso Legal (`? GOLPES` — `v0.9.15`):** encarte estilo manual de Game Boy mostrando os 6 botões coloridos, os 4 especiais do `SP` + `★ FAZ O L`, receitas visuais de combo de chão/ar/especial e aviso jurídico completo de paródia/sátira cultural (art. 5º, IV e IX da CF e art. 47 da Lei 9.610/98).
    - **Barra Superior Enxuta, `⛶ TELA` Fullscreen & Painel `⚙ OPÇÕES` (`v0.9.13`):** botão `⛶ TELA` / `⛶ SAIR` funcionando tanto em pé quanto deitado (sem travar orientação); barra superior só com o essencial (`90s`, `BIRO`, `? GOLPES`, `DIA/NOITE`, `SOM`, `⛶ TELA`, `⚙ OPÇÕES`); painel `⚙ OPÇÕES` organizado em 4 seções limpas; pulsos hápticos reforçados (`22–30ms` / `[30,26,48]` no Super).
    - **Regra de Ouro de Combo → Especial Blindada (`v0.9.14` + `v0.9.16`):** acionar `★` durante qualquer combo (chão, `SP`, Launcher ou Air Rave) cancela com buffer estendido (`+10` frames), impede bloqueio em `HITSTUN`/`KNOCKDOWN`, congela/puxa o oponente para dentro da passeata (`pullToY`), dispara sempre o hit final na cauda da multidão e mantém o total de hits (`displayHits`) visível por ~1,2s após o fim do combo.

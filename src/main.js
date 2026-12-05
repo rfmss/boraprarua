@@ -1041,12 +1041,18 @@ function stepSimulation() {
       p.hitsLeft--;
       p.hitCooldown = 4;
       if (p.hitsLeft <= 0) {
+        // Dissipação clássica Capcom em anel de nuvens vermelhas com contorno escuro ao bater no Biro!
+        spawnParticle('starBurst', p.x, p.y, 0, 0, p.isSuper ? 1.35 : 1.08, 0, '#e52432', 22);
         p.active = false;
         continue;
       }
     }
 
-    if (p.x < -90 || p.x > STAGE.width + 90 || p.y > STAGE.floorY + 30) {
+    if (p.y > STAGE.floorY - 6) {
+      // Estrela aérea (AIR_SP) também se dissipa em anel ao tocar a calçada!
+      spawnParticle('starBurst', p.x, STAGE.floorY - 14, 0, 0, 0.86, 0, '#e52432', 18);
+      p.active = false;
+    } else if (p.x < -90 || p.x > STAGE.width + 90) {
       p.active = false;
     }
   }

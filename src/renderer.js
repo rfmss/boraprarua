@@ -6,6 +6,17 @@
 import { INTRO_FIGHT_FRAMES, INTRO_TITLE_FRAMES, PALETTE, ROUND_TIME_SECONDS, STAGE } from './constants.js';
 import { CharacterRigRenderer, drawPalestineFlag, drawBrazilFlag } from './character-rig.js';
 
+// Puffs pré-alocados da dissipação em anel oval estilo Capcom (Zero-GC!)
+const STAR_BURST_PUFFS = [
+  { a: -1.55, r: 1.08, ox: 0.04, oy: -0.05 },
+  { a: -0.62, r: 0.96, ox: 0.08, oy: 0.02 },
+  { a: 0.22,  r: 0.90, ox: -0.04, oy: 0.06 },
+  { a: 1.06,  r: 1.04, ox: 0.05, oy: 0.04 },
+  { a: 2.00,  r: 1.02, ox: -0.06, oy: 0.05 },
+  { a: 2.86,  r: 0.92, ox: -0.05, oy: -0.04 },
+  { a: -2.40, r: 1.06, ox: -0.04, oy: -0.06 }
+];
+
 // Posições normalizadas das lampadinhas no varal do toldo de assets/stage-barzinho.webp
 const BAR_BULBS = [
   [0.106, 0.518], [0.134, 0.525], [0.163, 0.514], [0.204, 0.522],
@@ -2057,7 +2068,90 @@ export class GameRenderer {
     ctx.translate(pt.x, pt.y);
     ctx.rotate(pt.rot);
 
-    if (pt.kind === 'ring') {
+    if (pt.kind === 'starBurst') {
+      // Dissipação clássica Capcom (anel oval de 7 puffs de fogo vermelho com contorno escuro que abre e se separa!)
+      const t = 1 - alpha; // 0.0 (impacto) -> 1.0 (dissipado)
+      const s = pt.size || 1.0;
+      const puffs = STAR_BURST_PUFFS;
+
+      // Anel ovalado vertical que abre do núcleo até separar os puffs
+      const ringRx = (4 + t * 34) * s;
+      const ringRy = (6 + t * 44) * s;
+      const puffBaseR = (t < 0.22 ? (12.5 + t * 14) : Math.max(2.4, 15.6 - (t - 0.22) * 16.2)) * s;
+      const outlinePad = Math.max(2.0, (3.6 - t * 1.4) * s);
+
+      // Mantém opacidade forte nos 4 primeiros quadros e some suave só no último trecho
+      ctx.globalAlpha = t < 0.78 ? 1.0 : Math.max(0, (1 - t) / 0.22);
+
+      // Passada 1: Contorno externo escuro único (funde os puffs nos quadros iniciais e separa nos finais!)
+      ctx.fillStyle = '#22121f';
+      for (let i = 0; i < puffs.length; i++) {
+        const pf = puffs[i];
+        const px = Math.cos(pf.a) * ringRx + pf.ox * ringRx;
+        const py = Math.sin(pf.a) * ringRy + pf.oy * ringRy;
+        const pr = puffBaseR * pf.r;
+        ctx.beginPath();
+        ctx.arc(px, py, pr + outlinePad, 0, Math.PI * 2);
+        ctx.fill();
+        // Bolhinhas satélites quebrando nos quadros finais (quadro 5 da referência!)
+        if (t > 0.62 && i % 2 === 0) {
+          const sx = px + Math.cos(pf.a + 0.35) * (pr + 4 * s);
+          const sy = py + Math.sin(pf.a + 0.35) * (pr + 4 * s);
+          ctx.beginPath();
+          ctx.arc(sx, sy, pr * 0.44 + outlinePad * 0.7, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+
+      // Passada 2: Corpo vermelho-fogo (fica brasa mais escura ao esfriar/dissipar)
+      ctx.fillStyle = t < 0.45 ? '#e52432' : t < 0.75 ? '#c41c29' : '#9e1622';
+      for (let i = 0; i < puffs.length; i++) {
+        const pf = puffs[i];
+        const px = Math.cos(pf.a) * ringRx + pf.ox * ringRx;
+        const py = Math.sin(pf.a) * ringRy + pf.oy * ringRy;
+        const pr = puffBaseR * pf.r;
+        ctx.beginPath();
+        ctx.arc(px, py, pr, 0, Math.PI * 2);
+        ctx.fill();
+        if (t > 0.62 && i % 2 === 0) {
+          const sx = px + Math.cos(pf.a + 0.35) * (pr + 4 * s);
+          const sy = py + Math.sin(pf.a + 0.35) * (pr + 4 * s);
+          ctx.beginPath();
+          ctx.arc(sx, sy, pr * 0.44, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+
+      // Passada 3: Miolo claro luminoso dentro de cada puff (branco-quente -> laranja-salmão -> apaga)
+      const hotScale = t < 0.25 ? 0.64 : t < 0.55 ? 0.52 : t < 0.85 ? 0.38 : 0.26;
+      ctx.fillStyle = t < 0.32 ? '#fff4d6' : t < 0.62 ? '#ff8b6b' : '#e0483e';
+      for (let i = 0; i < puffs.length; i++) {
+        const pf = puffs[i];
+        const px = Math.cos(pf.a) * ringRx + pf.ox * ringRx;
+        const py = Math.sin(pf.a) * ringRy + pf.oy * ringRy;
+        const pr = puffBaseR * pf.r * hotScale;
+        ctx.beginPath();
+        ctx.arc(px - pr * 0.15, py - pr * 0.15, pr, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // Flash inicial da estrela branca de 5 pontas estourando no centro no 1º instante
+      if (t < 0.26) {
+        const starR = (14 + t * 28) * s;
+        ctx.beginPath();
+        for (let i = 0; i < 10; i++) {
+          const a = -Math.PI * 0.5 + (i * Math.PI) / 5;
+          const rad = i % 2 === 0 ? starR : starR * 0.42;
+          const sx = Math.cos(a) * rad;
+          const sy = Math.sin(a) * rad;
+          if (i === 0) ctx.moveTo(sx, sy);
+          else ctx.lineTo(sx, sy);
+        }
+        ctx.closePath();
+        ctx.fillStyle = '#ffffff';
+        ctx.fill();
+      }
+    } else if (pt.kind === 'ring') {
       ctx.strokeStyle = pt.color;
       ctx.lineWidth = Math.max(1.5, 5 * alpha);
       ctx.beginPath();
