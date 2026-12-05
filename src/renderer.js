@@ -1680,7 +1680,8 @@ export class GameRenderer {
   _drawFighter(ctx, fighter, tick, comboHits = 0) {
     ctx.save();
     ctx.translate(fighter.x, fighter.y);
-    ctx.scale(fighter.facing * fighter.scaleX, fighter.scaleY);
+    // Zero squash/stretch artificial no corpo — mantém proporções 100% naturais!
+    ctx.scale(fighter.facing, 1);
 
     // Molde Funko Pop (meio-termo Mo.co × Mega Man) + elasticidade nos combos!
     this.charRig.draw(ctx, fighter, tick, comboHits);
