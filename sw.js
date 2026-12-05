@@ -1,4 +1,4 @@
-const CACHE_NAME = 'bora-pra-rua-v0.9.27';
+const CACHE_NAME = 'bora-pra-rua-v0.9.28';
 const ASSETS = [
   './',
   './index.html',
@@ -64,7 +64,11 @@ const ASSETS = [
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
-    caches.open(CACHE_NAME).then((cache) => cache.addAll(ASSETS)).then(() => self.skipWaiting())
+    caches.open(CACHE_NAME)
+      .then((cache) =>
+        cache.addAll(ASSETS.map((url) => new Request(url, { cache: 'reload' })))
+      )
+      .then(() => self.skipWaiting())
   );
 });
 
@@ -78,8 +82,13 @@ self.addEventListener('activate', (event) => {
 
 self.addEventListener('fetch', (event) => {
   if (event.request.method !== 'GET') return;
+  const reqUrl = new URL(event.request.url);
+  const isCode =
+    reqUrl.origin === self.location.origin &&
+    (event.request.mode === 'navigate' || /\.(html|js|css)$/.test(reqUrl.pathname));
+
   event.respondWith(
-    fetch(event.request)
+    fetch(isCode ? new Request(event.request, { cache: 'no-cache' }) : event.request)
       .then((response) => {
         if (response && response.status === 200) {
           const clone = response.clone();
