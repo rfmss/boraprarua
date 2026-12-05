@@ -337,16 +337,41 @@ function triggerTableShake(strength = 0.85, frames = 16) {
   state.tableShakeStrength = Math.max(state.tableShakeStrength, strength);
 }
 
+const COMBO_TITLES = [
+  '',
+  'TOMA',
+  'MELHORE',
+  'TRIPLO',
+  'QUATRÃO',
+  'COMBO',
+  'SIX',
+  'SEVEN',
+  'INFERNO',
+  'BRUTAL',
+  'AMASSOU',
+  'JANTOU',
+  'LACROU',
+  'CARAI?',
+  'MATOU',
+  'DESTRUIU',
+  'AGORA MORREU',
+  'TÁ VIVO AINDA?',
+  'FOI DE ARRASTA',
+  'SÓ O CORPO',
+  'CPF CANCELADO',
+  'VIROU SAUDADE',
+  'MORRE DIABO',
+  'FOI',
+  'COM',
+  'DEUS',
+  'JAMAIS',
+  'TOLERAREI'
+];
+
 function getComboTitle(hits) {
-  if (hits >= 9) return 'BRUTAL';
-  if (hits === 8) return 'INFERNO';
-  if (hits === 7) return 'MORRE DESGRAÇA';
-  if (hits === 6) return '6 É TRUCO';
-  if (hits === 5) return 'COMBO';
-  if (hits === 4) return 'QUATRÃO';
-  if (hits === 3) return 'TRIPLO';
-  if (hits === 2) return 'MELHORE';
-  if (hits === 1) return 'TOMA';
+  if (hits > 50) return 'SENTE O RAJADÃO';
+  if (hits >= 28) return 'ULTRA COMBO';
+  if (hits >= 1 && hits < COMBO_TITLES.length) return COMBO_TITLES[hits];
   return '';
 }
 

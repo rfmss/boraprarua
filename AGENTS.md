@@ -9,7 +9,7 @@ Guia rápido de retomada para qualquer nova sessão de trabalho no repositório 
   GIT_TERMINAL_PROMPT=0 git -C /workspaces/boraprarua -c credential.helper= -c credential.helper='!env -u GITHUB_TOKEN gh auth git-credential' push origin main
   ```
 
-## Estado Fechado e Aprovado (05/12/2026 — `v0.9.18`)
+## Estado Fechado e Aprovado (05/12/2026 — `v0.9.19`)
 
 1. **Identidade & Migração:**
    - Jogo rebatizado para **Bora Pra Rua** e migrado de `rellikfight` para `rfmss/boraprarua`.
@@ -18,8 +18,8 @@ Guia rápido de retomada para qualquer nova sessão de trabalho no repositório 
    - **Nomenclatura Oficial:**
      - Especiais: **`RAJADÃO`**
      - Finalizações (*Fatalities*): **`EXPLODE`**
-     - Escala oficial de Hits (`getComboTitle` em `src/main.js`):
-       - `1`: **TOMA** | `2`: **MELHORE** | `3`: **TRIPLO** | `4`: **QUATRÃO** | `5`: **COMBO** | `6`: **6 É TRUCO** | `7`: **MORRE DESGRAÇA** | `8`: **INFERNO** | `9+`: **BRUTAL**
+     - Escala oficial de Hits (`getComboTitle` em `src/main.js`, `v0.9.19`):
+       - `1`: **TOMA** | `2`: **MELHORE** | `3`: **TRIPLO** | `4`: **QUATRÃO** | `5`: **COMBO** | `6`: **SIX** | `7`: **SEVEN** | `8`: **INFERNO** | `9`: **BRUTAL** | `10`: **AMASSOU** | `11`: **JANTOU** | `12`: **LACROU** | `13`: **CARAI?** | `14`: **MATOU** | `15`: **DESTRUIU** | `16`: **AGORA MORREU** | `17`: **TÁ VIVO AINDA?** | `18`: **FOI DE ARRASTA** | `19`: **SÓ O CORPO** | `20`: **CPF CANCELADO** | `21`: **VIROU SAUDADE** | `22`: **MORRE DIABO** | `23`: **FOI** | `24`: **COM** | `25`: **DEUS** | `26`: **JAMAIS** | `27`: **TOLERAREI** | `28–50`: **ULTRA COMBO** | `51+`: **SENTE O RAJADÃO**
 
 2. **Carcaça Física Game Boy Horizontal & Editor Livre (`v0.9.5`):**
    - **Zero tela preta, zero `#000000` e zero `#ffffff` absolutos** (neurociência visual calibrada pelo contraste suave do E-Ink do Escrevaral).
