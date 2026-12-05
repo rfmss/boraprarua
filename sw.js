@@ -1,4 +1,4 @@
-const CACHE_NAME = 'bora-pra-rua-v0.10.0';
+const CACHE_NAME = 'bora-pra-rua-v0.11.0';
 const ASSETS = [
   './',
   './index.html',
@@ -16,6 +16,9 @@ const ASSETS = [
   './assets/fazol-passeata.webp',
   './assets/fazol-hand-l.webp',
   './assets/fazol-sling-bg.webp',
+  './assets/luly-closeup.webp',
+  './assets/arma-secreta-vovo.webp',
+  './assets/luly-selfie-fg.webp',
   './assets/sfx/announcer_round1.ogg',
   './assets/sfx/guard_crush.ogg',
   './assets/sfx/guard_heavy.ogg',

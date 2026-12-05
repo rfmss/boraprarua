@@ -52,6 +52,7 @@ const victoryStatDmg = document.getElementById('victory-stat-dmg');
 const victoryStatTime = document.getElementById('victory-stat-time');
 const btnVictoryRematch = document.getElementById('btn-victory-rematch');
 const btnVictoryRoster = document.getElementById('btn-victory-roster');
+const btnSuperSub = document.querySelector('#btn-super .btn-sub');
 const btnTheme = document.getElementById('btn-theme');
 const themeIcon = document.getElementById('theme-icon');
 const themeLabel = document.getElementById('theme-label');
@@ -96,7 +97,7 @@ const PROJECTILE_POOL_SIZE = 8;
 const projectiles = [];
 for (let i = 0; i < PROJECTILE_POOL_SIZE; i++) {
   projectiles.push({
-    active: false, owner: '', facing: 1, x: 0, y: 0, vx: 0, vy: 0, radius: 20,
+    active: false, kind: 'star', owner: '', facing: 1, x: 0, y: 0, vx: 0, vy: 0, radius: 20,
     damage: 0, chip: 0, hitstun: 0, blockstun: 0, hitstop: 0, pushback: 0, launchY: 0,
     colorOuter: '#ffbe2e', colorInner: '#fff', hitsLeft: 0, hitCooldown: 0, isSuper: false
   });
@@ -151,6 +152,34 @@ const state = {
     y: 0,
     timer: 0,
     maxTimer: 26
+  },
+  lulySuper: {
+    active: false,
+    kind: 0, // 1: Luly 4 (Urna) | 2: Arma Secreta (Vovó + Cabine) | 3: Lula nas Redes (Selfie + Jovens)
+    frame: 0,
+    totalFrames: 1,
+    targetX: 560,
+    facing: 1,
+    urnaY: -220,
+    urnaBounce: 0,
+    boothY: -260,
+    boothShake: 0,
+    boothExplode: 0,
+    vovoX: 160,
+    vovoDir: 1,
+    vovoInside: false,
+    pililimTimer: 0,
+    crowdX: -620,
+    shutterFlash: 0,
+    outfitSwapped: false,
+    nextOutfit: 'base',
+    closeupTimer: 0,
+    closeupMax: 32,
+    banner: 'LULY 4!!',
+    finishBanner: 'CONFIRMA 13!!',
+    hitsDealt: 0,
+    hitCooldown: 0,
+    comboLinked: false
   },
   showHitboxes: false,
   fps: 60,
@@ -259,6 +288,19 @@ function showVictoryModal() {
   victoryModal.hidden = false;
 }
 
+function syncSuperButtonLabel() {
+  if (!btnSuperSub) return;
+  const pid = hero.profile ? hero.profile.id : 'GOSTOSO_DA_PAULISTA';
+  if (pid === 'LULY') {
+    const labels = ['LULY 4', 'VOVÓ', 'REDES'];
+    btnSuperSub.textContent = labels[hero.lulySpecialIndex % 3];
+  } else if (pid === 'GOSTOSO_DA_PAULISTA') {
+    btnSuperSub.textContent = 'FAZ O L';
+  } else {
+    btnSuperSub.textContent = 'RAJADÃO';
+  }
+}
+
 function triggerVictory(bannerText = 'K.O.!!') {
   if (state.victory.active) return;
   state.victory.active = true;
@@ -281,6 +323,10 @@ function triggerVictory(bannerText = 'K.O.!!') {
   state.crowdRush.phase = 'off';
   state.crowdRush.busRise = 0;
   state.crowdRush.closeupTimer = 0;
+  state.lulySuper.active = false;
+  state.lulySuper.kind = 0;
+  state.lulySuper.closeupTimer = 0;
+  state.lulySuper.shutterFlash = 0;
   state.hyperBgTimer = 0;
   state.superBannerTimer = 0;
   state.hyperFinishTimer = 0;
@@ -338,6 +384,16 @@ function resetRound() {
   state.bombBlast.active = false;
   state.bombBlast.timer = 0;
 
+  state.lulySuper.active = false;
+  state.lulySuper.kind = 0;
+  state.lulySuper.frame = 0;
+  state.lulySuper.closeupTimer = 0;
+  state.lulySuper.shutterFlash = 0;
+  state.lulySuper.pililimTimer = 0;
+  state.lulySuper.outfitSwapped = false;
+  state.lulySuper.hitsDealt = 0;
+  state.lulySuper.hitCooldown = 0;
+
   state.combo.hits = 0;
   state.combo.damage = 0;
   state.combo.displayHits = 0;
@@ -368,6 +424,7 @@ function resetRound() {
     input.buffer.length = 0;
   }
   input.updateSuperReadyUI(hero.superMeter >= 100);
+  syncSuperButtonLabel();
 }
 
 // =========================================================
@@ -427,6 +484,7 @@ function spawnProjectileFromPool(fighter, move) {
   if (!slot) slot = projectiles[0];
 
   slot.active = true;
+  slot.kind = spec.kind || 'star';
   slot.owner = fighter.id;
   slot.facing = fighter.facing;
   slot.x = fighter.x + fighter.facing * spec.offsetX;
@@ -572,6 +630,7 @@ function registerHitOnDummy(hitSpec, impactX, impactY, moveTag) {
     dummy.koLocked = true;
     const superCinemaRunning =
       (state.crowdRush && state.crowdRush.active) ||
+      (state.lulySuper && state.lulySuper.active) ||
       (state.opticBeam && state.opticBeam.active);
     if (superCinemaRunning) {
       state.victory.pendingKo = true;
@@ -650,7 +709,37 @@ const fighterCallbacks = {
       state.combo.displayTimer = Math.max(state.combo.displayTimer, 220);
     }
     triggerTableShake(1.15, 24);
-    if (move && move.crowdRush) {
+    syncSuperButtonLabel();
+    if (move && move.lulySpecial) {
+      const ls = state.lulySuper;
+      ls.active = true;
+      ls.kind = move.lulySpecial;
+      ls.frame = 0;
+      ls.totalFrames = (move.startup || 16) + (move.active || 72) + (move.recovery || 20);
+      ls.targetX = Math.max(STAGE.leftWall + 64, Math.min(STAGE.rightWall - 64, dummy.x));
+      ls.facing = fighter ? fighter.facing : 1;
+      ls.urnaY = -220;
+      ls.urnaBounce = 0;
+      ls.boothY = -260;
+      ls.boothShake = 0;
+      ls.boothExplode = 0;
+      ls.vovoDir = ls.targetX >= STAGE.width * 0.45 ? 1 : -1;
+      ls.vovoX = ls.targetX - ls.vovoDir * 255;
+      ls.vovoInside = false;
+      ls.pililimTimer = 0;
+      ls.crowdX = ls.facing === 1 ? -620 : STAGE.width + 620;
+      ls.shutterFlash = 0;
+      ls.outfitSwapped = false;
+      ls.nextOutfit = move.nextOutfit || 'base';
+      ls.closeupMax = move.superFreeze || 32;
+      ls.closeupTimer = ls.closeupMax;
+      ls.banner = move.banner || 'LULY 4!!';
+      ls.finishBanner = move.finishBanner || 'CONFIRMA 13!!';
+      ls.hitsDealt = 0;
+      ls.hitCooldown = 0;
+      ls.comboLinked = inCombo;
+      sound.playHyperDrama(fighter ? fighter.x : STAGE.width * 0.5);
+    } else if (move && move.crowdRush) {
       state.crowdRush.active = true;
       state.crowdRush.phase = 'ascend';
       state.crowdRush.progress = 0;
@@ -821,7 +910,7 @@ function stepSimulation() {
   }
 
   // Se o Biro zerou durante uma cinemática de Especial, dispara K.O. assim que a cinemática termina!
-  if (state.victory.pendingKo && !state.crowdRush.active && !state.opticBeam.active) {
+  if (state.victory.pendingKo && !state.crowdRush.active && !state.lulySuper.active && !state.opticBeam.active) {
     triggerVictory('K.O.!!');
     return;
   }
@@ -838,6 +927,7 @@ function stepSimulation() {
   if (state.superFreeze > 0) {
     state.superFreeze--;
     if (state.crowdRush.closeupTimer > 0) state.crowdRush.closeupTimer--;
+    if (state.lulySuper.closeupTimer > 0) state.lulySuper.closeupTimer--;
     return;
   }
 
@@ -1135,6 +1225,245 @@ function stepSimulation() {
     crState.phase = 'off';
     crState.busRise = 0;
   }
+
+  // OS 3 ESPECIAIS DO LULY (1: Luly 4 Urna -> Terno | 2: Arma Secreta Vovó + Cabine -> Chapéu | 3: Lula nas Redes Selfie + Jovens -> Óculos Estrela)
+  const ls = state.lulySuper;
+  if (hero.state === 'ATTACK' && hero.currentMove && hero.currentMove.lulySpecial) {
+    const m = hero.currentMove;
+    ls.active = true;
+    ls.frame = hero.moveFrame;
+    if (ls.pililimTimer > 0) ls.pililimTimer--;
+    if (ls.shutterFlash > 0) ls.shutterFlash--;
+
+    const swapOutfitNow = () => {
+      if (ls.outfitSwapped) return;
+      ls.outfitSwapped = true;
+      hero.outfit = ls.nextOutfit;
+      for (let i = 0; i < 12; i++) {
+        const a = (Math.PI * 2 * i) / 12;
+        spawnParticle('star5', hero.x, hero.y - 78, Math.cos(a) * 5.2, Math.sin(a) * 5.2 - 1.2, 11, a, i % 2 === 0 ? '#f7c33c' : '#ffffff', 20);
+      }
+    };
+
+    const holdDummyAtTarget = () => {
+      dummy.x += (ls.targetX - dummy.x) * 0.24;
+      dummy.y += (STAGE.floorY - dummy.y) * 0.25;
+      dummy.vy = 0;
+      dummy.guardActive = false;
+      dummy.guardCrouching = false;
+    };
+
+    if (ls.kind === 1) {
+      // ESPECIAL 1: LULY 4 — URNA ELETRÔNICA GIGANTE DESPENCA NO BIRO -> TROCA PARA TERNO!
+      const dropEnd = m.startup + 12;
+      if (ls.frame < dropEnd) {
+        const p = Math.min(1, ls.frame / Math.max(1, dropEnd));
+        ls.urnaY = -220 + (STAGE.floorY - -220) * (p * p);
+        if (ls.comboLinked) holdDummyAtTarget();
+      } else {
+        ls.urnaY = STAGE.floorY;
+        const sinceImpact = ls.frame - dropEnd;
+        ls.urnaBounce = Math.abs(Math.sin(sinceImpact * 0.34)) * Math.max(0, 1 - sinceImpact / 44) * 28;
+        const hitFrames = [0, 8, 16, 24, 34, 44];
+        const hitIdx = hitFrames.indexOf(sinceImpact);
+        if (hitIdx !== -1) {
+          const isFinal = hitIdx === hitFrames.length - 1;
+          hero.moveHitConnected = true;
+          registerHitOnDummy(
+            {
+              damage: isFinal ? 95 : 46,
+              chip: 8,
+              hitstun: 34,
+              blockstun: 16,
+              hitstop: isFinal ? 12 : 4,
+              pushback: isFinal ? 14 : 0.8,
+              pullToX: isFinal ? undefined : ls.targetX,
+              pullToY: isFinal ? undefined : STAGE.floorY,
+              launchY: isFinal ? -15.5 : 0,
+              knockdown: isFinal,
+              meterGain: 0,
+              hitHeight: 'mid',
+              isSuper: true,
+              isHyperFinish: isFinal
+            },
+            ls.targetX,
+            STAGE.floorY - 62,
+            isFinal ? ls.finishBanner : ls.banner
+          );
+          if (hitIdx === 0) {
+            sound.playGroundSlam(ls.targetX);
+            triggerTableShake(1.4, 24);
+          }
+          if (hitIdx === 4) {
+            sound.playUrnaPililim();
+            ls.pililimTimer = 38;
+          }
+          if (isFinal) {
+            swapOutfitNow();
+            state.hyperFinishTimer = 46;
+            state.hyperBgTimer = Math.max(state.hyperBgTimer, 48);
+          }
+        }
+      }
+    } else if (ls.kind === 2) {
+      // ESPECIAL 2: ARMA SECRETA — CABINE CAI NO BIRO + SENHORINHA DE ANDADOR ENTRA + PILILIM -> CHAPÉU!
+      const dropEnd = m.startup + 10;
+      const walkEnd = dropEnd + 46;
+      const rumbleEnd = walkEnd + 44;
+
+      if (ls.frame < dropEnd) {
+        const p = Math.min(1, ls.frame / Math.max(1, dropEnd));
+        ls.boothY = -260 + (STAGE.floorY - -260) * (p * p);
+        holdDummyAtTarget();
+        if (ls.frame === dropEnd - 1) {
+          sound.playGroundSlam(ls.targetX);
+          triggerTableShake(1.2, 18);
+          registerHitOnDummy(
+            { damage: 40, chip: 6, hitstun: 52, blockstun: 16, hitstop: 4, pushback: 0, pullToX: ls.targetX, pullToY: STAGE.floorY, meterGain: 0, hitHeight: 'mid', isSuper: true },
+            ls.targetX, STAGE.floorY - 72, ls.banner
+          );
+        }
+      } else if (ls.frame < walkEnd) {
+        ls.boothY = STAGE.floorY;
+        const p = (ls.frame - dropEnd) / Math.max(1, walkEnd - dropEnd);
+        const startX = ls.targetX - ls.vovoDir * 255;
+        ls.vovoX = startX + (ls.targetX - startX) * p;
+        ls.vovoInside = p > 0.88;
+        holdDummyAtTarget();
+        dummy.state = 'HITSTUN';
+        dummy.stunFrames = Math.max(dummy.stunFrames, 30);
+      } else if (ls.frame < rumbleEnd) {
+        ls.boothY = STAGE.floorY;
+        ls.vovoInside = true;
+        ls.boothShake = Math.sin(ls.frame * 1.9) * 8;
+        holdDummyAtTarget();
+        const rFrame = ls.frame - walkEnd;
+        if (rFrame % 6 === 2 && rFrame < 38) {
+          hero.moveHitConnected = true;
+          registerHitOnDummy(
+            { damage: 34, chip: 5, hitstun: 36, blockstun: 14, hitstop: 0, pushback: 0, pullToX: ls.targetX, pullToY: STAGE.floorY, meterGain: 0, hitHeight: 'mid', isSuper: true },
+            ls.targetX + (Math.random() - 0.5) * 44,
+            STAGE.floorY - 56 - Math.random() * 54,
+            ls.banner
+          );
+          spawnParticle('star5', ls.targetX + (Math.random() - 0.5) * 68, STAGE.floorY - 96 - Math.random() * 44, (Math.random() - 0.5) * 6, -3.5, 11, 0, '#f7c33c', 16);
+        }
+        if (rFrame === 36) {
+          sound.playUrnaPililim();
+          ls.pililimTimer = 46;
+        }
+      } else {
+        const eFrame = ls.frame - rumbleEnd;
+        ls.boothShake = 0;
+        ls.boothExplode = Math.min(1, eFrame / 18);
+        if (eFrame === 0) {
+          hero.moveHitConnected = true;
+          registerHitOnDummy(
+            {
+              damage: 98,
+              chip: 12,
+              hitstun: 38,
+              blockstun: 16,
+              hitstop: 12,
+              pushback: 14.5,
+              launchY: -16.5,
+              knockdown: true,
+              meterGain: 0,
+              hitHeight: 'mid',
+              isSuper: true,
+              isHyperFinish: true
+            },
+            ls.targetX,
+            STAGE.floorY - 70,
+            ls.finishBanner
+          );
+          swapOutfitNow();
+          state.hyperFinishTimer = 48;
+          state.hyperBgTimer = Math.max(state.hyperBgTimer, 50);
+        }
+      }
+    } else if (ls.kind === 3) {
+      // ESPECIAL 3: LULA NAS REDES — SELFIE TELA CHEIA + JOVENS ATROPELAM O BIRO ATRÁS -> ÓCULOS ESTRELA + CAMISA BRANCA!
+      const rushStart = m.startup;
+      const rushEnd = m.startup + m.active;
+      if (ls.frame < rushStart) {
+        ls.crowdX = ls.facing === 1 ? -620 : STAGE.width + 620;
+        if (ls.comboLinked) holdDummyAtTarget();
+      } else if (ls.frame < rushEnd) {
+        const p = (ls.frame - rushStart) / Math.max(1, m.active);
+        const startX = ls.facing === 1 ? -560 : STAGE.width + 60;
+        const endX = ls.facing === 1 ? STAGE.width + 160 : -560;
+        ls.crowdX = startX + (endX - startX) * p;
+        state.shakeFrames = Math.max(state.shakeFrames, 2);
+        state.shakeStrength = Math.max(state.shakeStrength, 3.6);
+        triggerTableShake(0.75, 6);
+
+        if (ls.hitCooldown > 0) ls.hitCooldown--;
+        if (ls.hitsDealt < 18 && ls.hitCooldown <= 0) {
+          const dBox = dummy.hurtbox;
+          projRect.x = ls.crowdX - 18;
+          projRect.y = STAGE.floorY - 220;
+          projRect.w = 556;
+          projRect.h = 224;
+          if (rectsOverlap(projRect, dBox)) {
+            hero.moveHitConnected = true;
+            ls.hitsDealt++;
+            ls.hitCooldown = 4;
+            const isFinal = ls.hitsDealt >= 18 || p > 0.84;
+            if (isFinal) ls.hitsDealt = 18;
+            registerHitOnDummy(
+              {
+                damage: isFinal ? 76 : 16,
+                chip: 2,
+                hitstun: 30,
+                blockstun: 14,
+                hitstop: isFinal ? 12 : 0,
+                pushback: isFinal ? 14.5 : 0.6,
+                pullToY: isFinal ? undefined : STAGE.floorY,
+                launchY: isFinal ? -16.0 : 0,
+                knockdown: isFinal,
+                meterGain: 0,
+                hitHeight: 'mid',
+                isSuper: true,
+                isBeamTick: !isFinal,
+                isHyperFinish: isFinal,
+                quietAudio: !isFinal && (ls.hitsDealt % 2 === 0)
+              },
+              dummy.x + (Math.random() - 0.5) * 26,
+              STAGE.floorY - 42 - Math.random() * 64,
+              isFinal ? ls.finishBanner : ls.banner
+            );
+            if (isFinal) {
+              ls.shutterFlash = 16;
+              sound.playCameraShutter(hero.x);
+              swapOutfitNow();
+              state.hyperFinishTimer = 48;
+              state.hyperBgTimer = Math.max(state.hyperBgTimer, 50);
+            }
+          }
+        }
+      } else {
+        if (!ls.outfitSwapped) {
+          ls.shutterFlash = 14;
+          sound.playCameraShutter(hero.x);
+          swapOutfitNow();
+        }
+      }
+    }
+  } else {
+    ls.active = false;
+    ls.kind = 0;
+  }
+
+  // Esconde o chapéu da cabeça do Luly enquanto o projétil do chapéu Panamá está voando!
+  let hatFlying = false;
+  for (let i = 0; i < PROJECTILE_POOL_SIZE; i++) {
+    if (projectiles[i].active && projectiles[i].kind === 'panamaHat') {
+      hatFlying = true;
+      break;
+    }
+  }
+  hero.hatThrown = hatFlying;
 
   // Projéteis (Pool fixo)
   for (let i = 0; i < PROJECTILE_POOL_SIZE; i++) {

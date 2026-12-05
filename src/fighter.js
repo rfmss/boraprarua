@@ -73,6 +73,11 @@ export class Fighter {
     this.autoRegen = false; // O Bem Sempre Vence: vida do Biro desce até 0 para disparar a Vitória!
     this.koLocked = false;
 
+    // Estado de vestuário persistente & ciclo de especiais (ex.: Luly!)
+    this.outfit = 'base';
+    this.lulySpecialIndex = 0;
+    this.hatThrown = false;
+
     // Retângulos pré-alocados (ZERO alocação de memória por frame!)
     this._hurtbox = { x: 0, y: 0, w: 62, h: 146 };
     this._pushbox = { x: 0, y: 0, w: 56, h: 120 };
@@ -126,6 +131,9 @@ export class Fighter {
     this.twoFingerGuard = false;
     this.regenDelay = 0;
     this.koLocked = false;
+    this.outfit = 'base';
+    this.lulySpecialIndex = 0;
+    this.hatThrown = false;
     this.dummyBlockTimer = this.dummyMode === 'MISTO' ? 60 : 0;
     this.dummyCrouchBlock = false;
   }
@@ -238,8 +246,15 @@ export class Fighter {
    * - Ar: mesma ordem exata! AIR_LP -> AIR_LK -> AIR_MP -> AIR_MK -> AIR_HP / AIR_HK (Air Slam + Ground Bounce!)
    */
   resolveMove(action, inputState) {
+    const pid = this.profile ? this.profile.id : 'GOSTOSO_DA_PAULISTA';
+
     if (action === 'SUPER') {
-      return this.superMeter >= 100 ? MOVES.SUPER : null;
+      if (this.superMeter < 100) return null;
+      if (pid === 'LULY') {
+        const idx = this.lulySpecialIndex % 3;
+        return idx === 0 ? MOVES.SUPER_LULY_1 : idx === 1 ? MOVES.SUPER_LULY_2 : MOVES.SUPER_LULY_3;
+      }
+      return MOVES.SUPER;
     }
 
     if (action === 'ROLL' || action === 'DASH_L' || action === 'DASH_R') {
@@ -247,13 +262,15 @@ export class Fighter {
     }
 
     if (action === 'SP') {
-      if (!this.grounded) return MOVES.AIR_SP;
+      if (!this.grounded) {
+        return pid === 'LULY' ? MOVES.AIR_SP_LULY_HAT : MOVES.AIR_SP;
+      }
       const forward = (this.facing === 1 && inputState.right) || (this.facing === -1 && inputState.left);
       const back = (this.facing === 1 && inputState.left) || (this.facing === -1 && inputState.right);
       if (inputState.down) return MOVES.SP_BOMB;
       if (forward) return MOVES.SP_SHORYUKEN;
       if (back) return MOVES.SP_TATSUMAKI;
-      return MOVES.SP;
+      return pid === 'LULY' ? MOVES.SP_LULY_HAT : MOVES.SP;
     }
 
     const inCombo = this.state === 'ATTACK' && this.currentMove && this.moveHitConnected;
@@ -333,7 +350,7 @@ export class Fighter {
     // - Contra oponente NO CHÃO (jump-in): 1 entrada limpa para cair e emendar combo de chão (sem fap infinito!).
     // - Em MODO COMBO NO AR (oponente suspenso): libera golpes aéreos para alcançar fácil e iniciar o Air Rave!
     if (this.state === 'JUMP') {
-      if (move.id === 'SUPER') return true;
+      if (move.id === 'SUPER' || move.meterCost >= 100) return true;
       return this.airAttacksUsed === 0 || this.isInAirComboMode(opponent);
     }
     if (this.state === 'ATTACK' && this.currentMove) {
@@ -342,7 +359,9 @@ export class Fighter {
       }
       // Regra de Ouro do Especial: durante qualquer combo (hit conectado, projétil disparado,
       // ou oponente já em hitstun/knockdown/juggle), o botão ★ SEMPRE pode cancelar e emendar o Super!
-      if (move.id === 'SUPER' && this.currentMove.id !== 'SUPER' && this.currentMove.id !== 'SUPER_OPTIC_BLAST') {
+      const isSuperMove = move.id === 'SUPER' || move.meterCost >= 100;
+      const currentIsSuper = this.currentMove.id === 'SUPER' || this.currentMove.meterCost >= 100;
+      if (isSuperMove && !currentIsSuper) {
         const oppInCombo =
           opponent && (opponent.state === 'HITSTUN' || opponent.state === 'KNOCKDOWN' || !opponent.grounded);
         if (this.moveHitConnected || this.projectileSpawned || oppInCombo) {
@@ -353,6 +372,7 @@ export class Fighter {
       const cancels = this.currentMove.cancelInto;
       if (!cancels) return false;
       if (cancels.includes(move.id)) return true;
+      if (isSuperMove && cancels.includes('SUPER')) return true;
       if (move.isSpecialSp && cancels.includes('SP')) return true;
       return false;
     }
@@ -431,6 +451,10 @@ export class Fighter {
 
     if (move.meterCost) {
       this.superMeter = Math.max(0, this.superMeter - move.meterCost);
+    }
+    if (move.lulySpecial) {
+      // Avança automaticamente o ciclo 1 -> 2 -> 3 -> 1 para o próximo aperto de ★!
+      this.lulySpecialIndex = (this.lulySpecialIndex + 1) % 3;
     }
 
     if (move.lunge) {

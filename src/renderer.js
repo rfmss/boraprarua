@@ -757,11 +757,14 @@ export class GameRenderer {
     // 3. Motor de Lutadores Mo.co × Mega Man (Gostoso da Paulista & Biro — Zero-GC)
     this.charRig = new CharacterRigRenderer();
 
-    // 4. Artes Fiona Staples do Especial FAZ O L (carregamento único, super leves em RAM!)
+    // 4. Artes Fiona Staples do Especial FAZ O L & LULY (carregamento único, super leves em RAM!)
     this.fazolCloseupImg = this._loadImage('./assets/fazol-closeup.webp');
     this.fazolBusStopImg = this._loadImage('./assets/fazol-bus-stop.webp');
     this.fazolPasseataImg = this._loadImage('./assets/fazol-passeata.webp');
     this.fazolSlingBgImg = this._loadImage('./assets/fazol-sling-bg.webp');
+    this.lulyCloseupImg = this._loadImage('./assets/luly-closeup.webp');
+    this.armaSecretaVovoImg = this._loadImage('./assets/arma-secreta-vovo.webp');
+    this.lulySelfieFgImg = this._loadImage('./assets/luly-selfie-fg.webp');
   }
 
   _loadImage(src) {
@@ -868,6 +871,10 @@ export class GameRenderer {
       if (state.crowdRush.phase === 'rush') {
         this._drawCrowdRush(ctx, state.crowdRush, state.tick);
       }
+    } else if (state.lulySuper && state.lulySuper.active) {
+      this._drawFighter(ctx, state.dummy, state.tick, 0);
+      this._drawFighter(ctx, state.hero, state.tick, state.combo.hits);
+      this._drawLulySuperArena(ctx, state.lulySuper, state.tick);
     } else {
       this._drawFighter(ctx, state.dummy, state.tick, 0);
       this._drawFighter(ctx, state.hero, state.tick, state.combo.hits);
@@ -904,6 +911,13 @@ export class GameRenderer {
     // Close-up dramático de 0.55s no rosto furioso do Gostoso da Paulista convocando ajuda (estilo anime / MvC)!
     if (state.crowdRush && state.crowdRush.closeupTimer > 0) {
       this._drawFazOLCloseup(ctx, cw, ch, state.crowdRush, state.tick);
+    }
+
+    // Close-up & Selfie em tela cheia dos 3 Especiais do Luly!
+    if (state.lulySuper && state.lulySuper.closeupTimer > 0) {
+      this._drawLulyCloseup(ctx, cw, ch, state.lulySuper, state.tick);
+    } else if (state.lulySuper && state.lulySuper.active && state.lulySuper.kind === 3) {
+      this._drawLulySelfieOverlay(ctx, cw, ch, state.lulySuper, state.tick);
     }
 
     // HUD limpa 100% chapada
@@ -1969,11 +1983,310 @@ export class GameRenderer {
     ctx.restore();
   }
 
+  // === ESPECIAIS DO LULY NA ARENA (1: URNA ELETRÔNICA | 2: CABINE + SENHORINHA | 3: JOVENS ATROPELANDO) ===
+  _drawLulySuperArena(ctx, ls, tick) {
+    if (ls.kind === 1) {
+      // ESPECIAL 1: URNA ELETRÔNICA GIGANTE CAINDO NO BIRO!
+      const ux = ls.targetX;
+      const uy = ls.urnaY - ls.urnaBounce;
+      const w = 166;
+      const h = 114;
+
+      const alt = Math.max(0, STAGE.floorY - uy);
+      const shadowScale = Math.max(0.25, 1 - alt / 460);
+      ctx.save();
+      ctx.fillStyle = 'rgba(20, 14, 24, 0.36)';
+      ctx.beginPath();
+      ctx.ellipse(ux, STAGE.floorY + 4, 86 * shadowScale, 12 * shadowScale, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.translate(ux, uy);
+      ctx.fillStyle = '#22121f';
+      drawRoundedRect(ctx, -w * 0.5 - 4, -h - 4, w + 8, h + 8, 16);
+      ctx.fill();
+      ctx.fillStyle = '#e6e3da';
+      drawRoundedRect(ctx, -w * 0.5, -h, w, h, 12);
+      ctx.fill();
+      ctx.fillStyle = '#c8c4b8';
+      ctx.fillRect(-w * 0.5 + 4, -22, w - 8, 18);
+
+      ctx.fillStyle = '#1b5e36';
+      ctx.font = '900 10px system-ui, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('JUSTIÇA ELEITORAL', 4, -h + 17);
+
+      ctx.fillStyle = '#1c3b29';
+      drawRoundedRect(ctx, -w * 0.5 + 10, -h + 26, 78, 66, 8);
+      ctx.fill();
+      ctx.fillStyle = '#edf5f8';
+      drawRoundedRect(ctx, -w * 0.5 + 15, -h + 31, 68, 56, 5);
+      ctx.fill();
+      ctx.fillStyle = '#1d1c24';
+      ctx.font = '900 32px system-ui, sans-serif';
+      ctx.fillText('13', -w * 0.5 + 49, -h + 71);
+
+      ctx.fillStyle = '#1c3b29';
+      drawRoundedRect(ctx, 12, -h + 26, 62, 66, 8);
+      ctx.fill();
+      ctx.fillStyle = '#1d1f26';
+      drawRoundedRect(ctx, 17, -h + 31, 24, 24, 4); ctx.fill();
+      drawRoundedRect(ctx, 45, -h + 31, 24, 24, 4); ctx.fill();
+      ctx.fillStyle = '#f5f7fa';
+      ctx.font = '900 14px system-ui, sans-serif';
+      ctx.fillText('1', 29, -h + 48);
+      ctx.fillText('3', 57, -h + 48);
+      ctx.fillStyle = tick % 6 < 3 ? '#1cb846' : '#28d658';
+      drawRoundedRect(ctx, 17, -h + 60, 52, 26, 5);
+      ctx.fill();
+      ctx.fillStyle = '#f5f7fa';
+      ctx.font = '900 9.5px system-ui, sans-serif';
+      ctx.fillText('CONFIRMA', 43, -h + 77);
+
+      if (ls.pililimTimer > 0) {
+        ctx.fillStyle = '#f7c33c';
+        ctx.strokeStyle = '#22121f';
+        ctx.lineWidth = 4;
+        ctx.font = '900 italic 20px system-ui, sans-serif';
+        ctx.strokeText('♪ PILILIM! ♪', 0, -h - 18);
+        ctx.fillText('♪ PILILIM! ♪', 0, -h - 18);
+      }
+      ctx.restore();
+    } else if (ls.kind === 2) {
+      // ESPECIAL 2: ARMA SECRETA — CABINE DE VOTAÇÃO + SENHORINHA DE ANDADOR + PILILIM!
+      const bx = ls.targetX + ls.boothShake;
+      const explodeLift = ls.boothExplode * 320;
+      const by = ls.boothY - explodeLift;
+      const bw = 148;
+      const bh = 186;
+
+      ctx.save();
+      ctx.translate(bx, by);
+      ctx.rotate(ls.boothExplode * 0.45 + ls.boothShake * 0.008);
+      ctx.fillStyle = '#22121f';
+      drawRoundedRect(ctx, -bw * 0.5 - 4, -bh - 4, bw + 8, bh + 8, 10);
+      ctx.fill();
+      ctx.fillStyle = '#eef1f6';
+      drawRoundedRect(ctx, -bw * 0.5, -bh, bw, bh, 7);
+      ctx.fill();
+      ctx.fillStyle = '#1854b8';
+      ctx.fillRect(-bw * 0.5, -bh, 26, bh);
+      ctx.fillRect(bw * 0.5 - 26, -bh, 26, bh);
+      ctx.fillRect(-bw * 0.5, -bh, bw, 32);
+      ctx.fillStyle = '#f5f7fa';
+      ctx.font = '900 11px system-ui, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('CABINE DE VOTAÇÃO', 0, -bh + 20);
+      ctx.fillStyle = '#123a82';
+      drawRoundedRect(ctx, -38, -bh + 44, 76, bh - 48, 6);
+      ctx.fill();
+      ctx.fillStyle = '#f7c33c';
+      ctx.font = '900 18px system-ui, sans-serif';
+      ctx.fillText('13', 0, -bh + 96);
+      ctx.restore();
+
+      if (!ls.vovoInside && this.armaSecretaVovoImg && this.armaSecretaVovoImg._ready) {
+        const vw = 104;
+        const vh = 184;
+        const stepBob = Math.abs(Math.sin(tick * 0.28)) * 5.5;
+        ctx.save();
+        ctx.translate(ls.vovoX, STAGE.floorY - stepBob);
+        if (ls.vovoDir === -1) ctx.scale(-1, 1);
+        ctx.fillStyle = 'rgba(20, 14, 24, 0.30)';
+        ctx.beginPath();
+        ctx.ellipse(0, stepBob + 2, 38, 8, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.drawImage(this.armaSecretaVovoImg, -vw * 0.5, -vh, vw, vh);
+        ctx.restore();
+      }
+
+      if (ls.pililimTimer > 0) {
+        ctx.save();
+        ctx.translate(ls.targetX, STAGE.floorY - bh - 26 - (46 - ls.pililimTimer) * 0.7);
+        ctx.textAlign = 'center';
+        ctx.font = '900 italic 24px system-ui, sans-serif';
+        ctx.lineWidth = 5;
+        ctx.strokeStyle = '#22121f';
+        ctx.strokeText('♪ PILILIM!! ♪', 0, 0);
+        ctx.fillStyle = '#28e058';
+        ctx.fillText('♪ PILILIM!! ♪', 0, 0);
+        ctx.restore();
+      }
+    } else if (ls.kind === 3) {
+      // ESPECIAL 3: JOVENS CORRENDO E ATROPELANDO O BIRO LÁ ATRÁS ENQUANTO O LULY TIRA SELFIE!
+      if (this.fazolPasseataImg && this.fazolPasseataImg._ready) {
+        const drawW = 540;
+        const drawH = 210;
+        const bounceY = Math.abs(Math.sin(tick * 0.58)) * 8;
+        ctx.save();
+        if (ls.facing === -1) {
+          ctx.translate(ls.crowdX + drawW, 0);
+          ctx.scale(-1, 1);
+          ctx.drawImage(this.fazolPasseataImg, 0, STAGE.floorY - drawH - bounceY, drawW, drawH);
+        } else {
+          ctx.drawImage(this.fazolPasseataImg, ls.crowdX, STAGE.floorY - drawH - bounceY, drawW, drawH);
+        }
+        ctx.restore();
+      }
+    }
+  }
+
+  // Close-up dramático dos 3 Especiais do Luly (estilo Fiona Staples!)
+  _drawLulyCloseup(ctx, cw, ch, ls, tick) {
+    const p = 1 - ls.closeupTimer / Math.max(1, ls.closeupMax);
+    const slideIn = Math.min(1, p * 5.2);
+    const slideOut = p > 0.82 ? Math.max(0, 1 - (p - 0.82) / 0.18) : 1;
+    const ease = 1 - (1 - slideIn) * (1 - slideIn);
+    const bandH = ch * 0.56;
+    const bandY = ch * 0.19;
+    const shiftX = (1 - ease) * cw * 0.34 * ls.facing;
+
+    ctx.save();
+    ctx.globalAlpha = slideOut;
+    ctx.fillStyle = 'rgba(20, 10, 26, 0.56)';
+    ctx.fillRect(0, 0, cw, ch);
+
+    ctx.save();
+    ctx.beginPath();
+    ctx.moveTo(0, bandY + ch * 0.04);
+    ctx.lineTo(cw, bandY - ch * 0.03);
+    ctx.lineTo(cw, bandY + bandH - ch * 0.03);
+    ctx.lineTo(0, bandY + bandH + ch * 0.04);
+    ctx.closePath();
+    ctx.clip();
+
+    if (this.lulyCloseupImg && this.lulyCloseupImg._ready) {
+      const img = this.lulyCloseupImg;
+      const scale = Math.max((cw * 1.12) / img.width, (bandH * 1.24) / img.height);
+      const dw = img.width * scale;
+      const dh = img.height * scale;
+      const dx = (cw - dw) * 0.5 + shiftX;
+      const dy = bandY + (bandH - dh) * 0.44;
+      ctx.drawImage(img, dx, dy, dw, dh);
+    } else {
+      ctx.fillStyle = '#c81828';
+      ctx.fillRect(0, bandY, cw, bandH);
+    }
+    ctx.restore();
+
+    ctx.strokeStyle = '#f7c33c';
+    ctx.lineWidth = Math.max(4, ch * 0.012);
+    ctx.beginPath();
+    ctx.moveTo(0, bandY + ch * 0.04);
+    ctx.lineTo(cw, bandY - ch * 0.03);
+    ctx.moveTo(0, bandY + bandH + ch * 0.04);
+    ctx.lineTo(cw, bandY + bandH - ch * 0.03);
+    ctx.stroke();
+
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    const sz = Math.max(20, Math.round(ch * 0.082));
+    ctx.font = `900 italic ${sz}px system-ui, sans-serif`;
+    ctx.lineWidth = 6;
+    ctx.strokeStyle = '#22121f';
+    ctx.strokeText(ls.banner, cw * 0.5, bandY + bandH - sz * 0.55);
+    ctx.fillStyle = '#fff5cc';
+    ctx.fillText(ls.banner, cw * 0.5, bandY + bandH - sz * 0.55);
+    ctx.restore();
+  }
+
+  // Primeiro plano de tela cheia do Especial 3 (LULA NAS REDES): Luly tirando selfie enquanto os jovens passam atrás!
+  _drawLulySelfieOverlay(ctx, cw, ch, ls, tick) {
+    const enter = Math.min(1, ls.frame / 10);
+    const ease = 1 - (1 - enter) * (1 - enter);
+    const bob = Math.sin(tick * 0.25) * 3.5;
+
+    ctx.save();
+
+    const pad = Math.max(10, Math.round(ch * 0.03));
+    const corner = Math.max(18, Math.round(ch * 0.055));
+    ctx.strokeStyle = 'rgba(245, 247, 250, 0.85)';
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.moveTo(pad, pad + corner); ctx.lineTo(pad, pad); ctx.lineTo(pad + corner, pad);
+    ctx.moveTo(cw - pad - corner, pad); ctx.lineTo(cw - pad, pad); ctx.lineTo(cw - pad, pad + corner);
+    ctx.moveTo(pad, ch - pad - corner); ctx.lineTo(pad, ch - pad); ctx.lineTo(pad + corner, ch - pad);
+    ctx.moveTo(cw - pad - corner, ch - pad); ctx.lineTo(cw - pad, ch - pad); ctx.lineTo(cw - pad, ch - pad - corner);
+    ctx.stroke();
+
+    const badgeW = 94;
+    const badgeH = 22;
+    ctx.fillStyle = '#e52432';
+    drawRoundedRect(ctx, cw - pad - badgeW - 6, pad + 6, badgeW, badgeH, 6);
+    ctx.fill();
+    ctx.fillStyle = '#f5f7fa';
+    ctx.font = '900 10.5px system-ui, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText('● AO VIVO', cw - pad - badgeW * 0.5 - 6, pad + 17);
+
+    if (this.lulySelfieFgImg && this.lulySelfieFgImg._ready) {
+      const img = this.lulySelfieFgImg;
+      const targetH = ch * 0.78;
+      const targetW = targetH * (img.width / img.height);
+      const drawX = -targetW * 0.04;
+      const drawY = ch - targetH * ease + bob + 4;
+      ctx.drawImage(img, drawX, drawY, targetW, targetH);
+    }
+
+    if (ls.shutterFlash > 0) {
+      ctx.fillStyle = `rgba(255, 253, 245, ${(ls.shutterFlash / 16) * 0.85})`;
+      ctx.fillRect(0, 0, cw, ch);
+    }
+
+    ctx.restore();
+  }
+
   /**
-   * Hadouken do Gostoso da Paulista:
-   * Estrela branca de 5 pontas RETA (sem girar!) em deslocamento horizontal com labareda vermelha atrás!
+   * Hadouken do Gostoso da Paulista / Chapéu Panamá do Luly:
    */
   _drawProjectile(ctx, proj, tick) {
+    if (proj.kind === 'panamaHat') {
+      ctx.save();
+      ctx.translate(proj.x, proj.y);
+      ctx.scale(proj.facing, 1);
+      const r = proj.radius;
+      const spinTilt = Math.sin(tick * 0.65) * 0.16;
+
+      ctx.fillStyle = 'rgba(247, 195, 60, 0.34)';
+      ctx.beginPath();
+      ctx.ellipse(-r * 0.9, 0, r * 1.9, r * 0.52, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.rotate(spinTilt);
+      ctx.fillStyle = '#22121f';
+      ctx.beginPath();
+      ctx.ellipse(0, 4, r * 1.32, r * 0.48, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.beginPath();
+      ctx.ellipse(0, -5, r * 0.78, r * 0.60, 0, Math.PI, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = '#c8ab62';
+      ctx.beginPath();
+      ctx.ellipse(0, 4.5, r * 1.18, r * 0.36, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#ebd494';
+      ctx.beginPath();
+      ctx.ellipse(0, 2.5, r * 1.14, r * 0.31, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = '#ebd494';
+      ctx.beginPath();
+      ctx.ellipse(0, -3.5, r * 0.66, r * 0.52, 0, Math.PI, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#1e1924';
+      ctx.fillRect(-r * 0.66, -4.5, r * 1.32, 5.2);
+
+      ctx.strokeStyle = 'rgba(255, 248, 214, 0.85)';
+      ctx.lineWidth = 2.6;
+      ctx.beginPath();
+      ctx.ellipse(0, 2, r * 1.44, r * 0.42, 0, -0.4, 1.3);
+      ctx.stroke();
+
+      ctx.restore();
+      return;
+    }
+
     ctx.save();
     ctx.translate(proj.x, proj.y);
     ctx.scale(proj.facing, 1);
@@ -2346,11 +2659,15 @@ export class GameRenderer {
       ctx.restore();
     }
 
-    // Banner Monumental AFK Journey + Supercell (não desenha por cima do close-up inicial do FAZ O L!)
-    const closeupActive = state.crowdRush && state.crowdRush.closeupTimer > 0;
+    // Banner Monumental AFK Journey + Supercell (não desenha por cima do close-up inicial dos Especiais!)
+    const closeupActive =
+      (state.crowdRush && state.crowdRush.closeupTimer > 0) ||
+      (state.lulySuper && state.lulySuper.closeupTimer > 0);
     if (!closeupActive && (state.superBannerTimer > 0 || state.hyperFinishTimer > 0)) {
       const isFinish = state.hyperFinishTimer > 0;
-      const text = isFinish ? prof.rageFinish : prof.rageBanner;
+      const text = state.lulySuper && state.lulySuper.active
+        ? (isFinish ? state.lulySuper.finishBanner : state.lulySuper.banner)
+        : (isFinish ? prof.rageFinish : prof.rageBanner);
       ctx.save();
       ctx.translate(cw * 0.5, ch * 0.29);
       ctx.rotate(-0.032);

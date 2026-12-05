@@ -11,6 +11,7 @@ import { STAGE } from './constants.js';
 const SFX_MASTER_GAIN = 0.78;
 const BGM_MASTER_GAIN = 0.36;
 const CHANNEL_POOL_SIZE = 12;
+const VOICE_POOL_SIZE = 4;
 
 export const BGM_TRACKS = [
   {
@@ -110,6 +111,7 @@ export class AudioManager {
 
     this.buffers = Object.create(null);
     this.channels = [];
+    this.voiceChannels = [];
     this.bgmSource = null;
     this.bgmBuffer = null;
     this.bgmTrack = BGM_TRACKS[Math.floor(Math.random() * BGM_TRACKS.length)];
@@ -126,8 +128,10 @@ export class AudioManager {
     this.pendingRoundIntro = false;
     this.rawPreloadCache = Object.create(null);
 
-    // Pré-baixa o áudio de entrada ("Bora pra rua!") imediatamente (sem precisar de AudioContext!)
+    // Pré-baixa imediatamente a abertura e as vozes do Especial FAZ O L (sem precisar esperar AudioContext!)
     this._prefetchRaw('announcer_round1', VOICE_MANIFEST.announcer_round1);
+    this._prefetchRaw('special_fazol_call', SFX_MANIFEST.special_fazol_call);
+    this._prefetchRaw('special_fazol_brasil', SFX_MANIFEST.special_fazol_brasil);
   }
 
   _prefetchRaw(key, url) {
@@ -204,7 +208,7 @@ export class AudioManager {
 
       // Pool fixo de canais pré-alocados (GainNode + StereoPannerNode) — Zero-GC durante a luta!
       const hasStereoPanner = typeof this.ctx.createStereoPanner === 'function';
-      for (let i = 0; i < CHANNEL_POOL_SIZE; i++) {
+      const makeChannel = () => {
         const gain = this.ctx.createGain();
         const panner = hasStereoPanner ? this.ctx.createStereoPanner() : null;
         if (panner) {
@@ -213,13 +217,20 @@ export class AudioManager {
         } else {
           gain.connect(this.sfxBus);
         }
-        this.channels.push({
+        return {
           gain,
           panner,
           busy: false,
           startTime: 0,
           source: null
-        });
+        };
+      };
+      for (let i = 0; i < CHANNEL_POOL_SIZE; i++) {
+        this.channels.push(makeChannel());
+      }
+      // Pool dedicado para vozes/falas longas (ex.: FAZ O L!) — NUNCA são roubadas pelos 24 hits!
+      for (let i = 0; i < VOICE_POOL_SIZE; i++) {
+        this.voiceChannels.push(makeChannel());
       }
     }
 
@@ -260,7 +271,12 @@ export class AudioManager {
 
     const sfxKeys = Object.keys(SFX_MANIFEST);
     for (let i = 0; i < sfxKeys.length; i++) {
-      this._loadBuffer(sfxKeys[i], SFX_MANIFEST[sfxKeys[i]]);
+      const key = sfxKeys[i];
+      if (this.rawPreloadCache[key]) {
+        this._decodeArrayBuffer(key, this.rawPreloadCache[key].slice(0));
+      } else {
+        this._loadBuffer(key, SFX_MANIFEST[key]);
+      }
     }
 
     if (!this.missingVoicesLogged) {
@@ -307,10 +323,12 @@ export class AudioManager {
   }
 
   // Seleciona um canal livre do pool (ou recicla o mais antigo sem alocar memória)
-  _acquireChannel() {
-    let oldest = this.channels[0];
-    for (let i = 0; i < this.channels.length; i++) {
-      const ch = this.channels[i];
+  // priority: true usa o pool dedicado de vozes/falas longas para nunca serem cortadas em combos multi-hit!
+  _acquireChannel(priority = false) {
+    const pool = priority && this.voiceChannels.length > 0 ? this.voiceChannels : this.channels;
+    let oldest = pool[0];
+    for (let i = 0; i < pool.length; i++) {
+      const ch = pool[i];
       if (!ch.busy) return ch;
       if (ch.startTime < oldest.startTime) oldest = ch;
     }
@@ -332,10 +350,14 @@ export class AudioManager {
    */
   _playSample(key, opts) {
     if (!this.enabled || !this.ctx || !this.sfxBus) return false;
+    if (this.ctx.state === 'suspended') {
+      this.ctx.resume().catch(() => {});
+    }
     const buf = this.buffers[key];
     if (!buf) return false;
 
-    const ch = this._acquireChannel();
+    const isPriority = Boolean(opts && opts.priority);
+    const ch = this._acquireChannel(isPriority);
     if (!ch) return false;
 
     const volume = opts && opts.volume !== undefined ? opts.volume : 0.85;
@@ -645,24 +667,70 @@ export class AudioManager {
 
   playFazOLStart(x) {
     this._playSample('special_super_flash', { volume: 0.86, pitchMin: 0.99, pitchMax: 1.01, x });
-    this._playSample('special_fazol_call', { volume: 1.0, pitchMin: 1.0, pitchMax: 1.0, volMin: 1.0, volMax: 1.0, delay: 0.06, x });
-    this.duckBgm(3.9, 0.16);
-  }
-
-  playFazOLCrowd(x) {
-    // Camada de impacto da passeata + faixa "Eu também quero ir pro Brasil!" sincronizada com a multidão
-    this._playSample('special_optic_beam', { volume: 0.44, rate: 0.88, pitchMin: 0.99, pitchMax: 1.01, x });
-    this._playSample('whoosh_special', { volume: 0.62, rate: 0.86, x });
-    this._playSample('special_fazol_brasil', {
-      volume: 0.98,
+    this._playSample('special_fazol_call', {
+      volume: 1.05,
       pitchMin: 1.0,
       pitchMax: 1.0,
       volMin: 1.0,
       volMax: 1.0,
-      delay: 0.08,
+      delay: 0.05,
+      priority: true,
+      x: STAGE.width * 0.5
+    });
+    this.duckBgm(3.9, 0.16);
+  }
+
+  playFazOLCrowd(x) {
+    // Camada de impacto da passeata + faixa "Eu também quero ir pro Brasil!" protegida no pool de voz!
+    this._playSample('special_optic_beam', { volume: 0.44, rate: 0.88, pitchMin: 0.99, pitchMax: 1.01, x });
+    this._playSample('whoosh_special', { volume: 0.62, rate: 0.86, x });
+    this._playSample('special_fazol_brasil', {
+      volume: 1.05,
+      pitchMin: 1.0,
+      pitchMax: 1.0,
+      volMin: 1.0,
+      volMax: 1.0,
+      delay: 0.06,
+      priority: true,
       x: STAGE.width * 0.5
     });
     this.duckBgm(3.1, 0.16);
+  }
+
+  // Som inconfundível "pililim" da Urna Eletrônica (Especial 1 & Especial 2 do Luly — síntese limpa Zero-GC!)
+  playUrnaPililim() {
+    if (!this.enabled || !this.ctx || !this.sfxBus) return;
+    if (this.ctx.state === 'suspended') {
+      this.ctx.resume().catch(() => {});
+    }
+    const now = this.ctx.currentTime + 0.02;
+    const notes = [
+      { f: 1318.5, t: 0.00, d: 0.075 },
+      { f: 1568.0, t: 0.08, d: 0.075 },
+      { f: 1318.5, t: 0.16, d: 0.075 },
+      { f: 1760.0, t: 0.24, d: 0.26 }
+    ];
+    for (let i = 0; i < notes.length; i++) {
+      const n = notes[i];
+      const osc = this.ctx.createOscillator();
+      const gain = this.ctx.createGain();
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(n.f, now + n.t);
+      gain.gain.setValueAtTime(0.0001, now + n.t);
+      gain.gain.linearRampToValueAtTime(0.42, now + n.t + 0.01);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + n.t + n.d);
+      osc.connect(gain);
+      gain.connect(this.sfxBus);
+      osc.start(now + n.t);
+      osc.stop(now + n.t + n.d + 0.02);
+    }
+    this.duckBgm(0.9, 0.28);
+  }
+
+  // Som de clique/flash de câmera de selfie (Especial 3 do Luly — Lula nas Redes!)
+  playCameraShutter(x) {
+    this._playSample('ui_confirm', { volume: 0.9, rate: 1.55, pitchMin: 1.0, pitchMax: 1.0, x });
+    this._playSample('whoosh_light', { volume: 0.65, rate: 1.75, pitchMin: 1.0, pitchMax: 1.0, delay: 0.04, x });
   }
 
   playOpticBeam(x) {
@@ -760,6 +828,7 @@ export class AudioManager {
       volMin: 1.0,
       volMax: 1.0,
       delay,
+      priority: true,
       x: STAGE.width * 0.5
     });
     if (played) {
