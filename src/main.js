@@ -625,6 +625,7 @@ function stepSimulation() {
         sound.playIntroSlash();
       }
       if (state.intro.frame >= INTRO_TITLE_FRAMES) {
+        sound.clearPendingRoundIntro();
         state.intro.phase = 'fight';
         state.intro.frame = 0;
         state.intro.controlsLocked = true;

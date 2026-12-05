@@ -1,4 +1,4 @@
-const CACHE_NAME = 'bora-pra-rua-v0.9.16';
+const CACHE_NAME = 'bora-pra-rua-v0.9.17';
 const ASSETS = [
   './',
   './index.html',
@@ -16,6 +16,7 @@ const ASSETS = [
   './assets/fazol-bus-stop.webp',
   './assets/fazol-passeata.webp',
   './assets/fazol-hand-l.webp',
+  './assets/sfx/announcer_round1.ogg',
   './assets/sfx/guard_crush.ogg',
   './assets/sfx/guard_heavy.ogg',
   './assets/sfx/guard_light.ogg',
@@ -42,6 +43,7 @@ const ASSETS = [
   './assets/sfx/special_beam_tick.ogg',
   './assets/sfx/special_super_flash.ogg',
   './assets/sfx/special_fazol_call.ogg',
+  './assets/sfx/special_fazol_brasil.ogg',
   './assets/sfx/ui_confirm.ogg',
   './assets/sfx/ui_cursor.ogg',
   './assets/sfx/ui_time_over.ogg',

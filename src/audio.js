@@ -65,6 +65,7 @@ export const SFX_MANIFEST = {
   special_beam_tick: './assets/sfx/special_beam_tick.ogg',
   special_hyper_finish: './assets/sfx/special_hyper_finish.ogg',
   special_fazol_call: './assets/sfx/special_fazol_call.ogg',
+  special_fazol_brasil: './assets/sfx/special_fazol_brasil.ogg',
 
   // Interface
   ui_cursor: './assets/sfx/ui_cursor.ogg',
@@ -89,7 +90,7 @@ export const VOICE_MANIFEST = {
   announcer_amazing: './assets/sfx/announcer_amazing.ogg'
 };
 
-const AVAILABLE_VOICE_SLOTS = [];
+const AVAILABLE_VOICE_SLOTS = ['announcer_round1'];
 
 function clamp(v, min, max) {
   return v < min ? min : v > max ? max : v;
@@ -122,6 +123,7 @@ export class AudioManager {
     this.stepToggle = 0;
     this.lastStepAt = 0;
     this.missingVoicesLogged = false;
+    this.pendingRoundIntro = false;
   }
 
   unlock() {
@@ -187,6 +189,11 @@ export class AudioManager {
     if (this.enabled && !this.bgmPlaying && !this.bgmStartPending) {
       this.startBgm();
     }
+
+    if (this.pendingRoundIntro && this.buffers.announcer_round1) {
+      this.pendingRoundIntro = false;
+      this._playRoundIntroVoice(0);
+    }
   }
 
   _preloadAll() {
@@ -222,7 +229,13 @@ export class AudioManager {
       .then((res) => (res.ok ? res.arrayBuffer() : null))
       .then((arr) => (arr && this.ctx ? this.ctx.decodeAudioData(arr) : null))
       .then((decoded) => {
-        if (decoded) this.buffers[key] = decoded;
+        if (decoded) {
+          this.buffers[key] = decoded;
+          if (key === 'announcer_round1' && this.pendingRoundIntro && this.enabled) {
+            this.pendingRoundIntro = false;
+            this._playRoundIntroVoice(0);
+          }
+        }
       })
       .catch(() => {
         // Offline antes do cache ou formato não suportado: degrada silenciosamente
@@ -588,14 +601,23 @@ export class AudioManager {
   playFazOLStart(x) {
     this._playSample('special_super_flash', { volume: 0.86, pitchMin: 0.99, pitchMax: 1.01, x });
     this._playSample('special_fazol_call', { volume: 1.0, pitchMin: 1.0, pitchMax: 1.0, volMin: 1.0, volMax: 1.0, delay: 0.06, x });
-    this.duckBgm(3.2, 0.20);
+    this.duckBgm(3.9, 0.16);
   }
 
   playFazOLCrowd(x) {
-    // FX cinematográfico puro de passeata/trovão/atropelo (sem coro robótico!)
-    this._playSample('special_optic_beam', { volume: 0.62, rate: 0.88, pitchMin: 0.99, pitchMax: 1.01, x });
-    this._playSample('whoosh_special', { volume: 0.78, rate: 0.86, x });
-    this.duckBgm(2.4, 0.22);
+    // Camada de impacto da passeata + faixa "Eu também quero ir pro Brasil!" sincronizada com a multidão
+    this._playSample('special_optic_beam', { volume: 0.44, rate: 0.88, pitchMin: 0.99, pitchMax: 1.01, x });
+    this._playSample('whoosh_special', { volume: 0.62, rate: 0.86, x });
+    this._playSample('special_fazol_brasil', {
+      volume: 0.98,
+      pitchMin: 1.0,
+      pitchMax: 1.0,
+      volMin: 1.0,
+      volMax: 1.0,
+      delay: 0.08,
+      x: STAGE.width * 0.5
+    });
+    this.duckBgm(3.1, 0.16);
   }
 
   playOpticBeam(x) {
@@ -684,6 +706,26 @@ export class AudioManager {
     this.duckBgm(1.5, 0.28);
   }
 
+  _playRoundIntroVoice(delay = 0.08) {
+    const played = this._playSample('announcer_round1', {
+      volume: 1.0,
+      pitchMin: 1.0,
+      pitchMax: 1.0,
+      volMin: 1.0,
+      volMax: 1.0,
+      delay,
+      x: STAGE.width * 0.5
+    });
+    if (played) {
+      this.duckBgm(1.3, 0.30);
+    }
+    return played;
+  }
+
+  clearPendingRoundIntro() {
+    this.pendingRoundIntro = false;
+  }
+
   playIntroSlash() {
     this._playSample('whoosh_special', {
       volume: 0.56,
@@ -701,6 +743,16 @@ export class AudioManager {
       volMin: 1.0,
       volMax: 1.0
     });
+    if (!this.enabled) {
+      this.pendingRoundIntro = false;
+      return;
+    }
+    if (this._playRoundIntroVoice(0.08)) {
+      this.pendingRoundIntro = false;
+    } else {
+      // Se o áudio ainda não foi destravado ou decodificado no 1º frame, dispara assim que ficar pronto dentro da intro
+      this.pendingRoundIntro = true;
+    }
   }
 
   playFightCall() {

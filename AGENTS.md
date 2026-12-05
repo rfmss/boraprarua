@@ -9,7 +9,7 @@ Guia rápido de retomada para qualquer nova sessão de trabalho no repositório 
   GIT_TERMINAL_PROMPT=0 git -C /workspaces/boraprarua -c credential.helper= -c credential.helper='!env -u GITHUB_TOKEN gh auth git-credential' push origin main
   ```
 
-## Estado Fechado e Aprovado (04/12/2026 — `v0.9.16`)
+## Estado Fechado e Aprovado (05/12/2026 — `v0.9.17`)
 
 1. **Identidade & Migração:**
    - Jogo rebatizado para **Bora Pra Rua** e migrado de `rellikfight` para `rfmss/boraprarua`.
@@ -30,7 +30,9 @@ Guia rápido de retomada para qualquer nova sessão de trabalho no repositório 
 
 3. **Áudio & Trilha Sonora (`v0.9.5`):**
    - **BGM Aleatória por entrada:** `assets/bgm/rage-against-it-all.mp3` e `assets/bgm/rage-against-it-all-2.mp3` em streaming leve (`HTMLAudioElement` → `bgmBus` com *Audio Ducking* e pausa automática ao ocultar aba/desligar `SOM`).
-   - **32 SFX reais equalizados e normalizados** (OGG Vorbis 44.1kHz Mono, `highpass=45Hz`, RMS padronizado por categoria e true-peak limiter `-1.5 dB` — zero clipping, zero sobressalto): novos sons cinematográficos de Poder (`SP`/Hadouken), Especial (`★`/Rajadão com laser + trovão), socos, chutes, defesa, queda e `ui_time_over.ogg`.
+   - **34 SFX/Vozes reais equalizados e normalizados** (OGG Vorbis 44.1kHz Mono, `highpass=45–80Hz`, RMS padronizado por categoria e true-peak limiter `-1.2 dB` a `-2.3 dB` — zero clipping, zero sobressalto):
+     - **`announcer_round1.ogg` (`v0.9.17`):** trecho limpo `"Bora pra rua!"` (0,94s) recortado de `Bora pra Rua.mp3` e sincronizado com o letreiro de entrada `BORA / pra / RUA` (com disparo garantido no unlock/decode durante a abertura e *ducking* suave da BGM).
+     - **`special_fazol_brasil.ogg` (`v0.9.17`):** faixa `"Eu também quero ir pro Brasil!"` (2,82s) adicionada como nova camada de áudio no Especial `FAZ O L` do Gostoso da Paulista, entrando na arrancada da passeata (`onCrowdRushFire`) logo após `"Palestina livre!"` (`special_fazol_call.ogg`) com BGM em *ducking*.
 
 4. **Lutadores, Hadouken & Especial `FAZ O L` Cinematográfico (`v0.9.9` — `src/character-rig.js`, `src/renderer.js`):**
    - **Molde Base "Funko Pop" (corpo sempre íntegro — zero `squashX/Y` afinando o boneco, zero braços/pernas Dhalsim):** elasticidade controlada **apenas** nas mãos (punhos/tapão) e pés (tênis/chutão) nos combos, pulo em bolinha giratória estilo MK e agachar plástico.
