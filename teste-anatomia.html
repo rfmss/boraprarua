@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Bora Pra Rua — Gostoso da Paulista (Template Mo.co × MK)</title>
+  <title>Bora Pra Rua — Laboratório Degrau 1 (Anatomia Orgânica & Locomoção)</title>
   <style>
     * {
       box-sizing: border-box;
@@ -18,20 +18,20 @@
       width: 100%;
       height: 100%;
       overflow: hidden;
-      background: #17121e;
+      background: #1b2230;
       font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+      color: #f0ebe1;
     }
 
     canvas {
       display: block;
       width: 100vw;
       height: 100dvh;
-      cursor: pointer;
     }
 
     .top-badge {
       position: fixed;
-      top: max(14px, env(safe-area-inset-top));
+      top: max(10px, env(safe-area-inset-top));
       left: 50%;
       transform: translateX(-50%);
       display: flex;
@@ -40,61 +40,87 @@
       gap: 2px;
       pointer-events: none;
       text-align: center;
+      z-index: 5;
     }
 
     .game-tag {
       font-size: 10px;
       font-weight: 900;
-      letter-spacing: 0.22em;
+      letter-spacing: 0.2em;
       color: #f7c33c;
     }
 
     .char-name {
-      font-size: clamp(16px, 3.2vw, 24px);
+      font-size: clamp(15px, 2.8vw, 22px);
       font-weight: 900;
       font-style: italic;
       letter-spacing: 0.04em;
-      color: #fff9e8;
-      text-shadow: 0 3px 0 #22121f;
+      color: #f7f3e8;
+      text-shadow: 0 3px 0 #1c1220;
     }
 
-    .hint {
+    .sub-note {
+      font-size: 10px;
+      font-weight: 700;
+      color: #b8c2d4;
+      letter-spacing: 0.04em;
+    }
+
+    .dock {
       position: fixed;
-      bottom: max(14px, env(safe-area-inset-bottom));
+      bottom: max(10px, env(safe-area-inset-bottom));
       left: 50%;
       transform: translateX(-50%);
       display: flex;
-      gap: 8px;
+      flex-direction: column;
+      gap: 6px;
       align-items: center;
-      padding: 6px 12px;
-      border-radius: 999px;
-      background: rgba(20, 14, 28, 0.86);
-      border: 1.5px solid #3c2c4a;
-      color: #dfd5ec;
-      font-size: 11px;
-      font-weight: 700;
-      letter-spacing: 0.04em;
-      white-space: nowrap;
+      max-width: calc(100vw - 16px);
+      z-index: 10;
+    }
+
+    .pill-row {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 5px;
+      padding: 5px 8px;
+      border-radius: 14px;
+      background: rgba(20, 24, 34, 0.88);
+      border: 1.5px solid #39445c;
     }
 
     .pill-btn {
       appearance: none;
-      border: 1.5px solid #59446b;
-      background: #241930;
-      color: #f4eefb;
+      border: 1.5px solid #4c5975;
+      background: #252d3f;
+      color: #e9eef8;
       font: inherit;
       font-size: 10px;
       font-weight: 800;
-      letter-spacing: 0.06em;
-      padding: 4px 10px;
+      letter-spacing: 0.05em;
+      padding: 5px 9px;
       border-radius: 999px;
       cursor: pointer;
+      white-space: nowrap;
     }
 
     .pill-btn.active {
       border-color: #f7c33c;
-      background: #3d2c12;
+      background: #473616;
       color: #fff2b0;
+    }
+
+    .pill-btn.accent {
+      border-color: #4aa3ff;
+      background: #1a3558;
+      color: #d6ecff;
+    }
+
+    .pill-btn.accent.active {
+      border-color: #79d4ff;
+      background: #214e7d;
+      color: #ffffff;
     }
   </style>
 </head>
@@ -102,123 +128,195 @@
   <canvas id="stage"></canvas>
 
   <div class="top-badge">
-    <span class="game-tag">BORA PRA RUA</span>
-    <span class="char-name">GOSTOSO DA PAULISTA</span>
+    <span class="game-tag">BORA PRA RUA — LABORATÓRIO DEGRAU 1 (ISOLADO)</span>
+    <span id="char-title" class="char-name">GOSTOSO DA PAULISTA × BIRO</span>
+    <span id="status-line" class="sub-note">Setas ←/→/↓ ou botões abaixo • Chão rolante mostra o pé cravado sem deslizar</span>
   </div>
 
-  <div class="hint">
-    <button id="btn-mode" class="pill-btn active" type="button">SKIN: PAULISTA</button>
-    <button id="btn-xray" class="pill-btn" type="button">VER BOLAS</button>
+  <div class="dock">
+    <div class="pill-row" id="action-row">
+      <button class="pill-btn active" data-action="IDLE" type="button">IDLE</button>
+      <button class="pill-btn" data-action="WALK" type="button">ANDAR →</button>
+      <button class="pill-btn" data-action="BACK" type="button">RECUAR ←</button>
+      <button class="pill-btn" data-action="CROUCH" type="button">AGACHAR</button>
+      <button class="pill-btn" data-action="GUARD" type="button">GUARDA</button>
+      <button class="pill-btn" data-action="PUNCH" type="button">SOCO</button>
+      <button class="pill-btn" data-action="KICK" type="button">CHUTE</button>
+      <button class="pill-btn" data-action="HIT" type="button">TOMAR HIT</button>
+    </div>
+    <div class="pill-row">
+      <button id="btn-cast-both" class="pill-btn accent active" type="button">DUELO (2)</button>
+      <button id="btn-cast-paulista" class="pill-btn accent" type="button">PAULISTA</button>
+      <button id="btn-cast-biro" class="pill-btn accent" type="button">BIRO (TERNO)</button>
+      <button id="btn-slow" class="pill-btn" type="button">VELOC: 100%</button>
+      <button id="btn-xray" class="pill-btn" type="button">VER OSSOS</button>
+    </div>
   </div>
 
   <script>
     // =========================================================================
-    // BORA PRA RUA — GOSTOSO DA PAULISTA (SOBRE O MANEQUIM MO.CO ~6 CABEÇAS × MK)
-    // Regras absolutas preservadas:
-    //   1. Contorno externo único (#22121f) envolvendo corpo + pano da balaclava + tênis
-    //   2. ZERO strokes internos (separação 100% por blocos de cor chapada + cel-shading)
-    //   3. Zero-GC no loop 60Hz (buffers offscreen pré-alocados, cada forma com beginPath próprio)
+    // BORA PRA RUA — LABORATÓRIO DEGRAU 1 (TESTE ISOLADO)
+    // 1) Anatomia facetada/orgânica estilo mo.co / Supercell (zero "salsicha de bolinhas")
+    // 2) Locomoção biomecânica real de jogo de luta:
+    //    - Pé de apoio cravado no chão (60% stance / 40% swing) com calcanhar -> sola -> ponta
+    //    - Quadril descendo no contato e subindo na passagem (fim do andar de robô!)
+    //    - Contra-rotação de ombros, follow-through de cabeça/gravata/pano e blending suave
+    // 3) Mesmo molde base vestindo duas indumentárias opostas:
+    //    - GOSTOSO DA PAULISTA (sem camisa + balaclava vermelha + óculos + moletom + sneaker)
+    //    - BIRO (terno escuro + camisa branca + gravata azul + pin na lapela + relógio + sapato social)
     // =========================================================================
 
     const canvas = document.getElementById('stage');
     const ctx = canvas.getContext('2d', { alpha: false });
+    const charTitle = document.getElementById('char-title');
+    const actionButtons = Array.from(document.querySelectorAll('[data-action]'));
+    const btnCastBoth = document.getElementById('btn-cast-both');
+    const btnCastPaulista = document.getElementById('btn-cast-paulista');
+    const btnCastBiro = document.getElementById('btn-cast-biro');
+    const btnSlow = document.getElementById('btn-slow');
     const btnXray = document.getElementById('btn-xray');
-    const btnMode = document.getElementById('btn-mode');
 
-    let showXray = false;
-    let showSkin = true;
-
-    function toggleXray() {
-      showXray = !showXray;
-      btnXray.classList.toggle('active', showXray);
-      btnXray.textContent = showXray ? 'OCULTAR BOLAS' : 'VER BOLAS';
-    }
-    function toggleSkin() {
-      showSkin = !showSkin;
-      btnMode.classList.toggle('active', showSkin);
-      btnMode.textContent = showSkin ? 'SKIN: PAULISTA' : 'MANEQUIM LISO';
-    }
-
-    btnXray.addEventListener('click', (e) => {
-      e.stopPropagation();
-      toggleXray();
-    });
-    btnMode.addEventListener('click', (e) => {
-      e.stopPropagation();
-      toggleSkin();
-    });
-    canvas.addEventListener('click', toggleXray);
-
-    // Paleta do Gostoso da Paulista (100% chapada, fiel à referência!)
-    const COL = {
-      bgTop: '#192136',
-      bgMid: '#222d47',
-      floor: '#2b3650',
-      floorLine: '#3d4c6e',
-      shadowFloor: 'rgba(11, 9, 20, 0.46)',
-
-      outline: '#22121f',
-
-      // Manequim neutro (modo comparação)
-      manBase: '#e84d5b',
-      manShade: '#b82c41',
-      manDeep: '#871a2f',
-      manLight: '#ff8a95',
-
-      // GOSTOSO DA PAULISTA:
-      // 1. Pele bronzeada quente (sem camisa)
-      skinBase: '#dba077',
-      skinShade: '#b3714b',
-      skinDeep: '#874c2f',
-      skinLight: '#f2c5a2',
-
-      // 2. Balaclava / camiseta vermelha amarrada na cabeça
-      maskBase: '#e53333',
-      maskShade: '#a81922',
-      maskLight: '#ff6b63',
-
-      // 3. Óculos escuros
-      shadesDark: '#1b1524',
-      shadesRim: '#322840',
-      shadesGlint: '#d2f2ff',
-
-      // 4. Calça cinza moletom (com faixa lateral escura da ref!)
-      pantsBase: '#c6cbd4',
-      pantsShade: '#9097a8',
-      pantsDeep: '#6c7385',
-      pantsStripe: '#29334a',
-      pantsWaist: '#3a4257',
-
-      // 5. Tênis branco com recorte azul royal (da ref!)
-      shoeBase: '#f4f6fa',
-      shoeFar: '#cfd5e3',
-      shoeShade: '#bcc4d4',
-      shoeBlue: '#1f5be0',
-      shoeBlueFar: '#1641a6',
-      shoeSole: '#283042'
+    const clamp = (v, lo, hi) => (v < lo ? lo : v > hi ? hi : v);
+    const lerp = (a, b, t) => a + (b - a) * t;
+    const smoothstep = (t) => {
+      const x = clamp(t, 0, 1);
+      return x * x * (3 - 2 * x);
     };
 
-    // Buffers offscreen pré-alocados (Zero-GC!)
-    const BUF_W = 380;
-    const BUF_H = 380;
-    const BUF_OX = 186;
-    const BUF_OY = 330;
+    // =========================================================================
+    // FICHAS DE SKIN (MESMO MOLDE BASE, TROCA SÓ A INDUMENTÁRIA!)
+    // =========================================================================
+    const SKINS = {
+      PAULISTA: {
+        id: 'PAULISTA',
+        label: 'GOSTOSO DA PAULISTA',
+        outline: '#211320',
+        outfit: 'street', // sem camisa + balaclava + moletom + sneaker
+        torsoWidth: 1.04,
+        pantsFullness: 1.16,
+        skinBase: '#dba077',
+        skinShade: '#b2704a',
+        skinDeep: '#844b2e',
+        skinLight: '#f3c7a4',
+        maskBase: '#e43235',
+        maskShade: '#a61923',
+        maskLight: '#ff6d66',
+        shadesDark: '#1b1624',
+        shadesGlint: '#ccf0ff',
+        pantsBase: '#c7ccd5',
+        pantsShade: '#8e96a7',
+        pantsDeep: '#6c7487',
+        pantsStripe: '#283249',
+        pantsWaist: '#374056',
+        shoeBase: '#f2f4f8',
+        shoeFar: '#cfd5e2',
+        shoeShade: '#b8c0d0',
+        shoeAccent: '#1f5be0',
+        shoeAccentFar: '#1642a8',
+        shoeSole: '#272f40'
+      },
+      BIRO: {
+        id: 'BIRO',
+        label: 'BIRO (TERNO & GRAVATA)',
+        outline: '#1d1420',
+        outfit: 'suit', // paletó escuro + camisa branca + gravata azul + pin + relógio + sapato social
+        torsoWidth: 1.12, // ombro estruturado de paletó + peito levemente mais encorpado
+        pantsFullness: 1.05,
+        skinBase: '#d4a684',
+        skinShade: '#ab7b5b',
+        skinDeep: '#7d533a',
+        skinLight: '#ecc8ab',
+        stubble: '#8a6955',
+        hairBase: '#4f5056',
+        hairGrey: '#9a9ca3',
+        hairDark: '#2f3036',
+        suitBase: '#232630',
+        suitShade: '#161820',
+        suitLight: '#383d4d',
+        suitLapel: '#1b1e27',
+        shirtBase: '#eef1f6',
+        shirtShade: '#cfd5e0',
+        tieBase: '#2e58c7',
+        tieShade: '#1d3c94',
+        tieLight: '#5a84eb',
+        pinGold: '#e9c44c',
+        pinGreen: '#288a48',
+        watchBand: '#1b1d24',
+        watchDial: '#e8edf5',
+        watchRim: '#9aa4b5',
+        ringGold: '#e9c44c',
+        pantsBase: '#232630',
+        pantsShade: '#15171f',
+        pantsDeep: '#101218',
+        shoeBase: '#1f2129',
+        shoeFar: '#15171e',
+        shoeShade: '#111218',
+        shoeAccent: '#484e60',
+        shoeAccentFar: '#323745',
+        shoeSole: '#121318'
+      }
+    };
 
-    const bodyBuf = document.createElement('canvas');
-    bodyBuf.width = BUF_W;
-    bodyBuf.height = BUF_H;
-    const bctx = bodyBuf.getContext('2d');
+    // =========================================================================
+    // CONTROLES DO LABORATÓRIO
+    // =========================================================================
+    let castMode = 'BOTH'; // 'BOTH' | 'PAULISTA' | 'BIRO'
+    let forcedAction = 'IDLE';
+    let slowMo = false;
+    let showXray = false;
+    const keys = { left: false, right: false, down: false };
 
-    const nearArmBuf = document.createElement('canvas');
-    nearArmBuf.width = BUF_W;
-    nearArmBuf.height = BUF_H;
-    const actx = nearArmBuf.getContext('2d');
+    function setCast(mode) {
+      castMode = mode;
+      btnCastBoth.classList.toggle('active', mode === 'BOTH');
+      btnCastPaulista.classList.toggle('active', mode === 'PAULISTA');
+      btnCastBiro.classList.toggle('active', mode === 'BIRO');
+      charTitle.textContent =
+        mode === 'BOTH' ? 'GOSTOSO DA PAULISTA × BIRO' :
+        mode === 'PAULISTA' ? 'GOSTOSO DA PAULISTA' : 'BIRO — TERNO & GRAVATA';
+    }
 
-    const farBuf = document.createElement('canvas');
-    farBuf.width = BUF_W;
-    farBuf.height = BUF_H;
-    const fctx = farBuf.getContext('2d');
+    function setAction(act) {
+      forcedAction = act;
+      actionButtons.forEach((b) => b.classList.toggle('active', b.dataset.action === act));
+      if (act === 'PUNCH' || act === 'KICK' || act === 'HIT') {
+        actors.forEach((a) => { a.actionFrame = 0; });
+      }
+    }
 
+    actionButtons.forEach((b) => b.addEventListener('click', () => setAction(b.dataset.action)));
+    btnCastBoth.addEventListener('click', () => setCast('BOTH'));
+    btnCastPaulista.addEventListener('click', () => setCast('PAULISTA'));
+    btnCastBiro.addEventListener('click', () => setCast('BIRO'));
+    btnSlow.addEventListener('click', () => {
+      slowMo = !slowMo;
+      btnSlow.classList.toggle('active', slowMo);
+      btnSlow.textContent = slowMo ? 'VELOC: 35%' : 'VELOC: 100%';
+    });
+    btnXray.addEventListener('click', () => {
+      showXray = !showXray;
+      btnXray.classList.toggle('active', showXray);
+      btnXray.textContent = showXray ? 'OCULTAR OSSOS' : 'VER OSSOS';
+    });
+
+    window.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') keys.right = true;
+      if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') keys.left = true;
+      if (e.key === 'ArrowDown' || e.key === 's' || e.key === 'S') keys.down = true;
+      if (e.key === 'j' || e.key === 'J' || e.key === ' ') setAction('PUNCH');
+      if (e.key === 'k' || e.key === 'K') setAction('KICK');
+      if (e.key === 'h' || e.key === 'H') setAction('HIT');
+      if (e.key === 'g' || e.key === 'G') setAction('GUARD');
+    });
+    window.addEventListener('keyup', (e) => {
+      if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') keys.right = false;
+      if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') keys.left = false;
+      if (e.key === 'ArrowDown' || e.key === 's' || e.key === 'S') keys.down = false;
+    });
+
+    // =========================================================================
+    // CINEMÁTICA INVERSA (2 OSSOS) + GEOMETRIA ORGÂNICA SEM BOLINHAS
+    // =========================================================================
     function solveTwoBone(sx, sy, ex, ey, l1, l2, bendDir, out) {
       const dx = ex - sx;
       const dy = ey - sy;
@@ -229,38 +327,17 @@
         const s = dist / ((l1 + l2) * 0.996);
         a *= s;
         b *= s;
-      } else if (dist < Math.abs(l1 - l2) + 2) {
-        dist = Math.abs(l1 - l2) + 2;
+      } else if (dist < Math.abs(l1 - l2) + 2.5) {
+        dist = Math.abs(l1 - l2) + 2.5;
       }
       const baseAngle = Math.atan2(dy, dx);
-      const cosA = Math.max(-1, Math.min(1, (a * a + dist * dist - b * b) / (2 * a * dist)));
+      const cosA = clamp((a * a + dist * dist - b * b) / (2 * a * dist), -1, 1);
       const jointAngle = baseAngle + Math.acos(cosA) * bendDir;
       out.x = sx + Math.cos(jointAngle) * a;
       out.y = sy + Math.sin(jointAngle) * a;
     }
 
-    function fillCircle(c, x, y, r) {
-      if (r <= 0.2) return;
-      c.beginPath();
-      c.arc(x, y, r, 0, Math.PI * 2);
-      c.fill();
-    }
-
-    function fillEllipse(c, x, y, rx, ry, rot) {
-      if (rx <= 0.2 || ry <= 0.2) return;
-      c.beginPath();
-      c.ellipse(x, y, rx, ry, rot || 0, 0, Math.PI * 2);
-      c.fill();
-    }
-
-    function fillPoly(c, pts, pad) {
-      c.beginPath();
-      c.moveTo(pts[0][0], pts[0][1]);
-      for (let i = 1; i < pts.length; i++) {
-        c.lineTo(pts[i][0], pts[i][1]);
-      }
-      c.closePath();
-      c.fill();
+    function strokePad(c, pad) {
       if (pad > 0) {
         c.lineJoin = 'round';
         c.lineCap = 'round';
@@ -270,734 +347,1323 @@
       }
     }
 
-    function fillBallBridge(c, x1, y1, r1, x2, y2, r2, bulge) {
-      const dx = x2 - x1;
-      const dy = y2 - y1;
-      const dist = Math.hypot(dx, dy);
-      if (dist < 0.5) return;
+    // Constrói um segmento anatômico contínuo (coxa->joelho->canela->tornozelo ou ombro->cotovelo->pulso)
+    // com espessuras diferentes na frente e atrás -> silhueta de músculo/tecido real, ZERO aspecto de bolinha!
+    function drawOrganicLimb(c, p0, p1, p2, w0F, w0B, w1F, w1B, w2F, w2B, midBulgeF, midBulgeB, pad) {
+      const dx1 = p1.x - p0.x, dy1 = p1.y - p0.y;
+      const len1 = Math.hypot(dx1, dy1) || 1;
+      const nx1 = dy1 / len1, ny1 = -dx1 / len1; // normal frontal (sentido +X quando aponta pra baixo)
 
-      const angle = Math.atan2(dy, dx);
-      const sinA = Math.max(-0.94, Math.min(0.94, (r1 - r2) / dist));
-      const spread = Math.acos(sinA);
+      const dx2 = p2.x - p1.x, dy2 = p2.y - p1.y;
+      const len2 = Math.hypot(dx2, dy2) || 1;
+      const nx2 = dy2 / len2, ny2 = -dx2 / len2;
 
-      const a1 = angle + spread;
-      const a2 = angle - spread;
+      // Normal média na junta
+      let jnx = nx1 + nx2, jny = ny1 + ny2;
+      const jlen = Math.hypot(jnx, jny) || 1;
+      jnx /= jlen; jny /= jlen;
 
-      const p1x = x1 + Math.cos(a1) * r1;
-      const p1y = y1 + Math.sin(a1) * r1;
-      const p2x = x2 + Math.cos(a1) * r2;
-      const p2y = y2 + Math.sin(a1) * r2;
+      // Pontos frontais
+      const f0x = p0.x + nx1 * w0F, f0y = p0.y + ny1 * w0F;
+      const f1x = p1.x + jnx * w1F, f1y = p1.y + jny * w1F;
+      const f2x = p2.x + nx2 * w2F, f2y = p2.y + ny2 * w2F;
 
-      const p3x = x2 + Math.cos(a2) * r2;
-      const p3y = y2 + Math.sin(a2) * r2;
-      const p4x = x1 + Math.cos(a2) * r1;
-      const p4y = y1 + Math.sin(a2) * r1;
+      // Pontos traseiros
+      const b0x = p0.x - nx1 * w0B, b0y = p0.y - ny1 * w0B;
+      const b1x = p1.x - jnx * w1B, b1y = p1.y - jny * w1B;
+      const b2x = p2.x - nx2 * w2B, b2y = p2.y - ny2 * w2B;
 
-      const midX = (x1 + x2) * 0.5;
-      const midY = (y1 + y2) * 0.5;
-      const k = bulge || 0;
+      // Pontos de controle intermediários (curva natural do quadríceps/panturrilha/bíceps/antebraço)
+      const cf1x = lerp(f0x, f1x, 0.45) + nx1 * midBulgeF;
+      const cf1y = lerp(f0y, f1y, 0.45) + ny1 * midBulgeF;
+      const cf2x = lerp(f1x, f2x, 0.36) + nx2 * (midBulgeF * 0.45);
+      const cf2y = lerp(f1y, f2y, 0.36) + ny2 * (midBulgeF * 0.45);
 
-      const c1x = (p1x + p2x) * 0.5 + (midX - (p1x + p2x) * 0.5) * k;
-      const c1y = (p1y + p2y) * 0.5 + (midY - (p1y + p2y) * 0.5) * k;
-      const c2x = (p3x + p4x) * 0.5 + (midX - (p3x + p4x) * 0.5) * k;
-      const c2y = (p3y + p4y) * 0.5 + (midY - (p3y + p4y) * 0.5) * k;
+      const cb2x = lerp(b2x, b1x, 0.62) - nx2 * midBulgeB;
+      const cb2y = lerp(b2y, b1y, 0.62) - ny2 * midBulgeB;
+      const cb1x = lerp(b1x, b0x, 0.52) - nx1 * (midBulgeB * 0.55);
+      const cb1y = lerp(b1y, b0y, 0.52) - ny1 * (midBulgeB * 0.55);
+
+      // Arredondamento orgânico no ombro/quadril
+      const capX = p0.x - (dx1 / len1) * ((w0F + w0B) * 0.34);
+      const capY = p0.y - (dy1 / len1) * ((w0F + w0B) * 0.34);
 
       c.beginPath();
-      c.moveTo(p1x, p1y);
-      c.quadraticCurveTo(c1x, c1y, p2x, p2y);
-      c.lineTo(p3x, p3y);
-      c.quadraticCurveTo(c2x, c2y, p4x, p4y);
+      c.moveTo(b0x, b0y);
+      c.quadraticCurveTo(capX, capY, f0x, f0y);
+      c.quadraticCurveTo(cf1x, cf1y, f1x, f1y);
+      c.quadraticCurveTo(cf2x, cf2y, f2x, f2y);
+      c.lineTo(b2x, b2y);
+      c.quadraticCurveTo(cb2x, cb2y, b1x, b1y);
+      c.quadraticCurveTo(cb1x, cb1y, b0x, b0y);
       c.closePath();
       c.fill();
+      strokePad(c, pad);
     }
 
-    function fillMocoArm(c, s, m, fore, e, pad) {
-      const p = pad || 0;
-      fillCircle(c, s.x, s.y, s.r + p);
-      fillCircle(c, m.x, m.y, m.r + p);
-      fillCircle(c, fore.x, fore.y, fore.r + p);
-      fillCircle(c, e.x, e.y, e.r + p);
-      fillBallBridge(c, s.x, s.y, s.r + p, m.x, m.y, m.r + p, 0.08);
-      fillBallBridge(c, m.x, m.y, m.r + p, fore.x, fore.y, fore.r + p, -0.02);
-      fillBallBridge(c, fore.x, fore.y, fore.r + p, e.x, e.y, e.r + p, 0.08);
-    }
+    // Tronco anatômico contínuo em V (quadril -> cintura oblíqua -> peitoral/dorsal -> ombros -> pescoço)
+    function drawOrganicTorso(c, S, skin, pad) {
+      const tw = skin.torsoWidth;
+      const isSuit = skin.outfit === 'suit';
+      const px = S.pelvis.x, py = S.pelvis.y;
+      const wx = S.waist.x,  wy = S.waist.y;
+      const cx = S.chest.x,  cy = S.chest.y;
+      const nx = S.neck.x,   ny = S.neck.y;
 
-    // Perna (com leve volume extra de calça moletom quando showSkin = true!)
-    function fillMocoLeg(c, s, m, calf, e, pad, pantsBoost) {
-      const p = pad || 0;
-      const pb = pantsBoost || 0;
-      fillCircle(c, s.x, s.y, s.r + pb * 1.1 + p);
-      fillCircle(c, m.x, m.y, m.r + pb * 1.15 + p);
-      fillCircle(c, calf.x, calf.y, calf.r + pb * 1.2 + p);
-      fillCircle(c, e.x, e.y, e.r + pb * 0.45 + p);
-      fillBallBridge(c, s.x, s.y, s.r + pb * 1.1 + p, m.x, m.y, m.r + pb * 1.15 + p, 0.06);
-      fillBallBridge(c, m.x, m.y, m.r + pb * 1.15 + p, calf.x, calf.y, calf.r + pb * 1.2 + p, -0.03);
-      fillBallBridge(c, calf.x, calf.y, calf.r + pb * 1.2 + p, e.x, e.y, e.r + pb * 0.45 + p, 0.08);
-    }
+      const hipL = px - 14.5 * tw;
+      const hipR = px + 15.0 * tw;
+      const waistL = wx - (isSuit ? 13.8 : 10.6) * tw;
+      const waistR = wx + (isSuit ? 13.8 : 11.4) * tw;
+      const chestL = cx - (isSuit ? 18.5 : 16.5) * tw;
+      const chestR = cx + (isSuit ? 17.5 : 17.0) * tw;
+      const trapL = nx - 8.5;
+      const trapR = nx + 7.2;
 
-    function drawRoundedRect(c, x, y, w, h, r) {
-      const rr = Math.min(r, w * 0.5, h * 0.5);
       c.beginPath();
-      c.moveTo(x + rr, y);
-      c.arcTo(x + w, y, x + w, y + h, rr);
-      c.arcTo(x + w, y + h, x, y + h, rr);
-      c.arcTo(x, y + h, x, y, rr);
-      c.arcTo(x, y, x + w, y, rr);
+      // Começa no quadril traseiro e sobe pelas costas/dorsal
+      c.moveTo(hipL, py + 7);
+      c.quadraticCurveTo(waistL - 1.5, wy + 2, waistL, wy - 2);
+      c.quadraticCurveTo(chestL - 2.5, cy + 8, chestL, cy - 6);
+      // Linha firme do ombro/trapézio (estilo mo.co facetado!)
+      c.lineTo(trapL, ny + 4);
+      c.lineTo(nx - 5.5, ny - 9);
+      c.lineTo(nx + 6.5, ny - 8);
+      c.lineTo(trapR, ny + 3);
+      // Peitoral frontal anguloso descendo pro abdômen
+      c.lineTo(chestR, cy - 6);
+      c.quadraticCurveTo(chestR + 2.5, cy + 7, waistR, wy - 1);
+      c.quadraticCurveTo(hipR + 1.5, py - 4, hipR, py + 7);
+      // Base da pélvis / gancho da calça
+      c.quadraticCurveTo(px + 2, py + 15, hipL, py + 7);
       c.closePath();
+      c.fill();
+      strokePad(c, pad);
+
+      // Aba do paletó do Biro caindo com estrutura sobre o quadril!
+      if (isSuit) {
+        c.beginPath();
+        c.moveTo(waistL - 1.5, wy + 2);
+        c.lineTo(hipL - 3.5, py + 16);
+        c.lineTo(px + 2, py + 17);
+        c.lineTo(hipR + 1.5, py + 14);
+        c.lineTo(waistR + 1.0, wy + 2);
+        c.closePath();
+        c.fill();
+        strokePad(c, pad);
+      }
     }
 
-    function fillAnatomicFist(c, x, y, angle, scale, pad) {
+    // Cabeça estilizada (crânio + maçã do rosto + mandíbula definida — zero "2 bolinhas")
+    function drawOrganicHead(c, S, skin, pad) {
+      const hx = S.head.x;
+      const hy = S.head.y;
+      const tilt = S.headTilt;
+      const isSuit = skin.outfit === 'suit';
+
+      c.save();
+      c.translate(hx, hy);
+      c.rotate(tilt);
+
+      c.beginPath();
+      if (isSuit) {
+        // Cabeça madura do Biro: testa mais alta/reta, queixo mais cheio e nuca marcada
+        c.moveTo(-14.5, -2);
+        c.quadraticCurveTo(-15.5, -16, -2, -18.5);
+        c.quadraticCurveTo(13.5, -18.5, 14.5, -6);
+        c.lineTo(15.2, 4.5);
+        c.quadraticCurveTo(15.0, 14.5, 5.5, 16.5);
+        c.quadraticCurveTo(-5.0, 17.5, -11.5, 11.5);
+        c.quadraticCurveTo(-15.2, 6.5, -14.5, -2);
+      } else {
+        // Cabeça atlética com balaclava (Gostoso da Paulista): crânio tenso + maxilar anguloso
+        c.moveTo(-14.0, -2);
+        c.quadraticCurveTo(-15.0, -17.5, -1, -18.5);
+        c.quadraticCurveTo(13.5, -18.0, 14.8, -5.5);
+        c.lineTo(15.8, 3.5);
+        c.quadraticCurveTo(14.0, 13.5, 5.8, 16.0);
+        c.quadraticCurveTo(-3.5, 17.0, -11.0, 10.5);
+        c.quadraticCurveTo(-14.8, 5.0, -14.0, -2);
+      }
+      c.closePath();
+      c.fill();
+      strokePad(c, pad);
+
+      // Orelha lateral no Biro (dá leitura humana imediata!)
+      if (isSuit) {
+        c.beginPath();
+        c.ellipse(-12.2, 1.5, 3.6, 5.6, -0.1, 0, Math.PI * 2);
+        c.fill();
+        strokePad(c, pad);
+      }
+
+      c.restore();
+
+      // Pano caído da balaclava do Gostoso (acompanha o balanço do corpo)
+      if (!isSuit) {
+        const sway = S.clothSway;
+        const nx = S.neck.x, ny = S.neck.y;
+        c.beginPath();
+        c.moveTo(hx - 13.0, hy + 5.5);
+        c.lineTo(hx + 12.5, hy + 8.5);
+        c.quadraticCurveTo(nx + 16 + sway * 0.6, ny + 15, nx + 5.5 + sway, ny + 22.5);
+        c.quadraticCurveTo(nx - 4 + sway * 0.4, ny + 18, nx - 11.5 + sway * 0.3, ny + 11.5);
+        c.closePath();
+        c.fill();
+        strokePad(c, pad);
+      }
+    }
+
+    // Punho anatômico facetado
+    function drawSculptedFist(c, x, y, angle, scale, pad) {
       const s = scale;
-      const p = pad || 0;
       c.save();
       c.translate(x, y);
       c.rotate(angle);
-
-      fillPoly(c, [
-        [-4.0 * s, -3.2 * s],
-        [ 3.6 * s, -4.4 * s],
-        [ 7.2 * s, -2.2 * s],
-        [ 7.4 * s,  1.8 * s],
-        [ 4.2 * s,  4.6 * s],
-        [-3.2 * s,  3.8 * s]
-      ], p);
-
-      fillPoly(c, [
-        [-1.6 * s, -3.4 * s],
-        [ 1.6 * s, -5.8 * s],
-        [ 5.0 * s, -4.4 * s],
-        [ 3.8 * s, -1.6 * s],
-        [-0.4 * s, -1.2 * s]
-      ], p);
-
+      c.beginPath();
+      c.moveTo(-4.8 * s, -4.0 * s);
+      c.lineTo(4.2 * s, -5.5 * s);
+      c.lineTo(8.8 * s, -2.2 * s);
+      c.lineTo(8.6 * s, 2.8 * s);
+      c.lineTo(4.5 * s, 5.6 * s);
+      c.lineTo(-4.2 * s, 4.4 * s);
+      c.closePath();
+      c.fill();
+      strokePad(c, pad);
+      // Polegar encaixado
+      c.beginPath();
+      c.moveTo(-1.5 * s, -3.5 * s);
+      c.lineTo(2.4 * s, -6.6 * s);
+      c.lineTo(6.0 * s, -4.4 * s);
+      c.lineTo(4.2 * s, -1.2 * s);
+      c.closePath();
+      c.fill();
+      strokePad(c, pad);
       c.restore();
     }
 
-    function fillAnatomicFoot(c, x, y, scale, pad, mode) {
+    // Calçado esculpido: Sneaker urbano (Paulista) vs Sapato Social (Biro)
+    function drawSculptedShoe(c, ankleX, ankleY, footAngle, scale, skin, pad, isFar) {
       const s = scale;
-      const p = pad || 0;
+      const isSuit = skin.outfit === 'suit';
       c.save();
-      c.translate(x, y);
-
-      if (mode === 'front34') {
-        fillPoly(c, [
-          [-3.8 * s, -11.0 * s],
-          [ 3.8 * s, -11.0 * s],
-          [ 5.4 * s,  -5.2 * s],
-          [ 9.4 * s,  -2.2 * s],
-          [ 9.0 * s,   0.4 * s],
-          [-7.2 * s,   0.4 * s],
-          [-7.6 * s,  -2.6 * s],
-          [-5.0 * s,  -5.8 * s]
-        ], p);
+      c.translate(ankleX, ankleY);
+      c.rotate(footAngle);
+      c.beginPath();
+      if (isSuit) {
+        // Sapato social Oxford com salto baixo e bico alongado elegante
+        c.moveTo(-5.0 * s, -9.5 * s);
+        c.lineTo(4.2 * s, -9.5 * s);
+        c.lineTo(8.5 * s, -4.2 * s);
+        c.quadraticCurveTo(16.5 * s, -3.8 * s, 18.2 * s, -0.6 * s);
+        c.lineTo(17.2 * s, 1.2 * s);
+        c.lineTo(3.0 * s, 1.2 * s);
+        c.lineTo(2.0 * s, 0.3 * s);
+        c.lineTo(-2.5 * s, 0.3 * s);
+        c.lineTo(-3.2 * s, 1.2 * s);
+        c.lineTo(-8.8 * s, 1.2 * s);
+        c.lineTo(-9.0 * s, -3.2 * s);
       } else {
-        fillPoly(c, [
-          [-3.8 * s, -10.8 * s],
-          [ 3.6 * s, -10.8 * s],
-          [ 7.2 * s,  -5.6 * s],
-          [13.8 * s,  -3.0 * s],
-          [14.2 * s,   0.4 * s],
-          [-6.8 * s,   0.4 * s],
-          [-7.2 * s,  -3.0 * s],
-          [-4.8 * s,  -6.2 * s]
-        ], p);
+        // Sneaker estilo mo.co: colarinho firme, bico robusto e sola plana esportiva
+        const toeX = isFar ? 17.5 : 15.8;
+        c.moveTo(-5.2 * s, -10.5 * s);
+        c.lineTo(4.6 * s, -10.5 * s);
+        c.lineTo(8.4 * s, -5.8 * s);
+        c.quadraticCurveTo(toeX - 1.5 * s, -4.8 * s, toeX * s, -1.5 * s);
+        c.lineTo((toeX - 0.5) * s, 1.2 * s);
+        c.lineTo(-9.2 * s, 1.2 * s);
+        c.lineTo(-9.8 * s, -3.0 * s);
+        c.lineTo(-6.4 * s, -6.5 * s);
       }
+      c.closePath();
+      c.fill();
+      strokePad(c, pad);
       c.restore();
     }
 
-    // Ponta da camiseta vermelha amarrada (balaclava) caindo em V sobre o pescoço/peito
-    // Entra na Passada 1 (contorno externo) e na pintura vermelha -> ZERO stroke interno!
-    function fillBalaclavaDrape(c, pad) {
-      const p = pad || 0;
-      const sway = S.clothSway;
-      const hx = S.head.x;
-      const hy = S.head.y;
-      const nx = S.neck.x;
-      const ny = S.neck.y;
-
-      fillPoly(c, [
-        [hx - 12.5, hy + 4.0],
-        [hx + 12.0, hy + 8.5],
-        [nx + 13.5 + sway * 0.7, ny + 14.5],
-        [nx + 3.5 + sway,        ny + 18.5],
-        [nx - 10.5 + sway * 0.5, ny + 10.0]
-      ], p);
+    // =========================================================================
+    // CRIADOR DE ATOR COM ESQUELETO INTERPOLADO (BLENDING SUAVE + ZERO-GC!)
+    // =========================================================================
+    function createPoseStruct() {
+      return {
+        pelvis: { x: 0, y: -98 },
+        waist:  { x: 0, y: -116 },
+        chest:  { x: 0, y: -136 },
+        neck:   { x: 0, y: -154 },
+        head:   { x: 2, y: -172 },
+        llS: { x: -7, y: -94 }, llM: { x: -12, y: -52 }, llE: { x: -24, y: -11 },
+        rlS: { x:  8, y: -94 }, rlM: { x:  18, y: -52 }, rlE: { x:  28, y: -11 },
+        raS: { x: 14, y: -138 }, raM: { x: 26, y: -118 }, raE: { x: 42, y: -134 },
+        laS: { x: -13, y: -137 }, laM: { x: -18, y: -114 }, laE: { x: 2, y: -118 },
+        llFootAngle: 0, rlFootAngle: 0,
+        llFootScale: 1.45, rlFootScale: 1.42,
+        raFistAngle: -0.5, laFistAngle: -0.3,
+        raFistScale: 1.32, laFistScale: 1.38,
+        headTilt: 0,
+        clothSway: 0,
+        torsoTwist: 0,
+        llKneeDir: -1, rlKneeDir: -1,
+        raElbowDir: 1, laElbowDir: 1,
+        face: 'normal'
+      };
     }
 
-    // =========================================================================
-    // ESQUELETO DO MANEQUIM (~6 CABEÇAS × POSTURA MK)
-    // =========================================================================
-    const S = {
-      pelvis: { x: 0, y: 0, r: 12.6 },
-      waist:  { x: 0, y: 0, r: 8.8 },
-      chestL: { x: 0, y: 0, r: 11.6 }, // Ombro/peito levemente atlético do Gostoso da Paulista!
-      chestR: { x: 0, y: 0, r: 10.6 },
-      neck:   { x: 0, y: 0, r: 5.0 },
-      head:   { x: 0, y: 0, r: 14.8 },
-      jaw:    { x: 0, y: 0, r: 8.8 },
+    function createActor(skin, facing, homeX, phaseOffset) {
+      const makeBuf = () => {
+        const b = document.createElement('canvas');
+        b.width = 420; b.height = 420;
+        return { canvas: b, ctx: b.getContext('2d') };
+      };
+      return {
+        skin,
+        facing,
+        homeX,
+        phaseOffset,
+        walkPhase: 0,
+        actionFrame: 0,
+        cur: createPoseStruct(),
+        tgt: createPoseStruct(),
+        initialized: false,
+        farBuf: makeBuf(),
+        bodyBuf: makeBuf(),
+        nearArmBuf: makeBuf()
+      };
+    }
 
-      llS:    { x: 0, y: 0, r: 9.2 },
-      llM:    { x: 0, y: 0, r: 6.1 },
-      llCalf: { x: 0, y: 0, r: 6.3 },
-      llE:    { x: 0, y: 0, r: 4.0 },
-
-      rlS:    { x: 0, y: 0, r: 8.8 },
-      rlM:    { x: 0, y: 0, r: 5.9 },
-      rlCalf: { x: 0, y: 0, r: 6.1 },
-      rlE:    { x: 0, y: 0, r: 3.8 },
-
-      raS:    { x: 0, y: 0, r: 6.8 },
-      raM:    { x: 0, y: 0, r: 5.0 },
-      raFore: { x: 0, y: 0, r: 5.3 },
-      raE:    { x: 0, y: 0, r: 4.0 },
-      raFistAngle: -0.58,
-      raFistScale: 1.24,
-
-      laS:    { x: 0, y: 0, r: 7.5 },
-      laM:    { x: 0, y: 0, r: 5.4 },
-      laFore: { x: 0, y: 0, r: 5.7 },
-      laE:    { x: 0, y: 0, r: 4.3 },
-      laFistAngle: -0.34,
-      laFistScale: 1.32,
-
-      clothSway: 0,
-      blink: false
-    };
+    const actors = [
+      createActor(SKINS.PAULISTA, 1, -135, 0),
+      createActor(SKINS.BIRO, -1, 135, 1.35)
+    ];
 
     const tmpJoint = { x: 0, y: 0 };
 
-    function updatePose(t) {
-      const bounce = Math.sin(t * 3.5);
-      const chestLag = Math.sin(t * 3.5 - 0.45);
-      const headLag = Math.sin(t * 3.5 - 0.80);
-      const guardLag = Math.sin(t * 3.5 - 0.60);
-      const sway = Math.cos(t * 1.75) * 1.4;
+    // =========================================================================
+    // MOTOR BIOMECÂNICO DE LOCOMOÇÃO & POSES (ZERO ROBÔ DE FEIRA!)
+    // =========================================================================
+    function evaluateFootCycle(u, strideFront, strideBack, liftHeight, forward) {
+      // u em [0..1):
+      // 0.00..0.60 = STANCE (pé cravado no chão carregando o peso do corpo!)
+      //   - 0.00..0.10: Heel Strike (calcanhar toca, ponta abaixa)
+      //   - 0.10..0.46: Flat Stance (sola 100% plana deslizando de +strideFront até -strideBack)
+      //   - 0.46..0.60: Toe-Off (calcanhar levanta empurrando o chão pra trás!)
+      // 0.60..1.00 = SWING (perna dobra, passa por cima e estende à frente)
+      const p = ((u % 1) + 1) % 1;
+      const groundAnkleY = -11.5;
 
-      S.clothSway = Math.sin(t * 3.5 - 1.15) * 1.6;
-
-      S.pelvis.x = -3 + sway * 0.5;
-      S.pelvis.y = -117 + bounce * 2.2;
-
-      S.waist.x = -1.5 + sway * 0.65;
-      S.waist.y = S.pelvis.y - 18 + chestLag * 0.45;
-
-      const breath = (chestLag * 0.5 + 0.5) * 0.55;
-      S.chestL.x = S.waist.x - 7.6 + sway * 0.18;
-      S.chestL.y = S.waist.y - 20 + chestLag * 0.8;
-      S.chestL.r = 11.6 + breath;
-
-      S.chestR.x = S.waist.x + 8.8 + sway * 0.18;
-      S.chestR.y = S.waist.y - 21.5 + chestLag * 0.8;
-      S.chestR.r = 10.6 + breath * 0.85;
-
-      const chestCx = (S.chestL.x + S.chestR.x) * 0.5 + 1;
-      const chestCy = (S.chestL.y + S.chestR.y) * 0.5;
-      S.neck.x = chestCx + 0.6;
-      S.neck.y = chestCy - 15.5;
-
-      S.head.x = chestCx + 2.8 + headLag * 0.55;
-      S.head.y = chestCy - 33.5 + headLag * 0.85;
-      S.jaw.x = S.head.x + 6.4;
-      S.jaw.y = S.head.y + 8.0;
-
-      // Pernas longas, elegantes e firmes (sem abrir pra fora!)
-      S.llS.x = S.pelvis.x - 7.8;
-      S.llS.y = S.pelvis.y + 5;
-      S.llE.x = -24;
-      S.llE.y = -11;
-      solveTwoBone(S.llS.x, S.llS.y, S.llE.x, S.llE.y, 52.5, 52.0, -1, tmpJoint);
-      S.llM.x = tmpJoint.x;
-      S.llM.y = tmpJoint.y;
-      S.llCalf.x = S.llM.x + (S.llE.x - S.llM.x) * 0.34 - 1.4;
-      S.llCalf.y = S.llM.y + (S.llE.y - S.llM.y) * 0.34;
-
-      S.rlS.x = S.pelvis.x + 8.2;
-      S.rlS.y = S.pelvis.y + 4;
-      S.rlE.x = 28;
-      S.rlE.y = -13;
-      solveTwoBone(S.rlS.x, S.rlS.y, S.rlE.x, S.rlE.y, 53.5, 53.0, -1, tmpJoint);
-      S.rlM.x = tmpJoint.x;
-      S.rlM.y = tmpJoint.y;
-      S.rlCalf.x = S.rlM.x + (S.rlE.x - S.rlM.x) * 0.34 - 1.4;
-      S.rlCalf.y = S.rlM.y + (S.rlE.y - S.rlM.y) * 0.34;
-
-      // Braço direito (guarda avançada)
-      S.raS.x = S.chestR.x + 7.4;
-      S.raS.y = S.chestR.y - 2;
-      S.raE.x = S.chestR.x + 37 + Math.cos(t * 3.5 - 0.5) * 2.0;
-      S.raE.y = S.chestR.y - 3 + guardLag * 3.2;
-      solveTwoBone(S.raS.x, S.raS.y, S.raE.x, S.raE.y, 28.5, 29.5, 1, tmpJoint);
-      S.raM.x = tmpJoint.x;
-      S.raM.y = tmpJoint.y;
-      S.raFore.x = S.raM.x + (S.raE.x - S.raM.x) * 0.36;
-      S.raFore.y = S.raM.y + (S.raE.y - S.raM.y) * 0.36;
-      S.raFistAngle = -0.58 + guardLag * 0.07;
-
-      // Braço esquerdo (guarda lateral próxima)
-      S.laS.x = S.chestL.x - 8.2;
-      S.laS.y = S.chestL.y - 1;
-      S.laE.x = S.chestL.x - 1 + Math.cos(t * 3.5 - 0.85) * 1.8;
-      S.laE.y = S.chestL.y + 19 + guardLag * 2.8;
-      solveTwoBone(S.laS.x, S.laS.y, S.laE.x, S.laE.y, 29.0, 29.5, 1, tmpJoint);
-      S.laM.x = tmpJoint.x;
-      S.laM.y = tmpJoint.y;
-      S.laFore.x = S.laM.x + (S.laE.x - S.laM.x) * 0.36;
-      S.laFore.y = S.laM.y + (S.laE.y - S.laM.y) * 0.36;
-      S.laFistAngle = -0.32 - guardLag * 0.06;
-
-      const blinkCycle = t % 4.0;
-      S.blink = blinkCycle > 3.88;
-    }
-
-    // Silhuetas estruturais (usadas na Passada 1 com +pad e nos buffers com pad=0!)
-    function fillFarLeg(c, pad) {
-      const pb = showSkin ? 2.4 : 0;
-      fillMocoLeg(c, S.rlS, S.rlM, S.rlCalf, S.rlE, pad, pb);
-      fillAnatomicFoot(c, S.rlE.x + 1, S.rlE.y + 11, 1.38, pad, 'side');
-    }
-
-    function fillFarArm(c, pad) {
-      fillMocoArm(c, S.raS, S.raM, S.raFore, S.raE, pad);
-      fillAnatomicFist(c, S.raE.x + 2, S.raE.y - 1, S.raFistAngle, S.raFistScale, pad);
-    }
-
-    function fillCoreBody(c, pad) {
-      const p = pad || 0;
-      const pb = showSkin ? 2.4 : 0;
-
-      // Perna esquerda + pé
-      fillMocoLeg(c, S.llS, S.llM, S.llCalf, S.llE, p, pb);
-      fillAnatomicFoot(c, S.llE.x, S.llE.y + 11, 1.42, p, 'front34');
-
-      // Tronco + cabeça
-      fillCircle(c, S.pelvis.x, S.pelvis.y, S.pelvis.r + (showSkin ? 1.2 : 0) + p);
-      fillCircle(c, S.waist.x, S.waist.y, S.waist.r + p);
-      fillCircle(c, S.chestL.x, S.chestL.y, S.chestL.r + p);
-      fillCircle(c, S.chestR.x, S.chestR.y, S.chestR.r + p);
-      fillCircle(c, S.neck.x, S.neck.y, S.neck.r + p);
-      fillCircle(c, S.head.x, S.head.y, S.head.r + p);
-      fillCircle(c, S.jaw.x, S.jaw.y, S.jaw.r + p);
-
-      fillBallBridge(c, S.pelvis.x, S.pelvis.y, S.pelvis.r + (showSkin ? 1.2 : 0) + p, S.waist.x, S.waist.y, S.waist.r + p, 0.14);
-      fillBallBridge(c, S.waist.x, S.waist.y, S.waist.r + p, S.chestL.x, S.chestL.y, S.chestL.r + p, 0.12);
-      fillBallBridge(c, S.waist.x, S.waist.y, S.waist.r + p, S.chestR.x, S.chestR.y, S.chestR.r + p, 0.12);
-      fillBallBridge(c, S.chestL.x, S.chestL.y, S.chestL.r + p, S.chestR.x, S.chestR.y, S.chestR.r + p, 0.0);
-
-      fillBallBridge(c, S.chestL.x, S.chestL.y, S.chestL.r + p, S.neck.x, S.neck.y, S.neck.r + p, 0.34);
-      fillBallBridge(c, S.chestR.x, S.chestR.y, S.chestR.r + p, S.neck.x, S.neck.y, S.neck.r + p, 0.34);
-      fillBallBridge(c, S.neck.x, S.neck.y, S.neck.r + p, S.head.x, S.head.y, S.head.r + p, 0.18);
-      fillBallBridge(c, S.head.x, S.head.y, S.head.r + p, S.jaw.x, S.jaw.y, S.jaw.r + p, 0.02);
-
-      fillBallBridge(c, S.pelvis.x, S.pelvis.y, S.pelvis.r + (showSkin ? 1.2 : 0) + p, S.llS.x, S.llS.y, S.llS.r + pb + p, 0.04);
-
-      // Pano da balaclava caindo sobre o pescoço/topo do peito entra na MESMA silhueta do balão!
-      if (showSkin) {
-        fillBalaclavaDrape(c, p);
+      if (forward) {
+        if (p < 0.60) {
+          const s = p / 0.60;
+          const x = lerp(strideFront, -strideBack, s);
+          let y = groundAnkleY;
+          let ang = 0;
+          if (p < 0.09) {
+            const k = 1 - p / 0.09;
+            ang = -0.24 * k; // calcanhar bate primeiro
+            y = groundAnkleY - 1.2 * k;
+          } else if (p > 0.46) {
+            const k = smoothstep((p - 0.46) / 0.14);
+            ang = 0.36 * k; // impulso de ponta de pé
+            y = groundAnkleY - 4.5 * k;
+          }
+          return { x, y, ang };
+        } else {
+          const s = (p - 0.60) / 0.40;
+          const x = lerp(-strideBack, strideFront, smoothstep(s));
+          // Arco assimétrico: pico de elevação na passagem (s ~ 0.45), descendo com controle pro calcanhar
+          const lift = Math.sin(Math.pow(s, 0.85) * Math.PI);
+          const y = groundAnkleY - lift * liftHeight;
+          const ang = lerp(0.32, -0.24, smoothstep(s));
+          return { x, y, ang };
+        }
+      } else {
+        // Recuo tático de jogo de luta (passo defensivo: ponta toca atrás -> peso recua -> puxa pé da frente)
+        if (p < 0.58) {
+          const s = p / 0.58;
+          const x = lerp(-strideBack * 0.88, strideFront * 0.82, s);
+          let y = groundAnkleY;
+          let ang = 0;
+          if (p < 0.10) {
+            const k = 1 - p / 0.10;
+            ang = 0.18 * k;
+          } else if (p > 0.45) {
+            const k = smoothstep((p - 0.45) / 0.13);
+            ang = -0.20 * k;
+            y = groundAnkleY - 3.0 * k;
+          }
+          return { x, y, ang };
+        } else {
+          const s = (p - 0.58) / 0.42;
+          const x = lerp(strideFront * 0.82, -strideBack * 0.88, smoothstep(s));
+          const lift = Math.sin(s * Math.PI);
+          const y = groundAnkleY - lift * (liftHeight * 0.78);
+          const ang = lerp(-0.18, 0.16, smoothstep(s));
+          return { x, y, ang };
+        }
       }
     }
 
-    function fillNearArm(c, pad) {
-      fillMocoArm(c, S.laS, S.laM, S.laFore, S.laE, pad);
-      fillAnatomicFist(c, S.laE.x + 2.5, S.laE.y - 0.5, S.laFistAngle, S.laFistScale, pad);
+    function computeTargetPose(actor, action, tSec, dt) {
+      const T = actor.tgt;
+      const t = tSec + actor.phaseOffset;
+
+      // Reset de defaults
+      T.llFootScale = 1.44;
+      T.rlFootScale = 1.40;
+      T.raFistScale = 1.32;
+      T.laFistScale = 1.38;
+      T.llKneeDir = -1;
+      T.rlKneeDir = -1;
+      T.raElbowDir = 1;
+      T.laElbowDir = 1;
+      T.torsoTwist = 0;
+      T.face = (Math.floor(t * 60) % 230 > 222) ? 'blink' : 'normal';
+
+      const llL1 = 44, llL2 = 43.5;
+      const rlL1 = 44.5, rlL2 = 44;
+      const raL1 = 26.5, raL2 = 27.5;
+      const laL1 = 27.0, laL2 = 28.0;
+
+      if (action === 'WALK' || action === 'BACK') {
+        const forward = action === 'WALK';
+        // Cadência humana de luta (~1.42 ciclos/seg andando, ~1.28 recuando)
+        actor.walkPhase = (actor.walkPhase + dt * (forward ? 1.42 : 1.28)) % 1;
+        const p = actor.walkPhase;
+
+        // FASE CORRETA DO QUADRIL (O SEGREDO ANTI-ROBÔ!):
+        // Desce no contato (p ~ 0.08 e 0.58), sobe na passagem (p ~ 0.32 e 0.82)!
+        const doubleWave = Math.cos((p - 0.32) * Math.PI * 4); // +1 na passagem, -1 no contato!
+        const singleWave = Math.sin(p * Math.PI * 2);
+        const headLag = Math.cos((p - 0.42) * Math.PI * 4);
+        const armLag = Math.sin((p - 0.08) * Math.PI * 2);
+
+        const lean = forward ? 9.5 : -6.5;
+        const bobY = -doubleWave * (forward ? 5.2 : 3.6); // negativo = sobe na passagem!
+
+        T.pelvis.x = (forward ? 1 : -4) + singleWave * 2.2;
+        T.pelvis.y = -96.5 + bobY;
+        T.waist.x = T.pelvis.x + lean * 0.42;
+        T.waist.y = T.pelvis.y - 17.5 + bobY * 0.15;
+        T.chest.x = T.waist.x + lean * 0.46;
+        T.chest.y = T.waist.y - 20.5 + headLag * 0.9;
+        T.neck.x = T.chest.x + lean * 0.16;
+        T.neck.y = T.chest.y - 17.5;
+        T.head.x = T.neck.x + 2.5 + headLag * 0.8;
+        T.head.y = T.neck.y - 17.5 + headLag * 1.4;
+        T.headTilt = (forward ? 0.08 : -0.05) + doubleWave * 0.035;
+        T.torsoTwist = -singleWave * (forward ? 3.8 : 2.5);
+        T.clothSway = (forward ? -5.5 : 4.2) - singleWave * 2.4;
+
+        // Pés com 60% de contato real no solo e 40% de balanço
+        const strideF = forward ? 35 : 27;
+        const strideB = forward ? 31 : 29;
+        const liftH = forward ? 21 : 15;
+        const footL = evaluateFootCycle(p, strideF, strideB, liftH, forward);
+        const footR = evaluateFootCycle(p + 0.5, strideF, strideB, liftH, forward);
+
+        T.llE.x = footL.x - 3; T.llE.y = footL.y; T.llFootAngle = footL.ang;
+        T.rlE.x = footR.x + 3; T.rlE.y = footR.y; T.rlFootAngle = footR.ang;
+
+        // Guarda viva de lutador em contra-fase (nunca braço morto de robô!)
+        T.raE.x = T.chest.x + 35 - armLag * 7.5;
+        T.raE.y = T.chest.y - 4 + doubleWave * 2.8 + Math.abs(armLag) * 2.5;
+        T.raFistAngle = -0.58 - armLag * 0.12;
+
+        T.laE.x = T.chest.x - 4 + armLag * 9.5;
+        T.laE.y = T.chest.y + 12 - doubleWave * 2.4;
+        T.laFistAngle = -0.34 + armLag * 0.14;
+      } else if (action === 'CROUCH') {
+        const pulse = Math.sin(t * 4.2) * 1.8;
+        T.pelvis.x = -7; T.pelvis.y = -65 + pulse * 0.5;
+        T.waist.x = 3;   T.waist.y = -81 + pulse * 0.7;
+        T.chest.x = 11;  T.chest.y = -98 + pulse;
+        T.neck.x = 15;   T.neck.y = -114 + pulse;
+        T.head.x = 19;   T.head.y = -130 + pulse;
+        T.headTilt = 0.18;
+        T.clothSway = 2.0 + Math.sin(t * 4.2 - 0.8) * 1.5;
+
+        T.llE.x = -33; T.llE.y = -11.5; T.llFootAngle = 0.08;
+        T.rlE.x = 36;  T.rlE.y = -11.5; T.rlFootAngle = -0.04;
+        T.raE.x = T.chest.x + 33; T.raE.y = T.chest.y + 4; T.raFistAngle = -0.25;
+        T.laE.x = T.chest.x - 3;  T.laE.y = T.chest.y + 18; T.laFistAngle = -0.18;
+      } else if (action === 'GUARD') {
+        const pulse = Math.sin(t * 3.2) * 1.4;
+        T.face = 'focus';
+        T.pelvis.x = -9; T.pelvis.y = -94 + pulse * 0.5;
+        T.waist.x = -6;  T.waist.y = T.pelvis.y - 17;
+        T.chest.x = -3;  T.chest.y = T.waist.y - 20;
+        T.neck.x = 0;    T.neck.y = T.chest.y - 17;
+        T.head.x = 2;    T.head.y = T.neck.y - 17;
+        T.headTilt = -0.06;
+        T.clothSway = -2.0;
+
+        T.llE.x = -30; T.llE.y = -11.5; T.llFootAngle = 0.04;
+        T.rlE.x = 28;  T.rlE.y = -11.5; T.rlFootAngle = -0.04;
+        T.raE.x = T.chest.x + 26; T.raE.y = T.chest.y - 17; T.raFistAngle = -1.25; T.raFistScale = 1.46;
+        T.laE.x = T.chest.x + 19; T.laE.y = T.chest.y - 9;  T.laFistAngle = -1.12; T.laFistScale = 1.50;
+      } else if (action === 'PUNCH') {
+        // Loop de soco direto com antecipação -> extensão elástica -> retorno
+        actor.actionFrame = (actor.actionFrame + dt * 60) % 34;
+        const f = actor.actionFrame;
+        let ext = 0;
+        if (f < 7) ext = -Math.sin((f / 7) * Math.PI * 0.5) * 0.55;
+        else if (f < 15) ext = 1.05;
+        else ext = Math.max(0, 1 - (f - 15) / 16) * 0.9;
+        T.face = ext > 0.4 ? 'effort' : 'focus';
+
+        T.pelvis.x = -2 + ext * 10; T.pelvis.y = -95 + Math.abs(ext) * 3;
+        T.waist.x = T.pelvis.x + ext * 9; T.waist.y = T.pelvis.y - 17;
+        T.chest.x = T.waist.x + ext * 11; T.chest.y = T.waist.y - 20;
+        T.neck.x = T.chest.x + ext * 4; T.neck.y = T.chest.y - 17;
+        T.head.x = T.neck.x + 3 + ext * 3; T.head.y = T.neck.y - 17;
+        T.headTilt = ext * 0.14;
+        T.torsoTwist = ext * 7.5;
+        T.clothSway = -ext * 9;
+
+        T.llE.x = -34; T.llE.y = -11.5; T.llFootAngle = ext > 0.2 ? 0.22 : 0;
+        T.rlE.x = 34 + ext * 5; T.rlE.y = -11.5; T.rlFootAngle = -0.05;
+
+        T.raE.x = T.chest.x + 22 - ext * 18;
+        T.raE.y = T.chest.y + 8;
+        T.raFistAngle = 0.2;
+
+        T.laE.x = T.chest.x + 12 + ext * 58;
+        T.laE.y = T.chest.y - 4;
+        T.laFistAngle = 0.04;
+        T.laFistScale = ext > 0.5 ? 2.05 : 1.42;
+      } else if (action === 'KICK') {
+        actor.actionFrame = (actor.actionFrame + dt * 60) % 38;
+        const f = actor.actionFrame;
+        let ext = 0;
+        if (f < 8) ext = -Math.sin((f / 8) * Math.PI * 0.5) * 0.45;
+        else if (f < 18) ext = 1.05;
+        else ext = Math.max(0, 1 - (f - 18) / 18) * 0.9;
+        T.face = ext > 0.4 ? 'effort' : 'focus';
+
+        T.pelvis.x = -6 - ext * 6; T.pelvis.y = -97;
+        T.waist.x = T.pelvis.x - ext * 10; T.waist.y = T.pelvis.y - 17;
+        T.chest.x = T.waist.x - ext * 11; T.chest.y = T.waist.y - 20;
+        T.neck.x = T.chest.x - ext * 3; T.neck.y = T.chest.y - 17;
+        T.head.x = T.neck.x + 2 - ext * 2; T.head.y = T.neck.y - 17;
+        T.headTilt = -ext * 0.16;
+        T.clothSway = ext * 8;
+
+        T.llE.x = -22; T.llE.y = -11.5; T.llFootAngle = 0.05;
+        T.rlE.x = 24 + ext * 68;
+        T.rlE.y = -14 - Math.max(0, ext) * 86;
+        T.rlFootAngle = -Math.max(0, ext) * 0.72;
+        T.rlFootScale = ext > 0.5 ? 1.95 : 1.42;
+
+        T.raE.x = T.chest.x + 24; T.raE.y = T.chest.y + 8;
+        T.laE.x = T.chest.x - 18 - ext * 12; T.laE.y = T.chest.y + 12;
+      } else if (action === 'HIT') {
+        actor.actionFrame = (actor.actionFrame + dt * 60) % 32;
+        const f = actor.actionFrame;
+        const rec = f < 5 ? f / 5 : f < 16 ? 1 : Math.max(0, 1 - (f - 16) / 14);
+        T.face = rec > 0.25 ? 'hurt' : 'normal';
+
+        T.pelvis.x = -4 - rec * 12; T.pelvis.y = -97 + rec * 4;
+        T.waist.x = T.pelvis.x - rec * 11; T.waist.y = T.pelvis.y - 17;
+        T.chest.x = T.waist.x - rec * 12; T.chest.y = T.waist.y - 19;
+        T.neck.x = T.chest.x - rec * 5; T.neck.y = T.chest.y - 17;
+        T.head.x = T.neck.x - 2 - rec * 8; T.head.y = T.neck.y - 16 + rec * 3;
+        T.headTilt = -0.34 * rec;
+        T.clothSway = 10 * rec;
+
+        T.llE.x = -28; T.llE.y = -11.5; T.llFootAngle = 0.12 * rec;
+        T.rlE.x = 24;  T.rlE.y = -11.5 - rec * 8; T.rlFootAngle = -0.25 * rec;
+        T.raE.x = T.chest.x + 18 + rec * 16; T.raE.y = T.chest.y - 18 - rec * 10;
+        T.laE.x = T.chest.x - 14 - rec * 10; T.laE.y = T.chest.y - 8 - rec * 12;
+      } else {
+        // IDLE — Gingado vivo de lutador (ritmo de boxe, respiração no tórax e follow-through na cabeça/guarda!)
+        const b1 = Math.sin(t * 4.4);
+        const b2 = Math.sin(t * 2.2);
+        const chestLag = Math.sin(t * 4.4 - 0.55);
+        const headLag = Math.sin(t * 4.4 - 0.95);
+        const guardLag = Math.sin(t * 4.4 - 0.72);
+
+        T.pelvis.x = -3 + b2 * 2.4;
+        T.pelvis.y = -97.5 + b1 * 3.4;
+        T.waist.x = T.pelvis.x + 2.2 + b2 * 1.4;
+        T.waist.y = T.pelvis.y - 17.5 + chestLag * 0.6;
+        T.chest.x = T.waist.x + 2.0;
+        T.chest.y = T.waist.y - 20.5 + chestLag * 1.1;
+        T.neck.x = T.chest.x + 1.0 + headLag * 0.5;
+        T.neck.y = T.chest.y - 17.5;
+        T.head.x = T.neck.x + 2.4 + headLag * 0.8;
+        T.head.y = T.neck.y - 17.5 + headLag * 1.2;
+        T.headTilt = 0.04 + headLag * 0.03;
+        T.torsoTwist = b2 * 1.8;
+        T.clothSway = Math.sin(t * 4.4 - 1.2) * 2.2;
+
+        // Pés firmes em base atlética
+        T.llE.x = -26; T.llE.y = -11.5; T.llFootAngle = 0.04;
+        T.rlE.x = 29;  T.rlE.y = -11.5; T.rlFootAngle = -0.02;
+
+        // Guarda de luta relaxada mas pronta
+        T.raE.x = T.chest.x + 35 + Math.cos(t * 4.4 - 0.5) * 2.6;
+        T.raE.y = T.chest.y - 5 + guardLag * 4.2;
+        T.raFistAngle = -0.58 + guardLag * 0.08;
+
+        T.laE.x = T.chest.x - 1 + Math.cos(t * 4.4 - 0.85) * 2.2;
+        T.laE.y = T.chest.y + 13 + guardLag * 3.6;
+        T.laFistAngle = -0.34 - guardLag * 0.08;
+      }
+
+      // Ancora ombros e quadris com torção sutil de tronco
+      const tw = actor.skin.torsoWidth;
+      T.llS.x = T.pelvis.x - 7.8 * tw; T.llS.y = T.pelvis.y + 4.5;
+      T.rlS.x = T.pelvis.x + 8.0 * tw; T.rlS.y = T.pelvis.y + 4.0;
+      T.raS.x = T.chest.x + (13.5 * tw) - T.torsoTwist * 0.5; T.raS.y = T.chest.y - 4.5;
+      T.laS.x = T.chest.x - (13.5 * tw) + T.torsoTwist * 0.6; T.laS.y = T.chest.y - 3.5;
+
+      // Blending suave (interpola estado atual -> alvo para acabar com estalos robóticos!)
+      const C = actor.cur;
+      const isSnap = action === 'PUNCH' || action === 'KICK' || action === 'HIT';
+      const alpha = !actor.initialized ? 1 : (isSnap ? 0.55 : 0.24);
+      actor.initialized = true;
+
+      const lerpPt = (a, b) => { a.x = lerp(a.x, b.x, alpha); a.y = lerp(a.y, b.y, alpha); };
+      lerpPt(C.pelvis, T.pelvis);
+      lerpPt(C.waist, T.waist);
+      lerpPt(C.chest, T.chest);
+      lerpPt(C.neck, T.neck);
+      lerpPt(C.head, T.head);
+      lerpPt(C.llS, T.llS); lerpPt(C.llE, T.llE);
+      lerpPt(C.rlS, T.rlS); lerpPt(C.rlE, T.rlE);
+      lerpPt(C.raS, T.raS); lerpPt(C.raE, T.raE);
+      lerpPt(C.laS, T.laS); lerpPt(C.laE, T.laE);
+
+      C.llFootAngle = lerp(C.llFootAngle, T.llFootAngle, alpha);
+      C.rlFootAngle = lerp(C.rlFootAngle, T.rlFootAngle, alpha);
+      C.llFootScale = lerp(C.llFootScale, T.llFootScale, alpha);
+      C.rlFootScale = lerp(C.rlFootScale, T.rlFootScale, alpha);
+      C.raFistAngle = lerp(C.raFistAngle, T.raFistAngle, alpha);
+      C.laFistAngle = lerp(C.laFistAngle, T.laFistAngle, alpha);
+      C.raFistScale = lerp(C.raFistScale, T.raFistScale, alpha);
+      C.laFistScale = lerp(C.laFistScale, T.laFistScale, alpha);
+      C.headTilt = lerp(C.headTilt, T.headTilt, alpha);
+      C.clothSway = lerp(C.clothSway, T.clothSway, alpha);
+      C.torsoTwist = lerp(C.torsoTwist, T.torsoTwist, alpha);
+      C.face = T.face;
+
+      // Resolve joelhos e cotovelos sobre a pose interpolada (garante zero esticamento artificial!)
+      solveTwoBone(C.llS.x, C.llS.y, C.llE.x, C.llE.y, llL1, llL2, T.llKneeDir, tmpJoint);
+      C.llM.x = tmpJoint.x; C.llM.y = tmpJoint.y;
+
+      solveTwoBone(C.rlS.x, C.rlS.y, C.rlE.x, C.rlE.y, rlL1, rlL2, T.rlKneeDir, tmpJoint);
+      C.rlM.x = tmpJoint.x; C.rlM.y = tmpJoint.y;
+
+      solveTwoBone(C.raS.x, C.raS.y, C.raE.x, C.raE.y, raL1, raL2, T.raElbowDir, tmpJoint);
+      C.raM.x = tmpJoint.x; C.raM.y = tmpJoint.y;
+
+      solveTwoBone(C.laS.x, C.laS.y, C.laE.x, C.laE.y, laL1, laL2, T.laElbowDir, tmpJoint);
+      C.laM.x = tmpJoint.x; C.laM.y = tmpJoint.y;
     }
 
-    // Óculos escuros estilosos do Gostoso da Paulista (em perfil 3/4 olhando pro oponente!)
-    function drawPaulistaShades(c) {
-      const hx = S.head.x;
-      const hy = S.head.y;
+    // =========================================================================
+    // RENDERIZAÇÃO ORGÂNICA COM INDUMENTÁRIAS (PAULISTA + BIRO DE TERNO!)
+    // =========================================================================
+    const OX = 210, OY = 340;
 
-      // Haste lateral esquerda (indo em direção à orelha sob a balaclava)
-      c.fillStyle = COL.shadesDark;
-      fillPoly(c, [
-        [hx - 3.5, hy - 2.2],
-        [hx + 3.2, hy - 2.0],
-        [hx + 3.0, hy + 0.6],
-        [hx - 3.5, hy + 0.1]
-      ], 0);
-
-      // Lente próxima (larga, corte esportivo/wayfarer bem estiloso!)
-      fillPoly(c, [
-        [hx + 1.8,  hy - 3.4],
-        [hx + 10.6, hy - 3.0],
-        [hx + 9.6,  hy + 3.4],
-        [hx + 2.6,  hy + 3.0]
-      ], 0.8);
-
-      // Ponte + Lente distante (estreita na perspectiva 3/4 lateral!)
-      fillPoly(c, [
-        [hx + 10.2, hy - 2.8],
-        [hx + 16.4, hy - 2.6],
-        [hx + 15.6, hy + 3.0],
-        [hx + 11.4, hy + 3.1]
-      ], 0.7);
-
-      // Reflexo diagonal estiloso nas lentes (marca registrada de atitude!)
-      c.fillStyle = COL.shadesGlint;
-      fillPoly(c, [
-        [hx + 4.4, hy - 2.4],
-        [hx + 6.6, hy - 2.3],
-        [hx + 4.8, hy + 2.1],
-        [hx + 3.2, hy + 2.0]
-      ], 0);
-      fillPoly(c, [
-        [hx + 12.2, hy - 2.0],
-        [hx + 13.7, hy - 1.9],
-        [hx + 12.6, hy + 2.0],
-        [hx + 11.5, hy + 1.9]
-      ], 0);
+    function fillFarLeg(c, S, skin, pad) {
+      const pf = skin.pantsFullness;
+      drawOrganicLimb(c, S.rlS, S.rlM, S.rlE, 10.5 * pf, 10.0 * pf, 8.0 * pf, 7.6 * pf, 5.2 * pf, 5.0 * pf, 2.2, 2.6, pad);
+      drawSculptedShoe(c, S.rlE.x + 1, S.rlE.y + 10.5, S.rlFootAngle, S.rlFootScale, skin, pad, true);
     }
 
-    // Rosto limpo para o modo Manequim Liso (comparação)
-    function drawMannequinFace(c) {
-      const hx = S.head.x;
-      const hy = S.head.y;
-      const lx = hx + 5.2;
-      const rx = hx + 12.0;
-      const ey = hy + 1.4;
+    function fillNearLeg(c, S, skin, pad) {
+      const pf = skin.pantsFullness;
+      drawOrganicLimb(c, S.llS, S.llM, S.llE, 11.2 * pf, 10.4 * pf, 8.4 * pf, 8.0 * pf, 5.5 * pf, 5.2 * pf, 2.4, 2.8, pad);
+      drawSculptedShoe(c, S.llE.x, S.llE.y + 10.5, S.llFootAngle, S.llFootScale, skin, pad, false);
+    }
 
-      if (S.blink) {
-        c.strokeStyle = COL.outline;
-        c.lineWidth = 2.0;
+    function fillFarArm(c, S, skin, pad) {
+      const sl = skin.outfit === 'suit' ? 1.18 : 1.0;
+      drawOrganicLimb(c, S.raS, S.raM, S.raE, 7.2 * sl, 6.6 * sl, 5.6 * sl, 5.4 * sl, 4.6 * sl, 4.4 * sl, 1.4, 1.4, pad);
+      drawSculptedFist(c, S.raE.x + 2, S.raE.y - 1, S.raFistAngle, S.raFistScale, pad);
+    }
+
+    function fillNearArm(c, S, skin, pad) {
+      const sl = skin.outfit === 'suit' ? 1.20 : 1.0;
+      drawOrganicLimb(c, S.laS, S.laM, S.laE, 7.8 * sl, 7.0 * sl, 6.0 * sl, 5.6 * sl, 4.8 * sl, 4.6 * sl, 1.6, 1.5, pad);
+      drawSculptedFist(c, S.laE.x + 2.5, S.laE.y - 0.5, S.laFistAngle, S.laFistScale, pad);
+    }
+
+    function drawShoePaint(c, ankleX, ankleY, footAngle, scale, skin, isFar) {
+      const s = scale;
+      const isSuit = skin.outfit === 'suit';
+      c.save();
+      c.translate(ankleX, ankleY + 10.5);
+      c.rotate(footAngle);
+
+      c.fillStyle = isFar ? skin.shoeFar : skin.shoeBase;
+      c.fillRect(-14 * s, -12 * s, 38 * s, 16 * s);
+
+      if (isSuit) {
+        // Brilho polido no bico do sapato social
+        c.fillStyle = isFar ? skin.shoeAccentFar : skin.shoeAccent;
+        c.beginPath();
+        c.ellipse(10.5 * s, -2.6 * s, 4.8 * s, 1.5 * s, 0.14, 0, Math.PI * 2);
+        c.fill();
+        c.fillStyle = skin.shoeSole;
+        c.fillRect(-14 * s, -0.5 * s, 38 * s, 3.5 * s);
+      } else {
+        if (!isFar) {
+          c.fillStyle = skin.shoeShade;
+          c.fillRect(-14 * s, -12 * s, 8 * s, 9 * s);
+        }
+        // Recorte azul royal do sneaker do Gostoso
+        c.fillStyle = isFar ? skin.shoeAccentFar : skin.shoeAccent;
+        c.beginPath();
+        c.moveTo(-2.5 * s, -8.2 * s);
+        c.lineTo(7.5 * s, -6.5 * s);
+        c.lineTo(10.2 * s, -2.0 * s);
+        c.lineTo(0.8 * s, -2.0 * s);
+        c.closePath();
+        c.fill();
+        // Sola plana escura
+        c.fillStyle = skin.shoeSole;
+        c.fillRect(-14 * s, -2.2 * s, 38 * s, 5.2 * s);
+      }
+      c.restore();
+    }
+
+    function drawPaulistaShades(c, S, skin) {
+      c.save();
+      c.translate(S.head.x, S.head.y);
+      c.rotate(S.headTilt);
+      // Haste e lentes angulosas
+      c.fillStyle = skin.shadesDark;
+      c.beginPath();
+      c.moveTo(-4, -3.5); c.lineTo(4, -3.2); c.lineTo(3.5, -0.4); c.lineTo(-4, -0.8); c.closePath(); c.fill();
+      c.beginPath();
+      c.moveTo(1.8, -4.8); c.lineTo(12.2, -4.2); c.lineTo(11.0, 3.4); c.lineTo(2.6, 3.0); c.closePath(); c.fill();
+      c.beginPath();
+      c.moveTo(11.6, -4.0); c.lineTo(18.2, -3.5); c.lineTo(17.2, 3.0); c.lineTo(12.4, 3.1); c.closePath(); c.fill();
+      // Reflexo diagonal estilo mo.co
+      c.fillStyle = skin.shadesGlint;
+      c.beginPath();
+      c.moveTo(4.6, -3.5); c.lineTo(7.4, -3.3); c.lineTo(5.0, 2.2); c.lineTo(3.2, 2.0); c.closePath(); c.fill();
+      c.beginPath();
+      c.moveTo(13.4, -3.0); c.lineTo(15.2, -2.8); c.lineTo(13.9, 2.0); c.lineTo(12.7, 1.9); c.closePath(); c.fill();
+      c.restore();
+    }
+
+    function drawBiroFaceAndHair(c, S, skin) {
+      c.save();
+      c.translate(S.head.x, S.head.y);
+      c.rotate(S.headTilt);
+
+      // Sombra leve na metade traseira do rosto + orelha
+      c.fillStyle = skin.skinShade;
+      c.beginPath();
+      c.ellipse(-10.5, 2, 7.5, 16.5, -0.08, 0, Math.PI * 2);
+      c.fill();
+
+      // Barba rala / bigode discreto (fiel à referência!)
+      c.fillStyle = skin.stubble;
+      c.globalAlpha = 0.28;
+      c.beginPath();
+      c.ellipse(9.5, 9.5, 6.2, 5.2, 0.1, 0, Math.PI * 2);
+      c.fill();
+      c.globalAlpha = 1;
+
+      // Cabelo curto castanho-grisalho com entradas marcadas e testa alta
+      c.fillStyle = skin.hairBase;
+      c.beginPath();
+      c.moveTo(-15.5, 1.5);
+      c.quadraticCurveTo(-16.5, -16.5, -2.5, -19.0);
+      c.quadraticCurveTo(9.5, -19.2, 13.5, -13.5);
+      // Entrada na testa (testa alta limpa!)
+      c.quadraticCurveTo(6.0, -13.8, 1.5, -11.0);
+      c.quadraticCurveTo(-5.0, -10.5, -7.8, -5.0);
+      c.lineTo(-9.0, 1.5);
+      c.lineTo(-12.8, 3.0);
+      c.closePath();
+      c.fill();
+
+      // Mechas grisalhas nas têmporas e topo (detalhe sutil da foto)
+      c.fillStyle = skin.hairGrey;
+      c.beginPath();
+      c.ellipse(-10.8, -4.5, 2.4, 5.5, 0.12, 0, Math.PI * 2);
+      c.fill();
+      c.beginPath();
+      c.ellipse(-1.5, -15.8, 6.2, 2.1, -0.06, 0, Math.PI * 2);
+      c.fill();
+
+      // Olhos e sobrancelhas grossas expressivas
+      const lx = 4.6, rx = 12.2, ey = 0.2;
+      if (S.face === 'hurt') {
+        c.strokeStyle = skin.outline;
+        c.lineWidth = 2.4;
         c.lineCap = 'round';
         c.beginPath();
-        c.moveTo(lx - 2.4, ey); c.lineTo(lx + 2.4, ey);
-        c.moveTo(rx - 1.6, ey); c.lineTo(rx + 1.8, ey);
+        c.moveTo(lx - 2.6, ey - 2.2); c.lineTo(lx + 2.6, ey + 2.2);
+        c.moveTo(lx + 2.6, ey - 2.2); c.lineTo(lx - 2.6, ey + 2.2);
+        c.moveTo(rx - 2.0, ey - 2.0); c.lineTo(rx + 2.0, ey + 2.0);
+        c.moveTo(rx + 2.0, ey - 2.0); c.lineTo(rx - 2.0, ey + 2.0);
         c.stroke();
+        c.fillStyle = skin.outline;
+        c.beginPath();
+        c.ellipse(9.4, 9.2, 3.6, 2.8, 0, 0, Math.PI * 2);
+        c.fill();
       } else {
-        c.fillStyle = COL.outline;
-        drawRoundedRect(c, lx - 1.9, ey - 3.0, 3.8, 6.0, 1.9);
-        c.fill();
-        drawRoundedRect(c, rx - 1.4, ey - 2.9, 2.8, 5.8, 1.4);
-        c.fill();
+        if (S.face === 'blink') {
+          c.strokeStyle = skin.outline;
+          c.lineWidth = 2.2;
+          c.lineCap = 'round';
+          c.beginPath();
+          c.moveTo(lx - 2.4, ey); c.lineTo(lx + 2.4, ey);
+          c.moveTo(rx - 1.8, ey); c.lineTo(rx + 1.8, ey);
+          c.stroke();
+        } else {
+          c.fillStyle = skin.outline;
+          c.beginPath();
+          c.ellipse(lx, ey, 2.0, 2.7, 0, 0, Math.PI * 2);
+          c.ellipse(rx, ey, 1.7, 2.5, 0, 0, Math.PI * 2);
+          c.fill();
+          c.fillStyle = '#f5f7fb';
+          c.beginPath();
+          c.arc(lx + 0.6, ey - 0.9, 0.9, 0, Math.PI * 2);
+          c.arc(rx + 0.5, ey - 0.9, 0.75, 0, Math.PI * 2);
+          c.fill();
+        }
 
-        c.fillStyle = '#ffffff';
-        fillCircle(c, lx + 0.7, ey - 1.1, 1.05);
-        fillCircle(c, rx + 0.5, ey - 1.1, 0.85);
+        // Sobrancelhas grossas escuras
+        c.strokeStyle = skin.hairDark;
+        c.lineWidth = 2.8;
+        c.lineCap = 'round';
+        const drop = (S.face === 'focus' || S.face === 'effort') ? 1.5 : 0;
+        c.beginPath();
+        c.moveTo(lx - 3.6, ey - 4.8); c.lineTo(lx + 3.0, ey - 3.6 + drop);
+        c.moveTo(rx + 2.2, ey - 4.8); c.lineTo(rx - 2.0, ey - 3.6 + drop);
+        c.stroke();
+
+        // Nariz sutil (bloco de sombra, sem linha dura)
+        c.fillStyle = skin.skinShade;
+        c.beginPath();
+        c.moveTo(9.2, 0.5); c.lineTo(12.2, 4.4); c.lineTo(8.8, 5.2); c.closePath(); c.fill();
+
+        // Boca
+        c.strokeStyle = skin.outline;
+        c.lineWidth = 2.0;
+        c.beginPath();
+        if (S.face === 'effort') {
+          c.moveTo(6.8, 9.2); c.quadraticCurveTo(9.8, 7.6, 12.6, 9.4);
+        } else {
+          c.moveTo(6.8, 8.8); c.quadraticCurveTo(9.8, 9.5, 12.4, 8.4);
+        }
+        c.stroke();
       }
-
-      c.strokeStyle = COL.outline;
-      c.lineWidth = 2.0;
-      c.lineCap = 'round';
-      c.beginPath();
-      c.moveTo(lx - 3.0, ey - 5.6);
-      c.lineTo(lx + 2.7, ey - 4.0);
-      c.moveTo(rx + 1.9, ey - 5.6);
-      c.lineTo(rx - 1.5, ey - 4.1);
-      c.stroke();
-
-      c.lineWidth = 1.8;
-      c.beginPath();
-      c.moveTo(hx + 7.4, ey + 6.2);
-      c.quadraticCurveTo(hx + 10.2, ey + 6.6, hx + 12.2, ey + 5.6);
-      c.stroke();
+      c.restore();
     }
 
-    function drawCharacter(targetCtx, cx, floorY, scale) {
+    function drawActor(targetCtx, actor, worldX, floorY, scale) {
+      const S = actor.cur;
+      const skin = actor.skin;
+      const isSuit = skin.outfit === 'suit';
       const pad = 3.2;
-      const baseSkin = showSkin ? COL.skinBase : COL.manBase;
-      const shadeSkin = showSkin ? COL.skinShade : COL.manShade;
-      const deepSkin = showSkin ? COL.skinDeep : COL.manDeep;
-      const lightSkin = showSkin ? COL.skinLight : COL.manLight;
 
       // ---------------------------------------------------------
-      // A) BUFFER DO LADO DISTANTE (braço direito + perna direita + tênis)
+      // A) LADO DISTANTE (braço direito + perna direita)
       // ---------------------------------------------------------
-      fctx.clearRect(0, 0, BUF_W, BUF_H);
+      const fctx = actor.farBuf.ctx;
+      fctx.clearRect(0, 0, 420, 420);
       fctx.save();
-      fctx.translate(BUF_OX, BUF_OY);
+      fctx.translate(OX, OY);
       fctx.globalCompositeOperation = 'source-over';
-      // Braço direito (pele sombreada) + perna direita (calça cinza sombreada)
-      fctx.fillStyle = shadeSkin;
-      fillFarArm(fctx, 0);
-      fctx.fillStyle = showSkin ? COL.pantsShade : COL.manShade;
-      fillFarLeg(fctx, 0);
+      // Manga do paletó no braço distante do Biro vs pele no Gostoso
+      fctx.fillStyle = isSuit ? skin.suitShade : skin.skinShade;
+      fillFarArm(fctx, S, skin, 0);
+      fctx.fillStyle = skin.pantsShade;
+      fillFarLeg(fctx, S, skin, 0);
 
-      if (showSkin) {
-        fctx.globalCompositeOperation = 'source-atop';
-        // Faixa lateral escura sutil na calça distante
-        fctx.fillStyle = COL.pantsStripe;
-        fillBallBridge(fctx, S.rlS.x + 6, S.rlS.y, 3.2, S.rlM.x + 5, S.rlM.y, 2.6, 0);
-        fillBallBridge(fctx, S.rlM.x + 5, S.rlM.y, 2.5, S.rlE.x + 3.5, S.rlE.y, 2.0, 0);
-
-        // Tênis direito (branco suave na profundidade + recorte azul royal + sola escura!)
-        fctx.fillStyle = COL.shoeFar;
-        fctx.fillRect(S.rlE.x - 16, S.rlE.y - 3, 42, 22);
-        fctx.fillStyle = COL.shoeBlueFar;
-        fillPoly(fctx, [
-          [S.rlE.x - 2,  S.rlE.y + 1.5],
-          [S.rlE.x + 9,  S.rlE.y + 3.2],
-          [S.rlE.x + 12, S.rlE.y + 8.0],
-          [S.rlE.x + 2,  S.rlE.y + 8.0]
-        ], 0);
-        fctx.fillStyle = COL.shoeSole;
-        fctx.fillRect(S.rlE.x - 16, S.rlE.y + 7.6, 44, 7);
-      }
-
-      // Pequeno destaque no punho avançado
       fctx.globalCompositeOperation = 'source-atop';
-      fctx.fillStyle = baseSkin;
-      fillEllipse(fctx, S.raE.x + 4.2, S.raE.y - 3.6, 4.2, 1.9, S.raFistAngle);
+      if (isSuit) {
+        // Punho branco + mão pele do Biro no braço distante
+        const dx = S.raE.x - S.raM.x, dy = S.raE.y - S.raM.y;
+        const ang = Math.atan2(dy, dx);
+        fctx.save();
+        fctx.translate(S.raE.x, S.raE.y);
+        fctx.rotate(ang);
+        fctx.fillStyle = skin.shirtShade;
+        fctx.fillRect(-7.5, -7, 5.5, 14);
+        fctx.fillStyle = skin.skinShade;
+        fctx.fillRect(-2.0, -10, 22, 20);
+        fctx.restore();
+      } else {
+        // Faixa lateral da calça distante do Paulista
+        fctx.fillStyle = skin.pantsStripe;
+        drawOrganicLimb(fctx,
+          { x: S.rlS.x + 5, y: S.rlS.y },
+          { x: S.rlM.x + 4, y: S.rlM.y },
+          { x: S.rlE.x + 2.5, y: S.rlE.y - 3 },
+          2.2, 2.2, 1.8, 1.8, 1.5, 1.5, 0, 0, 0);
+      }
+      drawShoePaint(fctx, S.rlE.x + 1, S.rlE.y, S.rlFootAngle, S.rlFootScale, skin, true);
       fctx.restore();
 
       // ---------------------------------------------------------
-      // B) BUFFER DO CORPO PRINCIPAL (PELE + CALÇA + TÊNIS + BALACLAVA via source-atop!)
+      // B) CORPO PRINCIPAL (perna próxima + tronco + cabeça + roupas!)
       // ---------------------------------------------------------
-      bctx.clearRect(0, 0, BUF_W, BUF_H);
+      const bctx = actor.bodyBuf.ctx;
+      bctx.clearRect(0, 0, 420, 420);
       bctx.save();
-      bctx.translate(BUF_OX, BUF_OY);
+      bctx.translate(OX, OY);
       bctx.globalCompositeOperation = 'source-over';
-      bctx.fillStyle = baseSkin;
-      fillCoreBody(bctx, 0);
+      bctx.fillStyle = skin.skinBase;
+      fillNearLeg(bctx, S, skin, 0);
+      drawOrganicTorso(bctx, S, skin, 0);
+      drawOrganicHead(bctx, S, skin, 0);
 
       bctx.globalCompositeOperation = 'source-atop';
 
-      // 1. Sombra cel-shaded lateral/traseira na pele (tronco)
-      bctx.fillStyle = shadeSkin;
-      fillEllipse(bctx, S.chestL.x - 10, S.chestL.y + 2, 10, 20, -0.06);
-      fillEllipse(bctx, S.waist.x - 9, S.waist.y + 1, 7.5, 16, 0.08);
+      if (isSuit) {
+        // === INDUMENTÁRIA BIRO: CALÇA SOCIAL + PALETÓ ESCURO + CAMISA BRANCA + GRAVATA AZUL + PIN! ===
+        // 1. Calça social escura
+        const waistY = S.pelvis.y - 8;
+        bctx.fillStyle = skin.pantsBase;
+        bctx.fillRect(-160, waistY, 320, 260);
+        // Sombra traseira facetada da perna
+        bctx.fillStyle = skin.pantsShade;
+        drawOrganicLimb(bctx,
+          { x: S.llS.x - 6, y: S.llS.y },
+          { x: S.llM.x - 5.5, y: S.llM.y },
+          { x: S.llE.x - 4.5, y: S.llE.y },
+          6, 9, 5, 8, 3.5, 6, 0, 0, 0);
 
-      if (showSkin) {
-        // Planos sutis de definição no peitoral e abdômen (SEM stroke preto! Só 2 planos de sombra!)
-        bctx.fillStyle = shadeSkin;
-        bctx.globalAlpha = 0.55;
-        // Sombra suave sob o peitoral direito e esquerdo
-        fillEllipse(bctx, S.chestR.x + 1.5, S.chestR.y + 6.2, 6.2, 2.3, -0.06);
-        fillEllipse(bctx, S.chestL.x + 2.2, S.chestL.y + 7.0, 5.8, 2.2, 0.08);
-        // Leve sombra lateral do abdômen (obliquo)
-        fillEllipse(bctx, S.waist.x - 3.2, S.waist.y + 2.5, 4.2, 8.5, 0.12);
+        // 2. Paletó escuro estruturado (cobre torso até abaixo do quadril!)
+        bctx.fillStyle = skin.suitBase;
+        bctx.beginPath();
+        bctx.moveTo(S.neck.x - 16, S.neck.y + 3);
+        bctx.lineTo(S.neck.x + 18, S.neck.y + 3);
+        bctx.lineTo(S.chest.x + 26, S.chest.y + 6);
+        bctx.lineTo(S.pelvis.x + 22, S.pelvis.y + 20);
+        bctx.lineTo(S.pelvis.x - 26, S.pelvis.y + 20);
+        bctx.lineTo(S.chest.x - 28, S.chest.y + 4);
+        bctx.closePath();
+        bctx.fill();
+
+        // Sombra dorsal facetada do paletó + destaque no ombro
+        bctx.fillStyle = skin.suitShade;
+        bctx.beginPath();
+        bctx.moveTo(S.chest.x - 24, S.chest.y - 16);
+        bctx.lineTo(S.chest.x - 4, S.chest.y - 12);
+        bctx.lineTo(S.waist.x - 5, S.waist.y + 8);
+        bctx.lineTo(S.pelvis.x - 6, S.pelvis.y + 20);
+        bctx.lineTo(S.pelvis.x - 28, S.pelvis.y + 20);
+        bctx.closePath();
+        bctx.fill();
+
+        bctx.fillStyle = skin.suitLight;
+        bctx.beginPath();
+        bctx.moveTo(S.chest.x - 14, S.chest.y - 12);
+        bctx.lineTo(S.chest.x + 15, S.chest.y - 12);
+        bctx.lineTo(S.chest.x + 12, S.chest.y - 7);
+        bctx.lineTo(S.chest.x - 10, S.chest.y - 7);
+        bctx.closePath();
+        bctx.fill();
+
+        // 3. Camisa social branca em V no peito + colarinho
+        const vxTopL = S.neck.x - 2.5, vxTopR = S.neck.x + 11.5, vyTop = S.neck.y + 2;
+        const vxTip = S.waist.x + 7.5, vyTip = S.waist.y + 4;
+        bctx.fillStyle = skin.shirtBase;
+        bctx.beginPath();
+        bctx.moveTo(vxTopL - 2, vyTop - 1);
+        bctx.lineTo(vxTopR + 2, vyTop - 1);
+        bctx.lineTo(vxTip, vyTip);
+        bctx.closePath();
+        bctx.fill();
+
+        // Sombra sutil do colarinho branco
+        bctx.fillStyle = skin.shirtShade;
+        bctx.beginPath();
+        bctx.moveTo(vxTopL - 2, vyTop - 1);
+        bctx.lineTo(vxTopL + 3.5, vyTop + 8);
+        bctx.lineTo(vxTopL - 0.5, vyTop + 10);
+        bctx.closePath();
+        bctx.fill();
+
+        // 4. Gravata Azul Royal (com nó + balanço dinâmico!)
+        const tieX = S.neck.x + 5.5;
+        const tieY = S.neck.y + 5.5;
+        const tSway = S.clothSway * 0.25;
+        // Nó da gravata
+        bctx.fillStyle = skin.tieShade;
+        bctx.beginPath();
+        bctx.moveTo(tieX - 2.6, tieY - 1.5);
+        bctx.lineTo(tieX + 3.0, tieY - 1.5);
+        bctx.lineTo(tieX + 2.0, tieY + 3.8);
+        bctx.lineTo(tieX - 1.6, tieY + 3.8);
+        bctx.closePath();
+        bctx.fill();
+        // Corpo da gravata
+        bctx.fillStyle = skin.tieBase;
+        bctx.beginPath();
+        bctx.moveTo(tieX - 1.5, tieY + 3.2);
+        bctx.lineTo(tieX + 2.0, tieY + 3.2);
+        bctx.lineTo(vxTip + 1.8 + tSway, vyTip - 1);
+        bctx.lineTo(vxTip - 0.4 + tSway, vyTip + 3.5);
+        bctx.lineTo(vxTip - 2.6 + tSway, vyTip - 1);
+        bctx.closePath();
+        bctx.fill();
+        // Brilho acetinado na gravata azul
+        bctx.fillStyle = skin.tieLight;
+        bctx.beginPath();
+        bctx.moveTo(tieX + 0.2, tieY + 4.0);
+        bctx.lineTo(tieX + 1.4, tieY + 4.0);
+        bctx.lineTo(vxTip + 0.8 + tSway, vyTip - 4);
+        bctx.lineTo(vxTip - 0.2 + tSway, vyTip - 4);
+        bctx.closePath();
+        bctx.fill();
+
+        // 5. Lapela escura marcada + broche/pin dourado-verde na lapela (detalhe da foto!)
+        bctx.fillStyle = skin.suitLapel;
+        bctx.beginPath();
+        bctx.moveTo(vxTopL - 2.5, vyTop);
+        bctx.lineTo(vxTopL - 7.5, vyTop + 12);
+        bctx.lineTo(vxTopL - 4.0, vyTop + 14.5);
+        bctx.lineTo(vxTip - 1.5, vyTip + 1);
+        bctx.closePath();
+        bctx.fill();
+
+        // Pin na lapela (borboleta/bandeira estilizada dourada com miolo verde)
+        const pinX = vxTopL - 3.6, pinY = vyTop + 12.2;
+        bctx.fillStyle = skin.pinGold;
+        bctx.beginPath();
+        bctx.ellipse(pinX, pinY, 2.6, 1.8, -0.35, 0, Math.PI * 2);
+        bctx.fill();
+        bctx.fillStyle = skin.pinGreen;
+        bctx.beginPath();
+        bctx.arc(pinX, pinY, 0.9, 0, Math.PI * 2);
+        bctx.fill();
+
+        // Botões discretos do paletó
+        bctx.fillStyle = skin.suitShade;
+        bctx.beginPath();
+        bctx.arc(S.waist.x + 6.5, S.waist.y + 9.5, 1.7, 0, Math.PI * 2);
+        bctx.arc(S.waist.x + 6.0, S.waist.y + 17.5, 1.7, 0, Math.PI * 2);
+        bctx.fill();
+
+        // Sapato social próximo
+        drawShoePaint(bctx, S.llE.x, S.llE.y, S.llFootAngle, S.llFootScale, skin, false);
+
+        // Rosto, cabelo com entradas e expressão do Biro recortados 100% dentro da silhueta (source-atop!)
+        drawBiroFaceAndHair(bctx, S, skin);
+      } else {
+        // === INDUMENTÁRIA GOSTOSO DA PAULISTA: PELE ESCULPIDA + MOLETOM + BALACLAVA ===
+        // Sombra cel-shaded facetada nas costas/flanco (estilo mo.co!)
+        bctx.fillStyle = skin.skinShade;
+        bctx.beginPath();
+        bctx.moveTo(S.chest.x - 20, S.chest.y - 14);
+        bctx.lineTo(S.chest.x - 6, S.chest.y - 10);
+        bctx.lineTo(S.waist.x - 5.5, S.waist.y + 4);
+        bctx.lineTo(S.pelvis.x - 6, S.pelvis.y);
+        bctx.lineTo(S.pelvis.x - 22, S.pelvis.y);
+        bctx.closePath();
+        bctx.fill();
+
+        // Planos angulosos sutis de peitoral e abdômen (sem linhas pretas!)
+        bctx.fillStyle = skin.skinShade;
+        bctx.globalAlpha = 0.52;
+        bctx.beginPath();
+        bctx.moveTo(S.chest.x - 3, S.chest.y + 5.5);
+        bctx.lineTo(S.chest.x + 15, S.chest.y + 4.0);
+        bctx.lineTo(S.chest.x + 13, S.chest.y + 8.5);
+        bctx.lineTo(S.chest.x - 2, S.chest.y + 9.0);
+        bctx.closePath();
+        bctx.fill();
         bctx.globalAlpha = 1;
 
-        // Rim light quente no ombro/peito direito
-        bctx.fillStyle = lightSkin;
-        fillEllipse(bctx, S.chestR.x + 3.6, S.chestR.y - 6.0, 5.8, 2.5, 0.28);
+        // Rim light quente no topo do peito/ombro frontal
+        bctx.fillStyle = skin.skinLight;
+        bctx.beginPath();
+        bctx.moveTo(S.chest.x + 4, S.chest.y - 10);
+        bctx.lineTo(S.chest.x + 16, S.chest.y - 7);
+        bctx.lineTo(S.chest.x + 14, S.chest.y - 3.5);
+        bctx.lineTo(S.chest.x + 4, S.chest.y - 6.5);
+        bctx.closePath();
+        bctx.fill();
 
-        // 2. CALÇA CINZA MOLETOM (cobre do quadril para baixo, recortada 100% pelo source-atop!)
-        const waistLineY = S.pelvis.y - 10.5;
-        bctx.fillStyle = COL.pantsBase;
-        bctx.fillRect(-120, waistLineY, 240, 220);
+        // Calça cinza moletom com cós inclinado acompanhando a pelve!
+        const wY = S.pelvis.y - 9.5;
+        bctx.fillStyle = skin.pantsBase;
+        bctx.beginPath();
+        bctx.moveTo(-160, wY - 2);
+        bctx.lineTo(160, wY + 2);
+        bctx.lineTo(160, 260);
+        bctx.lineTo(-160, 260);
+        bctx.closePath();
+        bctx.fill();
 
-        // Cós elástico escuro na linha da cintura (divide tronco da calça só com cor!)
-        bctx.fillStyle = COL.pantsWaist;
-        bctx.fillRect(-60, waistLineY - 2, 120, 4.8);
+        bctx.fillStyle = skin.pantsWaist;
+        bctx.beginPath();
+        bctx.moveTo(-70, wY - 4);
+        bctx.lineTo(70, wY);
+        bctx.lineTo(70, wY + 5);
+        bctx.lineTo(-70, wY + 1);
+        bctx.closePath();
+        bctx.fill();
 
-        // Sombra cel-shaded na lateral traseira do quadril e da perna esquerda
-        bctx.fillStyle = COL.pantsShade;
-        fillEllipse(bctx, S.pelvis.x - 13, S.pelvis.y + 5, 13.5, 22, 0.14);
-        fillBallBridge(bctx, S.llS.x - 6.8, S.llS.y + 1, 7.5, S.llM.x - 5.6, S.llM.y + 1, 5.4, 0);
-        fillBallBridge(bctx, S.llM.x - 5.2, S.llM.y + 1, 5.4, S.llE.x - 4.4, S.llE.y + 1, 3.8, 0);
+        // Sombra facetada da perna + dobra sutil no joelho
+        bctx.fillStyle = skin.pantsShade;
+        drawOrganicLimb(bctx,
+          { x: S.llS.x - 6.5, y: S.llS.y },
+          { x: S.llM.x - 6.0, y: S.llM.y },
+          { x: S.llE.x - 4.8, y: S.llE.y },
+          6.5, 9.5, 5.2, 8.2, 3.8, 6.2, 0, 0, 0);
 
-        // Faixa/listra lateral estilosa na perna esquerda (fiel à referência!)
-        bctx.fillStyle = COL.pantsStripe;
-        fillBallBridge(bctx, S.llS.x - 1.5, S.llS.y + 2, 2.5, S.llM.x - 1.0, S.llM.y + 2, 2.2, 0);
-        fillBallBridge(bctx, S.llM.x - 1.0, S.llM.y + 2, 2.2, S.llE.x - 0.5, S.llE.y - 2, 1.8, 0);
+        // Faixa lateral escura acompanhando a curva real da perna
+        bctx.fillStyle = skin.pantsStripe;
+        drawOrganicLimb(bctx,
+          { x: S.llS.x - 1.5, y: S.llS.y + 1 },
+          { x: S.llM.x - 1.0, y: S.llM.y + 1 },
+          { x: S.llE.x - 0.5, y: S.llE.y - 3 },
+          2.1, 2.1, 1.9, 1.9, 1.6, 1.6, 0, 0, 0);
 
-        // 3. TÊNIS ESQUERDO BRANCO + DETALHE AZUL ROYAL + SOLA ESCURA!
-        bctx.fillStyle = COL.shoeBase;
-        bctx.fillRect(S.llE.x - 20, S.llE.y - 2.5, 44, 22);
-        // Sombra lateral esquerda do tênis
-        bctx.fillStyle = COL.shoeShade;
-        bctx.fillRect(S.llE.x - 20, S.llE.y - 2.5, 11, 12);
-        // Detalhe geométrico azul royal (referência direta da imagem!)
-        bctx.fillStyle = COL.shoeBlue;
-        fillPoly(bctx, [
-          [S.llE.x - 3.5, S.llE.y + 1.5],
-          [S.llE.x + 5.8, S.llE.y + 2.8],
-          [S.llE.x + 7.5, S.llE.y + 7.8],
-          [S.llE.x - 1.0, S.llE.y + 7.8]
-        ], 0);
-        // Sola plana escura
-        bctx.fillStyle = COL.shoeSole;
-        bctx.fillRect(S.llE.x - 20, S.llE.y + 7.6, 44, 7);
+        drawShoePaint(bctx, S.llE.x, S.llE.y, S.llFootAngle, S.llFootScale, skin, false);
 
-        // 4. BALACLAVA VERMELHA (cobre toda a cabeça + ponta caída em V sobre o peito!)
-        // Primeiro uma sombra projetada bem suave do pano da balaclava na pele do peito
-        bctx.fillStyle = deepSkin;
-        bctx.globalAlpha = 0.34;
+        // Sombra do pano da balaclava na pele do peito
+        bctx.fillStyle = skin.skinDeep;
+        bctx.globalAlpha = 0.32;
         bctx.save();
         bctx.translate(0, 3.2);
-        fillBalaclavaDrape(bctx, 0.5);
+        drawOrganicHead(bctx, S, skin, 0.5);
         bctx.restore();
         bctx.globalAlpha = 1;
 
-        // Massa vermelha da balaclava (cabeça + queixo + pescoço + ponta em V!)
-        bctx.fillStyle = COL.maskBase;
-        fillCircle(bctx, S.head.x, S.head.y, S.head.r + 3);
-        fillCircle(bctx, S.jaw.x, S.jaw.y, S.jaw.r + 3);
-        fillCircle(bctx, S.neck.x, S.neck.y, S.neck.r + 3);
-        fillBalaclavaDrape(bctx, 0.2);
+        // Balaclava vermelha cobrindo cabeça, pescoço e ponta em V
+        bctx.fillStyle = skin.maskBase;
+        drawOrganicHead(bctx, S, skin, 1.5);
+        bctx.fillRect(S.neck.x - 14, S.neck.y - 12, 28, 22);
 
-        // Sombra cel-shaded e dobra diagonal do tecido vermelho da balaclava!
-        bctx.fillStyle = COL.maskShade;
-        fillEllipse(bctx, S.head.x - 11.5, S.head.y + 1.5, 10.5, 18.5, -0.10);
-        fillPoly(bctx, [
-          [S.head.x - 11, S.head.y + 9.5],
-          [S.head.x + 12, S.head.y + 6.5],
-          [S.neck.x + 9,  S.neck.y + 9.0],
-          [S.neck.x - 11, S.neck.y + 5.5]
-        ], 0);
-
-        // Rim light discreto no topo da balaclava
-        bctx.fillStyle = COL.maskLight;
-        fillEllipse(bctx, S.head.x + 2.5, S.head.y - 11.0, 8.2, 3.1, -0.16);
-      } else {
-        // Modo manequim liso (para comparação direta!)
-        bctx.fillStyle = shadeSkin;
-        fillEllipse(bctx, S.pelvis.x - 13, S.pelvis.y + 3, 13, 22, 0.14);
-        fillEllipse(bctx, S.head.x - 11.5, S.head.y + 1, 10.5, 18, -0.10);
-        fillEllipse(bctx, S.neck.x + 1, S.neck.y + 1.5, 10, 6.2, 0.08);
-        fillBallBridge(bctx, S.llS.x - 6, S.llS.y + 1, 6.5, S.llM.x - 5, S.llM.y + 1, 4.6, 0);
-        fillBallBridge(bctx, S.llM.x - 4.6, S.llM.y + 1, 4.5, S.llE.x - 4, S.llE.y + 1, 3.4, 0);
-        bctx.fillRect(S.llE.x - 18, S.llE.y + 7.4, 36, 6);
-        bctx.fillStyle = lightSkin;
-        fillEllipse(bctx, S.head.x + 2.5, S.head.y - 10.8, 8.2, 3.2, -0.16);
-        fillEllipse(bctx, S.chestR.x + 3.5, S.chestR.y - 6.5, 5.6, 2.4, 0.28);
+        // Sombra facetada + dobra diagonal da balaclava
+        bctx.fillStyle = skin.maskShade;
+        bctx.save();
+        bctx.translate(S.head.x, S.head.y);
+        bctx.rotate(S.headTilt);
+        bctx.beginPath();
+        bctx.moveTo(-18, -20); bctx.lineTo(-4, -18); bctx.lineTo(-2, 16); bctx.lineTo(-18, 16); bctx.closePath();
+        bctx.fill();
+        bctx.fillStyle = skin.maskLight;
+        bctx.beginPath();
+        bctx.moveTo(-2, -16); bctx.lineTo(10, -14); bctx.lineTo(8, -10.5); bctx.lineTo(-2, -12.5); bctx.closePath();
+        bctx.fill();
+        bctx.restore();
       }
 
-      // 5. Sombra projetada suave atrás do braço esquerdo (separa o braço do peito/calça SEM stroke!)
-      bctx.fillStyle = deepSkin;
+      // Sombra projetada sutil atrás do braço próximo (separa braço do tronco sem contorno interno!)
+      bctx.fillStyle = isSuit ? skin.suitShade : skin.skinDeep;
       bctx.globalAlpha = 0.34;
-      fillMocoArm(
-        bctx,
-        { x: S.laS.x + 2.2, y: S.laS.y + 3.0, r: S.laS.r * 0.90 },
-        { x: S.laM.x + 2.2, y: S.laM.y + 3.0, r: S.laM.r * 0.94 },
-        { x: S.laFore.x + 2.5, y: S.laFore.y + 3.0, r: S.laFore.r * 0.94 },
-        { x: S.laE.x + 2.8, y: S.laE.y + 3.0, r: S.laE.r * 0.94 },
-        0.8
-      );
-      fillAnatomicFist(bctx, S.laE.x + 4.8, S.laE.y + 2.2, S.laFistAngle, S.laFistScale * 0.95, 0.8);
+      bctx.save();
+      bctx.translate(2.5, 3.2);
+      fillNearArm(bctx, S, skin, 0.6);
+      bctx.restore();
       bctx.globalAlpha = 1;
-
       bctx.restore();
 
       // ---------------------------------------------------------
-      // C) BUFFER DO BRAÇO ESQUERDO (próximo da câmera — pele bronzeada!)
+      // C) BRAÇO PRÓXIMO (esquerdo — com manga, punho branco e relógio no Biro!)
       // ---------------------------------------------------------
-      actx.clearRect(0, 0, BUF_W, BUF_H);
+      const actx = actor.nearArmBuf.ctx;
+      actx.clearRect(0, 0, 420, 420);
       actx.save();
-      actx.translate(BUF_OX, BUF_OY);
+      actx.translate(OX, OY);
       actx.globalCompositeOperation = 'source-over';
-      actx.fillStyle = baseSkin;
-      fillNearArm(actx, 0);
+      actx.fillStyle = isSuit ? skin.suitBase : skin.skinBase;
+      fillNearArm(actx, S, skin, 0);
 
       actx.globalCompositeOperation = 'source-atop';
-      actx.fillStyle = shadeSkin;
-      fillBallBridge(actx, S.laS.x - 3, S.laS.y + 4, S.laS.r * 0.72, S.laM.x - 3, S.laM.y + 4, S.laM.r * 0.76, 0.04);
-      fillBallBridge(actx, S.laM.x - 1.5, S.laM.y + 4, S.laM.r * 0.70, S.laE.x, S.laE.y + 4.2, S.laE.r * 0.76, 0.04);
-      actx.save();
-      actx.translate(S.laE.x + 2.5, S.laE.y - 0.5);
-      actx.rotate(S.laFistAngle);
-      actx.fillRect(-5, 2.4, 18, 8);
-      actx.restore();
+      // Sombra inferior ao longo do braço
+      actx.fillStyle = isSuit ? skin.suitShade : skin.skinShade;
+      drawOrganicLimb(actx,
+        { x: S.laS.x - 2, y: S.laS.y + 4.5 },
+        { x: S.laM.x - 1.5, y: S.laM.y + 4.5 },
+        { x: S.laE.x, y: S.laE.y + 4.5 },
+        4.8, 5.5, 4.2, 4.8, 3.6, 4.2, 0, 0, 0);
 
-      actx.fillStyle = lightSkin;
-      fillEllipse(actx, (S.laM.x + S.laE.x) * 0.5 + 1.0, (S.laM.y + S.laE.y) * 0.5 - 3.0, 5.4, 1.8, -0.18);
-      actx.save();
-      actx.translate(S.laE.x + 2.5, S.laE.y - 0.5);
-      actx.rotate(S.laFistAngle);
-      fillEllipse(actx, 2.2, -4.2, 4.4, 1.6, -0.12);
-      actx.restore();
-
+      if (isSuit) {
+        // Punho branco da camisa + relógio prateado de pulseira preta + mão de pele + aliança!
+        const dx = S.laE.x - S.laM.x, dy = S.laE.y - S.laM.y;
+        const armAng = Math.atan2(dy, dx);
+        actx.save();
+        actx.translate(S.laE.x, S.laE.y);
+        actx.rotate(armAng);
+        // Punho branco da camisa social
+        actx.fillStyle = skin.shirtBase;
+        actx.fillRect(-9.5, -7.5, 5.8, 15);
+        // Mão/pele
+        actx.fillStyle = skin.skinBase;
+        actx.fillRect(-3.7, -11, 24, 22);
+        // Relógio de pulseira preta + caixa prateada (referência da foto!)
+        actx.fillStyle = skin.watchBand;
+        actx.fillRect(-5.2, -6.5, 3.0, 13);
+        actx.fillStyle = skin.watchRim;
+        actx.beginPath();
+        actx.ellipse(-3.7, -1.2, 3.2, 3.8, 0, 0, Math.PI * 2);
+        actx.fill();
+        actx.fillStyle = skin.watchDial;
+        actx.beginPath();
+        actx.ellipse(-3.5, -1.2, 2.2, 2.7, 0, 0, Math.PI * 2);
+        actx.fill();
+        actx.restore();
+      } else {
+        actx.fillStyle = skin.skinLight;
+        actx.beginPath();
+        actx.ellipse((S.laM.x + S.laE.x) * 0.5 + 1, (S.laM.y + S.laE.y) * 0.5 - 3.2, 6.2, 1.8, -0.18, 0, Math.PI * 2);
+        actx.fill();
+      }
       actx.restore();
 
       // ---------------------------------------------------------
-      // D) COMPOSIÇÃO FINAL NO CANVAS PRINCIPAL
+      // D) COMPOSIÇÃO FINAL (1 CONTORNO EXTERNO ÚNICO + CAMADAS)
       // ---------------------------------------------------------
       targetCtx.save();
-      targetCtx.translate(cx, floorY);
-      targetCtx.scale(scale, scale);
+      targetCtx.translate(worldX, floorY);
+      targetCtx.scale(actor.facing * scale, scale);
 
-      // Sombra de contato no chão
-      const shadowScale = 1 + (S.pelvis.y + 117) * 0.01;
-      targetCtx.fillStyle = COL.shadowFloor;
-      fillEllipse(targetCtx, 3, 2, 55 * shadowScale, 10 * shadowScale, 0);
+      // Sombra de contato no chão (acompanha exatamente os 2 pés!)
+      const midFootX = (S.llE.x + S.rlE.x) * 0.5;
+      const spread = Math.abs(S.rlE.x - S.llE.x) * 0.45 + 34;
+      targetCtx.fillStyle = 'rgba(10, 12, 20, 0.42)';
+      targetCtx.beginPath();
+      targetCtx.ellipse(midFootX, 1, spread, 9.5, 0, 0, Math.PI * 2);
+      targetCtx.fill();
 
-      // PASSADA 1: SILHUETA EXTERNA ÚNICA (O CONTORNO DO BALÃO ENVOLVENDO TUDO!)
-      targetCtx.fillStyle = COL.outline;
-      fillFarLeg(targetCtx, pad);
-      fillFarArm(targetCtx, pad);
-      fillCoreBody(targetCtx, pad);
-      fillNearArm(targetCtx, pad);
+      // PASSADA 1: Silhueta externa única
+      targetCtx.fillStyle = skin.outline;
+      fillFarLeg(targetCtx, S, skin, pad);
+      fillFarArm(targetCtx, S, skin, pad);
+      fillNearLeg(targetCtx, S, skin, pad);
+      drawOrganicTorso(targetCtx, S, skin, pad);
+      drawOrganicHead(targetCtx, S, skin, pad);
+      fillNearArm(targetCtx, S, skin, pad);
 
-      // PASSADA 2: LADO DISTANTE RECORTADO (braço direito + perna direita + tênis)
-      targetCtx.drawImage(farBuf, -BUF_OX, -BUF_OY);
+      // PASSADA 2: Lado distante
+      targetCtx.drawImage(actor.farBuf.canvas, -OX, -OY);
 
-      // PASSADA 3: TRONCO + BALACLAVA + CALÇA + TÊNIS ESQUERDO + ÓCULOS ESCUROS
-      targetCtx.drawImage(bodyBuf, -BUF_OX, -BUF_OY);
-      if (showSkin) {
-        drawPaulistaShades(targetCtx);
-      } else {
-        drawMannequinFace(targetCtx);
+      // PASSADA 3: Corpo + roupa + óculos (rosto do Biro já foi pintado dentro do source-atop!)
+      targetCtx.drawImage(actor.bodyBuf.canvas, -OX, -OY);
+      if (!isSuit) {
+        drawPaulistaShades(targetCtx, S, skin);
       }
 
-      // PASSADA 4: BRAÇO ESQUERDO RECORTADO
-      targetCtx.drawImage(nearArmBuf, -BUF_OX, -BUF_OY);
+      // PASSADA 4: Braço próximo
+      targetCtx.drawImage(actor.nearArmBuf.canvas, -OX, -OY);
 
+      // PASSADA 5 (opcional): Raio-X dos ossos + marcação de pé no chão
       if (showXray) {
-        drawXrayBalls(targetCtx);
+        const bone = (a, b, col) => {
+          targetCtx.strokeStyle = col;
+          targetCtx.lineWidth = 2.4;
+          targetCtx.beginPath();
+          targetCtx.moveTo(a.x, a.y);
+          targetCtx.lineTo(b.x, b.y);
+          targetCtx.stroke();
+        };
+        const dot = (p, col) => {
+          targetCtx.fillStyle = col;
+          targetCtx.beginPath();
+          targetCtx.arc(p.x, p.y, 4, 0, Math.PI * 2);
+          targetCtx.fill();
+        };
+        bone(S.pelvis, S.waist, '#ffe066');
+        bone(S.waist, S.chest, '#ffe066');
+        bone(S.chest, S.neck, '#ffe066');
+        bone(S.neck, S.head, '#ffe066');
+        bone(S.rlS, S.rlM, '#46e2ff'); bone(S.rlM, S.rlE, '#46e2ff');
+        bone(S.llS, S.llM, '#ff6b8b'); bone(S.llM, S.llE, '#ff6b8b');
+        bone(S.raS, S.raM, '#7dff9e'); bone(S.raM, S.raE, '#7dff9e');
+        bone(S.laS, S.laM, '#ffa94d'); bone(S.laM, S.laE, '#ffa94d');
+        [S.pelvis, S.chest, S.head, S.llM, S.llE, S.rlM, S.rlE, S.laM, S.laE, S.raM, S.raE].forEach((p) => dot(p, '#ffffff'));
       }
 
       targetCtx.restore();
     }
 
-    function drawXrayBalls(c) {
-      const balls = [
-        S.pelvis, S.waist, S.chestL, S.chestR, S.neck, S.head, S.jaw,
-        S.llS, S.llM, S.llCalf, S.llE,
-        S.rlS, S.rlM, S.rlCalf, S.rlE,
-        S.raS, S.raM, S.raFore, S.raE,
-        S.laS, S.laM, S.laFore, S.laE
-      ];
-      c.save();
-      c.strokeStyle = '#3ee6ff';
-      c.lineWidth = 1.15;
-      c.setLineDash([3.5, 2.5]);
-      for (let i = 0; i < balls.length; i++) {
-        const b = balls[i];
-        c.beginPath();
-        c.arc(b.x, b.y, b.r, 0, Math.PI * 2);
-        c.stroke();
-      }
-      c.setLineDash([]);
-      c.fillStyle = '#ffdc4d';
-      for (let i = 0; i < balls.length; i++) {
-        fillCircle(c, balls[i].x, balls[i].y, 1.8);
-      }
-      c.restore();
-    }
+    // =========================================================================
+    // LOOP PRINCIPAL 60Hz + CHÃO ROLANTE PARA PROVAR ZERO DESLIZE NOS PÉS!
+    // =========================================================================
+    let simTime = 0;
+    let floorScroll = 0;
+    let lastNow = performance.now();
 
-    let cw = 0;
-    let ch = 0;
     function resize() {
-      const dpr = Math.min(2, window.devicePixelRatio || 1);
-      cw = window.innerWidth;
-      ch = window.innerHeight;
-      canvas.width = Math.round(cw * dpr);
-      canvas.height = Math.round(ch * dpr);
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      canvas.width = Math.round(window.innerWidth * dpr);
+      canvas.height = Math.round(window.innerHeight * dpr);
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     }
     window.addEventListener('resize', resize);
     resize();
 
-    const startTime = performance.now();
     function loop(now) {
       requestAnimationFrame(loop);
-      const t = (now - startTime) / 1000;
+      const rawDt = Math.min(0.05, (now - lastNow) / 1000);
+      lastNow = now;
+      const dt = rawDt * (slowMo ? 0.35 : 1.0);
+      simTime += dt;
 
-      updatePose(t);
+      // Prioriza teclado se alguma tecla estiver pressionada
+      let activeAction = forcedAction;
+      if (keys.down) activeAction = 'CROUCH';
+      else if (keys.right) activeAction = 'WALK';
+      else if (keys.left) activeAction = 'BACK';
 
-      const floorY = Math.round(ch * 0.77);
-      ctx.fillStyle = COL.bgTop;
-      ctx.fillRect(0, 0, cw, floorY * 0.55);
-      ctx.fillStyle = COL.bgMid;
-      ctx.fillRect(0, floorY * 0.55, cw, floorY - floorY * 0.55);
-      ctx.fillStyle = COL.floor;
-      ctx.fillRect(0, floorY, cw, ch - floorY);
-      ctx.fillStyle = COL.floorLine;
-      ctx.fillRect(0, floorY - 2, cw, 4);
+      // Rola o chão na velocidade exata do pé plantado (strideTotal / stanceDuration)!
+      // Assim você vê a sola cravada na linha do piso sem escorregar!
+      const walkSpeedPx = activeAction === 'WALK' ? (66 / (0.60 / 1.42)) :
+                          activeAction === 'BACK' ? -(47.6 / (0.58 / 1.28)) : 0;
 
-      const scale = Math.max(1.2, Math.min(2.4, (ch * 0.62) / 215));
-      drawCharacter(ctx, cw * 0.5, floorY + 4, scale);
+      const w = window.innerWidth;
+      const h = window.innerHeight;
+      const floorY = Math.round(h * 0.74);
+      const scale = clamp(Math.min(w / 560, h / 340), 0.72, 1.55);
+
+      floorScroll = (floorScroll + walkSpeedPx * scale * dt) % 64;
+
+      // Fundo estúdio limpo (sem preto/branco puros!)
+      ctx.fillStyle = '#1d2535';
+      ctx.fillRect(0, 0, w, floorY);
+      ctx.fillStyle = '#242e42';
+      ctx.fillRect(0, floorY - 90, w, 90);
+
+      // Piso com faixas de referência que rolam sincronizadas ao passo
+      ctx.fillStyle = '#2b354a';
+      ctx.fillRect(0, floorY, w, h - floorY);
+      ctx.fillStyle = '#40506e';
+      ctx.fillRect(0, floorY, w, 3);
+
+      ctx.strokeStyle = 'rgba(130, 155, 195, 0.24)';
+      ctx.lineWidth = 2;
+      const startX = -((floorScroll % 64) + 64) % 64;
+      for (let x = startX; x < w + 64; x += 64) {
+        ctx.beginPath();
+        ctx.moveTo(x, floorY + 3);
+        ctx.lineTo(x - 28, h);
+        ctx.stroke();
+      }
+
+      if (castMode === 'BOTH') {
+        const sep = Math.min(w * 0.24, 155 * scale);
+        actors[0].facing = 1;
+        actors[1].facing = -1;
+        computeTargetPose(actors[0], activeAction, simTime, dt);
+        // No modo DUELO, quando Paulista dá soco/chute o Biro reage tomando hit!
+        const biroAct = (activeAction === 'PUNCH' || activeAction === 'KICK') ? 'HIT' : activeAction;
+        computeTargetPose(actors[1], biroAct, simTime, dt);
+        drawActor(ctx, actors[0], w * 0.5 - sep, floorY, scale);
+        drawActor(ctx, actors[1], w * 0.5 + sep, floorY, scale);
+      } else if (castMode === 'PAULISTA') {
+        actors[0].facing = 1;
+        computeTargetPose(actors[0], activeAction, simTime, dt);
+        drawActor(ctx, actors[0], w * 0.5, floorY, scale * 1.15);
+      } else {
+        actors[1].facing = 1;
+        computeTargetPose(actors[1], activeAction, simTime, dt);
+        drawActor(ctx, actors[1], w * 0.5, floorY, scale * 1.15);
+      }
     }
+
     requestAnimationFrame(loop);
   </script>
 </body>
