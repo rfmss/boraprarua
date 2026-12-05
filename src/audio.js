@@ -124,6 +124,52 @@ export class AudioManager {
     this.lastStepAt = 0;
     this.missingVoicesLogged = false;
     this.pendingRoundIntro = false;
+    this.rawPreloadCache = Object.create(null);
+
+    // Pré-baixa o áudio de entrada ("Bora pra rua!") imediatamente (sem precisar de AudioContext!)
+    this._prefetchRaw('announcer_round1', VOICE_MANIFEST.announcer_round1);
+  }
+
+  _prefetchRaw(key, url) {
+    if (!url || typeof fetch !== 'function') return;
+    fetch(url)
+      .then((res) => (res.ok ? res.arrayBuffer() : null))
+      .then((arr) => {
+        if (!arr) return;
+        this.rawPreloadCache[key] = arr;
+        if (this.ctx && !this.buffers[key]) {
+          this._decodeArrayBuffer(key, arr.slice(0));
+        }
+      })
+      .catch(() => {});
+  }
+
+  _decodeArrayBuffer(key, arr) {
+    if (!this.ctx || !arr) return;
+    this.ctx.decodeAudioData(arr)
+      .then((decoded) => {
+        if (decoded) {
+          this.buffers[key] = decoded;
+          if (key === 'announcer_round1' && this.pendingRoundIntro && this.enabled) {
+            this._tryFlushPendingRoundIntro();
+          }
+        }
+      })
+      .catch(() => {});
+  }
+
+  // Tenta destravar automaticamente na carga (funciona em PWA instalado / desktop com MEI alto!)
+  tryAutoUnlock() {
+    if (!this.enabled) return;
+    this.unlock();
+  }
+
+  _tryFlushPendingRoundIntro() {
+    if (!this.pendingRoundIntro || !this.enabled || !this.ctx) return false;
+    if (this.ctx.state !== 'running') return false;
+    if (!this.buffers.announcer_round1) return false;
+    this.pendingRoundIntro = false;
+    return this._playRoundIntroVoice(0);
   }
 
   unlock() {
@@ -178,7 +224,11 @@ export class AudioManager {
     }
 
     if (this.ctx.state === 'suspended') {
-      this.ctx.resume().catch(() => {});
+      this.ctx.resume()
+        .then(() => {
+          this._tryFlushPendingRoundIntro();
+        })
+        .catch(() => {});
     }
 
     if (!this.loadingStarted) {
@@ -190,25 +240,27 @@ export class AudioManager {
       this.startBgm();
     }
 
-    if (this.pendingRoundIntro && this.buffers.announcer_round1) {
-      this.pendingRoundIntro = false;
-      this._playRoundIntroVoice(0);
-    }
+    this._tryFlushPendingRoundIntro();
   }
 
   _preloadAll() {
     if (!this.ctx) return;
 
-    const sfxKeys = Object.keys(SFX_MANIFEST);
-    for (let i = 0; i < sfxKeys.length; i++) {
-      this._loadBuffer(sfxKeys[i], SFX_MANIFEST[sfxKeys[i]]);
-    }
-
+    // Prioridade máxima: vozes de abertura (ex.: announcer_round1 "Bora pra rua!")
     for (let i = 0; i < AVAILABLE_VOICE_SLOTS.length; i++) {
       const key = AVAILABLE_VOICE_SLOTS[i];
       if (VOICE_MANIFEST[key]) {
-        this._loadBuffer(key, VOICE_MANIFEST[key]);
+        if (this.rawPreloadCache[key]) {
+          this._decodeArrayBuffer(key, this.rawPreloadCache[key].slice(0));
+        } else {
+          this._loadBuffer(key, VOICE_MANIFEST[key]);
+        }
       }
+    }
+
+    const sfxKeys = Object.keys(SFX_MANIFEST);
+    for (let i = 0; i < sfxKeys.length; i++) {
+      this._loadBuffer(sfxKeys[i], SFX_MANIFEST[sfxKeys[i]]);
     }
 
     if (!this.missingVoicesLogged) {
@@ -227,15 +279,8 @@ export class AudioManager {
     if (!this.ctx) return;
     fetch(url)
       .then((res) => (res.ok ? res.arrayBuffer() : null))
-      .then((arr) => (arr && this.ctx ? this.ctx.decodeAudioData(arr) : null))
-      .then((decoded) => {
-        if (decoded) {
-          this.buffers[key] = decoded;
-          if (key === 'announcer_round1' && this.pendingRoundIntro && this.enabled) {
-            this.pendingRoundIntro = false;
-            this._playRoundIntroVoice(0);
-          }
-        }
+      .then((arr) => {
+        if (arr && this.ctx) this._decodeArrayBuffer(key, arr);
       })
       .catch(() => {
         // Offline antes do cache ou formato não suportado: degrada silenciosamente
@@ -706,9 +751,10 @@ export class AudioManager {
     this.duckBgm(1.5, 0.28);
   }
 
-  _playRoundIntroVoice(delay = 0.08) {
+  _playRoundIntroVoice(delay = 0.06) {
+    if (!this.ctx || this.ctx.state !== 'running') return false;
     const played = this._playSample('announcer_round1', {
-      volume: 1.0,
+      volume: 1.24,
       pitchMin: 1.0,
       pitchMax: 1.0,
       volMin: 1.0,
@@ -717,7 +763,7 @@ export class AudioManager {
       x: STAGE.width * 0.5
     });
     if (played) {
-      this.duckBgm(1.3, 0.30);
+      this.duckBgm(1.4, 0.22);
     }
     return played;
   }
@@ -728,7 +774,7 @@ export class AudioManager {
 
   playIntroSlash() {
     this._playSample('whoosh_special', {
-      volume: 0.56,
+      volume: 0.52,
       rate: 1.12,
       pitchMin: 1.0,
       pitchMax: 1.0,
@@ -736,7 +782,7 @@ export class AudioManager {
       volMax: 1.0
     });
     this._playSample('ui_cursor', {
-      volume: 0.36,
+      volume: 0.34,
       rate: 0.95,
       pitchMin: 1.0,
       pitchMax: 1.0,
@@ -747,10 +793,10 @@ export class AudioManager {
       this.pendingRoundIntro = false;
       return;
     }
-    if (this._playRoundIntroVoice(0.08)) {
+    if (this._playRoundIntroVoice(0.06)) {
       this.pendingRoundIntro = false;
     } else {
-      // Se o áudio ainda não foi destravado ou decodificado no 1º frame, dispara assim que ficar pronto dentro da intro
+      // Se o AudioContext ainda está suspenso (autoplay) ou decodificando, dispara assim que liberar dentro da abertura
       this.pendingRoundIntro = true;
     }
   }

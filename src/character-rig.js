@@ -62,39 +62,52 @@ export const CHARACTER_SKINS = {
     id: 'BIRO',
     hasBalaclava: false,
     hasShades: false,
-    hasShirt: true,
-    pantsBoost: 2.1,
-    outline: '#22121f',
+    hasShirt: false,
+    hasSuit: true,
+    pantsBoost: 2.0,
+    outline: '#1d1420',
 
-    skinBase: '#c9a68a',
-    skinShade: '#9e7a60',
-    skinDeep: '#73533d',
-    skinLight: '#e3c4aa',
+    skinBase: '#d4a684',
+    skinShade: '#ab7b5b',
+    skinDeep: '#7d533a',
+    skinLight: '#ecc8ab',
+    stubble: '#8a6955',
 
-    shirtBase: '#7c8ca3',
-    shirtShade: '#4f5d73',
-    shirtLight: '#bac8db',
-    shirtTrim: '#f7c33c',
+    // Terno escuro + camisa social branca + gravata azul royal + pin + relógio
+    suitBase: '#232630',
+    suitShade: '#161820',
+    suitLight: '#383d4d',
+    suitLapel: '#1b1e27',
+    shirtBase: '#eef1f6',
+    shirtShade: '#cfd5e0',
+    tieBase: '#2e58c7',
+    tieShade: '#1d3c94',
+    tieLight: '#5a84eb',
+    pinGold: '#e9c44c',
+    pinGreen: '#288a48',
+    watchBand: '#1b1d24',
+    watchDial: '#e8edf5',
+    watchRim: '#9aa4b5',
 
-    hairBase: '#2d3442',
-    hairLight: '#4b556b',
-    headband: '#f7c33c',
+    hairBase: '#4f5056',
+    hairGrey: '#9a9ca3',
+    hairDark: '#2f3036',
 
-    pantsBase: '#485266',
-    pantsShade: '#313847',
-    pantsStripe: '#f7c33c',
-    pantsWaist: '#242936',
+    pantsBase: '#232630',
+    pantsShade: '#15171f',
+    pantsStripe: '#1c1f28',
+    pantsWaist: '#14161d',
 
-    shoeBase: '#d8dee8',
-    shoeFar: '#aeb6c4',
-    shoeShade: '#9aa4b5',
-    shoeAccent: '#f7c33c',
-    shoeAccentFar: '#c89828',
-    shoeSole: '#222630',
+    shoeBase: '#1f2129',
+    shoeFar: '#15171e',
+    shoeShade: '#111218',
+    shoeAccent: '#484e60',
+    shoeAccentFar: '#323745',
+    shoeSole: '#121318',
 
-    ballA: '#7c8ca3',
-    ballB: '#485266',
-    ballAccent: '#f7c33c'
+    ballA: '#232630',
+    ballB: '#eef1f6',
+    ballAccent: '#2e58c7'
   }
 };
 
@@ -1667,7 +1680,111 @@ export class CharacterRigRenderer {
     c.stroke();
   }
 
-  _drawShoeDetails(c, ankleX, ankleY, angle, scale, baseCol, shadeCol, accentCol, soleCol, isSide) {
+  _drawBiroSuitFaceAndHair(c, skin) {
+    const hx = S.head.x;
+    const hy = S.head.y;
+
+    c.save();
+    c.translate(hx, hy);
+    c.rotate(S.headTilt * 0.65);
+
+    // Sombra traseira do rosto
+    c.fillStyle = skin.skinShade;
+    fillEllipse(c, -11.5, 2.0, 9.5, 18.5, -0.08);
+
+    // Barba rala / bigode leve (referência)
+    c.fillStyle = skin.stubble;
+    c.globalAlpha = 0.28;
+    fillEllipse(c, 10.0, 9.2, 6.4, 5.2, 0.10);
+    c.globalAlpha = 1;
+
+    // Cabelo curto castanho-grisalho com entradas marcadas e testa alta
+    c.fillStyle = skin.hairBase;
+    c.beginPath();
+    c.moveTo(-17.5, 2.0);
+    c.quadraticCurveTo(-18.5, -16.5, -3.5, -19.2);
+    c.quadraticCurveTo(9.0, -19.5, 13.5, -13.5);
+    c.quadraticCurveTo(6.2, -13.8, 1.5, -11.0);
+    c.quadraticCurveTo(-5.2, -10.5, -8.2, -4.8);
+    c.lineTo(-9.5, 1.5);
+    c.lineTo(-14.0, 3.2);
+    c.closePath();
+    c.fill();
+
+    // Mechas grisalhas discretas nas têmporas e topo
+    c.fillStyle = skin.hairGrey;
+    fillEllipse(c, -11.8, -4.5, 2.5, 5.6, 0.12);
+    fillEllipse(c, -1.8, -15.6, 6.4, 2.1, -0.06);
+
+    // Olhos, sobrancelhas grossas, nariz e boca
+    const lx = 5.4;
+    const rx = 12.8;
+    const ey = 0.8;
+
+    if (S.face === 'hurt') {
+      c.strokeStyle = skin.outline;
+      c.lineWidth = 2.4;
+      c.lineCap = 'round';
+      c.beginPath();
+      c.moveTo(lx - 2.6, ey - 2.2); c.lineTo(lx + 2.6, ey + 2.2);
+      c.moveTo(lx + 2.6, ey - 2.2); c.lineTo(lx - 2.6, ey + 2.2);
+      c.moveTo(rx - 2.0, ey - 2.0); c.lineTo(rx + 2.0, ey + 2.0);
+      c.moveTo(rx + 2.0, ey - 2.0); c.lineTo(rx - 2.0, ey + 2.0);
+      c.stroke();
+      c.fillStyle = skin.outline;
+      fillEllipse(c, 10.0, 9.2, 3.4, 2.7, 0);
+      c.restore();
+      return;
+    }
+
+    if (S.face === 'blink') {
+      c.strokeStyle = skin.outline;
+      c.lineWidth = 2.2;
+      c.lineCap = 'round';
+      c.beginPath();
+      c.moveTo(lx - 2.4, ey); c.lineTo(lx + 2.4, ey);
+      c.moveTo(rx - 1.8, ey); c.lineTo(rx + 1.8, ey);
+      c.stroke();
+    } else {
+      c.fillStyle = skin.outline;
+      fillEllipse(c, lx, ey, 2.0, 2.7, 0);
+      fillEllipse(c, rx, ey, 1.7, 2.5, 0);
+      c.fillStyle = '#f5f7fb';
+      fillCircle(c, lx + 0.6, ey - 0.9, 0.95);
+      fillCircle(c, rx + 0.5, ey - 0.9, 0.80);
+    }
+
+    c.strokeStyle = skin.hairDark;
+    c.lineWidth = 2.8;
+    c.lineCap = 'round';
+    const browDrop = S.face === 'focus' || S.face === 'effort' ? 1.5 : 0;
+    c.beginPath();
+    c.moveTo(lx - 3.6, ey - 4.8);
+    c.lineTo(lx + 3.0, ey - 3.6 + browDrop);
+    c.moveTo(rx + 2.2, ey - 4.8);
+    c.lineTo(rx - 2.0, ey - 3.6 + browDrop);
+    c.stroke();
+
+    // Sombra do nariz
+    c.fillStyle = skin.skinShade;
+    c.beginPath();
+    c.moveTo(9.8, 1.2);
+    c.lineTo(12.8, 4.8);
+    c.lineTo(9.4, 5.5);
+    c.closePath();
+    c.fill();
+
+    c.strokeStyle = skin.outline;
+    c.lineWidth = 2.0;
+    c.beginPath();
+    c.moveTo(7.4, 8.8);
+    c.quadraticCurveTo(10.4, 9.4, 12.8, 8.3);
+    c.stroke();
+
+    c.restore();
+  }
+
+  _drawShoeDetails(c, ankleX, ankleY, angle, scale, baseCol, shadeCol, accentCol, soleCol, isSide, isDressShoe = false) {
     c.save();
     c.translate(ankleX, ankleY + 11);
     if (angle) c.rotate(angle);
@@ -1675,6 +1792,15 @@ export class CharacterRigRenderer {
 
     c.fillStyle = baseCol;
     c.fillRect(-16 * s, -13.5 * s, 42 * s, 18 * s);
+    if (isDressShoe) {
+      // Sapato social polido com brilho suave no bico
+      c.fillStyle = accentCol;
+      fillEllipse(c, 9.0 * s, -4.2 * s, 5.2 * s, 1.8 * s, 0.14);
+      c.fillStyle = soleCol;
+      c.fillRect(-16 * s, -2.4 * s, 44 * s, 5.5 * s);
+      c.restore();
+      return;
+    }
     if (shadeCol) {
       c.fillStyle = shadeCol;
       c.fillRect(-16 * s, -13.5 * s, 9 * s, 10 * s);
@@ -1719,16 +1845,29 @@ export class CharacterRigRenderer {
     fctx.save();
     fctx.translate(BUF_OX, BUF_OY);
     fctx.globalCompositeOperation = 'source-over';
-    fctx.fillStyle = shadeSkin;
+    fctx.fillStyle = (!isFlash && skin.hasSuit) ? skin.suitShade : shadeSkin;
     this._fillFarArm(fctx, 0);
     fctx.fillStyle = isFlash ? '#f5f5f8' : skin.pantsShade;
     this._fillFarLeg(fctx, skin, 0);
 
     fctx.globalCompositeOperation = 'source-atop';
     if (!isFlash) {
-      fctx.fillStyle = skin.pantsStripe;
-      fillBallBridge(fctx, S.rlS.x + 6, S.rlS.y, 3.2, S.rlM.x + 5, S.rlM.y, 2.6, 0);
-      fillBallBridge(fctx, S.rlM.x + 5, S.rlM.y, 2.5, S.rlE.x + 3.5, S.rlE.y, 2.0, 0);
+      if (skin.hasSuit) {
+        // Punho branco da camisa + mão de pele no braço distante do terno
+        const raAng = Math.atan2(S.raE.y - S.raM.y, S.raE.x - S.raM.x);
+        fctx.save();
+        fctx.translate(S.raE.x, S.raE.y);
+        fctx.rotate(raAng);
+        fctx.fillStyle = skin.shirtShade;
+        fctx.fillRect(-7.5, -7, 5.2, 14);
+        fctx.fillStyle = shadeSkin;
+        fctx.fillRect(-2.3, -11, 24, 22);
+        fctx.restore();
+      } else {
+        fctx.fillStyle = skin.pantsStripe;
+        fillBallBridge(fctx, S.rlS.x + 6, S.rlS.y, 3.2, S.rlM.x + 5, S.rlM.y, 2.6, 0);
+        fillBallBridge(fctx, S.rlM.x + 5, S.rlM.y, 2.5, S.rlE.x + 3.5, S.rlE.y, 2.0, 0);
+      }
 
       this._drawShoeDetails(
         fctx,
@@ -1740,7 +1879,8 @@ export class CharacterRigRenderer {
         null,
         skin.shoeAccentFar,
         skin.shoeSole,
-        true
+        true,
+        Boolean(skin.hasSuit)
       );
     }
     fctx.fillStyle = baseSkin;
@@ -1761,109 +1901,233 @@ export class CharacterRigRenderer {
     fillEllipse(bctx, S.waist.x - 9, S.waist.y + 1, 7.5, 16, 0.08);
 
     if (!isFlash) {
-      if (skin.hasShirt) {
-        const waistLineY = S.pelvis.y - 10.5;
-        const neckLineY = S.neck.y + 5.5;
+      if (skin.hasSuit) {
+        // 1. Calça social escura + sombra traseira + sapato social
+        const waistLineY = S.pelvis.y - 9.0;
+        bctx.fillStyle = skin.pantsBase;
+        bctx.fillRect(-160, waistLineY, 320, 260);
+        bctx.fillStyle = skin.pantsShade;
+        fillEllipse(bctx, S.pelvis.x - 13, S.pelvis.y + 5, 13.5, 22, 0.14);
+        fillBallBridge(bctx, S.llS.x - 6.8, S.llS.y + 1, 7.5, S.llM.x - 5.6, S.llM.y + 1, 5.4, 0);
+        fillBallBridge(bctx, S.llM.x - 5.2, S.llM.y + 1, 5.4, S.llE.x - 4.4, S.llE.y + 1, 3.8, 0);
+
+        this._drawShoeDetails(
+          bctx,
+          S.llE.x,
+          S.llE.y,
+          S.llFootAngle,
+          S.llFootScale,
+          skin.shoeBase,
+          skin.shoeShade,
+          skin.shoeAccent,
+          skin.shoeSole,
+          false,
+          true
+        );
+
+        // 2. Paletó escuro estruturado (desce ligeiramente sobre o cós da calça!)
+        const chestCx = (S.chestL.x + S.chestR.x) * 0.5;
+        const chestCy = (S.chestL.y + S.chestR.y) * 0.5;
+        const neckLineY = S.neck.y + 3.5;
+        const coatHemY = S.pelvis.y + 10.5;
+
+        bctx.fillStyle = skin.suitBase;
+        bctx.fillRect(-120, neckLineY, 240, coatHemY - neckLineY);
+
+        // Sombra traseira do paletó + destaque no ombro
+        bctx.fillStyle = skin.suitShade;
+        fillEllipse(bctx, S.chestL.x - 9.5, S.chestL.y + 6, 13.5, 28, -0.06);
+        bctx.fillStyle = skin.suitLight;
+        fillEllipse(bctx, S.chestR.x + 2.8, S.chestR.y - 5.8, 6.2, 2.5, 0.24);
+
+        // 3. Camisa social branca em V + sombra do colarinho
+        const vxTopL = S.neck.x - 3.2;
+        const vxTopR = S.neck.x + 11.5;
+        const vyTop = neckLineY - 1.0;
+        const vxTip = S.waist.x + 7.2;
+        const vyTip = S.waist.y + 4.5;
+
         bctx.fillStyle = skin.shirtBase;
-        bctx.fillRect(-100, neckLineY, 200, waistLineY - neckLineY + 2);
+        bctx.beginPath();
+        bctx.moveTo(vxTopL - 1.5, vyTop);
+        bctx.lineTo(vxTopR + 2.0, vyTop);
+        bctx.lineTo(vxTip, vyTip);
+        bctx.closePath();
+        bctx.fill();
+
         bctx.fillStyle = skin.shirtShade;
-        fillEllipse(bctx, S.chestL.x - 10, S.chestL.y + 4, 12, 24, -0.06);
-        bctx.fillStyle = skin.shirtLight;
-        fillEllipse(bctx, S.chestR.x + 3.2, S.chestR.y - 5.5, 5.8, 2.4, 0.25);
-        bctx.fillStyle = skin.shirtTrim;
+        bctx.beginPath();
+        bctx.moveTo(vxTopL - 1.5, vyTop);
+        bctx.lineTo(vxTopL + 3.4, vyTop + 8.5);
+        bctx.lineTo(vxTopL - 0.6, vyTop + 10.5);
+        bctx.closePath();
+        bctx.fill();
+
+        // 4. Gravata azul royal com nó + balanço suave
+        const tieX = S.neck.x + 5.2;
+        const tieY = neckLineY + 2.2;
+        const tSway = S.clothSway * 0.22;
+
+        bctx.fillStyle = skin.tieShade;
         fillQuad(
           bctx,
-          S.chestL.x - 12, S.chestL.y + 6,
-          S.chestR.x + 14, S.chestR.y + 1,
-          S.chestR.x + 14, S.chestR.y + 6,
-          S.chestL.x - 12, S.chestL.y + 11,
+          tieX - 2.6, tieY - 1.5,
+          tieX + 3.0, tieY - 1.5,
+          tieX + 2.0, tieY + 3.8,
+          tieX - 1.6, tieY + 3.8,
           0
         );
+
+        bctx.fillStyle = skin.tieBase;
+        fillPent(
+          bctx,
+          tieX - 1.5, tieY + 3.2,
+          tieX + 2.0, tieY + 3.2,
+          vxTip + 1.8 + tSway, vyTip - 1.2,
+          vxTip - 0.3 + tSway, vyTip + 3.2,
+          vxTip - 2.5 + tSway, vyTip - 1.2,
+          0
+        );
+
+        bctx.fillStyle = skin.tieLight;
+        fillQuad(
+          bctx,
+          tieX + 0.2, tieY + 4.0,
+          tieX + 1.4, tieY + 4.0,
+          vxTip + 0.8 + tSway, vyTip - 4.0,
+          vxTip - 0.2 + tSway, vyTip - 4.0,
+          0
+        );
+
+        // 5. Lapela escura + pin dourado-verde na lapela + botões
+        bctx.fillStyle = skin.suitLapel;
+        fillQuad(
+          bctx,
+          vxTopL - 2.0, vyTop + 1.0,
+          vxTopL - 7.5, vyTop + 12.0,
+          vxTopL - 3.8, vyTop + 14.5,
+          vxTip - 1.5, vyTip + 1.0,
+          0
+        );
+
+        const pinX = vxTopL - 3.4;
+        const pinY = vyTop + 11.8;
+        bctx.fillStyle = skin.pinGold;
+        fillEllipse(bctx, pinX, pinY, 2.7, 1.8, -0.35);
+        bctx.fillStyle = skin.pinGreen;
+        fillCircle(bctx, pinX, pinY, 0.95);
+
+        bctx.fillStyle = skin.suitShade;
+        fillCircle(bctx, S.waist.x + 6.5, S.waist.y + 8.5, 1.6);
+        fillCircle(bctx, S.waist.x + 6.0, S.waist.y + 15.8, 1.6);
+
+        // 6. Rosto e cabelo grisalho com entradas (recortado 100% pelo source-atop!)
+        this._drawBiroSuitFaceAndHair(bctx, skin);
       } else {
-        bctx.fillStyle = shadeSkin;
-        bctx.globalAlpha = 0.55;
-        fillEllipse(bctx, S.chestR.x + 1.5, S.chestR.y + 6.2, 6.2, 2.3, -0.06);
-        fillEllipse(bctx, S.chestL.x + 2.2, S.chestL.y + 7.0, 5.8, 2.2, 0.08);
-        fillEllipse(bctx, S.waist.x - 3.2, S.waist.y + 2.5, 4.2, 8.5, 0.12);
-        bctx.globalAlpha = 1;
+        if (skin.hasShirt) {
+          const waistLineY = S.pelvis.y - 10.5;
+          const neckLineY = S.neck.y + 5.5;
+          bctx.fillStyle = skin.shirtBase;
+          bctx.fillRect(-100, neckLineY, 200, waistLineY - neckLineY + 2);
+          bctx.fillStyle = skin.shirtShade;
+          fillEllipse(bctx, S.chestL.x - 10, S.chestL.y + 4, 12, 24, -0.06);
+          bctx.fillStyle = skin.shirtLight;
+          fillEllipse(bctx, S.chestR.x + 3.2, S.chestR.y - 5.5, 5.8, 2.4, 0.25);
+          bctx.fillStyle = skin.shirtTrim;
+          fillQuad(
+            bctx,
+            S.chestL.x - 12, S.chestL.y + 6,
+            S.chestR.x + 14, S.chestR.y + 1,
+            S.chestR.x + 14, S.chestR.y + 6,
+            S.chestL.x - 12, S.chestL.y + 11,
+            0
+          );
+        } else {
+          bctx.fillStyle = shadeSkin;
+          bctx.globalAlpha = 0.55;
+          fillEllipse(bctx, S.chestR.x + 1.5, S.chestR.y + 6.2, 6.2, 2.3, -0.06);
+          fillEllipse(bctx, S.chestL.x + 2.2, S.chestL.y + 7.0, 5.8, 2.2, 0.08);
+          fillEllipse(bctx, S.waist.x - 3.2, S.waist.y + 2.5, 4.2, 8.5, 0.12);
+          bctx.globalAlpha = 1;
 
-        bctx.fillStyle = lightSkin;
-        fillEllipse(bctx, S.chestR.x + 3.6, S.chestR.y - 6.0, 5.8, 2.5, 0.28);
-      }
+          bctx.fillStyle = lightSkin;
+          fillEllipse(bctx, S.chestR.x + 3.6, S.chestR.y - 6.0, 5.8, 2.5, 0.28);
+        }
 
-      const waistLineY = S.pelvis.y - 10.5;
-      bctx.fillStyle = skin.pantsBase;
-      bctx.fillRect(-160, waistLineY, 320, 260);
-      bctx.fillStyle = skin.pantsWaist;
-      bctx.fillRect(-75, waistLineY - 2, 150, 4.8);
+        const waistLineY = S.pelvis.y - 10.5;
+        bctx.fillStyle = skin.pantsBase;
+        bctx.fillRect(-160, waistLineY, 320, 260);
+        bctx.fillStyle = skin.pantsWaist;
+        bctx.fillRect(-75, waistLineY - 2, 150, 4.8);
 
-      bctx.fillStyle = skin.pantsShade;
-      fillEllipse(bctx, S.pelvis.x - 13, S.pelvis.y + 5, 13.5, 22, 0.14);
-      fillBallBridge(bctx, S.llS.x - 6.8, S.llS.y + 1, 7.5, S.llM.x - 5.6, S.llM.y + 1, 5.4, 0);
-      fillBallBridge(bctx, S.llM.x - 5.2, S.llM.y + 1, 5.4, S.llE.x - 4.4, S.llE.y + 1, 3.8, 0);
+        bctx.fillStyle = skin.pantsShade;
+        fillEllipse(bctx, S.pelvis.x - 13, S.pelvis.y + 5, 13.5, 22, 0.14);
+        fillBallBridge(bctx, S.llS.x - 6.8, S.llS.y + 1, 7.5, S.llM.x - 5.6, S.llM.y + 1, 5.4, 0);
+        fillBallBridge(bctx, S.llM.x - 5.2, S.llM.y + 1, 5.4, S.llE.x - 4.4, S.llE.y + 1, 3.8, 0);
 
-      bctx.fillStyle = skin.pantsStripe;
-      fillBallBridge(bctx, S.llS.x - 1.5, S.llS.y + 2, 2.5, S.llM.x - 1.0, S.llM.y + 2, 2.2, 0);
-      fillBallBridge(bctx, S.llM.x - 1.0, S.llM.y + 2, 2.2, S.llE.x - 0.5, S.llE.y - 2, 1.8, 0);
+        bctx.fillStyle = skin.pantsStripe;
+        fillBallBridge(bctx, S.llS.x - 1.5, S.llS.y + 2, 2.5, S.llM.x - 1.0, S.llM.y + 2, 2.2, 0);
+        fillBallBridge(bctx, S.llM.x - 1.0, S.llM.y + 2, 2.2, S.llE.x - 0.5, S.llE.y - 2, 1.8, 0);
 
-      this._drawShoeDetails(
-        bctx,
-        S.llE.x,
-        S.llE.y,
-        S.llFootAngle,
-        S.llFootScale,
-        skin.shoeBase,
-        skin.shoeShade,
-        skin.shoeAccent,
-        skin.shoeSole,
-        false
-      );
-
-      if (skin.hasBalaclava) {
-        bctx.fillStyle = deepSkin;
-        bctx.globalAlpha = 0.34;
-        bctx.save();
-        bctx.translate(0, 3.2);
-        this._fillBalaclavaDrape(bctx, 0.5);
-        bctx.restore();
-        bctx.globalAlpha = 1;
-
-        bctx.fillStyle = skin.maskBase;
-        fillCircle(bctx, S.head.x, S.head.y, S.head.r + 3);
-        fillCircle(bctx, S.jaw.x, S.jaw.y, S.jaw.r + 3);
-        fillCircle(bctx, S.neck.x, S.neck.y, S.neck.r + 3);
-        this._fillBalaclavaDrape(bctx, 0.2);
-
-        bctx.fillStyle = skin.maskShade;
-        fillEllipse(bctx, S.head.x - 12.5, S.head.y + 1.5, 11.5, 20.5, -0.10);
-        fillQuad(
+        this._drawShoeDetails(
           bctx,
-          S.head.x - 12, S.head.y + 10.5,
-          S.head.x + 13, S.head.y + 7.0,
-          S.neck.x + 10, S.neck.y + 9.0,
-          S.neck.x - 12, S.neck.y + 5.5,
-          0
+          S.llE.x,
+          S.llE.y,
+          S.llFootAngle,
+          S.llFootScale,
+          skin.shoeBase,
+          skin.shoeShade,
+          skin.shoeAccent,
+          skin.shoeSole,
+          false
         );
 
-        bctx.fillStyle = skin.maskLight;
-        fillEllipse(bctx, S.head.x + 2.8, S.head.y - 12.2, 9.0, 3.4, -0.16);
-      } else {
-        bctx.fillStyle = shadeSkin;
-        fillEllipse(bctx, S.head.x - 12.5, S.head.y + 2, 11, 19, -0.10);
-        bctx.fillStyle = skin.hairBase;
-        fillEllipse(bctx, S.head.x - 3.5, S.head.y - 11.5, 18.2, 10.5, -0.18);
-        fillEllipse(bctx, S.head.x - 13.8, S.head.y - 2.0, 7.8, 12.5, 0.10);
-        bctx.fillStyle = skin.hairLight;
-        fillEllipse(bctx, S.head.x + 1.2, S.head.y - 13.4, 8.2, 2.8, -0.15);
-        bctx.fillStyle = skin.headband;
-        fillQuad(
-          bctx,
-          S.head.x - 16.5, S.head.y - 7.4,
-          S.head.x + 17.5, S.head.y - 5.6,
-          S.head.x + 17.5, S.head.y - 2.0,
-          S.head.x - 16.5, S.head.y - 3.2,
-          0
-        );
+        if (skin.hasBalaclava) {
+          bctx.fillStyle = deepSkin;
+          bctx.globalAlpha = 0.34;
+          bctx.save();
+          bctx.translate(0, 3.2);
+          this._fillBalaclavaDrape(bctx, 0.5);
+          bctx.restore();
+          bctx.globalAlpha = 1;
+
+          bctx.fillStyle = skin.maskBase;
+          fillCircle(bctx, S.head.x, S.head.y, S.head.r + 3);
+          fillCircle(bctx, S.jaw.x, S.jaw.y, S.jaw.r + 3);
+          fillCircle(bctx, S.neck.x, S.neck.y, S.neck.r + 3);
+          this._fillBalaclavaDrape(bctx, 0.2);
+
+          bctx.fillStyle = skin.maskShade;
+          fillEllipse(bctx, S.head.x - 12.5, S.head.y + 1.5, 11.5, 20.5, -0.10);
+          fillQuad(
+            bctx,
+            S.head.x - 12, S.head.y + 10.5,
+            S.head.x + 13, S.head.y + 7.0,
+            S.neck.x + 10, S.neck.y + 9.0,
+            S.neck.x - 12, S.neck.y + 5.5,
+            0
+          );
+
+          bctx.fillStyle = skin.maskLight;
+          fillEllipse(bctx, S.head.x + 2.8, S.head.y - 12.2, 9.0, 3.4, -0.16);
+        } else {
+          bctx.fillStyle = shadeSkin;
+          fillEllipse(bctx, S.head.x - 12.5, S.head.y + 2, 11, 19, -0.10);
+          bctx.fillStyle = skin.hairBase;
+          fillEllipse(bctx, S.head.x - 3.5, S.head.y - 11.5, 18.2, 10.5, -0.18);
+          fillEllipse(bctx, S.head.x - 13.8, S.head.y - 2.0, 7.8, 12.5, 0.10);
+          bctx.fillStyle = skin.hairLight;
+          fillEllipse(bctx, S.head.x + 1.2, S.head.y - 13.4, 8.2, 2.8, -0.15);
+          bctx.fillStyle = skin.headband;
+          fillQuad(
+            bctx,
+            S.head.x - 16.5, S.head.y - 7.4,
+            S.head.x + 17.5, S.head.y - 5.6,
+            S.head.x + 17.5, S.head.y - 2.0,
+            S.head.x - 16.5, S.head.y - 3.2,
+            0
+          );
+        }
       }
     }
 
@@ -1872,7 +2136,7 @@ export class CharacterRigRenderer {
     S.laFore_sh.x = S.laFore.x + 2.5; S.laFore_sh.y = S.laFore.y + 3.0; S.laFore_sh.r = S.laFore.r * 0.94;
     S.laE_sh.x = S.laE.x + 2.8;       S.laE_sh.y = S.laE.y + 3.0;       S.laE_sh.r = S.laE.r * 0.94;
 
-    bctx.fillStyle = deepSkin;
+    bctx.fillStyle = (!isFlash && skin.hasSuit) ? skin.suitShade : deepSkin;
     bctx.globalAlpha = 0.34;
     fillMocoArm(bctx, S.laS_sh, S.laM_sh, S.laFore_sh, S.laE_sh, 0.8);
     if (!S.showSignL) {
@@ -1886,15 +2150,35 @@ export class CharacterRigRenderer {
     actx.save();
     actx.translate(BUF_OX, BUF_OY);
     actx.globalCompositeOperation = 'source-over';
-    actx.fillStyle = baseSkin;
+    actx.fillStyle = (!isFlash && skin.hasSuit) ? skin.suitBase : baseSkin;
     this._fillNearArm(actx, 0);
 
     actx.globalCompositeOperation = 'source-atop';
-    actx.fillStyle = shadeSkin;
+    actx.fillStyle = (!isFlash && skin.hasSuit) ? skin.suitShade : shadeSkin;
     fillBallBridge(actx, S.laS.x - 3, S.laS.y + 4, S.laS.r * 0.72, S.laM.x - 3, S.laM.y + 4, S.laM.r * 0.76, 0.04);
     fillBallBridge(actx, S.laM.x - 1.5, S.laM.y + 4, S.laM.r * 0.70, S.laE.x, S.laE.y + 4.2, S.laE.r * 0.76, 0.04);
-    actx.fillStyle = lightSkin;
-    fillEllipse(actx, (S.laM.x + S.laE.x) * 0.5 + 1.0, (S.laM.y + S.laE.y) * 0.5 - 3.0, 5.4, 1.8, -0.18);
+
+    if (!isFlash && skin.hasSuit) {
+      // Punho branco da camisa + relógio prateado de pulseira preta + mão de pele!
+      const laAng = Math.atan2(S.laE.y - S.laM.y, S.laE.x - S.laM.x);
+      actx.save();
+      actx.translate(S.laE.x, S.laE.y);
+      actx.rotate(laAng);
+      actx.fillStyle = skin.shirtBase;
+      actx.fillRect(-9.2, -7.5, 5.6, 15);
+      actx.fillStyle = baseSkin;
+      actx.fillRect(-3.6, -11, 24, 22);
+      actx.fillStyle = skin.watchBand;
+      actx.fillRect(-5.0, -6.5, 2.9, 13);
+      actx.fillStyle = skin.watchRim;
+      fillEllipse(actx, -3.6, -1.2, 3.1, 3.7, 0);
+      actx.fillStyle = skin.watchDial;
+      fillEllipse(actx, -3.4, -1.2, 2.1, 2.6, 0);
+      actx.restore();
+    } else {
+      actx.fillStyle = lightSkin;
+      fillEllipse(actx, (S.laM.x + S.laE.x) * 0.5 + 1.0, (S.laM.y + S.laE.y) * 0.5 - 3.0, 5.4, 1.8, -0.18);
+    }
     actx.restore();
 
     // D) COMPOSIÇÃO FINAL NO CANVAS PRINCIPAL
@@ -1931,7 +2215,7 @@ export class CharacterRigRenderer {
     targetCtx.drawImage(this.bodyBuf, -BUF_OX, -BUF_OY);
     if (skin.hasShades) {
       this._drawPaulistaShades(targetCtx, skin, tick);
-    } else {
+    } else if (!skin.hasSuit) {
       this._drawBiroFace(targetCtx, skin);
     }
 

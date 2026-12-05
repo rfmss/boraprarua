@@ -52,6 +52,7 @@ const portraitGuard = document.getElementById('portrait-guard');
 const btnDismissPortrait = document.getElementById('btn-dismiss-portrait');
 
 const sound = new SoundFX();
+sound.tryAutoUnlock();
 const renderer = new GameRenderer(canvas);
 
 const hero = new Fighter({ id: 'hero', name: CHARACTERS.GOSTOSO_DA_PAULISTA.name, x: 280, facing: 1, isDummy: false });
@@ -1100,11 +1101,12 @@ document.addEventListener('visibilitychange', () => {
   }
 });
 
-// Garante destravar AudioContext + BGM aleatória no primeiro toque/tecla em qualquer ponto da tela
+// Garante destravar AudioContext + BGM aleatória + voz de abertura no primeiro toque/tecla
 const unlockOnFirstGesture = () => {
   if (sound.enabled) sound.unlock();
 };
 window.addEventListener('pointerdown', unlockOnFirstGesture, { passive: true });
+window.addEventListener('touchstart', unlockOnFirstGesture, { passive: true });
 window.addEventListener('keydown', unlockOnFirstGesture, { passive: true });
 
 // =========================================================
