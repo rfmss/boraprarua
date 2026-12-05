@@ -9,7 +9,7 @@ Guia rápido de retomada para qualquer nova sessão de trabalho no repositório 
   GIT_TERMINAL_PROMPT=0 git -C /workspaces/boraprarua -c credential.helper= -c credential.helper='!env -u GITHUB_TOKEN gh auth git-credential' push origin main
   ```
 
-## Estado Fechado e Aprovado (05/12/2026 — `v0.9.28`)
+## Estado Fechado e Aprovado (05/12/2026 — `v0.9.29`)
 
 1. **Identidade & Migração:**
    - Jogo rebatizado para **Bora Pra Rua** e migrado de `rellikfight` para `rfmss/boraprarua`.
@@ -44,7 +44,7 @@ Guia rápido de retomada para qualquer nova sessão de trabalho no repositório 
    - **Regra de Ouro de Combo → Especial Blindada (`v0.9.14` + `v0.9.16`):** acionar `★` durante qualquer combo (chão, `SP`, Launcher ou Air Rave) cancela com buffer estendido (`+10` frames), impede bloqueio em `HITSTUN`/`KNOCKDOWN`, congela/puxa o oponente para dentro da passeata (`pullToY`), dispara sempre o hit final na cauda da multidão e mantém o total de hits (`displayHits`) visível por ~1,2s após o fim do combo.
    - **Especial `FAZ O L` — Cinemática em 4 atos com Artes Fiona Staples:**
      1. **Close-up de 0.55s (`assets/fazol-closeup.webp`):** faixa diagonal anime dando zoom no rosto furioso do Gostoso da Paulista (sem letreiro por cima do rosto) + coro real da multidão `"FREE, FREE PALESTINE!"` (`special_fazol_call.ogg`).
-     2. **Rajadão Palestina atrás de tudo + Ponto de Ônibus em contra-plongée (`assets/fazol-bus-stop.webp`):** feixe monumental nas cores da bandeira da Palestina rasgando o fundo; Gostoso da Paulista sobe na marquise com o **sticker recortado da mão fazendo `"L"` (`assets/fazol-hand-l.webp`)** preso ao pulso e a outra tremulando a bandeira da Palestina (sem balões de texto).
+     2. **Rajadão Palestina atrás de tudo + Ponto de Ônibus em contra-plongée (`assets/fazol-bus-stop.webp`, recorte e marquise reparados em `v0.9.29` sem halo branco nem buraco no teto):** feixe monumental nas cores da bandeira da Palestina rasgando o fundo; Gostoso da Paulista sobe na marquise com a **mãozona simples estilo Fiona Staples / luva de estádio fazendo `"L"` (`assets/fazol-hand-l.webp`, `v0.9.29`, limpa sem borda branca nem acessórios)** presa ao pulso e a outra tremulando a bandeira da Palestina (sem balões de texto).
      3. **Passeata Fiona Staples (`assets/fazol-passeata.webp`):** arte única arrastando tremendo pela calçada com **bandeiras do Brasil e da Palestina tremulando ao vivo**, faixa `"Eu também quero ir pro Brasil!"` (`special_fazol_brasil.ogg`) em paralelo aos FX de impacto (BGM em *ducking*).
      4. **Descida:** ao terminar a passeata, ele salta de volta pra calçada.
    - **Especial antigo (`SUPER_OPTIC_BLAST` / Mega Optic Blast):** preservado integralmente para uso em outro personagem futuro.

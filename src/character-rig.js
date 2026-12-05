@@ -2590,15 +2590,15 @@ export class CharacterRigRenderer {
     // PASSADA 4: BRAÇO ESQUERDO
     targetCtx.drawImage(this.nearArmBuf, -BUF_OX, -BUF_OY);
 
-    // Sticker oficial da MÃO DO "L" (com lencinho vermelho + estrela branca + raios!) encaixado no pulso!
+    // Mãozona simples fazendo o "L" (estilo Fiona Staples / luva de estádio) encaixada direto no pulso!
     if (S.showSignL && this.handLImg && this.handLImg._ready) {
-      const hW = 54;
-      const hH = 68;
+      const hW = 58;
+      const hH = 80;
       targetCtx.save();
-      targetCtx.translate(S.laE.x + 2, S.laE.y + 8);
-      targetCtx.rotate(-0.10 + Math.sin(tick * 0.34) * 0.06);
-      // Pulso do sticker (base ~88% da altura, centro ~38% da largura) ancora exato no final do antebraço!
-      targetCtx.drawImage(this.handLImg, -hW * 0.38, -hH * 0.88, hW, hH);
+      targetCtx.translate(S.laE.x + 1, S.laE.y + 6);
+      targetCtx.rotate(-0.08 + Math.sin(tick * 0.34) * 0.06);
+      // Pulso (base ~91% da altura, centro ~30% da largura) ancora exato no final do antebraço!
+      targetCtx.drawImage(this.handLImg, -hW * 0.30, -hH * 0.91, hW, hH);
       targetCtx.restore();
     }
 
