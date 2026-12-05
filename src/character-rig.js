@@ -306,6 +306,7 @@ export const CHARACTER_SKINS = {
     hasBalaclava: false,
     hasShades: false,
     hasShirt: true,
+    hasShortSleeve: true,
     hasLongSleeve: false,
     hasSuit: false,
     hasUniform: false,
@@ -321,7 +322,7 @@ export const CHARACTER_SKINS = {
     hairShade: '#140f10',
     hairLight: '#453835',
 
-    // Camisa verde-amarela genérica (sem escudo/marca da CBF!)
+    // Camisa verde-amarela genérica de manga curta (sem escudo/marca da CBF!)
     shirtBase: '#f4d026',
     shirtShade: '#c9a212',
     shirtLight: '#ffea75',
@@ -350,6 +351,7 @@ export const CHARACTER_SKINS = {
     hasBalaclava: false,
     hasShades: false,
     hasShirt: true,
+    hasShortSleeve: false,
     hasLongSleeve: true,
     hasSuit: false,
     hasUniform: true,
@@ -386,6 +388,233 @@ export const CHARACTER_SKINS = {
     ballA: '#4f642c',
     ballB: '#f7c33c',
     ballAccent: '#e52432'
+  },
+
+  MALLIPE_RED: {
+    id: 'MALLIPE_RED',
+    isMallipe: true,
+    mallipeVariant: 'red',
+    hasBalaclava: false,
+    hasShades: false,
+    hasShirt: true,
+    hasLongSleeve: true,
+    isTrackJacket: true,
+    hasShorts: true,
+    hasSkates: true,
+    pantsBoost: 1.2,
+    outline: '#22121f',
+
+    skinBase: '#dfa780',
+    skinShade: '#b87d57',
+    skinDeep: '#8c5838',
+    skinLight: '#f5ccb0',
+
+    hairBase: '#241a1b',
+    hairShade: '#140e10',
+    hairLight: '#4a3838',
+    headband: '#f4f6fa',
+
+    shirtBase: '#d92234',
+    shirtShade: '#9c1423',
+    shirtLight: '#ff5d6c',
+    shirtTrim: '#f4f6fa',
+
+    pantsBase: '#c91c2d',
+    pantsShade: '#8c1120',
+    pantsStripe: '#f4f6fa',
+    pantsWaist: '#8c1120',
+
+    sockBase: '#f4f6fa',
+    sockStripe: '#d92234',
+    wheelColor: '#ff4898',
+    wheelShade: '#bd2267',
+
+    shoeBase: '#242632',
+    shoeFar: '#181a24',
+    shoeShade: '#14151e',
+    shoeAccent: '#ff4898',
+    shoeAccentFar: '#bd2267',
+    shoeSole: '#15161f',
+
+    ballA: '#d92234',
+    ballB: '#f4f6fa',
+    ballAccent: '#ff4898'
+  },
+
+  MALLIPE_WHITE: {
+    id: 'MALLIPE_WHITE',
+    isMallipe: true,
+    mallipeVariant: 'white',
+    hasBalaclava: false,
+    hasShades: false,
+    hasShirt: true,
+    hasShortSleeve: true,
+    hasLongSleeve: false,
+    isPolo: true,
+    hasShorts: true,
+    hasSkates: true,
+    pantsBoost: 1.2,
+    outline: '#22121f',
+
+    skinBase: '#e2ac87',
+    skinShade: '#ba805b',
+    skinDeep: '#8e5a3b',
+    skinLight: '#f6d0b4',
+
+    hairBase: '#66432b',
+    hairShade: '#422918',
+    hairLight: '#8c6142',
+
+    shirtBase: '#f0f3f8',
+    shirtShade: '#c8d1e0',
+    shirtLight: '#ffffff',
+    shirtTrim: '#244878',
+
+    pantsBase: '#284d7d',
+    pantsShade: '#183357',
+    pantsStripe: '#f4f6fa',
+    pantsWaist: '#183357',
+
+    sockBase: '#f4f6fa',
+    sockStripe: '#284d7d',
+    wheelColor: '#38e4ff',
+    wheelShade: '#159eb8',
+
+    shoeBase: '#242632',
+    shoeFar: '#181a24',
+    shoeShade: '#14151e',
+    shoeAccent: '#38e4ff',
+    shoeAccentFar: '#159eb8',
+    shoeSole: '#15161f',
+
+    ballA: '#f0f3f8',
+    ballB: '#284d7d',
+    ballAccent: '#38e4ff'
+  },
+
+  FATIMA_BURKA: {
+    id: 'FATIMA_BURKA',
+    isFatima: true,
+    hasBurka: true,
+    hasBalaclava: false,
+    hasShades: false,
+    hasShirt: true,
+    hasLongSleeve: true,
+    pantsBoost: 2.2,
+    outline: '#1d1424',
+
+    skinBase: '#e0aa84',
+    skinShade: '#b57c58',
+    skinDeep: '#8a5538',
+    skinLight: '#f4ccb0',
+
+    shirtBase: '#4784e0',
+    shirtShade: '#2d5eb0',
+    shirtLight: '#7db5ff',
+    shirtTrim: '#234a8f',
+
+    pantsBase: '#2d5eb0',
+    pantsShade: '#1f4487',
+    pantsStripe: '#26519c',
+    pantsWaist: '#234a8f',
+
+    shoeBase: '#252633',
+    shoeFar: '#181924',
+    shoeShade: '#14151e',
+    shoeAccent: '#4784e0',
+    shoeAccentFar: '#2d5eb0',
+    shoeSole: '#14151e',
+
+    ballA: '#4784e0',
+    ballB: '#7db5ff',
+    ballAccent: '#f7c33c'
+  },
+
+  FATIMA_AFGHAN: {
+    id: 'FATIMA_AFGHAN',
+    isFatima: true,
+    hasDress: true,
+    hasLongHair: true,
+    hasBalaclava: false,
+    hasShades: false,
+    hasShirt: true,
+    hasLongSleeve: true,
+    pantsBoost: 2.0,
+    outline: '#1d1424',
+
+    skinBase: '#e0aa84',
+    skinShade: '#b57c58',
+    skinDeep: '#8a5538',
+    skinLight: '#f4ccb0',
+
+    hairBase: '#211515',
+    hairShade: '#120b0c',
+    hairLight: '#4a3333',
+
+    shirtBase: '#c41e30',
+    shirtShade: '#8c1222',
+    shirtLight: '#eb4d5d',
+    shirtTrim: '#f5c23b',
+
+    pantsBase: '#184b94',
+    pantsShade: '#10346b',
+    pantsStripe: '#f5c23b',
+    pantsWaist: '#f5c23b',
+
+    shoeBase: '#2b2024',
+    shoeFar: '#1c1518',
+    shoeShade: '#171114',
+    shoeAccent: '#f5c23b',
+    shoeAccentFar: '#bd9222',
+    shoeSole: '#141012',
+
+    ballA: '#c41e30',
+    ballB: '#f5c23b',
+    ballAccent: '#184b94'
+  },
+
+  FATIMA_VICTORY: {
+    id: 'FATIMA_VICTORY',
+    isFatima: true,
+    hasTrenchCoat: true,
+    hasLongHair: true,
+    hasChicShades: true,
+    hasBalaclava: false,
+    hasShades: false,
+    hasShirt: true,
+    hasLongSleeve: true,
+    pantsBoost: 1.8,
+    outline: '#1d1424',
+
+    skinBase: '#e0aa84',
+    skinShade: '#b57c58',
+    skinDeep: '#8a5538',
+    skinLight: '#f4ccb0',
+
+    hairBase: '#331f19',
+    hairShade: '#1f120e',
+    hairLight: '#634135',
+
+    shirtBase: '#d6a66c',
+    shirtShade: '#ab7c46',
+    shirtLight: '#edc594',
+    shirtTrim: '#1f1c26',
+
+    pantsBase: '#1f1c26',
+    pantsShade: '#13111a',
+    pantsStripe: '#1a1721',
+    pantsWaist: '#f5c23b',
+
+    shoeBase: '#221c22',
+    shoeFar: '#161217',
+    shoeShade: '#120e12',
+    shoeAccent: '#4f434f',
+    shoeAccentFar: '#362d36',
+    shoeSole: '#110e12',
+
+    ballA: '#d6a66c',
+    ballB: '#1f1c26',
+    ballAccent: '#f5c23b'
   }
 };
 
@@ -1420,17 +1649,19 @@ function computeMocoPose(fighter, tick, comboHits) {
     const pid = fighter.profile ? fighter.profile.id : 'GOSTOSO_DA_PAULISTA';
     const isLuly = pid === 'LULY';
     const isJaneral = pid === 'JANERAL';
-    S.face = isLuly || isJaneral ? 'smile' : 'focus';
-    S.showSignL = !isLuly && !isJaneral;
+    const isFatima = pid === 'FATIMA';
+    const isMallipe = pid === 'MALLIPE';
+    S.face = (isLuly || isJaneral || isFatima || isMallipe) ? 'smile' : 'focus';
+    S.showSignL = !isLuly && !isJaneral && !isFatima && !isMallipe;
     S.showHangLoose = isLuly;
-    S.showHoldFlag = !isLuly && !isJaneral;
+    S.showHoldFlag = !isLuly && !isJaneral && !isFatima && !isMallipe;
     S.clothSway = Math.sin(tick * 0.20) * 4.5;
 
     S.pelvis.x = 0; S.pelvis.y = -100 + hype * 1.6;
     S.waist.x = 0;  S.waist.y = S.pelvis.y - 16;
     S.chestL.x = -9; S.chestL.y = S.waist.y - 18.5;
     S.chestR.x = 9;  S.chestR.y = S.waist.y - 18.5;
-    S.headTilt = -0.04;
+    S.headTilt = isMallipe ? 0.14 : -0.04;
     attachShouldersAndHips();
 
     S.llE.x = -20; S.llE.y = -11;
@@ -1461,6 +1692,32 @@ function computeMocoPose(fighter, tick, comboHits) {
       S.raE.x = S.chestR.x + 14;
       S.raE.y = S.waist.y + 10;
       S.raFistAngle = 0.5;
+    } else if (isFatima) {
+      // Fatima (Novaiorquina): postura elegante de passarela, mão na cintura e outra confiante!
+      S.laElbowDir = -1;
+      S.laE.x = S.waist.x - 16;
+      S.laE.y = S.pelvis.y - 2;
+      S.laFistAngle = 0.4;
+      S.laFistScale = 1.25;
+
+      S.raElbowDir = 1;
+      S.raE.x = S.chestR.x + 26;
+      S.raE.y = S.chestR.y - 24 + hype * 2.5;
+      S.raFistAngle = -0.7;
+      S.raFistScale = 1.25;
+    } else if (isMallipe) {
+      // Mallipe: inclinados pra frente com as testas coladas e mãos dadas!
+      S.laElbowDir = 1;
+      S.laE.x = S.chestR.x + 16;
+      S.laE.y = S.waist.y - 6;
+      S.laFistAngle = -0.2;
+      S.laFistScale = 1.32;
+
+      S.raElbowDir = 1;
+      S.raE.x = S.chestR.x + 18;
+      S.raE.y = S.waist.y + 6;
+      S.raFistAngle = 0.1;
+      S.raFistScale = 1.30;
     } else {
       // Braço esquerdo erguido com a mãozona fazendo o "L" triunfante
       S.laElbowDir = -1;
@@ -2138,14 +2395,70 @@ export class CharacterRigRenderer {
     );
   }
 
+  _fillSkateWheelsSilhouette(c, ankleX, ankleY, angle, scale, pad) {
+    const p = pad || 0;
+    const s = scale / 1.4;
+    c.save();
+    c.translate(ankleX, ankleY + 11);
+    if (angle) c.rotate(angle);
+    fillCircle(c, -6.5 * s, 4.2 * s, 4.4 * s + p);
+    fillCircle(c, 12.5 * s, 4.2 * s, 4.4 * s + p);
+    c.restore();
+  }
+
   _fillFarLeg(c, skin, pad) {
     fillMocoLeg(c, S.rlS, S.rlM, S.rlCalf, S.rlE, pad, skin.pantsBoost);
     fillAnatomicFoot(c, S.rlE.x + 1, S.rlE.y + 11, S.rlFootAngle, S.rlFootScale, pad, 'side');
+    if (skin.hasSkates) {
+      this._fillSkateWheelsSilhouette(c, S.rlE.x + 1, S.rlE.y, S.rlFootAngle, S.rlFootScale, pad);
+    }
   }
 
   _fillFarArm(c, pad) {
     fillMocoArm(c, S.raS, S.raM, S.raFore, S.raE, pad);
     fillAnatomicFist(c, S.raE.x + 2, S.raE.y - 1, S.raFistAngle, S.raFistScale, pad);
+  }
+
+  _fillBurkaSilhouette(c, pad) {
+    const p = pad || 0;
+    const sway = S.clothSway * 1.15;
+    const hx = S.head.x;
+    const hy = S.head.y;
+    const footMinX = Math.min(S.llE.x, S.rlE.x) - 18;
+    const footMaxX = Math.max(S.llE.x, S.rlE.x) + 18;
+    const hemY = Math.max(S.llE.y, S.rlE.y) + 6;
+    const topY = hy - 22.5;
+
+    c.beginPath();
+    c.moveTo(hx - 18.5 - p, hy - 8);
+    c.quadraticCurveTo(hx - 15 - p, topY - p, hx + 1, topY - 2.5 - p);
+    c.quadraticCurveTo(hx + 17.5 + p, topY - p, hx + 20.5 + p, hy - 5);
+    c.quadraticCurveTo(S.chestR.x + 21 + p, S.chestR.y + 4, S.pelvis.x + 26 + sway * 0.4 + p, S.pelvis.y + 14);
+    c.quadraticCurveTo(footMaxX + 8 + sway * 0.65 + p, (S.pelvis.y + hemY) * 0.55, footMaxX + 2 + sway + p, hemY + p);
+    c.quadraticCurveTo((footMinX + footMaxX) * 0.5 + sway * 0.8, hemY + 5 + p, footMinX - 4 + sway * 0.8 - p, hemY + p);
+    c.quadraticCurveTo(S.pelvis.x - 28 + sway * 0.3 - p, (S.pelvis.y + hemY) * 0.55, S.chestL.x - 20 - p, S.chestL.y + 2);
+    c.closePath();
+    c.fill();
+  }
+
+  _fillFlowingSkirtSilhouette(c, pad, skirtDrop = 0.86) {
+    const p = pad || 0;
+    const sway = S.clothSway * 0.95;
+    const hipL = S.pelvis.x - 20;
+    const hipR = S.pelvis.x + 20;
+    const hipY = S.pelvis.y - 4;
+    const footMinX = Math.min(S.llE.x, S.rlE.x) - 15;
+    const footMaxX = Math.max(S.llE.x, S.rlE.x) + 15;
+    const hemY = lerp(S.pelvis.y, Math.max(S.llE.y, S.rlE.y) + 4, skirtDrop);
+
+    c.beginPath();
+    c.moveTo(hipL - p, hipY);
+    c.lineTo(hipR + p, hipY);
+    c.quadraticCurveTo(footMaxX + 6 + sway * 0.5 + p, lerp(hipY, hemY, 0.58), footMaxX + sway + p, hemY + p);
+    c.quadraticCurveTo((footMinX + footMaxX) * 0.5 + sway * 0.7, hemY + 4 + p, footMinX + sway * 0.7 - p, hemY + p);
+    c.quadraticCurveTo(footMinX - 6 + sway * 0.3 - p, lerp(hipY, hemY, 0.58), hipL - p, hipY);
+    c.closePath();
+    c.fill();
   }
 
   _fillCoreBody(c, skin, pad) {
@@ -2154,6 +2467,9 @@ export class CharacterRigRenderer {
 
     fillMocoLeg(c, S.llS, S.llM, S.llCalf, S.llE, p, pb);
     fillAnatomicFoot(c, S.llE.x, S.llE.y + 11, S.llFootAngle, S.llFootScale, p, 'front34');
+    if (skin.hasSkates) {
+      this._fillSkateWheelsSilhouette(c, S.llE.x, S.llE.y, S.llFootAngle, S.llFootScale, p);
+    }
 
     fillCircle(c, S.pelvis.x, S.pelvis.y, S.pelvis.r + 1.2 + p);
     fillCircle(c, S.waist.x, S.waist.y, S.waist.r + p);
@@ -2185,6 +2501,43 @@ export class CharacterRigRenderer {
     if (skin.hasBalaclava) {
       this._fillBalaclavaDrape(c, p);
     }
+    if (skin.isJaneral) {
+      // Cachinhos de cabelo integrados à silhueta externa do Janeral!
+      const hx = S.head.x;
+      const hy = S.head.y;
+      fillCircle(c, hx - 10, hy - 16, 5.2 + p);
+      fillCircle(c, hx - 2, hy - 18.5, 5.8 + p);
+      fillCircle(c, hx + 6, hy - 17, 5.2 + p);
+      fillCircle(c, hx + 12, hy - 13.5, 4.2 + p);
+    }
+    if (skin.isMallipe) {
+      // Cabelo ondulado anos 80 integrado à silhueta externa!
+      const hx = S.head.x;
+      const hy = S.head.y;
+      fillEllipse(c, hx - 5, hy - 15.5, 17.5 + p, 9.5 + p, -0.15);
+      fillEllipse(c, hx - 15.5, hy - 4, 8.5 + p, 12.5 + p, 0.12);
+      if (skin.mallipeVariant === 'red') {
+        fillCircle(c, hx + 6, hy - 16, 6.2 + p);
+      } else {
+        fillEllipse(c, hx + 5, hy - 16.5, 9.5 + p, 6.5 + p, 0.18);
+      }
+    }
+    if (skin.hasLongHair) {
+      // Cabelos longos soltos esvoaçantes da Fatima na silhueta externa!
+      const hx = S.head.x;
+      const hy = S.head.y;
+      const sw = S.clothSway * 0.7;
+      fillEllipse(c, hx - 10 + sw * 0.3, hy + 8, 16.5 + p, 27 + p, 0.12);
+      fillEllipse(c, hx - 15 + sw * 0.6, hy + 26, 12.5 + p, 19 + p, 0.22);
+      fillEllipse(c, hx - 2, hy - 13, 19 + p, 12 + p, -0.08);
+    }
+    if (skin.hasBurka) {
+      this._fillBurkaSilhouette(c, p);
+    } else if (skin.hasDress) {
+      this._fillFlowingSkirtSilhouette(c, p, 0.90);
+    } else if (skin.hasTrenchCoat) {
+      this._fillFlowingSkirtSilhouette(c, p, 0.62);
+    }
   }
 
   _fillNearArm(c, pad) {
@@ -2207,7 +2560,7 @@ export class CharacterRigRenderer {
     c.translate(hx, hy);
     c.rotate(S.headTilt * 0.65);
 
-    // Sombra suave na parte traseira do rosto
+    // Sombra suave na parte traseira do rosto + bochecha quente visível acima da barba
     c.fillStyle = skin.skinShade;
     fillEllipse(c, -11.5, 2.0, 9.2, 18.0, -0.08);
 
@@ -2219,7 +2572,7 @@ export class CharacterRigRenderer {
     c.quadraticCurveTo(10.5, -19.8, 14.2, -13.0);
     c.quadraticCurveTo(6.0, -13.8, 0.5, -11.5);
     c.quadraticCurveTo(-6.2, -10.8, -9.2, -4.0);
-    c.lineTo(-10.5, 3.0);
+    c.lineTo(-10.5, 4.5);
     c.closePath();
     c.fill();
 
@@ -2228,37 +2581,60 @@ export class CharacterRigRenderer {
     c.fillStyle = skin.hairLight;
     fillEllipse(c, -1.5, -15.8, 7.2, 2.5, -0.08);
 
-    // Barba cheia grisalha/branca inconfundível cobrindo queixo, bochechas e bigode
+    // Barba orgânica grisalha/branca (deixa bochechas quentes e nariz livres — nunca parece máscara!)
     c.fillStyle = skin.hairBase;
     c.beginPath();
-    c.moveTo(-10.2, 4.5);
-    c.quadraticCurveTo(-11.0, 17.5, 4.5, 19.6);
-    c.quadraticCurveTo(18.5, 18.8, 19.0, 7.5);
-    c.quadraticCurveTo(16.8, 3.8, 9.8, 4.6);
-    c.quadraticCurveTo(3.0, 6.2, -4.5, 7.5);
+    c.moveTo(-10.4, 3.8);
+    c.quadraticCurveTo(-11.2, 18.2, 4.2, 20.0);
+    c.quadraticCurveTo(17.8, 19.2, 18.4, 10.6);
+    c.quadraticCurveTo(17.2, 7.4, 14.5, 7.2);
+    c.quadraticCurveTo(10.2, 6.2, 5.2, 8.0);
+    c.quadraticCurveTo(0.2, 10.8, -4.8, 8.8);
+    c.quadraticCurveTo(-7.2, 6.8, -7.8, 3.2);
     c.closePath();
     c.fill();
 
-    // Sombra inferior da barba
+    // Sombra inferior cel-shaded na barba
     c.fillStyle = skin.hairShade;
-    fillEllipse(c, 1.5, 15.6, 10.5, 4.0, 0.08);
+    fillEllipse(c, 2.4, 16.4, 10.2, 3.6, 0.08);
+    fillEllipse(c, -6.5, 11.2, 3.5, 5.8, -0.2);
 
-    // Bigode branco marcante sobre o sorriso
+    // Sombra orgânica do nariz (separa claramente o rosto da barba!)
+    c.fillStyle = skin.skinShade;
+    c.beginPath();
+    c.moveTo(9.4, 0.8);
+    c.lineTo(13.0, 4.5);
+    c.lineTo(8.8, 5.2);
+    c.closePath();
+    c.fill();
+
+    // Bigode branco curvado acompanhando o lábio superior
     c.fillStyle = skin.hairLight;
-    fillEllipse(c, 11.2, 6.4, 6.8, 2.5, 0.05);
+    c.beginPath();
+    c.moveTo(4.2, 8.2);
+    c.quadraticCurveTo(10.8, 4.8, 16.8, 7.8);
+    c.quadraticCurveTo(11.0, 7.8, 4.2, 8.2);
+    c.closePath();
+    c.fill();
 
-    // Sorriso largo caloroso (ou boca firme nos ataques)
+    // Sorriso largo caloroso (contorno escuro discreto + dentes claros) ou boca firme nos ataques
     if (S.face === 'effort') {
       c.fillStyle = skin.outline;
-      fillEllipse(c, 11.4, 10.2, 4.0, 2.5, 0);
+      fillEllipse(c, 11.0, 10.6, 3.9, 2.5, 0);
       c.fillStyle = '#f5f7fb';
-      c.fillRect(8.4, 8.6, 6.0, 1.4);
+      c.fillRect(8.2, 9.0, 5.6, 1.4);
     } else {
+      c.fillStyle = '#752b34';
+      c.beginPath();
+      c.moveTo(6.0, 9.0);
+      c.quadraticCurveTo(11.2, 14.6, 15.8, 8.9);
+      c.quadraticCurveTo(11.2, 9.6, 6.0, 9.0);
+      c.closePath();
+      c.fill();
       c.fillStyle = '#f5f7fb';
       c.beginPath();
-      c.moveTo(6.2, 8.8);
-      c.quadraticCurveTo(11.4, 13.8, 16.0, 8.6);
-      c.quadraticCurveTo(11.4, 9.4, 6.2, 8.8);
+      c.moveTo(6.6, 9.1);
+      c.quadraticCurveTo(11.2, 12.2, 15.2, 9.0);
       c.closePath();
       c.fill();
     }
@@ -2266,7 +2642,7 @@ export class CharacterRigRenderer {
     // Olhos calorosos + sobrancelhas grisalhas
     const lx = 5.4;
     const rx = 12.8;
-    const ey = 0.2;
+    const ey = -0.2;
     if (S.face === 'blink') {
       c.strokeStyle = skin.outline;
       c.lineWidth = 2.2;
@@ -2403,18 +2779,25 @@ export class CharacterRigRenderer {
     fillCircle(c, 6, -16.5, 4.8);
     fillCircle(c, 12, -13, 3.8);
 
-    // Barba curta escura fechada
+    // Barba curta escura fechada (recorte limpo deixando bochechas e nariz visíveis!)
     c.fillStyle = skin.hairBase;
-    c.globalAlpha = 0.85;
     c.beginPath();
-    c.moveTo(-9.5, 6.2);
-    c.quadraticCurveTo(-9.5, 17.5, 5.2, 19.2);
-    c.quadraticCurveTo(17.5, 18.2, 18.0, 8.8);
-    c.quadraticCurveTo(15.2, 5.6, 9.2, 6.0);
-    c.quadraticCurveTo(2.5, 7.6, -4.5, 8.8);
+    c.moveTo(-9.5, 5.2);
+    c.quadraticCurveTo(-9.8, 17.8, 5.2, 19.6);
+    c.quadraticCurveTo(17.2, 18.6, 17.8, 10.6);
+    c.quadraticCurveTo(15.2, 7.6, 9.6, 7.2);
+    c.quadraticCurveTo(3.0, 9.4, -4.5, 9.8);
     c.closePath();
     c.fill();
-    c.globalAlpha = 1;
+
+    // Sombra do nariz
+    c.fillStyle = skin.skinShade;
+    c.beginPath();
+    c.moveTo(9.4, 1.0);
+    c.lineTo(12.8, 4.6);
+    c.lineTo(9.0, 5.3);
+    c.closePath();
+    c.fill();
 
     // Boca gritando no ataque / sorriso confiante na vitória
     if (S.face === 'effort') {
@@ -2425,9 +2808,9 @@ export class CharacterRigRenderer {
     } else {
       c.fillStyle = '#f5f7fb';
       c.beginPath();
-      c.moveTo(6.4, 9.2);
-      c.quadraticCurveTo(11.4, 14.0, 15.8, 9.0);
-      c.quadraticCurveTo(11.4, 9.8, 6.4, 9.2);
+      c.moveTo(6.4, 9.4);
+      c.quadraticCurveTo(11.4, 14.2, 15.8, 9.2);
+      c.quadraticCurveTo(11.4, 10.0, 6.4, 9.4);
       c.closePath();
       c.fill();
     }
@@ -2453,6 +2836,195 @@ export class CharacterRigRenderer {
     c.moveTo(rx + 2.2, ey - 5.2);
     c.lineTo(rx - 2.0, ey - 3.4 + browDrop);
     c.stroke();
+
+    c.restore();
+  }
+
+  _drawMallipeFaceAndHair(c, skin) {
+    const hx = S.head.x;
+    const hy = S.head.y;
+    const isRed = skin.mallipeVariant === 'red';
+
+    c.save();
+    c.translate(hx, hy);
+    c.rotate(S.headTilt * 0.65);
+
+    // Sombra suave traseira no rosto
+    c.fillStyle = skin.skinShade;
+    fillEllipse(c, -11.5, 2.0, 9.0, 17.5, -0.08);
+
+    // Cabelo ondulado anos 80 cheio e estilizado
+    c.fillStyle = skin.hairBase;
+    fillEllipse(c, -5.0, -14.5, 17.8, 9.8, -0.15);
+    fillEllipse(c, -14.5, -3.5, 8.4, 13.0, 0.12);
+    if (isRed) {
+      fillCircle(c, 5.5, -15.0, 6.2);
+    } else {
+      fillEllipse(c, 4.5, -15.5, 9.5, 6.5, 0.16);
+    }
+    c.fillStyle = skin.hairLight;
+    fillEllipse(c, -1.5, -15.5, 7.6, 2.5, -0.12);
+
+    // Faixa esportiva branca anos 80 no parceiro de jaqueta vermelha!
+    if (skin.headband) {
+      c.fillStyle = skin.headband;
+      fillQuad(c, -17.5, -9.4, 17.0, -7.6, 17.0, -3.4, -17.5, -4.8, 0);
+      c.fillStyle = '#cfd7e6';
+      fillQuad(c, -17.5, -6.2, -5.5, -5.6, -5.5, -4.2, -17.5, -4.8, 0);
+    }
+
+    // Sombra do nariz
+    c.fillStyle = skin.skinShade;
+    c.beginPath();
+    c.moveTo(9.2, 1.2);
+    c.lineTo(12.2, 4.6);
+    c.lineTo(8.8, 5.2);
+    c.closePath();
+    c.fill();
+
+    // Olhos expressivos estilo anime arcade
+    const lx = 5.4;
+    const rx = 12.8;
+    const ey = 0.6;
+    if (S.face === 'blink') {
+      c.strokeStyle = skin.outline;
+      c.lineWidth = 2.2;
+      c.lineCap = 'round';
+      c.beginPath();
+      c.moveTo(lx - 2.4, ey); c.lineTo(lx + 2.4, ey);
+      c.moveTo(rx - 1.8, ey); c.lineTo(rx + 1.8, ey);
+      c.stroke();
+    } else {
+      c.fillStyle = skin.outline;
+      fillEllipse(c, lx, ey, 2.1, 2.8, 0);
+      fillEllipse(c, rx, ey, 1.8, 2.6, 0);
+      c.fillStyle = '#f5f7fb';
+      fillCircle(c, lx + 0.7, ey - 0.9, 0.95);
+      fillCircle(c, rx + 0.5, ey - 0.9, 0.8);
+    }
+
+    // Sobrancelhas jovens confiantes
+    c.strokeStyle = skin.hairBase;
+    c.lineWidth = 2.4;
+    c.lineCap = 'round';
+    const browDrop = S.face === 'effort' ? 1.6 : 0;
+    c.beginPath();
+    c.moveTo(lx - 3.2, ey - 4.8);
+    c.lineTo(lx + 2.8, ey - 3.8 + browDrop);
+    c.moveTo(rx + 2.0, ey - 4.8);
+    c.lineTo(rx - 1.8, ey - 3.8 + browDrop);
+    c.stroke();
+
+    // Sorriso radiante anos 80 / grito de ataque
+    if (S.face === 'effort') {
+      c.fillStyle = skin.outline;
+      fillEllipse(c, 10.6, 9.6, 3.8, 2.8, 0);
+      c.fillStyle = '#f5f7fb';
+      c.fillRect(8.0, 7.6, 5.2, 1.5);
+    } else {
+      c.fillStyle = '#b03848';
+      c.beginPath();
+      c.moveTo(6.2, 8.6);
+      c.quadraticCurveTo(10.8, 13.6, 14.8, 8.4);
+      c.closePath();
+      c.fill();
+      c.fillStyle = '#f5f7fb';
+      c.beginPath();
+      c.moveTo(6.6, 8.6);
+      c.quadraticCurveTo(10.8, 11.4, 14.4, 8.5);
+      c.closePath();
+      c.fill();
+    }
+
+    c.restore();
+  }
+
+  _drawFatimaFaceAndHair(c, skin) {
+    const hx = S.head.x;
+    const hy = S.head.y;
+
+    c.save();
+    c.translate(hx, hy);
+    c.rotate(S.headTilt * 0.65);
+
+    // Sombra suave lateral do rosto
+    c.fillStyle = skin.skinShade;
+    fillEllipse(c, -11.0, 2.0, 8.8, 17.5, -0.08);
+
+    // Cabelos longos soltos esvoaçantes emoldurando o rosto
+    c.fillStyle = skin.hairBase;
+    fillEllipse(c, -4.0, -13.5, 18.5, 10.2, -0.10);
+    fillEllipse(c, -13.5, 3.5, 11.5, 22.0, 0.12);
+    fillEllipse(c, -16.0, 20.0, 10.5, 16.0, 0.22);
+    c.fillStyle = skin.hairLight;
+    fillEllipse(c, -2.5, -14.8, 8.4, 2.8, -0.08);
+    fillEllipse(c, -13.5, 4.0, 3.2, 11.0, 0.14);
+
+    // Nariz delicado
+    c.fillStyle = skin.skinShade;
+    c.beginPath();
+    c.moveTo(9.4, 1.0);
+    c.lineTo(12.2, 4.4);
+    c.lineTo(9.0, 4.8);
+    c.closePath();
+    c.fill();
+
+    const lx = 5.4;
+    const rx = 12.8;
+    const ey = 0.2;
+
+    if (skin.hasChicShades) {
+      // Óculos escuros estilosos de Nova York!
+      c.fillStyle = '#1b1524';
+      fillEllipse(c, lx + 0.5, ey, 5.6, 4.0, -0.12);
+      fillEllipse(c, rx + 0.6, ey, 4.8, 3.8, 0.10);
+      c.fillRect(lx + 4.0, ey - 1.2, 5.2, 2.0);
+      c.fillStyle = '#d4f1ff';
+      fillQuad(c, lx - 2.0, ey - 2.4, lx + 0.4, ey - 2.4, lx - 1.0, ey + 2.2, lx - 3.0, ey + 2.0, 0);
+      fillQuad(c, rx - 1.2, ey - 2.2, rx + 0.8, ey - 2.2, rx - 0.4, ey + 2.0, rx - 2.2, ey + 1.8, 0);
+    } else if (S.face === 'blink') {
+      c.strokeStyle = skin.outline;
+      c.lineWidth = 2.2;
+      c.lineCap = 'round';
+      c.beginPath();
+      c.moveTo(lx - 2.4, ey); c.lineTo(lx + 2.4, ey);
+      c.moveTo(rx - 1.8, ey); c.lineTo(rx + 1.8, ey);
+      c.stroke();
+    } else {
+      // Olhos expressivos com cílios marcantes
+      c.fillStyle = skin.outline;
+      fillEllipse(c, lx, ey, 2.2, 2.9, 0);
+      fillEllipse(c, rx, ey, 1.9, 2.7, 0);
+      c.fillStyle = '#f5f7fb';
+      fillCircle(c, lx + 0.7, ey - 1.0, 0.95);
+      fillCircle(c, rx + 0.6, ey - 1.0, 0.8);
+      c.strokeStyle = skin.outline;
+      c.lineWidth = 1.6;
+      c.beginPath();
+      c.moveTo(lx - 3.0, ey - 1.6); c.lineTo(lx + 2.6, ey - 2.2);
+      c.moveTo(rx - 2.0, ey - 2.0); c.lineTo(rx + 2.4, ey - 1.5);
+      c.stroke();
+    }
+
+    // Sobrancelhas firmes determinadas
+    c.strokeStyle = skin.hairBase;
+    c.lineWidth = 2.2;
+    c.lineCap = 'round';
+    const browDrop = S.face === 'effort' ? 1.5 : -0.3;
+    c.beginPath();
+    c.moveTo(lx - 3.4, ey - 5.2);
+    c.lineTo(lx + 2.8, ey - 4.0 + browDrop);
+    c.moveTo(rx + 2.0, ey - 5.2);
+    c.lineTo(rx - 1.8, ey - 4.0 + browDrop);
+    c.stroke();
+
+    // Lábios definidos (vermelho novaiorquino na vitória ou expressão determinada no combate)
+    c.fillStyle = skin.hasChicShades ? '#d92638' : '#b8545c';
+    fillEllipse(c, 10.2, 8.8, 3.8, 1.7, -0.05);
+    if (S.face === 'smile') {
+      c.fillStyle = '#f5f7fb';
+      c.fillRect(8.0, 8.2, 4.4, 1.2);
+    }
 
     c.restore();
   }
@@ -2796,7 +3368,7 @@ export class CharacterRigRenderer {
     c.restore();
   }
 
-  _drawShoeDetails(c, ankleX, ankleY, angle, scale, baseCol, shadeCol, accentCol, soleCol, isSide, isDressShoe = false) {
+  _drawShoeDetails(c, ankleX, ankleY, angle, scale, baseCol, shadeCol, accentCol, soleCol, isSide, isDressShoe = false, skin = null) {
     c.save();
     c.translate(ankleX, ankleY + 11);
     if (angle) c.rotate(angle);
@@ -2804,6 +3376,25 @@ export class CharacterRigRenderer {
 
     c.fillStyle = baseCol;
     c.fillRect(-16 * s, -13.5 * s, 42 * s, 18 * s);
+    if (skin && skin.hasSkates) {
+      // Patins anos 80: bota preta + faixa neon + sola + 2 rodinhas neon vibrantes!
+      c.fillStyle = accentCol;
+      fillQuad(c, -3 * s, -9.5 * s, 9 * s, -8.0 * s, 11.5 * s, -3.5 * s, 0.5 * s, -3.5 * s, 0);
+      c.fillStyle = soleCol;
+      c.fillRect(-16 * s, -2.5 * s, 44 * s, 5.2 * s);
+      // Rodinhas neon
+      c.fillStyle = skin.wheelShade || accentCol;
+      fillCircle(c, -6.5 * s, 4.2 * s, 4.3 * s);
+      fillCircle(c, 12.5 * s, 4.2 * s, 4.3 * s);
+      c.fillStyle = skin.wheelColor || accentCol;
+      fillCircle(c, -6.2 * s, 3.6 * s, 3.2 * s);
+      fillCircle(c, 12.8 * s, 3.6 * s, 3.2 * s);
+      c.fillStyle = '#f4f6fa';
+      fillCircle(c, -6.2 * s, 3.6 * s, 1.1 * s);
+      fillCircle(c, 12.8 * s, 3.6 * s, 1.1 * s);
+      c.restore();
+      return;
+    }
     if (isDressShoe) {
       // Sapato social polido com brilho suave no bico
       c.fillStyle = accentCol;
@@ -2828,6 +3419,54 @@ export class CharacterRigRenderer {
     c.restore();
   }
 
+  _drawShortSleeveOnArm(c, shoulder, elbow, baseCol, trimCol) {
+    const ang = Math.atan2(elbow.y - shoulder.y, elbow.x - shoulder.x);
+    const len = Math.hypot(elbow.x - shoulder.x, elbow.y - shoulder.y);
+    const sleeveLen = len * 0.78;
+    c.save();
+    c.translate(shoulder.x, shoulder.y);
+    c.rotate(ang);
+    c.fillStyle = baseCol;
+    c.fillRect(-16, -20, sleeveLen + 16, 40);
+    if (trimCol) {
+      c.fillStyle = trimCol;
+      c.fillRect(sleeveLen - 5.5, -20, 5.5, 40);
+    }
+    c.restore();
+  }
+
+  _drawShortsAndSocksOnLeg(c, hip, knee, ankle, skin, isFar) {
+    const thighAng = Math.atan2(knee.y - hip.y, knee.x - hip.x);
+    const thighLen = Math.hypot(knee.x - hip.x, knee.y - hip.y);
+    const shortLen = thighLen * 0.56;
+    c.save();
+    c.translate(hip.x, hip.y);
+    c.rotate(thighAng);
+    c.fillStyle = isFar ? skin.pantsShade : skin.pantsBase;
+    c.fillRect(-20, -24, shortLen + 20, 48);
+    if (skin.pantsStripe) {
+      c.fillStyle = skin.pantsStripe;
+      c.fillRect(shortLen - 3.6, -24, 3.6, 48);
+    }
+    c.restore();
+
+    // Meia branca esportiva anos 80 com duas listras coloridas na canela!
+    const calfAng = Math.atan2(ankle.y - knee.y, ankle.x - knee.x);
+    const calfLen = Math.hypot(ankle.x - knee.x, ankle.y - knee.y);
+    const sockStart = calfLen * 0.42;
+    c.save();
+    c.translate(knee.x, knee.y);
+    c.rotate(calfAng);
+    c.fillStyle = isFar ? '#d4dae6' : (skin.sockBase || '#f4f6fa');
+    c.fillRect(sockStart, -18, calfLen - sockStart + 16, 36);
+    if (skin.sockStripe) {
+      c.fillStyle = skin.sockStripe;
+      c.fillRect(sockStart + 3.0, -18, 2.8, 36);
+      c.fillRect(sockStart + 8.0, -18, 2.8, 36);
+    }
+    c.restore();
+  }
+
   _resolveSkin(fighter) {
     if (fighter.isDummy) return CHARACTER_SKINS.BIRO;
     const pid = fighter.profile ? fighter.profile.id : 'GOSTOSO_DA_PAULISTA';
@@ -2840,11 +3479,19 @@ export class CharacterRigRenderer {
     if (pid === 'JANERAL') {
       return fighter.outfit === 'farda' ? CHARACTER_SKINS.JANERAL_FARDA : CHARACTER_SKINS.JANERAL_BASE;
     }
+    if (pid === 'MALLIPE') {
+      return CHARACTER_SKINS.MALLIPE_RED;
+    }
+    if (pid === 'FATIMA') {
+      if (fighter.state === 'VICTORY') return CHARACTER_SKINS.FATIMA_VICTORY;
+      if (fighter.burkaThrown) return CHARACTER_SKINS.FATIMA_AFGHAN;
+      return CHARACTER_SKINS.FATIMA_BURKA;
+    }
     return CHARACTER_SKINS.GOSTOSO_DA_PAULISTA;
   }
 
-  draw(targetCtx, fighter, tick, comboHits = 0) {
-    const skin = this._resolveSkin(fighter);
+  draw(targetCtx, fighter, tick, comboHits = 0, overrideSkin = null) {
+    const skin = overrideSkin || this._resolveSkin(fighter);
     const isFlash = fighter.hitFlash > 0 && fighter.hitFlash % 2 === 1;
     computeMocoPose(fighter, tick, comboHits);
 
@@ -2876,25 +3523,36 @@ export class CharacterRigRenderer {
       ? skin.hasSuit ? skin.suitShade : skin.hasLongSleeve ? skin.shirtShade : shadeSkin
       : shadeSkin;
     this._fillFarArm(fctx, 0);
-    fctx.fillStyle = isFlash ? '#f5f5f8' : skin.pantsShade;
+    fctx.fillStyle = isFlash ? '#f5f5f8' : skin.hasShorts ? shadeSkin : skin.pantsShade;
     this._fillFarLeg(fctx, skin, 0);
 
     fctx.globalCompositeOperation = 'source-atop';
     if (!isFlash) {
       if (skin.hasSuit || skin.hasLongSleeve) {
-        // Punho + mão de pele no braço distante (terno ou camisa social manga longa!)
-        const raAng = Math.atan2(S.raE.y - S.raM.y, S.raE.x - S.raM.x);
-        fctx.save();
-        fctx.translate(S.raE.x, S.raE.y);
-        fctx.rotate(raAng);
-        if (skin.hasSuit) {
-          fctx.fillStyle = skin.shirtShade;
-          fctx.fillRect(-7.5, -7, 5.2, 14);
+        if (!skin.hasBurka) {
+          // Punho + mão de pele no braço distante (terno ou camisa social manga longa!)
+          const raAng = Math.atan2(S.raE.y - S.raM.y, S.raE.x - S.raM.x);
+          fctx.save();
+          fctx.translate(S.raE.x, S.raE.y);
+          fctx.rotate(raAng);
+          if (skin.hasSuit) {
+            fctx.fillStyle = skin.shirtShade;
+            fctx.fillRect(-7.5, -7, 5.2, 14);
+          } else if (skin.hasDress && skin.shirtTrim) {
+            fctx.fillStyle = skin.shirtTrim;
+            fctx.fillRect(-6.8, -7, 4.2, 14);
+          }
+          fctx.fillStyle = shadeSkin;
+          fctx.fillRect(-2.3, -11, 24, 22);
+          fctx.restore();
         }
-        fctx.fillStyle = shadeSkin;
-        fctx.fillRect(-2.3, -11, 24, 22);
-        fctx.restore();
-      } else {
+      } else if (skin.hasShortSleeve) {
+        this._drawShortSleeveOnArm(fctx, S.raS, S.raM, skin.shirtShade, skin.shirtTrim);
+      }
+
+      if (skin.hasShorts) {
+        this._drawShortsAndSocksOnLeg(fctx, S.rlS, S.rlM, S.rlE, skin, true);
+      } else if (!skin.hasSuit && !skin.hasLongSleeve) {
         fctx.fillStyle = skin.pantsStripe;
         fillBallBridge(fctx, S.rlS.x + 6, S.rlS.y, 3.2, S.rlM.x + 5, S.rlM.y, 2.6, 0);
         fillBallBridge(fctx, S.rlM.x + 5, S.rlM.y, 2.5, S.rlE.x + 3.5, S.rlE.y, 2.0, 0);
@@ -2911,11 +3569,14 @@ export class CharacterRigRenderer {
         skin.shoeAccentFar,
         skin.shoeSole,
         true,
-        Boolean(skin.hasSuit)
+        Boolean(skin.hasSuit),
+        skin
       );
     }
-    fctx.fillStyle = baseSkin;
-    fillEllipse(fctx, S.raE.x + 4.2, S.raE.y - 3.6, 4.4, 2.0, S.raFistAngle);
+    if (!skin.hasBurka) {
+      fctx.fillStyle = baseSkin;
+      fillEllipse(fctx, S.raE.x + 4.2, S.raE.y - 3.6, 4.4, 2.0, S.raFistAngle);
+    }
     fctx.restore();
 
     // B) CORPO PRINCIPAL
@@ -3058,8 +3719,123 @@ export class CharacterRigRenderer {
         } else {
           this._drawBiroSuitFaceAndHair(bctx, skin);
         }
+      } else if (skin.hasBurka) {
+        // FATIMA COMBATE: Burca azul-celeste plissada em cel-shading limpo (zero linhas pretas internas!)
+        const sway = S.clothSway * 0.9;
+        const hx = S.head.x;
+        const hy = S.head.y;
+        bctx.fillStyle = skin.shirtBase;
+        bctx.fillRect(-160, -240, 320, 320);
+
+        // Sombra traseira volumosa + pregas verticais suaves acompanhando o movimento
+        bctx.fillStyle = skin.shirtShade;
+        fillEllipse(bctx, S.chestL.x - 16, S.pelvis.y + 18, 22, 92, -0.06);
+        fillQuad(bctx, S.chestL.x - 2, S.chestL.y + 14, S.chestL.x + 6, S.chestL.y + 14, S.llE.x + 4 + sway * 0.7, S.llE.y + 10, S.llE.x - 5 + sway * 0.7, S.llE.y + 10, 0);
+        fillQuad(bctx, S.chestR.x + 1, S.chestR.y + 18, S.chestR.x + 9, S.chestR.y + 18, S.rlE.x - 4 + sway * 0.8, S.rlE.y + 10, S.rlE.x - 12 + sway * 0.8, S.rlE.y + 10, 0);
+
+        // Brilho cel-shaded no topo da cabeça e ombro iluminado
+        bctx.fillStyle = skin.shirtLight;
+        fillEllipse(bctx, hx + 3, hy - 15, 11.5, 4.2, -0.14);
+        fillEllipse(bctx, S.chestR.x + 8, S.chestR.y + 12, 6.5, 22, -0.08);
+
+        // Barra inferior suave da burca (sombreamento sutil na bainha, sem bloco preto recortado!)
+        const burkaHemY = Math.max(S.llE.y, S.rlE.y) + 2;
+        bctx.fillStyle = skin.shirtTrim;
+        bctx.fillRect(-140, burkaHemY, 280, 18);
+
+        // Telinha bordada retangular dos olhos alinhada à cabeça
+        bctx.save();
+        bctx.translate(hx, hy);
+        bctx.rotate(S.headTilt * 0.65);
+        bctx.fillStyle = '#1b2d52';
+        drawRoundedRect(bctx, 2.5, -4.5, 15.0, 9.2, 2.8);
+        bctx.fill();
+        bctx.strokeStyle = '#8ec2ff';
+        bctx.lineWidth = 1.1;
+        bctx.beginPath();
+        bctx.moveTo(6.2, -4.2); bctx.lineTo(6.2, 4.4);
+        bctx.moveTo(10.0, -4.2); bctx.lineTo(10.0, 4.4);
+        bctx.moveTo(13.8, -4.2); bctx.lineTo(13.8, 4.4);
+        bctx.moveTo(2.8, 0.1); bctx.lineTo(17.2, 0.1);
+        bctx.stroke();
+        bctx.restore();
+      } else if (skin.hasDress) {
+        // FATIMA TRAJE TRADICIONAL AFEGÃO: Vestido carmim ricamente bordado com dourado e azul-royal!
+        const neckLineY = S.neck.y + 4.5;
+        const sway = S.clothSway * 0.8;
+        bctx.fillStyle = skin.shirtBase;
+        bctx.fillRect(-160, neckLineY, 320, 260);
+        bctx.fillStyle = skin.shirtShade;
+        fillEllipse(bctx, S.chestL.x - 14, S.pelvis.y + 12, 18, 76, -0.05);
+        // Pregas sutis da saia
+        fillQuad(bctx, S.pelvis.x - 2, S.pelvis.y + 4, S.pelvis.x + 5, S.pelvis.y + 4, S.llE.x + 8 + sway * 0.7, S.llE.y + 4, S.llE.x + sway * 0.7, S.llE.y + 4, 0);
+
+        // Peitoral tradicional bordado geométrico (dourado + azul royal)
+        const cx = (S.chestL.x + S.chestR.x) * 0.5 + 3;
+        const cy = (S.chestL.y + S.chestR.y) * 0.5 + 2;
+        bctx.fillStyle = skin.shirtTrim;
+        drawRoundedRect(bctx, cx - 12, neckLineY + 2, 24, 21, 3);
+        bctx.fill();
+        bctx.fillStyle = skin.pantsBase;
+        drawRoundedRect(bctx, cx - 9, neckLineY + 5, 18, 15, 2);
+        bctx.fill();
+        bctx.fillStyle = skin.shirtTrim;
+        fillCircle(bctx, cx, neckLineY + 12.5, 3.0);
+
+        // Faixa dourada na cintura + detalhes na barra da saia
+        bctx.fillStyle = skin.shirtTrim;
+        bctx.fillRect(-55, S.waist.y + 7, 110, 5.2);
+        const hemY = lerp(S.pelvis.y, Math.max(S.llE.y, S.rlE.y) + 4, 0.90) - 9;
+        bctx.fillStyle = skin.pantsBase;
+        bctx.fillRect(-120, hemY, 240, 14);
+        bctx.fillStyle = skin.shirtTrim;
+        for (let i = -3; i <= 3; i++) {
+          fillCircle(bctx, S.pelvis.x + i * 11 + sway * 0.7, hemY + 5.5, 2.5);
+        }
+
+        this._drawShoeDetails(
+          bctx, S.llE.x, S.llE.y, S.llFootAngle, S.llFootScale,
+          skin.shoeBase, skin.shoeShade, skin.shoeAccent, skin.shoeSole, false, true, skin
+        );
+        this._drawFatimaFaceAndHair(bctx, skin);
+      } else if (skin.hasTrenchCoat) {
+        // FATIMA VITÓRIA NOVAIORQUINA: Trench coat camel + gola alta/calça preta + cinto com fivela dourada!
+        const neckLineY = S.neck.y + 3.5;
+        const coatHemY = lerp(S.pelvis.y, Math.max(S.llE.y, S.rlE.y), 0.62);
+
+        // Calça slim preta abaixo do casaco
+        bctx.fillStyle = skin.pantsBase;
+        bctx.fillRect(-160, coatHemY - 4, 320, 260);
+        bctx.fillStyle = skin.pantsShade;
+        fillBallBridge(bctx, S.llM.x - 5.2, S.llM.y + 1, 5.4, S.llE.x - 4.4, S.llE.y + 1, 3.8, 0);
+
+        // Trench coat camel estruturado
+        bctx.fillStyle = skin.shirtBase;
+        bctx.fillRect(-140, neckLineY, 280, coatHemY - neckLineY + 2);
+        bctx.fillStyle = skin.shirtShade;
+        fillEllipse(bctx, S.chestL.x - 12, S.waist.y + 10, 15, 42, -0.06);
+        bctx.fillStyle = skin.shirtLight;
+        fillEllipse(bctx, S.chestR.x + 4, S.chestR.y - 4, 6.2, 2.8, 0.22);
+
+        // Gola alta preta moderna aberta no centro
+        const cx = (S.chestL.x + S.chestR.x) * 0.5 + 3.5;
+        bctx.fillStyle = skin.shirtTrim;
+        bctx.fillRect(cx - 5.5, neckLineY - 2, 11, coatHemY - neckLineY + 2);
+
+        // Cinto preto na cintura + fivela dourada
+        bctx.fillStyle = skin.shirtTrim;
+        bctx.fillRect(-60, S.waist.y + 5, 120, 6.2);
+        bctx.fillStyle = skin.pantsWaist;
+        drawRoundedRect(bctx, cx - 4.5, S.waist.y + 4, 9, 8.2, 1.5);
+        bctx.fill();
+
+        this._drawShoeDetails(
+          bctx, S.llE.x, S.llE.y, S.llFootAngle, S.llFootScale,
+          skin.shoeBase, skin.shoeShade, skin.shoeAccent, skin.shoeSole, false, true, skin
+        );
+        this._drawFatimaFaceAndHair(bctx, skin);
       } else {
-        const waistLineY = S.pelvis.y - (skin.bellyBoost ? 1.5 : 10.5);
+        const waistLineY = S.pelvis.y - (skin.bellyBoost ? 1.5 : skin.hasShirt ? 6.5 : 10.5);
         if (skin.hasShirt) {
           const neckLineY = S.neck.y + 4.5;
           bctx.fillStyle = skin.shirtBase;
@@ -3077,26 +3853,67 @@ export class CharacterRigRenderer {
             bctx.fillStyle = '#1b1d24';
             bctx.fillRect(S.chestR.x - 2, S.chestR.y + 1, 13, 4.2);
           } else if (skin.bellyBoost) {
-            // Sombra embaixo da barriguinha + destaque suave na curva + botões da camisa!
-            fillEllipse(bctx, S.waist.x + 8, waistLineY - 2, 16, 6.2, 0.06);
-            bctx.fillStyle = skin.shirtLight;
-            fillEllipse(bctx, S.waist.x + 11, S.waist.y + 6, 8.0, 9.5, 0.14);
+            // Luly: sombra suave sob a barriguinha + colarinho aberto limpo + botões discretos (zero mancha rosa!)
             bctx.fillStyle = skin.shirtShade;
-            fillCircle(bctx, S.chestR.x + 2, S.chestR.y + 8, 1.4);
-            fillCircle(bctx, S.waist.x + 10, S.waist.y + 2, 1.4);
-            fillCircle(bctx, S.waist.x + 11, S.waist.y + 11, 1.4);
+            fillEllipse(bctx, S.waist.x + 7, waistLineY - 2, 16, 6.2, 0.06);
+            bctx.fillStyle = skin.shirtLight;
+            fillEllipse(bctx, S.chestR.x + 3.0, S.chestR.y - 5.5, 5.8, 2.4, 0.24);
+            // Triângulo discreto da gola aberta + colarinho
+            bctx.fillStyle = baseSkin;
+            bctx.beginPath();
+            bctx.moveTo(S.neck.x - 2.0, neckLineY - 1);
+            bctx.lineTo(S.neck.x + 9.5, neckLineY - 1);
+            bctx.lineTo(S.neck.x + 4.5, neckLineY + 8.5);
+            bctx.closePath();
+            bctx.fill();
+            bctx.fillStyle = skin.shirtShade;
+            fillCircle(bctx, S.chestR.x + 1.5, S.chestR.y + 9, 1.4);
+            fillCircle(bctx, S.waist.x + 9.5, S.waist.y + 3, 1.4);
+            fillCircle(bctx, S.waist.x + 10.5, S.waist.y + 12, 1.4);
+          } else if (skin.isTrackJacket) {
+            // Mallipe Red: Jaqueta esportiva anos 80 aberta com camiseta branca central e listras nos ombros!
+            const cx = (S.chestL.x + S.chestR.x) * 0.5 + 3.5;
+            bctx.fillStyle = skin.shirtTrim;
+            bctx.fillRect(cx - 5.2, neckLineY, 10.4, waistLineY - neckLineY + 4);
+            bctx.fillStyle = '#d4dbe8';
+            bctx.fillRect(cx - 5.2, neckLineY, 2.4, waistLineY - neckLineY + 4);
+            // Friso esportivo branco no colarinho e na barra da jaqueta
+            bctx.fillStyle = skin.shirtTrim;
+            bctx.fillRect(-60, waistLineY - 4.2, 120, 4.2);
+            fillEllipse(bctx, S.chestR.x + 3.5, S.chestR.y - 5.5, 5.6, 2.2, 0.24);
+          } else if (skin.isPolo) {
+            // Mallipe White: Polo branca anos 80 com gola azul-petróleo!
+            bctx.fillStyle = skin.shirtTrim;
+            bctx.beginPath();
+            bctx.moveTo(S.neck.x - 8, neckLineY - 1);
+            bctx.lineTo(S.neck.x + 12, neckLineY - 1);
+            bctx.lineTo(S.neck.x + 5, neckLineY + 9.5);
+            bctx.closePath();
+            bctx.fill();
+            bctx.fillStyle = skin.shirtTrim;
+            fillCircle(bctx, S.chestR.x + 1, S.chestR.y + 4, 2.5);
           } else {
+            // Janeral Base: Camisa verde-amarela genérica com gola V verde + faixa lateral verde elegante!
             bctx.fillStyle = skin.shirtLight;
             fillEllipse(bctx, S.chestR.x + 3.2, S.chestR.y - 5.5, 5.8, 2.4, 0.25);
             bctx.fillStyle = skin.shirtTrim;
-            fillQuad(
-              bctx,
-              S.chestL.x - 12, S.chestL.y + 6,
-              S.chestR.x + 14, S.chestR.y + 1,
-              S.chestR.x + 14, S.chestR.y + 6,
-              S.chestL.x - 12, S.chestL.y + 11,
-              0
-            );
+            // Gola V verde
+            bctx.beginPath();
+            bctx.moveTo(S.neck.x - 6.5, neckLineY - 1);
+            bctx.lineTo(S.neck.x + 12.5, neckLineY - 1);
+            bctx.lineTo(S.neck.x + 5.0, neckLineY + 11.5);
+            bctx.closePath();
+            bctx.fill();
+            bctx.fillStyle = baseSkin;
+            bctx.beginPath();
+            bctx.moveTo(S.neck.x - 2.5, neckLineY - 1);
+            bctx.lineTo(S.neck.x + 9.0, neckLineY - 1);
+            bctx.lineTo(S.neck.x + 4.5, neckLineY + 6.5);
+            bctx.closePath();
+            bctx.fill();
+            // Detalhe verde na barra da camisa
+            bctx.fillStyle = skin.shirtTrim;
+            bctx.fillRect(-70, waistLineY - 4.5, 140, 4.5);
           }
         } else {
           bctx.fillStyle = shadeSkin;
@@ -3110,19 +3927,31 @@ export class CharacterRigRenderer {
           fillEllipse(bctx, S.chestR.x + 3.6, S.chestR.y - 6.0, 5.8, 2.5, 0.28);
         }
 
-        bctx.fillStyle = skin.pantsBase;
-        bctx.fillRect(-160, waistLineY, 320, 260);
-        bctx.fillStyle = skin.pantsWaist;
-        bctx.fillRect(-75, waistLineY - 2, 150, 4.8);
+        if (skin.hasShorts) {
+          // Short esportivo anos 80 + pernas bronzeadas articuladas + meias listradas!
+          bctx.fillStyle = skin.pantsBase;
+          bctx.fillRect(-100, waistLineY, 200, S.pelvis.y - waistLineY + 14);
+          bctx.fillStyle = skin.pantsShade;
+          fillEllipse(bctx, S.pelvis.x - 13, S.pelvis.y + 5, 13.5, 18, 0.14);
+          bctx.fillStyle = shadeSkin;
+          fillBallBridge(bctx, S.llS.x - 6.5, S.llS.y + 1, 6.5, S.llM.x - 5.2, S.llM.y + 1, 4.8, 0);
+          fillBallBridge(bctx, S.llM.x - 4.8, S.llM.y + 1, 4.8, S.llE.x - 4.0, S.llE.y + 1, 3.4, 0);
+          this._drawShortsAndSocksOnLeg(bctx, S.llS, S.llM, S.llE, skin, false);
+        } else {
+          bctx.fillStyle = skin.pantsBase;
+          bctx.fillRect(-160, waistLineY, 320, 260);
+          bctx.fillStyle = skin.pantsWaist;
+          bctx.fillRect(-75, waistLineY - 2, 150, 4.8);
 
-        bctx.fillStyle = skin.pantsShade;
-        fillEllipse(bctx, S.pelvis.x - 13, S.pelvis.y + 5, 13.5, 22, 0.14);
-        fillBallBridge(bctx, S.llS.x - 6.8, S.llS.y + 1, 7.5, S.llM.x - 5.6, S.llM.y + 1, 5.4, 0);
-        fillBallBridge(bctx, S.llM.x - 5.2, S.llM.y + 1, 5.4, S.llE.x - 4.4, S.llE.y + 1, 3.8, 0);
+          bctx.fillStyle = skin.pantsShade;
+          fillEllipse(bctx, S.pelvis.x - 13, S.pelvis.y + 5, 13.5, 22, 0.14);
+          fillBallBridge(bctx, S.llS.x - 6.8, S.llS.y + 1, 7.5, S.llM.x - 5.6, S.llM.y + 1, 5.4, 0);
+          fillBallBridge(bctx, S.llM.x - 5.2, S.llM.y + 1, 5.4, S.llE.x - 4.4, S.llE.y + 1, 3.8, 0);
 
-        bctx.fillStyle = skin.pantsStripe;
-        fillBallBridge(bctx, S.llS.x - 1.5, S.llS.y + 2, 2.5, S.llM.x - 1.0, S.llM.y + 2, 2.2, 0);
-        fillBallBridge(bctx, S.llM.x - 1.0, S.llM.y + 2, 2.2, S.llE.x - 0.5, S.llE.y - 2, 1.8, 0);
+          bctx.fillStyle = skin.pantsStripe;
+          fillBallBridge(bctx, S.llS.x - 1.5, S.llS.y + 2, 2.5, S.llM.x - 1.0, S.llM.y + 2, 2.2, 0);
+          fillBallBridge(bctx, S.llM.x - 1.0, S.llM.y + 2, 2.2, S.llE.x - 0.5, S.llE.y - 2, 1.8, 0);
+        }
 
         this._drawShoeDetails(
           bctx,
@@ -3134,7 +3963,9 @@ export class CharacterRigRenderer {
           skin.shoeShade,
           skin.shoeAccent,
           skin.shoeSole,
-          false
+          false,
+          false,
+          skin
         );
 
         if (skin.hasBalaclava) {
@@ -3169,6 +4000,8 @@ export class CharacterRigRenderer {
           this._drawLulyFaceAndBeard(bctx, skin);
         } else if (skin.isJaneral) {
           this._drawJaneralFaceAndHair(bctx, skin);
+        } else if (skin.isMallipe) {
+          this._drawMallipeFaceAndHair(bctx, skin);
         } else {
           bctx.fillStyle = shadeSkin;
           fillEllipse(bctx, S.head.x - 12.5, S.head.y + 2, 11, 19, -0.10);
@@ -3222,25 +4055,39 @@ export class CharacterRigRenderer {
     fillBallBridge(actx, S.laM.x - 1.5, S.laM.y + 4, S.laM.r * 0.70, S.laE.x, S.laE.y + 4.2, S.laE.r * 0.76, 0.04);
 
     if (!isFlash && (skin.hasSuit || skin.hasLongSleeve)) {
-      const laAng = Math.atan2(S.laE.y - S.laM.y, S.laE.x - S.laM.x);
-      actx.save();
-      actx.translate(S.laE.x, S.laE.y);
-      actx.rotate(laAng);
-      if (skin.hasSuit) {
-        actx.fillStyle = skin.shirtBase;
-        actx.fillRect(-9.2, -7.5, 5.6, 15);
+      if (!skin.hasBurka) {
+        const laAng = Math.atan2(S.laE.y - S.laM.y, S.laE.x - S.laM.x);
+        actx.save();
+        actx.translate(S.laE.x, S.laE.y);
+        actx.rotate(laAng);
+        if (skin.hasSuit) {
+          actx.fillStyle = skin.shirtBase;
+          actx.fillRect(-9.2, -7.5, 5.6, 15);
+        } else if (skin.hasDress && skin.shirtTrim) {
+          actx.fillStyle = skin.shirtTrim;
+          actx.fillRect(-8.0, -7.5, 4.4, 15);
+        }
+        actx.fillStyle = baseSkin;
+        actx.fillRect(-3.6, -11, 24, 22);
+        if (skin.hasSuit && skin.watchBand) {
+          actx.fillStyle = skin.watchBand;
+          actx.fillRect(-5.0, -6.5, 2.9, 13);
+          actx.fillStyle = skin.watchRim;
+          fillEllipse(actx, -3.6, -1.2, 3.1, 3.7, 0);
+          actx.fillStyle = skin.watchDial;
+          fillEllipse(actx, -3.4, -1.2, 2.1, 2.6, 0);
+        }
+        actx.restore();
       }
-      actx.fillStyle = baseSkin;
-      actx.fillRect(-3.6, -11, 24, 22);
-      if (skin.hasSuit && skin.watchBand) {
-        actx.fillStyle = skin.watchBand;
-        actx.fillRect(-5.0, -6.5, 2.9, 13);
-        actx.fillStyle = skin.watchRim;
-        fillEllipse(actx, -3.6, -1.2, 3.1, 3.7, 0);
-        actx.fillStyle = skin.watchDial;
-        fillEllipse(actx, -3.4, -1.2, 2.1, 2.6, 0);
+      if (skin.isTrackJacket && skin.shirtTrim) {
+        // Listrinha esportiva branca ao longo da manga vermelha da jaqueta anos 80!
+        actx.fillStyle = skin.shirtTrim;
+        fillBallBridge(actx, S.laS.x + 1, S.laS.y - 4.2, 2.0, S.laM.x + 1, S.laM.y - 4.0, 1.8, 0);
       }
-      actx.restore();
+    } else if (!isFlash && skin.hasShortSleeve) {
+      this._drawShortSleeveOnArm(actx, S.laS, S.laM, skin.shirtBase, skin.shirtTrim);
+      actx.fillStyle = lightSkin;
+      fillEllipse(actx, (S.laM.x + S.laE.x) * 0.5 + 1.0, (S.laM.y + S.laE.y) * 0.5 - 3.0, 5.4, 1.8, -0.18);
     } else {
       actx.fillStyle = lightSkin;
       fillEllipse(actx, (S.laM.x + S.laE.x) * 0.5 + 1.0, (S.laM.y + S.laE.y) * 0.5 - 3.0, 5.4, 1.8, -0.18);
@@ -3283,11 +4130,22 @@ export class CharacterRigRenderer {
       this._drawPaulistaShades(targetCtx, skin, tick);
     } else if (skin.hasStarGlasses) {
       this._drawStarGlasses(targetCtx, skin);
-    } else if (!skin.hasSuit && !skin.isLuly && !skin.isJaneral) {
+    } else if (!skin.hasSuit && !skin.isLuly && !skin.isJaneral && !skin.isMallipe && !skin.isFatima) {
       this._drawBiroFace(targetCtx, skin);
     }
     if (skin.hasPanamaHat && !fighter.hatThrown) {
       this._drawPanamaHat(targetCtx, skin);
+    }
+    if (skin.hasTrenchCoat && fighter.state === 'VICTORY') {
+      targetCtx.save();
+      targetCtx.textAlign = 'center';
+      targetCtx.font = '900 italic 14px system-ui, sans-serif';
+      targetCtx.lineWidth = 4.5;
+      targetCtx.strokeStyle = skin.outline;
+      targetCtx.strokeText('MY NAME IS FATIMA. I AM NOT BIBI', 0, -214);
+      targetCtx.fillStyle = '#f7c33c';
+      targetCtx.fillText('MY NAME IS FATIMA. I AM NOT BIBI', 0, -214);
+      targetCtx.restore();
     }
 
     // PASSADA 4: BRAÇO ESQUERDO

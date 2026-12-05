@@ -544,6 +544,16 @@ function spawnParticle(kind, x, y, vx, vy, size, rot, color, life) {
   pt.maxLife = life;
 }
 
+const HITSPARK_THEMES = {
+  GOSTOSO_DA_PAULISTA: { ring: '#e52432', core: '#d91c2b', star: '#ffffff', alt: '#ff3844' },
+  LULY:                { ring: '#e52432', core: '#f7c33c', star: '#ffffff', alt: '#ff4d5a' },
+  JANERAL:             { ring: '#169646', core: '#f4d026', star: '#fff9cc', alt: '#27c460' },
+  NAMASTREZE:          { ring: '#1d66f2', core: '#75d6ff', star: '#eef8ff', alt: '#3ea4ff' },
+  PYX_KARAMELO:        { ring: '#4cc94c', core: '#f5b83d', star: '#fff8d6', alt: '#6fe067' },
+  MALLIPE:             { ring: '#ff48b0', core: '#38e4ff', star: '#ffffff', alt: '#ff7be2' },
+  FATIMA:              { ring: '#4784e0', core: '#f7c33c', star: '#fff8d6', alt: '#7bb2ff' }
+};
+
 function spawnImpact(x, y, blocked, heavy) {
   if (blocked) {
     spawnParticle('ring', x, y, 0, 0, heavy ? 38 : 24, 0, PALETTE.blockSpark, 12);
@@ -555,17 +565,19 @@ function spawnImpact(x, y, blocked, heavy) {
     return;
   }
 
-  // Tema assinatura do Gostoso da Paulista: fundo vermelho vibrante + Estrela Branca de 5 pontas crescendo e sumindo!
-  spawnParticle('ring', x, y, 0, 0, heavy ? 44 : 26, 0, '#e52432', 13);
-  spawnParticle('dot', x, y, 0, 0, heavy ? 34 : 20, 0, '#d91c2b', 10);
-  spawnParticle('star5', x, y, 0, 0, heavy ? 22 : 13, 0, '#ffffff', heavy ? 14 : 11);
+  const pid = hero.profile ? hero.profile.id : 'GOSTOSO_DA_PAULISTA';
+  const theme = HITSPARK_THEMES[pid] || HITSPARK_THEMES.GOSTOSO_DA_PAULISTA;
+
+  spawnParticle('ring', x, y, 0, 0, heavy ? 44 : 26, 0, theme.ring, 13);
+  spawnParticle('dot', x, y, 0, 0, heavy ? 34 : 20, 0, theme.core, 10);
+  spawnParticle('star5', x, y, 0, 0, heavy ? 22 : 13, 0, theme.star, heavy ? 14 : 11);
 
   const count = heavy ? 10 : 6;
   for (let i = 0; i < count; i++) {
     const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.35;
     const speed = (heavy ? 6.0 : 4.0) + Math.random() * 4.4;
     const kind = i % 3 === 0 ? 'star5' : 'petal';
-    const c = kind === 'star5' ? '#ffffff' : i % 2 === 0 ? '#e52432' : '#ff3844';
+    const c = kind === 'star5' ? theme.star : i % 2 === 0 ? theme.ring : theme.alt;
     spawnParticle(kind, x, y, Math.cos(angle) * speed, Math.sin(angle) * speed, heavy ? 11 : 8, angle, c, 14);
   }
 }
@@ -2021,6 +2033,44 @@ function renderRosterGrid() {
 
     rosterGrid.appendChild(btn);
   }
+
+  // 8º card completando o grid 4×2 vermelho: 🎲 ALEATÓRIO!
+  const randBtn = document.createElement('button');
+  randBtn.type = 'button';
+  randBtn.className = 'roster-slot roster-slot-random';
+  randBtn.setAttribute('role', 'option');
+  randBtn.setAttribute('aria-selected', 'false');
+
+  const randEta = document.createElement('span');
+  randEta.className = 'slot-eta ready';
+  randEta.textContent = 'SURPRESA';
+
+  const randThumb = document.createElement('span');
+  randThumb.className = 'slot-thumb';
+  const randEm = document.createElement('span');
+  randEm.className = 'slot-emblem';
+  randEm.textContent = '🎲';
+  randThumb.appendChild(randEm);
+
+  const randName = document.createElement('span');
+  randName.className = 'slot-name';
+  randName.textContent = 'ALEATÓRIO';
+
+  randBtn.appendChild(randEta);
+  randBtn.appendChild(randThumb);
+  randBtn.appendChild(randName);
+  randBtn.addEventListener('click', () => {
+    sound.unlock();
+    const playable = ROSTER.filter((r) => r.playable);
+    if (!playable.length) return;
+    const pick = playable[Math.floor(Math.random() * playable.length)];
+    selectedRosterId = pick.id;
+    renderRosterGrid();
+    updateRosterPreview(pick);
+    confirmRosterSelection();
+  });
+  rosterGrid.appendChild(randBtn);
+
   const activeEntry = ROSTER.find((r) => r.id === selectedRosterId) || ROSTER[0];
   updateRosterPreview(activeEntry);
 }

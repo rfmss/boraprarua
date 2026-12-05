@@ -4,13 +4,11 @@
 // - Camada Acetato estilo Fiona Staples: torcida firme no chão (sem pular!), caramelo abanando o rabo e Mesa de Bar com cerveja & bolinhos de feijoada que chacoalha a cada pancada!
 
 import { INTRO_FIGHT_FRAMES, INTRO_TITLE_FRAMES, PALETTE, ROUND_TIME_SECONDS, STAGE } from './constants.js';
-import { CharacterRigRenderer, drawPalestineFlag, drawBrazilFlag } from './character-rig.js';
+import { CharacterRigRenderer, CHARACTER_SKINS, drawPalestineFlag, drawBrazilFlag } from './character-rig.js';
 import {
   drawBurkaTrapOnBiro,
   drawExplodeFinisher,
-  drawFatimaFighter,
   drawJaneralSelfieOverlay,
-  drawMallipeDuo,
   drawNamastrezeFighter,
   drawPyxKarameloDuo,
   drawRosterCloseup,
@@ -766,8 +764,30 @@ export class GameRenderer {
     this.crowdRightArmImg = this._loadImage('./assets/crowd-right-arm.webp');
     this.barTableImg = this._loadImage('./assets/bar-table.webp');
 
-    // 3. Motor de Lutadores Mo.co × Mega Man (Gostoso da Paulista & Biro — Zero-GC)
+    // 3. Motor de Lutadores Mo.co × Mega Man (Gostoso, Luly, Janeral, Mallipe, Fatima & Biro — Zero-GC)
     this.charRig = new CharacterRigRenderer();
+    this._duoProxy = {
+      isDummy: false,
+      profile: null,
+      state: 'IDLE',
+      stateFrame: 0,
+      moveFrame: 0,
+      currentMove: null,
+      vx: 0,
+      vy: 0,
+      facing: 1,
+      grounded: true,
+      hitFlash: 0,
+      hitVariant: 0,
+      guardActive: false,
+      guardCrouching: false,
+      dashForward: true,
+      rollDir: 1,
+      isSuperJumping: false,
+      outfit: 'base',
+      hatThrown: false,
+      burkaThrown: false
+    };
 
     // 4. Artes Fiona Staples do Especial FAZ O L & LULY (carregamento único, super leves em RAM!)
     this.fazolCloseupImg = this._loadImage('./assets/fazol-closeup.webp');
@@ -1701,22 +1721,103 @@ export class GameRenderer {
     this._drawHeroFace(ctx, pose.topX + 5, pose.topY + 2, pose.face, tick, outline);
   }
 
+  _drawMallipeArticulatedDuo(ctx, fighter, tick, comboHits) {
+    if (fighter.state === 'VICTORY') {
+      // Pose de Vitória oficial: os dois de testas coladas iluminadas (100% rig articulado!)
+      ctx.save();
+      ctx.fillStyle = 'rgba(255, 238, 166, 0.34)';
+      ctx.beginPath();
+      ctx.arc(0, -148, 56 + Math.sin(tick * 0.16) * 5, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = 'rgba(255, 248, 220, 0.52)';
+      ctx.beginPath();
+      ctx.arc(0, -148, 26, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.save();
+      ctx.translate(-22, 0);
+      this.charRig.draw(ctx, fighter, tick, 0, CHARACTER_SKINS.MALLIPE_RED);
+      ctx.restore();
+
+      ctx.save();
+      ctx.translate(22, 0);
+      ctx.scale(-1, 1);
+      this.charRig.draw(ctx, fighter, tick + 12, 0, CHARACTER_SKINS.MALLIPE_WHITE);
+      ctx.restore();
+      ctx.restore();
+      return;
+    }
+
+    if (fighter.state === 'JUMP' || fighter.state === 'ROLL') {
+      ctx.save();
+      ctx.translate(-16, 4);
+      this.charRig.draw(ctx, fighter, tick + 6, comboHits, CHARACTER_SKINS.MALLIPE_WHITE);
+      ctx.restore();
+      ctx.save();
+      ctx.translate(10, 0);
+      this.charRig.draw(ctx, fighter, tick, comboHits, CHARACTER_SKINS.MALLIPE_RED);
+      ctx.restore();
+      return;
+    }
+
+    const activeIdx = fighter.duoTurn % 2; // 0 = Jaqueta Vermelha ataca | 1 = Polo Branca ataca
+    const p = this._duoProxy;
+    p.profile = fighter.profile;
+    p.state = fighter.state === 'ATTACK' ? 'IDLE' : fighter.state;
+    p.stateFrame = fighter.stateFrame;
+    p.moveFrame = 0;
+    p.currentMove = null;
+    p.vx = fighter.vx;
+    p.vy = fighter.vy;
+    p.facing = fighter.facing;
+    p.grounded = fighter.grounded;
+    p.hitFlash = fighter.hitFlash;
+    p.hitVariant = fighter.hitVariant;
+    p.guardActive = fighter.guardActive;
+    p.guardCrouching = fighter.guardCrouching;
+    p.dashForward = fighter.dashForward;
+    p.rollDir = fighter.rollDir;
+    p.isSuperJumping = fighter.isSuperJumping;
+
+    if (activeIdx === 1) {
+      // Polo Branca avança atacando na frente; Jaqueta Vermelha dá cobertura logo atrás!
+      ctx.save();
+      ctx.translate(-28, 0);
+      this.charRig.draw(ctx, p, tick + 24, 0, CHARACTER_SKINS.MALLIPE_RED);
+      ctx.restore();
+
+      ctx.save();
+      ctx.translate(16, 0);
+      this.charRig.draw(ctx, fighter, tick, comboHits, CHARACTER_SKINS.MALLIPE_WHITE);
+      ctx.restore();
+    } else {
+      // Jaqueta Vermelha avança atacando na frente; Polo Branca dá cobertura logo atrás!
+      ctx.save();
+      ctx.translate(-28, 0);
+      this.charRig.draw(ctx, p, tick + 24, 0, CHARACTER_SKINS.MALLIPE_WHITE);
+      ctx.restore();
+
+      ctx.save();
+      ctx.translate(14, 0);
+      this.charRig.draw(ctx, fighter, tick, comboHits, CHARACTER_SKINS.MALLIPE_RED);
+      ctx.restore();
+    }
+  }
+
   _drawFighter(ctx, fighter, tick, comboHits = 0) {
     ctx.save();
     ctx.translate(fighter.x, fighter.y);
     // Zero squash/stretch artificial no corpo — mantém proporções 100% naturais!
     ctx.scale(fighter.facing, 1);
 
-    // Molde Funko Pop (Gostoso, Luly, Janeral, Biro) ou Rigs Exclusivos (Namastreze, Pyx & Karamelo, Mallipe, Fatima!)
+    // Molde Funko Pop Articulado (Gostoso, Luly, Janeral, Mallipe, Fatima & Biro) + Rigs Especiais (Namastreze, Pyx & Karamelo)
     const pid = !fighter.isDummy && fighter.profile ? fighter.profile.id : '';
     if (pid === 'NAMASTREZE') {
       drawNamastrezeFighter(ctx, fighter, tick);
     } else if (pid === 'PYX_KARAMELO') {
       drawPyxKarameloDuo(ctx, fighter, tick);
     } else if (pid === 'MALLIPE') {
-      drawMallipeDuo(ctx, fighter, tick);
-    } else if (pid === 'FATIMA') {
-      drawFatimaFighter(ctx, fighter, tick);
+      this._drawMallipeArticulatedDuo(ctx, fighter, tick, comboHits);
     } else {
       this.charRig.draw(ctx, fighter, tick, comboHits);
     }
