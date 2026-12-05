@@ -489,7 +489,7 @@ export class Fighter {
 
     this.triggerSquash(1.16, 0.88);
 
-    if (move.id === 'SUPER' || move.id === 'SUPER_OPTIC_BLAST') {
+    if (move.id === 'SUPER' || move.id === 'SUPER_OPTIC_BLAST' || move.meterCost >= 100) {
       if (!this.grounded) {
         this.vy = 0;
         this.vx = 0;
@@ -498,7 +498,7 @@ export class Fighter {
         this._crowdStartY = this.y;
       }
       callbacks.onSuperStart(this, move);
-    } else if (move.id === 'SP' || move.id === 'AIR_SP') {
+    } else if (move.id === 'SP' || move.id === 'AIR_SP' || move.projectile) {
       callbacks.onWhiff('special', this);
     } else if (move.isLauncher || move.damage >= 80 || move.id === 'CROUCH_HK') {
       callbacks.onWhiff('heavy', this);
@@ -731,8 +731,8 @@ export class Fighter {
         }
       }
 
-      // Durante o Mega Optic Blast no ar, flutua firme segurando o recuo do feixe!
-      if (m.beam && !this.grounded && this.moveFrame < m.startup + m.active) {
+      // Durante o Mega Optic Blast ou Especiais do Luly no ar, segura firme no ar!
+      if ((m.beam || m.lulySpecial) && !this.grounded && this.moveFrame < m.startup + m.active) {
         this.vy = 0;
         this.vx *= 0.6;
       }

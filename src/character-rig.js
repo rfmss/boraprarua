@@ -113,6 +113,7 @@ export const CHARACTER_SKINS = {
   LULY_BASE: {
     id: 'LULY_BASE',
     isLuly: true,
+    bellyBoost: 5.8,
     hasBalaclava: false,
     hasShades: false,
     hasShirt: true,
@@ -157,6 +158,7 @@ export const CHARACTER_SKINS = {
   LULY_TERNO: {
     id: 'LULY_TERNO',
     isLuly: true,
+    bellyBoost: 5.8,
     hasBalaclava: false,
     hasShades: false,
     hasShirt: false,
@@ -211,6 +213,7 @@ export const CHARACTER_SKINS = {
   LULY_CHAPEU: {
     id: 'LULY_CHAPEU',
     isLuly: true,
+    bellyBoost: 5.8,
     hasBalaclava: false,
     hasShades: false,
     hasShirt: true,
@@ -255,6 +258,7 @@ export const CHARACTER_SKINS = {
   LULY_REDES: {
     id: 'LULY_REDES',
     isLuly: true,
+    bellyBoost: 5.8,
     hasBalaclava: false,
     hasShades: false,
     hasShirt: true,
@@ -2057,10 +2061,17 @@ export class CharacterRigRenderer {
     fillCircle(c, S.head.x, S.head.y, S.head.r + p);
     fillCircle(c, S.jaw.x, S.jaw.y, S.jaw.r + p);
 
-    fillBallBridge(c, S.pelvis.x, S.pelvis.y, S.pelvis.r + 1.2 + p, S.waist.x, S.waist.y, S.waist.r + p, 0.14);
-    fillBallBridge(c, S.waist.x, S.waist.y, S.waist.r + p, S.chestL.x, S.chestL.y, S.chestL.r + p, 0.12);
-    fillBallBridge(c, S.waist.x, S.waist.y, S.waist.r + p, S.chestR.x, S.chestR.y, S.chestR.r + p, 0.12);
-    fillBallBridge(c, S.chestL.x, S.chestL.y, S.chestL.r + p, S.chestR.x, S.chestR.y, S.chestR.r + p, 0.0);
+    const belly = skin.bellyBoost || 0;
+    fillBallBridge(c, S.pelvis.x, S.pelvis.y, S.pelvis.r + 1.2 + belly * 0.48 + p, S.waist.x, S.waist.y, S.waist.r + belly * 0.55 + p, 0.08);
+    fillBallBridge(c, S.waist.x, S.waist.y, S.waist.r + belly * 0.55 + p, S.chestL.x, S.chestL.y, S.chestL.r + belly * 0.25 + p, 0.08);
+    fillBallBridge(c, S.waist.x, S.waist.y, S.waist.r + belly * 0.55 + p, S.chestR.x, S.chestR.y, S.chestR.r + belly * 0.28 + p, 0.08);
+    fillBallBridge(c, S.chestL.x, S.chestL.y, S.chestL.r + belly * 0.25 + p, S.chestR.x, S.chestR.y, S.chestR.r + belly * 0.28 + p, 0.0);
+
+    // Leve barriguinha simpática / corpo mais chubby (ex.: Luly!) — 100% dentro do contorno externo único!
+    if (belly > 0) {
+      fillEllipse(c, S.waist.x + 7.2, S.waist.y + 8.5, 13.8 + belly + p, 16.5 + belly * 0.72 + p, 0.14);
+      fillEllipse(c, S.pelvis.x + 4.5, S.pelvis.y + 2.5, 14.2 + belly * 0.65 + p, 13.5 + belly * 0.45 + p, 0.08);
+    }
 
     fillBallBridge(c, S.chestL.x, S.chestL.y, S.chestL.r + p, S.neck.x, S.neck.y, S.neck.r + p, 0.34);
     fillBallBridge(c, S.chestR.x, S.chestR.y, S.chestR.r + p, S.neck.x, S.neck.y, S.neck.r + p, 0.34);
@@ -2861,24 +2872,35 @@ export class CharacterRigRenderer {
           this._drawBiroSuitFaceAndHair(bctx, skin);
         }
       } else {
+        const waistLineY = S.pelvis.y - (skin.bellyBoost ? 1.5 : 10.5);
         if (skin.hasShirt) {
-          const waistLineY = S.pelvis.y - 10.5;
-          const neckLineY = S.neck.y + 5.5;
+          const neckLineY = S.neck.y + 4.5;
           bctx.fillStyle = skin.shirtBase;
-          bctx.fillRect(-100, neckLineY, 200, waistLineY - neckLineY + 2);
+          bctx.fillRect(-100, neckLineY, 200, waistLineY - neckLineY + 4);
           bctx.fillStyle = skin.shirtShade;
-          fillEllipse(bctx, S.chestL.x - 10, S.chestL.y + 4, 12, 24, -0.06);
-          bctx.fillStyle = skin.shirtLight;
-          fillEllipse(bctx, S.chestR.x + 3.2, S.chestR.y - 5.5, 5.8, 2.4, 0.25);
-          bctx.fillStyle = skin.shirtTrim;
-          fillQuad(
-            bctx,
-            S.chestL.x - 12, S.chestL.y + 6,
-            S.chestR.x + 14, S.chestR.y + 1,
-            S.chestR.x + 14, S.chestR.y + 6,
-            S.chestL.x - 12, S.chestL.y + 11,
-            0
-          );
+          fillEllipse(bctx, S.chestL.x - 10, S.chestL.y + 8, 13, 28, -0.06);
+          if (skin.bellyBoost) {
+            // Sombra embaixo da barriguinha + destaque suave na curva + botões da camisa!
+            fillEllipse(bctx, S.waist.x + 8, waistLineY - 2, 16, 6.2, 0.06);
+            bctx.fillStyle = skin.shirtLight;
+            fillEllipse(bctx, S.waist.x + 11, S.waist.y + 6, 8.0, 9.5, 0.14);
+            bctx.fillStyle = skin.shirtShade;
+            fillCircle(bctx, S.chestR.x + 2, S.chestR.y + 8, 1.4);
+            fillCircle(bctx, S.waist.x + 10, S.waist.y + 2, 1.4);
+            fillCircle(bctx, S.waist.x + 11, S.waist.y + 11, 1.4);
+          } else {
+            bctx.fillStyle = skin.shirtLight;
+            fillEllipse(bctx, S.chestR.x + 3.2, S.chestR.y - 5.5, 5.8, 2.4, 0.25);
+            bctx.fillStyle = skin.shirtTrim;
+            fillQuad(
+              bctx,
+              S.chestL.x - 12, S.chestL.y + 6,
+              S.chestR.x + 14, S.chestR.y + 1,
+              S.chestR.x + 14, S.chestR.y + 6,
+              S.chestL.x - 12, S.chestL.y + 11,
+              0
+            );
+          }
         } else {
           bctx.fillStyle = shadeSkin;
           bctx.globalAlpha = 0.55;
@@ -2891,7 +2913,6 @@ export class CharacterRigRenderer {
           fillEllipse(bctx, S.chestR.x + 3.6, S.chestR.y - 6.0, 5.8, 2.5, 0.28);
         }
 
-        const waistLineY = S.pelvis.y - 10.5;
         bctx.fillStyle = skin.pantsBase;
         bctx.fillRect(-160, waistLineY, 320, 260);
         bctx.fillStyle = skin.pantsWaist;
