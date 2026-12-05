@@ -1355,7 +1355,14 @@ export function drawRosterSuperArena(ctx, rs, dummy, tick, assets) {
     ctx.fillStyle = 'rgba(18, 12, 26, 0.42)';
     fillEllipse(ctx, 4, 4, 92, 16, 0);
 
-    // PASSADA 1: SILHUETA EXTERNA ÚNICA DO MECHA-DOG COLOSSAL!
+    // Se o sprite do Megazord da Fiona estiver carregado, usa a ilustração real; senão, usa o Mecha-Dog cel-shaded!
+    if (assets && assets.megazordDogImg && assets.megazordDogImg._ready) {
+      const mImg = assets.megazordDogImg;
+      const mh = 264;
+      const mw = mh * (mImg.width / Math.max(1, mImg.height));
+      ctx.drawImage(mImg, -mw * 0.52, -mh + 6, mw, mh);
+    } else {
+      // PASSADA 1: SILHUETA EXTERNA ÚNICA DO MECHA-DOG COLOSSAL!
     const drawMechaBody = (pad) => {
       // Cauda metálica articulada erguida atrás
       fillBridge(ctx, -64, -124, 10 + pad, -98, -168, 7 + pad);
@@ -1491,6 +1498,7 @@ export function drawRosterSuperArena(ctx, rs, dummy, tick, assets) {
       ctx.moveTo(12 + t * 12, -2); ctx.lineTo(17 + t * 12, -10); ctx.lineTo(22 + t * 12, -2); ctx.closePath(); ctx.fill();
     }
     ctx.restore();
+    }
 
     // RAJADÃO VERDE E AMARELO MONUMENTAL VIVO (esfera na frente da boca + anéis de energia + núcleo pulsante + raios!)
     if (beamOn) {
@@ -1687,6 +1695,37 @@ export function drawRosterCloseup(ctx, cw, ch, rs, img) {
   ctx.strokeText(rs.banner, cw * 0.5, bandY + bandH - sz * 0.55);
   ctx.fillStyle = '#fff5cc';
   ctx.fillText(rs.banner, cw * 0.5, bandY + bandH - sz * 0.55);
+  ctx.restore();
+}
+
+export function drawMallipeSpecialClosesOverlay(ctx, cw, ch, rs, tick, assets) {
+  if (!rs || rs.pid !== 'MALLIPE' || rs.frame < 42) return;
+  const imgs = [
+    assets && assets.mallipeSpClose1Img,
+    assets && assets.mallipeSpClose2Img,
+    assets && assets.mallipeSpClose3Img
+  ];
+  const rel = rs.frame - 42;
+  const idx = rel < 22 ? 0 : rel < 44 ? 1 : 2;
+  const img = imgs[idx];
+  if (!img || !img._ready) return;
+
+  const localFrame = rel % 22;
+  ctx.save();
+  const scale = Math.max(cw / img.width, ch / img.height);
+  const dw = img.width * scale;
+  const dh = img.height * scale;
+  ctx.drawImage(img, (cw - dw) * 0.5, (ch - dh) * 0.5, dw, dh);
+
+  // Moldura retrô neon anos 80 + flash curto na troca de cada um dos 3 closes!
+  ctx.strokeStyle = idx % 2 === 0 ? '#ff4ec8' : '#38e4ff';
+  ctx.lineWidth = Math.max(6, ch * 0.018);
+  ctx.strokeRect(0, 0, cw, ch);
+
+  if (localFrame < 5) {
+    ctx.fillStyle = `rgba(255, 245, 252, ${(1 - localFrame / 5) * 0.72})`;
+    ctx.fillRect(0, 0, cw, ch);
+  }
   ctx.restore();
 }
 

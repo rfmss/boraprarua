@@ -9,6 +9,7 @@ import {
   drawBurkaTrapOnBiro,
   drawExplodeFinisher,
   drawJaneralSelfieOverlay,
+  drawMallipeSpecialClosesOverlay,
   drawNamastrezeFighter,
   drawPyxKarameloDuo,
   drawRosterCloseup,
@@ -1003,6 +1004,8 @@ export class GameRenderer {
       drawRosterCloseup(ctx, cw, ch, state.rosterSuper, imgMap[state.rosterSuper.pid]);
     } else if (state.rosterSuper && state.rosterSuper.active && state.rosterSuper.pid === 'JANERAL') {
       drawJaneralSelfieOverlay(ctx, cw, ch, state.rosterSuper, state.tick, this.janeralSelfieFgImg);
+    } else if (state.rosterSuper && state.rosterSuper.active && state.rosterSuper.pid === 'MALLIPE') {
+      drawMallipeSpecialClosesOverlay(ctx, cw, ch, state.rosterSuper, state.tick, this);
     }
 
     // Finalização EXPLODE (Fatality alto contraste vermelho/preto/ciano — tela cheia!)

@@ -367,7 +367,7 @@ function triggerExplodeFinisher() {
   state.explode.active = true;
   state.explode.pid = prof.id;
   state.explode.timer = 0;
-  state.explode.maxTimer = prof.id === 'MALLIPE' ? 112 : 96;
+  state.explode.maxTimer = prof.id === 'MALLIPE' ? 128 : 116;
   state.explode.quote = prof.explodeQuote || 'EXPLODE!!';
   state.shakeFrames = 16;
   state.shakeStrength = 10;
@@ -1043,9 +1043,13 @@ function stepSimulation() {
     }
   }
 
-  // Finalização EXPLODE (Fatality alto contraste vermelho/preto/ciano — Etapa 8!)
+  // Finalização EXPLODE (Mini Teatrinho Fiona Staples — sem zoom no rosto!)
   if (state.explode.active) {
     state.explode.timer++;
+    if (state.explode.pid === 'MALLIPE') {
+      if (state.explode.timer === 31) sound.playUiCursor();
+      if (state.explode.timer === 48) sound.playUiConfirm();
+    }
     if (state.explode.timer >= state.explode.maxTimer) {
       state.explode.active = false;
       triggerVictory('EXPLODE!!');
