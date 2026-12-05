@@ -1756,15 +1756,33 @@ function getWoodcutPoster(key, img) {
   return off;
 }
 
-function getExplodePortraitImg(pid, assets) {
+function getExplodeSceneImg(pid, assets) {
   if (!assets) return null;
-  if (pid === 'GOSTOSO_DA_PAULISTA') return assets.fazolCloseupImg;
-  if (pid === 'JANERAL') return assets.janeralCloseupImg;
-  if (pid === 'NAMASTREZE') return assets.namastrezeCloseupImg;
-  if (pid === 'PYX_KARAMELO') return assets.pyxKarameloCloseupImg;
-  if (pid === 'MALLIPE') return assets.mallipeCloseupImg;
-  if (pid === 'FATIMA') return assets.fatimaCloseupImg;
-  return assets.fazolCloseupImg;
+  // Cenas dedicadas desenhadas pela Fiona (prioridade absoluta — sem zoom no rosto!)
+  if (pid === 'LULY' && assets.lulaMarombaExplodeImg && assets.lulaMarombaExplodeImg._ready) {
+    return { img: assets.lulaMarombaExplodeImg, nativeColor: true };
+  }
+  if (pid === 'PYX_KARAMELO' && assets.pyxKarameloExplodeImg && assets.pyxKarameloExplodeImg._ready) {
+    return { img: assets.pyxKarameloExplodeImg, nativeColor: true };
+  }
+  if (pid === 'GOSTOSO_DA_PAULISTA' && assets.gostosoExplodeImg && assets.gostosoExplodeImg._ready) {
+    return { img: assets.gostosoExplodeImg, nativeColor: true };
+  }
+  if (pid === 'JANERAL' && assets.janeralExplodeImg && assets.janeralExplodeImg._ready) {
+    return { img: assets.janeralExplodeImg, nativeColor: true };
+  }
+  if (pid === 'NAMASTREZE' && assets.namastrezeExplodeImg && assets.namastrezeExplodeImg._ready) {
+    return { img: assets.namastrezeExplodeImg, nativeColor: true };
+  }
+  if (pid === 'FATIMA' && assets.fatimaExplodeImg && assets.fatimaExplodeImg._ready) {
+    return { img: assets.fatimaExplodeImg, nativeColor: true };
+  }
+  // Fallback temporário estático em xilogravura 3-cores (enquanto chegam as cenas da Fiona restantes)
+  if (pid === 'GOSTOSO_DA_PAULISTA') return { img: assets.fazolSlingBgImg || assets.fazolCloseupImg, nativeColor: false };
+  if (pid === 'JANERAL') return { img: assets.janeralCloseupImg, nativeColor: false };
+  if (pid === 'NAMASTREZE') return { img: assets.namastrezeCloseupImg, nativeColor: false };
+  if (pid === 'FATIMA') return { img: assets.fatimaCloseupImg, nativeColor: false };
+  return { img: assets.fazolSlingBgImg || assets.fazolCloseupImg, nativeColor: false };
 }
 
 export function drawExplodeFinisher(ctx, cw, ch, ex, tick, assets) {
@@ -1773,145 +1791,75 @@ export function drawExplodeFinisher(ctx, cw, ch, ex, tick, assets) {
 
   ctx.save();
 
-  // MALLIPE EXPLODE: Cena estilizada de quarto de motel (gravura 3-cores + abajur clicando OFF) -> BLACKOUT -> "CENSURA NUNCA MAIS"!
+  // =========================================================================
+  // MINI TEATRINHO 1: MALLIPE — QUARTO DE MOTEL DA FIONA -> *CLICK!* -> BLACKOUT "CENSURA NUNCA MAIS"!
+  // =========================================================================
   if (ex.pid === 'MALLIPE') {
-    const blackout = t >= 46;
-    ctx.fillStyle = blackout ? '#100d18' : '#b82630';
+    const blackout = t >= 48;
+    ctx.fillStyle = blackout ? '#100d18' : '#180d14';
     ctx.fillRect(0, 0, cw, ch);
 
     if (!blackout) {
-      const lampFlicker = t > 34 && t % 4 < 2;
-      // Retrato xilogravura do Mallipe em marca d'água dramática no fundo!
-      const poster = getWoodcutPoster('MALLIPE', assets && assets.mallipeCloseupImg);
-      if (poster) {
-        ctx.save();
-        ctx.globalAlpha = lampFlicker ? 0.16 : 0.34;
-        const sc = Math.max(cw / poster.width, ch / poster.height);
-        const dw = poster.width * sc;
-        const dh = poster.height * sc;
-        ctx.drawImage(poster, (cw - dw) * 0.5, (ch - dh) * 0.42, dw, dh);
-        ctx.restore();
+      const img = assets && assets.mallipeExplodeImg;
+      if (img && img._ready) {
+        const scale = Math.max(cw / img.width, ch / img.height);
+        const dw = img.width * scale;
+        const dh = img.height * scale;
+        ctx.drawImage(img, (cw - dw) * 0.5, (ch - dh) * 0.5, dw, dh);
       }
 
-      // Cone de luz quente do abajur retrô iluminando a cama de motel!
-      const lampX = cw * 0.78;
-      const lampY = ch * 0.46;
-      if (!lampFlicker) {
-        ctx.fillStyle = 'rgba(255, 232, 138, 0.24)';
-        ctx.beginPath();
-        ctx.moveTo(lampX - 18, lampY + 12);
-        ctx.lineTo(lampX + 18, lampY + 12);
-        ctx.lineTo(lampX + cw * 0.22, ch);
-        ctx.lineTo(lampX - cw * 0.48, ch);
-        ctx.closePath();
-        ctx.fill();
+      // Firula da luz do abajur piscando e desligando (*CLICK!* bem na cordinha do abajur à esquerda!)
+      const lampFlicker = t >= 30 && t % 4 < 2;
+      if (lampFlicker) {
+        ctx.fillStyle = 'rgba(12, 8, 20, 0.58)';
+        ctx.fillRect(0, 0, cw, ch);
+      } else if (t < 30) {
+        // Suave brilho quente pulsando na cúpula do abajur esquerdo
+        ctx.fillStyle = `rgba(255, 232, 148, ${0.12 + Math.sin(tick * 0.35) * 0.05})`;
+        fillCircle(ctx, cw * 0.13, ch * 0.34, ch * 0.24);
       }
 
-      // Cama de motel retrô em xilogravura 3-cores (cabeceira acolchoada + lençol drapeado ciano + travesseiros + casal abraçado!)
-      const bx = cw * 0.44;
-      const by = ch * 0.72;
-      const bw = cw * 0.58;
-      // Cabeceira acolchoada retrô
+      // Coraçãozinho flutuando suave acima do casal na cama
+      const heartY = ch * 0.22 - Math.sin(tick * 0.22) * 6;
       ctx.fillStyle = '#100e18';
-      drawRoundedRect(ctx, bx - bw * 0.54, by - 94, 30, 128, 10); ctx.fill();
-      ctx.fillStyle = '#56c4e8';
-      fillCircle(ctx, bx - bw * 0.54 + 15, by - 72, 4.5);
-      fillCircle(ctx, bx - bw * 0.54 + 15, by - 46, 4.5);
-      // Base da cama + pés
-      ctx.fillStyle = '#100e18';
-      drawRoundedRect(ctx, bx - bw * 0.5, by - 22, bw, 56, 12); ctx.fill();
-      // Travesseiros fofos em ciano com dobra preta
-      ctx.fillStyle = '#100e18';
-      fillEllipse(ctx, bx - bw * 0.34, by - 36, 44, 20, -0.14);
-      fillEllipse(ctx, bx - bw * 0.18, by - 32, 42, 18, 0.08);
-      ctx.fillStyle = '#56c4e8';
-      fillEllipse(ctx, bx - bw * 0.34, by - 36, 38, 15, -0.14);
-      fillEllipse(ctx, bx - bw * 0.18, by - 32, 36, 13.5, 0.08);
-      // Cobertor drapeado ondulante ciano + sombras de gravura
-      ctx.fillStyle = '#56c4e8';
-      ctx.beginPath();
-      ctx.moveTo(bx - bw * 0.14, by - 38);
-      ctx.quadraticCurveTo(bx + bw * 0.16, by - 58, bx + bw * 0.46, by - 26);
-      ctx.lineTo(bx + bw * 0.48, by + 22);
-      ctx.lineTo(bx - bw * 0.18, by + 22);
-      ctx.closePath();
-      ctx.fill();
-      ctx.fillStyle = '#100e18';
-      ctx.beginPath();
-      ctx.moveTo(bx - bw * 0.06, by - 16);
-      ctx.quadraticCurveTo(bx + bw * 0.18, by - 28, bx + bw * 0.42, by - 8);
-      ctx.lineTo(bx + bw * 0.42, by + 2);
-      ctx.quadraticCurveTo(bx + bw * 0.18, by - 16, bx - bw * 0.06, by - 4);
-      ctx.closePath();
-      ctx.fill();
-      // Silhueta estilizada dos dois rostos encostados no travesseiro com cabelos anos 80 + faixa ciano + brilho rim-light!
-      ctx.fillStyle = '#100e18';
-      fillEllipse(ctx, bx - bw * 0.32, by - 48, 22, 18, -0.18);
-      fillEllipse(ctx, bx - bw * 0.35, by - 58, 17, 10, -0.25); // Cabelo + topete
-      fillEllipse(ctx, bx - bw * 0.15, by - 45, 21, 17, 0.16);
-      fillEllipse(ctx, bx - bw * 0.12, by - 56, 17, 10, 0.24);  // Cabelo ondulado
-      // Rim-light ciano de xilogravura + faixa esportiva anos 80 no primeiro!
-      ctx.strokeStyle = '#56c4e8';
-      ctx.lineWidth = 3.2;
-      ctx.beginPath();
-      ctx.arc(bx - bw * 0.32, by - 48, 18, -2.2, -0.5);
-      ctx.stroke();
-      ctx.beginPath();
-      ctx.arc(bx - bw * 0.15, by - 45, 17, -2.4, -0.6);
-      ctx.stroke();
-      ctx.fillStyle = '#56c4e8';
-      ctx.fillRect(bx - bw * 0.38, by - 57, 22, 4.2);
-      // Coraçãozinho neon flutuando acima deles
+      drawHeartShape(ctx, cw * 0.49, heartY, 15); ctx.fill();
       ctx.fillStyle = '#ff54c8';
-      drawHeartShape(ctx, bx - bw * 0.23, by - 92 - Math.sin(tick * 0.3) * 6, 15); ctx.fill();
+      drawHeartShape(ctx, cw * 0.49, heartY, 12); ctx.fill();
 
-      // Criado-mudo + Abajur retrô com cordinha clicando OFF!
-      ctx.fillStyle = '#100e18';
-      drawRoundedRect(ctx, lampX - 28, by - 18, 56, 52, 6); ctx.fill();
-      ctx.fillRect(lampX - 4, lampY + 12, 8, by - 18 - (lampY + 12));
-      // Cúpula do abajur
-      ctx.fillStyle = lampFlicker ? '#100e18' : '#ffe88a';
-      ctx.beginPath();
-      ctx.moveTo(lampX - 18, lampY - 22);
-      ctx.lineTo(lampX + 18, lampY - 22);
-      ctx.lineTo(lampX + 30, lampY + 14);
-      ctx.lineTo(lampX - 30, lampY + 14);
-      ctx.closePath();
-      ctx.fill();
-      ctx.lineWidth = 3.5;
-      ctx.strokeStyle = '#100e18';
-      ctx.stroke();
-
-      if (t >= 32) {
+      // Estalo de quadrinho "*CLICK!*" bem na cordinha do abajur antes de apagar tudo!
+      if (t >= 30) {
+        ctx.save();
+        ctx.translate(cw * 0.17, ch * 0.47);
+        ctx.rotate(-0.10);
         ctx.textAlign = 'center';
-        ctx.font = '900 italic 18px system-ui, sans-serif';
-        ctx.fillStyle = '#ffe88a';
+        ctx.textBaseline = 'middle';
+        ctx.font = `900 italic ${Math.max(18, Math.round(ch * 0.068))}px system-ui, sans-serif`;
+        ctx.lineWidth = 6;
         ctx.strokeStyle = '#100e18';
-        ctx.lineWidth = 4;
-        ctx.strokeText('*CLICK!*', lampX, lampY - 34);
-        ctx.fillText('*CLICK!*', lampX, lampY - 34);
+        ctx.strokeText('*CLICK!*', 0, 0);
+        ctx.fillStyle = '#ffe88a';
+        ctx.fillText('*CLICK!*', 0, 0);
+        ctx.restore();
       }
     } else {
       // BLACKOUT TOTAL: letreiro neon anos 80 vibrante "CENSURA NUNCA MAIS" + corações pulsando!
-      const pop = Math.min(1, (t - 46) / 12);
-      const pulse = Math.sin(tick * 0.28) * 0.03;
+      const pop = Math.min(1, (t - 48) / 10);
+      const pulse = Math.sin(tick * 0.28) * 0.025;
 
-      // Corações neon sutis piscando no escuro
       for (let i = 0; i < 6; i++) {
         const hx = cw * (0.16 + i * 0.135);
         const hy = ch * (i % 2 === 0 ? 0.24 : 0.76) + Math.sin(tick * 0.16 + i) * 6;
-        ctx.fillStyle = i % 2 === 0 ? 'rgba(255, 78, 200, 0.36)' : 'rgba(86, 196, 232, 0.36)';
+        ctx.fillStyle = i % 2 === 0 ? 'rgba(255, 78, 200, 0.38)' : 'rgba(86, 196, 232, 0.38)';
         drawHeartShape(ctx, hx, hy, 16); ctx.fill();
       }
 
       ctx.save();
       ctx.translate(cw * 0.5, ch * 0.48);
-      ctx.scale(0.84 + pop * 0.16 + pulse, 0.84 + pop * 0.16 + pulse);
+      ctx.scale(0.86 + pop * 0.14 + pulse, 0.86 + pop * 0.14 + pulse);
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
       const sz = Math.max(26, Math.round(ch * 0.10));
       ctx.font = `900 italic ${sz}px system-ui, sans-serif`;
-      // Brilho neon em camadas
       ctx.lineWidth = 10;
       ctx.strokeStyle = 'rgba(255, 78, 200, 0.45)';
       ctx.strokeText('CENSURA NUNCA MAIS', 0, 0);
@@ -1926,103 +1874,57 @@ export function drawExplodeFinisher(ctx, cw, ch, ex, tick, assets) {
       ctx.restore();
     }
 
+    // Flash rapidinho na entrada do blackout (t === 48..51)
+    if (t >= 48 && t < 51) {
+      ctx.fillStyle = 'rgba(255, 240, 250, 0.25)';
+      ctx.fillRect(0, 0, cw, ch);
+    }
+
     ctx.restore();
     return;
   }
 
-  // ESTÉTICA OFICIAL EXPLODE (vermelho #b82630 + preto #100e18 + ciano #56c4e8 + balão poligonal roxo!)
+  // =========================================================================
+  // MINI TEATRINHO PADRÃO EXPLODE: CENA ESTÁTICA DA FIONA + FIRULA (TREMOR, FAÍSCAS, BALÃO ROXO)
+  // SEM ZOOM NO ROSTO!
+  // =========================================================================
   ctx.fillStyle = '#b82630';
   ctx.fillRect(0, 0, cw, ch);
 
-  const shakeX = t < 22 ? (Math.random() - 0.5) * 12 : 0;
-  const shakeY = t < 22 ? (Math.random() - 0.5) * 12 : 0;
+  const shakeMag = t < 16 ? (1 - t / 16) * 11 : 0;
+  const shakeX = shakeMag ? (Math.random() - 0.5) * shakeMag * 2 : 0;
+  const shakeY = shakeMag ? (Math.random() - 0.5) * shakeMag * 2 : 0;
 
-  if (ex.pid === 'LULY' && assets && assets.lulaMarombaExplodeImg && assets.lulaMarombaExplodeImg._ready) {
-    const img = assets.lulaMarombaExplodeImg;
-    const zoom = 1 + Math.min(0.08, t * 0.0012);
-    const scale = Math.max(cw / img.width, ch / img.height) * zoom;
-    const dw = img.width * scale;
-    const dh = img.height * scale;
-    ctx.drawImage(img, (cw - dw) * 0.5 + shakeX, (ch - dh) * 0.5 + shakeY, dw, dh);
-  } else {
-    // PÔSTER XILOGRAVURA 3-CORES REAL DO LUTADOR (ZERO DESENHO ESQUISITO!)
-    const srcImg = getExplodePortraitImg(ex.pid, assets);
-    const poster = getWoodcutPoster(ex.pid, srcImg);
-
-    // 1. Raios radiais de impacto estilo pôster underground (#100e18 e #56c4e8)
-    ctx.save();
-    ctx.translate(cw * 0.42 + shakeX, ch * 0.54 + shakeY);
-    for (let i = 0; i < 16; i++) {
-      const a = (i * Math.PI * 2) / 16 + t * 0.004;
-      ctx.fillStyle = i % 3 === 0 ? '#56c4e8' : '#100e18';
-      ctx.beginPath();
-      ctx.moveTo(0, 0);
-      ctx.lineTo(Math.cos(a) * cw, Math.sin(a) * cw);
-      ctx.lineTo(Math.cos(a + 0.14) * cw, Math.sin(a + 0.14) * cw);
-      ctx.closePath();
-      ctx.fill();
-    }
-    ctx.restore();
-
-    // 2. Retrato oficial em XILOGRAVURA 3-CORES ocupando a tela com corte diagonal dinâmico!
-    if (poster) {
-      const zoom = 1.06 + Math.min(0.10, t * 0.0016);
-      const scale = Math.max((cw * 0.92) / poster.width, (ch * 0.96) / poster.height) * zoom;
-      const dw = poster.width * scale;
-      const dh = poster.height * scale;
-
-      ctx.save();
-      // Moldura diagonal recortada estilo quadrinho underground
-      ctx.beginPath();
-      ctx.moveTo(0, ch * 0.06);
-      ctx.lineTo(cw * 0.86, 0);
-      ctx.lineTo(cw * 0.72, ch);
-      ctx.lineTo(0, ch);
-      ctx.closePath();
-      ctx.clip();
-      ctx.drawImage(poster, (cw * 0.40 - dw * 0.5) + shakeX, (ch * 0.50 - dh * 0.5) + shakeY, dw, dh);
-      ctx.restore();
-
-      // Borda diagonal grossa preta + friso ciano destacando o recorte!
-      ctx.strokeStyle = '#100e18';
-      ctx.lineWidth = 8;
-      ctx.beginPath();
-      ctx.moveTo(cw * 0.86, 0);
-      ctx.lineTo(cw * 0.72, ch);
-      ctx.stroke();
-      ctx.strokeStyle = '#56c4e8';
-      ctx.lineWidth = 3.5;
-      ctx.beginPath();
-      ctx.moveTo(cw * 0.86 + 7, 0);
-      ctx.lineTo(cw * 0.72 + 7, ch);
-      ctx.stroke();
-    }
-
-    // 3. Faixa inferior dramática de impacto "EXPLODE!!"
-    ctx.fillStyle = '#100e18';
-    ctx.beginPath();
-    ctx.moveTo(0, ch * 0.82);
-    ctx.lineTo(cw, ch * 0.76);
-    ctx.lineTo(cw, ch);
-    ctx.lineTo(0, ch);
-    ctx.closePath();
-    ctx.fill();
-
-    ctx.textAlign = 'left';
-    ctx.textBaseline = 'middle';
-    const footSz = Math.max(18, Math.round(ch * 0.072));
-    ctx.font = `900 italic ${footSz}px system-ui, sans-serif`;
-    ctx.fillStyle = '#56c4e8';
-    ctx.fillText('★ FINALIZAÇÃO EXPLODE!! ★', cw * 0.05 + shakeX * 0.4, ch * 0.91);
+  const scene = getExplodeSceneImg(ex.pid, assets);
+  if (scene && scene.img && scene.img._ready) {
+    const drawTarget = scene.nativeColor ? scene.img : (getWoodcutPoster(ex.pid, scene.img) || scene.img);
+    const scale = Math.max(cw / drawTarget.width, ch / drawTarget.height);
+    const dw = drawTarget.width * scale;
+    const dh = drawTarget.height * scale;
+    ctx.drawImage(drawTarget, (cw - dw) * 0.5 + shakeX, (ch - dh) * 0.5 + shakeY, dw, dh);
   }
 
+  // Firula sutil de quadrinho: moldura escura nas bordas + estrelinhas cintilando nos cantos!
+  ctx.strokeStyle = '#100e18';
+  ctx.lineWidth = Math.max(8, ch * 0.022);
+  ctx.strokeRect(0, 0, cw, ch);
+
+  const spA = Math.sin(tick * 0.35) * 3;
+  ctx.fillStyle = '#fff5cc';
+  drawFourPointSparkle(ctx, cw * 0.09, ch * 0.16, 11 + spA); ctx.fill();
+  ctx.fillStyle = '#56c4e8';
+  drawFourPointSparkle(ctx, cw * 0.90, ch * 0.80, 12 - spA); ctx.fill();
+
   // Balão poligonal geométrico roxo-lavanda (marca registrada da referência EstiloModoUltimatepradaroFatality.jpg!)
-  const bx = cw * 0.74;
-  const by = ch * 0.25;
-  const bw = Math.min(cw * 0.46, 298);
-  const bh = Math.min(ch * 0.30, 112);
+  const popIn = Math.min(1, t / 8);
+  const popScale = 0.72 + popIn * 0.28;
+  const bx = cw * 0.79;
+  const by = ch * 0.16;
+  const bw = Math.min(cw * 0.36, 236);
+  const bh = Math.min(ch * 0.22, 86);
   ctx.save();
   ctx.translate(bx, by);
+  ctx.scale(popScale, popScale);
   ctx.fillStyle = '#9282e8';
   ctx.beginPath();
   ctx.moveTo(-bw * 0.48, -bh * 0.24);
@@ -2042,15 +1944,15 @@ export function drawExplodeFinisher(ctx, cw, ch, ex, tick, assets) {
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
   ctx.fillStyle = '#100e18';
-  ctx.font = `900 italic ${Math.max(14, Math.round(ch * 0.052))}px system-ui, sans-serif`;
+  ctx.font = `900 italic ${Math.max(13, Math.round(ch * 0.048))}px system-ui, sans-serif`;
   ctx.fillText(ex.quote || 'EXPLODE!!', 0, -6);
-  ctx.font = `900 ${Math.max(10, Math.round(ch * 0.032))}px system-ui, sans-serif`;
-  ctx.fillText('★ EXPLODE!! ★', 0, 22);
+  ctx.font = `900 ${Math.max(10, Math.round(ch * 0.030))}px system-ui, sans-serif`;
+  ctx.fillText('★ EXPLODE!! ★', 0, 20);
   ctx.restore();
 
-  // Flash inicial no impacto
-  if (t < 8) {
-    ctx.fillStyle = `rgba(255, 248, 232, ${(1 - t / 8) * 0.85})`;
+  // Flash inicial de impacto
+  if (t < 7) {
+    ctx.fillStyle = `rgba(255, 248, 232, ${(1 - t / 7) * 0.85})`;
     ctx.fillRect(0, 0, cw, ch);
   }
 

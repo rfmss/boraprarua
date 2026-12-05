@@ -28,7 +28,7 @@ Documento oficial fechado com o autor contendo todas as decisões de elenco, ide
 - **Close-up (`★`):** `assets/fazol-closeup.webp` + `"FREE, FREE PALESTINE!"`.
 - **Especial (`★` — `FAZ O L`):** Ponto de ônibus + mãozona `"L"` + passeata (`assets/fazol-passeata.webp`) + **Upgrade Etapa 1:** ilustração gigante em cores chapadas estilo Fiona Staples (inspirada na foto do manifestante na fumaça empunhando bandeira e girando funda) atrás do especial, com o efeito de luz reduzido.
 - **Pose de Vitória:** Fazendo o **`"L"`** com a mãozona + bandeira no ombro.
-- **`EXPLODE`:** Etapa 8.
+- **`EXPLODE` (Mini Teatrinho Fiona Staples):** Cena estática ilustrada pela Fiona em alto contraste (vermelho `#b82630`, preto `#100e18`, ciano `#56c4e8`) do Gostoso da Paulista triunfante fazendo o `"L"` gigante com a bandeira sobre o Biro nocauteado na calçada (`assets/gostoso-explode.webp`) + firula de flash, estrela branca e balão **`FAZ O L!!`**.
 
 ### 2. LULY *(Etapa 2)*
 - **Visual inicial:** Camisa vermelha, **sem chapéu**, calça escura.
@@ -49,7 +49,7 @@ Documento oficial fechado com o autor contendo todas as decisões de elenco, ide
 - **Close-up (`★`):** Close-up feroz estilo quadrinhos gritando **`PESSOAL, EXPLODE!`**.
 - **Especial (`★` — `PESSOAL, EXPLODE!`):** Avalanche de **likes, corações, balõezinhos de chat/comentários, hashtags e botão de compartilhar** soterrando o Biro → Janeral (já de farda do Exército do Luly) + **Luly de óculos de estrelinha** tiram uma **selfie** na frente com o Biro soterrado atrás.
 - **Pose de Vitória:** Batendo **continência**.
-- **`EXPLODE`:** Etapa 8.
+- **`EXPLODE` (Mini Teatrinho Fiona Staples):** Cena estática ilustrada pela Fiona do Janeral de farda do Exército do Luly gritando no megafone/celular enquanto uma avalanche de likes e notificações explode soterrando o Biro atrás (`assets/janeral-explode.webp`) + firula de tremor, notificações pulando e balão **`PESSOAL, EXPLODE!!`**.
 
 ### 4. NAMASTREZE *(Etapa 4)*
 - **Visual & Postura Única:** Fica **o tempo inteiro numa única pose sentado em lótus** (camiseta amarela gola verde, manto vermelho com franjas, coque alto, barba, colar de contas de madeira).
@@ -59,15 +59,15 @@ Documento oficial fechado com o autor contendo todas as decisões de elenco, ide
 - **Close-up (`★`):** Close-up zen de mãos unidas em namastê.
 - **Especial (`★` — `ABRE O SIGILO`):** O oponente é puxado para meditar ouvindo o mantra *"Abre o sigilo"*, o cenário fica **todo escuro** e **fantasmas aterrorizam o Biro**.
 - **Pose de Vitória:** Pose de **meditação** com a frase **`LULYSTÊ`**.
-- **`EXPLODE`:** Etapa 8.
+- **`EXPLODE` (Mini Teatrinho Fiona Staples):** Cena estática ilustrada pela Fiona do Namastreze em lótus super calmo na frente enquanto sua Aura Azul gigante + fantasmas do *"Abre o Sigilo"* apavoram o Biro em pânico atrás (`assets/namastreze-explode.webp`) + firula de escuridão pulsante, olhos brilhando e balão **`ABRE O SIGILO!!`**.
 
 ### 5. PYX & KARAMELO *(Etapa 5)*
 - **Visual & Mecânica de Dupla:** **Dois cachorros jogáveis ao mesmo tempo** — **Pyx** (doguinho verde bravo com coleira/plaquinha `PIX`) e **Karamelo** (vira-lata caramelo brasileiro). Alternam golpe a golpe na ordem do combo (`LP` = Pyx, `LK` = Karamelo, `MP` = Pyx, `MK` = Karamelo...).
 - **Rajadão (`SP`):** Arremessam uma **águia morta** estilizada no Biro.
 - **Close-up (`★`):** Close-up invocado dos dois cachorros juntos.
-- **Especial (`★`):** Os dois se fundem/transformam num **Mega Cachorro de Metal Gigante** e disparam um **Rajadão Verde e Amarelo** (feixe monumental) no Biro!
+- **Especial (`★`):** Os dois se fundem/transformam num **Mega Cachorro de Metal Gigante (Megazord)** ilustrado pela Fiona (`assets/megazord-dog.webp`) e disparam um **Rajadão Verde e Amarelo** (feixe monumental animado em Canvas) no Biro!
 - **Pose de Vitória:** Os dois **em cima da águia morta**.
-- **`EXPLODE`:** Etapa 8.
+- **`EXPLODE` (Mini Teatrinho Fiona Staples):** Cena estática ilustrada pela Fiona de Pyx (verde bravo) e Karamelo triunfantes em cima da águia e do Biro derrotados (`assets/pyx-karamelo-explode.webp`) + firula de faíscas verde-amarelas e balão **`AU AU PIX!!`**.
 
 ### 6. MALLIPE *(Etapa 6)*
 - **Visual & Mecânica de Dupla:** **Dupla jogável simultânea** (mesmo motor de alternância de golpes do Pyx & Karamelo), vestidos no visual **festa anos 80** e lutando **de patins pretos** deslizando na arena:
@@ -78,7 +78,7 @@ Documento oficial fechado com o autor contendo todas as decisões de elenco, ide
 - **Close-up (`★`):** Close-up dos dois sob luzes de pista neon anos 80.
 - **Especial (`★`):** Desce o **globo espelhado**, luzes de pista, eles patinam em círculo ao redor do Biro e fecham com o **beijo demorado** explodindo corações/luzes neon.
 - **Pose de Vitória:** Pose/close iluminado de **testas coladas**.
-- **`EXPLODE` (Etapa 8):** Os dois deitando numa cama de motel, as luzes se apagam e surge o texto **`CENSURA NUNCA MAIS`**.
+- **`EXPLODE` (Mini Teatrinho Fiona Staples):** Cena estática ilustrada pela Fiona dos dois deitados juntos na cama de um quarto de motel anos 80 com abajur aceso (`assets/mallipe-explode.webp`) → firula de luz piscando, `*CLICK!*`, blackout total e texto neon **`CENSURA NUNCA MAIS`**.
 
 ### 7. MY NAME IS FATIMA. I AM NOT BIBI *(Etapa 7)*
 - **Nome Oficial:** **`MY NAME IS FATIMA. I AM NOT BIBI`** (curto na barra de vida: `FATIMA (NOT BIBI)`).
@@ -87,7 +87,7 @@ Documento oficial fechado com o autor contendo todas as decisões de elenco, ide
 - **Close-up (`★`):** Close-up firme erguendo o véu azul.
 - **Especial (`★` — `NÃO NOS CALARÃO`):** Marcha das mulheres de burca azul + ela erguendo o véu azul cercada por mulheres diversas (incluindo a bandeira do Brasil) enquanto uma onda luminosa varre o Biro.
 - **Pose de Vitória:** Ela vestindo um **traje lindo de mulher moderna novaiorquina**, com a frase **`MY NAME IS FATIMA. I AM NOT BIBI`**.
-- **`EXPLODE`:** Etapa 8.
+- **`EXPLODE` (Mini Teatrinho Fiona Staples):** Cena épica ilustrada pela Fiona dela arrancando/erguendo o véu azul em liberdade cercada por luz e mulheres diversas, com o Biro caído envolto pela burca ao fundo (`assets/fatima-explode.webp`) + firula de clarão dourado e frase **`MY NAME IS FATIMA. I AM NOT BIBI`**.
 
 ---
 

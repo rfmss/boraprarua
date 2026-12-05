@@ -1,4 +1,4 @@
-const CACHE_NAME = 'bora-pra-rua-v0.19.0';
+const CACHE_NAME = 'bora-pra-rua-v0.20.0';
 const ASSETS = [
   './',
   './index.html',
@@ -26,6 +26,8 @@ const ASSETS = [
   './assets/mallipe-closeup.webp',
   './assets/fatima-closeup.webp',
   './assets/lula-maromba-explode.webp',
+  './assets/mallipe-explode.webp',
+  './assets/pyx-karamelo-explode.webp',
   './assets/sfx/announcer_round1.ogg',
   './assets/sfx/guard_crush.ogg',
   './assets/sfx/guard_heavy.ogg',

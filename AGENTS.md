@@ -77,3 +77,14 @@ Guia rápido de retomada para qualquer nova sessão de trabalho no repositório 
   - **Mallipe (`src/roster-fx.js`, `src/renderer.js`):** **globo espelhado facetado real** girando com reflexos estrelados, **pista synthwave neon anos 80** em perspectiva no chão e a dupla realmente se unindo frente a frente no clímax do **`♥ BEIJO NEON!! ♥`** com corações cel-shaded.
   - **Fatima (`src/roster-fx.js`):** **Marcha das Mulheres** em 2 fileiras de profundidade com figuras articuladas de burcas plissadas esvoaçantes, mastros de madeira reais (`FATIMA!`, `DIREITOS!`, `LIBERDADE!`, `NÃO NOS CALARÃO!`) e faixas diagonais dourada/azul.
   - **Finalizações `EXPLODE` em Xilogravura 3-Cores (`src/roster-fx.js`):** eliminado o fallback geométrico esquisito — todos os lutadores agora exibem **pôsteres de alto contraste em xilogravura 3-cores** (`#b82630` vermelho, `#100e18` preto, `#56c4e8` ciano via cache offscreen Zero-GC sobre os retratos HD oficiais) + balão poligonal roxo; e a cena do **Mallipe** traz o quarto de motel em xilogravura 3-cores com cone de luz do abajur clicando `*CLICK!*` → blackout neon **`CENSURA NUNCA MAIS`**.
+- **Mini Teatrinhos de `EXPLODE` Ilustrados pela Fiona (`v0.20.0` — sem zoom no rosto!):**
+  - **Cenas reais da Fiona integradas e publicadas:**
+    - **Luly:** `assets/lula-maromba-explode.webp` (Lula Maromba)
+    - **Mallipe:** `assets/mallipe-explode.webp` (Quarto de motel anos 80 ilustrado pela Fiona → firula de luz piscando + `*CLICK!*` na cordinha do abajur → blackout neon **`CENSURA NUNCA MAIS`**)
+    - **Pyx & Karamelo:** `assets/pyx-karamelo-explode.webp` (Pyx verde bravo + Karamelo triunfantes em cima da águia nocauteada com olhos X + o de terno caído atrás → firula de impacto + faíscas + balão **`AU AU PIX!!`**)
+  - **Pendentes para gerar na próxima janela da cota de imagem (reset ~21:57 UTC, já especificadas em `docs/PLANO-ELENCO.md` e com slots prontos em `src/roster-fx.js`):**
+    - `assets/megazord-dog.webp` (sprite recortado da Fiona pro Megazord / Mega Cachorro de Metal do Especial do Pyx & Karamelo)
+    - `assets/fatima-explode.webp` (cena de liberdade da Fatima)
+    - `assets/gostoso-explode.webp` (cena do Gostoso da Paulista)
+    - `assets/janeral-explode.webp` (cena do Janeral / Janones)
+    - `assets/namastreze-explode.webp` (cena do Namastreze)

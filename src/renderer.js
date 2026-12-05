@@ -805,6 +805,8 @@ export class GameRenderer {
     this.mallipeCloseupImg = this._loadImage('./assets/mallipe-closeup.webp');
     this.fatimaCloseupImg = this._loadImage('./assets/fatima-closeup.webp');
     this.lulaMarombaExplodeImg = this._loadImage('./assets/lula-maromba-explode.webp');
+    this.mallipeExplodeImg = this._loadImage('./assets/mallipe-explode.webp');
+    this.pyxKarameloExplodeImg = this._loadImage('./assets/pyx-karamelo-explode.webp');
   }
 
   _loadImage(src) {
