@@ -1111,24 +1111,24 @@ function computeMocoPose(fighter, tick, comboHits) {
   }
 
   // =========================================================
-  // 8. KNOCKDOWN
+  // 8. KNOCKDOWN — DEITADO RENTE À CALÇADA (ZERO FLUTUAÇÃO!)
   // =========================================================
   if (fighter.state === 'KNOCKDOWN') {
     S.face = 'hurt';
-    S.bodyRot = -Math.PI * 0.48;
-    S.bodyPivotX = -8;
-    S.bodyPivotY = -88;
-    S.pelvis.x = 56;  S.pelvis.y = -88;
-    S.waist.x = 54;   S.waist.y = -104;
-    S.chestL.x = 46;  S.chestL.y = -121;
-    S.chestR.x = 62;  S.chestR.y = -121;
+    S.bodyRot = -Math.PI * 0.49;
+    S.bodyPivotX = 0;
+    S.bodyPivotY = -16;
+    S.pelvis.x = 0;    S.pelvis.y = -18;
+    S.waist.x = -2;    S.waist.y = -34;
+    S.chestL.x = -10;  S.chestL.y = -51;
+    S.chestR.x = 6;    S.chestR.y = -51;
     S.headTilt = -0.18;
     attachShouldersAndHips();
 
-    S.llE.x = 42; S.llE.y = -10; S.llFootAngle = 0.35;
-    S.rlE.x = 70; S.rlE.y = -16; S.rlFootAngle = 0.25;
-    S.raE.x = 86; S.raE.y = -114; S.raFistAngle = 0.2;
-    S.laE.x = 26; S.laE.y = -106; S.laFistAngle = 2.4;
+    S.llE.x = -10; S.llE.y = 60; S.llFootAngle = 0.35;
+    S.rlE.x = 12;  S.rlE.y = 56; S.rlFootAngle = 0.25;
+    S.raE.x = 28;  S.raE.y = -44; S.raFistAngle = 0.2;
+    S.laE.x = -26; S.laE.y = -38; S.laFistAngle = 2.4;
     solveLimbsFromTargets();
     return S;
   }
@@ -1151,54 +1151,31 @@ function computeMocoPose(fighter, tick, comboHits) {
 
     switch (m.pose) {
       case 'punchLight': {
-        if (inAir) {
-          // BASE AÉREA "CRIAÇÃO DE ADÃO" (Michelangelo): corpo levitando quase na horizontal,
-          // pernas estendidas e soltas atrás, cabeça olhando firme pro oponente e jab esticado!
-          S.bodyRot = 0.84 + clamp(airTilt * 0.35, -0.10, 0.14);
-          S.bodyPivotX = 0;
-          S.bodyPivotY = -94;
-          S.clothSway = -8;
-          S.pelvis.x = -4 + k * 4;
-          S.pelvis.y = -94;
-          S.waist.x = S.pelvis.x + 2 + k * 4;
-          S.waist.y = S.pelvis.y - 16;
-          S.chestL.x = S.waist.x - 8;
-          S.chestL.y = S.waist.y - 18;
-          S.chestR.x = S.waist.x + 9;
-          S.chestR.y = S.waist.y - 18;
-          S.headTilt = -0.52; // ergue a cabeça pra olhar reto pro Biro mesmo horizontal!
-          attachShouldersAndHips();
-
-          // Pernas estendidas e soltas atrás (levemente cruzadas flutuando no ar!)
-          S.llKneeDir = -1;
-          S.rlKneeDir = -1;
-          S.llE.x = -12; S.llE.y = -12; S.llFootAngle = 0.72;
-          S.rlE.x = 6;   S.rlE.y = -18; S.rlFootAngle = 0.58;
-
-          // Braço da frente estendido reto em direção ao Biro!
-          S.raFore.r = 5.8 + posK * 2.2 * comboJuice;
-          S.raE.r = 4.5 + posK * 2.4 * comboJuice;
-          S.raE.x = S.raS.x + 12 + k * 14;
-          S.raE.y = S.raS.y - 26 - k * 24;
-          S.raFistAngle = -0.84;
-          S.raFistScale = 1.40 + posK * 0.56 * comboJuice;
-
-          // Braço de trás descansando junto ao ombro/costas
-          S.laE.x = S.chestL.x - 14;
-          S.laE.y = S.chestL.y + 18;
-          S.laFistAngle = 0.5;
-          break;
-        }
-
         S.pelvis.x = -2 + k * 5;
+        if (inAir) S.pelvis.y = -94;
         S.waist.x = 2 + k * 8;
+        if (inAir) S.waist.y = S.pelvis.y - 16;
         S.chestL.x = S.waist.x - 8 + k * 3;
+        if (inAir) S.chestL.y = S.waist.y - 18;
         S.chestR.x = S.waist.x + 10 + k * 6;
-        S.headTilt = k * 0.08;
+        if (inAir) S.chestR.y = S.waist.y - 19;
+        S.headTilt = k * 0.08 + (inAir ? 0.04 : 0);
         attachShouldersAndHips();
 
-        S.llE.x = -26; S.llE.y = -11;
-        S.rlE.x = 32 + posK * 5; S.rlE.y = -11;
+        if (inAir) {
+          // Tronco firme na vertical no combo aéreo com as perninhas recolhidas!
+          S.bodyRot = clamp(airTilt * 0.22, -0.06, 0.08);
+          S.bodyPivotX = 0;
+          S.bodyPivotY = -94;
+          S.clothSway = -5;
+          S.llKneeDir = -1;
+          S.rlKneeDir = -1;
+          S.llE.x = -26; S.llE.y = -54; S.llFootAngle = 0.58;
+          S.rlE.x = 18;  S.rlE.y = -62; S.rlFootAngle = 0.48;
+        } else {
+          S.llE.x = -26; S.llE.y = -11;
+          S.rlE.x = 32 + posK * 5; S.rlE.y = -11;
+        }
 
         // Comprimento normal do braço — só o punho cresce elástico!
         S.raFore.r = 5.8 + posK * 2.2 * comboJuice;
@@ -1214,49 +1191,31 @@ function computeMocoPose(fighter, tick, comboHits) {
       }
 
       case 'punchMedium': {
-        if (inAir) {
-          // BASE AÉREA "CRIAÇÃO DE ADÃO" com cruzado aéreo do outro braço!
-          S.bodyRot = 0.90 + clamp(airTilt * 0.35, -0.10, 0.14);
-          S.bodyPivotX = 0;
-          S.bodyPivotY = -94;
-          S.clothSway = -9;
-          S.pelvis.x = -2 + k * 5;
-          S.pelvis.y = -94;
-          S.waist.x = S.pelvis.x + 4 + k * 5;
-          S.waist.y = S.pelvis.y - 16;
-          S.chestL.x = S.waist.x - 6;
-          S.chestL.y = S.waist.y - 18;
-          S.chestR.x = S.waist.x + 10;
-          S.chestR.y = S.waist.y - 18;
-          S.headTilt = -0.54;
-          attachShouldersAndHips();
-
-          S.llKneeDir = -1;
-          S.rlKneeDir = -1;
-          S.llE.x = -14; S.llE.y = -14; S.llFootAngle = 0.76;
-          S.rlE.x = 10;  S.rlE.y = -22; S.rlFootAngle = 0.60;
-
-          S.laFore.r = 6.2 + posK * 3.0 * comboJuice;
-          S.laE.r = 4.8 + posK * 3.2 * comboJuice;
-          S.laE.x = S.laS.x + 16 + k * 18;
-          S.laE.y = S.laS.y - 24 - k * 28;
-          S.laFistAngle = -0.88;
-          S.laFistScale = 1.48 + posK * 0.78 * comboJuice;
-
-          S.raE.x = S.chestR.x + 10;
-          S.raE.y = S.chestR.y + 20;
-          break;
-        }
-
         S.pelvis.x = 2 + k * 7;
+        if (inAir) S.pelvis.y = -94;
         S.waist.x = 5 + k * 11;
+        if (inAir) S.waist.y = S.pelvis.y - 16;
         S.chestL.x = S.waist.x - 2 + k * 10;
+        if (inAir) S.chestL.y = S.waist.y - 18;
         S.chestR.x = S.waist.x + 11 + k * 5;
-        S.headTilt = k * 0.10;
+        if (inAir) S.chestR.y = S.waist.y - 19;
+        S.headTilt = k * 0.10 + (inAir ? 0.05 : 0);
         attachShouldersAndHips();
 
-        S.llE.x = -28; S.llE.y = -11;
-        S.rlE.x = 36 + posK * 6; S.rlE.y = -11;
+        if (inAir) {
+          // Tronco vertical no combo aéreo + perninhas recolhidas!
+          S.bodyRot = clamp(airTilt * 0.22, -0.06, 0.09);
+          S.bodyPivotX = 0;
+          S.bodyPivotY = -94;
+          S.clothSway = -6;
+          S.llKneeDir = -1;
+          S.rlKneeDir = -1;
+          S.llE.x = -30; S.llE.y = -56; S.llFootAngle = 0.60;
+          S.rlE.x = 14;  S.rlE.y = -64; S.rlFootAngle = 0.50;
+        } else {
+          S.llE.x = -28; S.llE.y = -11;
+          S.rlE.x = 36 + posK * 6; S.rlE.y = -11;
+        }
 
         S.laFore.r = 6.2 + posK * 3.0 * comboJuice;
         S.laE.r = 4.8 + posK * 3.2 * comboJuice;
@@ -1271,63 +1230,41 @@ function computeMocoPose(fighter, tick, comboHits) {
       }
 
       case 'punchHeavy': {
-        if (inAir) {
-          // AIR_HP (Meteoro Aéreo!): flutuando horizontal estilo Criação de Adão, martelando firme pra baixo!
-          S.bodyRot = 0.96 + posK * 0.18;
-          S.bodyPivotX = 0;
-          S.bodyPivotY = -94;
-          S.clothSway = -10;
-          S.pelvis.x = k * 6;
-          S.pelvis.y = -94;
-          S.waist.x = S.pelvis.x + 4 + k * 6;
-          S.waist.y = S.pelvis.y - 16;
-          S.chestL.x = S.waist.x - 5;
-          S.chestL.y = S.waist.y - 18;
-          S.chestR.x = S.waist.x + 11;
-          S.chestR.y = S.waist.y - 18;
-          S.headTilt = -0.48;
-          attachShouldersAndHips();
-
-          S.llKneeDir = -1;
-          S.rlKneeDir = -1;
-          S.llE.x = -16; S.llE.y = -16; S.llFootAngle = 0.78;
-          S.rlE.x = 8;   S.rlE.y = -24; S.rlFootAngle = 0.64;
-
-          S.laFore.r = 6.4 + posK * 4.0 * comboJuice;
-          S.laE.r = 5.0 + posK * 4.2 * comboJuice;
-          S.laE.x = S.laS.x + 24 + k * 24;
-          S.laE.y = S.laS.y - 14 - k * 24;
-          S.laFistAngle = -0.58;
-          S.laFistScale = 1.54 + posK * 1.02 * comboJuice;
-
-          S.raE.x = S.chestR.x - 8;
-          S.raE.y = S.chestR.y + 22;
-          break;
-        }
-
         S.pelvis.x = k * 10;
-        S.pelvis.y = -102 + (isStartup ? 10 : 3);
+        S.pelvis.y = (inAir ? -94 : -102) + (isStartup ? 8 : 2);
         S.waist.x = S.pelvis.x + k * 13;
         S.waist.y = S.pelvis.y - 16;
         S.chestL.x = S.waist.x - 2 + k * 12;
         S.chestL.y = S.waist.y - 18;
         S.chestR.x = S.waist.x + 12 + k * 6;
         S.chestR.y = S.waist.y - 19;
-        S.headTilt = k * 0.12;
+        S.headTilt = k * 0.12 + (inAir ? 0.08 : 0);
         attachShouldersAndHips();
 
-        S.llE.x = -34; S.llE.y = -11; S.llFootAngle = 0.16;
-        S.rlE.x = 38 + posK * 8; S.rlE.y = -11;
+        if (inAir) {
+          // AIR_HP (Meteoro Aéreo!): tronco na vertical/leve inclinação + perninhas recolhidas + martelada pra baixo!
+          S.bodyRot = clamp(airTilt * 0.25 + 0.08 * posK, -0.06, 0.16);
+          S.bodyPivotX = 0;
+          S.bodyPivotY = -94;
+          S.clothSway = -7;
+          S.llKneeDir = -1;
+          S.rlKneeDir = -1;
+          S.llE.x = -32; S.llE.y = -58; S.llFootAngle = 0.64;
+          S.rlE.x = 10;  S.rlE.y = -62; S.rlFootAngle = 0.54;
+        } else {
+          S.llE.x = -34; S.llE.y = -11; S.llFootAngle = 0.16;
+          S.rlE.x = 38 + posK * 8; S.rlE.y = -11;
+        }
 
         S.laFore.r = 6.4 + posK * 4.0 * comboJuice;
         S.laE.r = 5.0 + posK * 4.2 * comboJuice;
         S.laE.x = S.laS.x + 20 + k * 42;
-        S.laE.y = S.laS.y - 2;
-        S.laFistAngle = 0;
+        S.laE.y = S.laS.y - 2 + (inAir ? posK * 16 : 0);
+        S.laFistAngle = inAir ? posK * 0.30 : 0;
         S.laFistScale = 1.54 + posK * 1.02 * comboJuice;
 
         S.raE.x = S.chestR.x - 14 - posK * 14;
-        S.raE.y = S.chestR.y + 16;
+        S.raE.y = S.chestR.y + (inAir ? 8 : 16);
         break;
       }
 
