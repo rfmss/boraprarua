@@ -1477,50 +1477,43 @@ function computeMocoPose(fighter, tick, comboHits) {
       case 'hadouken': {
         S.face = 'effort';
         if (inAir) {
-          // AIR_SP (Estrela no ar!): POSE "A CRIAÇÃO DE ADÃO" (Michelangelo)!
-          // Corpo levitando na horizontal, pernas estendidas soltas atrás (levemente cruzadas),
-          // braço da frente esticado reto pra frente entregando/lançando a estrela, braço de trás descansado!
-          S.bodyRot = 0.96 + clamp(airTilt * 0.25, -0.08, 0.12);
+          // AIR_SP (Estrela no ar!): tronco firme na vertical com as perninhas recolhidas (mesma base dos combos no ar!)
+          S.bodyRot = clamp(airTilt * 0.20, -0.06, 0.10);
           S.bodyPivotX = 0;
           S.bodyPivotY = -94;
-          S.clothSway = -9;
-
-          S.pelvis.x = -4;
-          S.pelvis.y = -94;
-          S.waist.x = 0;
-          S.waist.y = S.pelvis.y - 16;
-          S.chestL.x = S.waist.x - 8;
-          S.chestL.y = S.waist.y - 18;
-          S.chestR.x = S.waist.x + 9;
-          S.chestR.y = S.waist.y - 18;
-          S.headTilt = -0.58; // cabeça erguida olhando reto pro Biro na pose divina!
-          attachShouldersAndHips();
-
-          // Pernas estendidas flutuando soltas atrás (tênis apontados pra trás, uma levemente sobre a outra!)
-          S.llKneeDir = -1;
-          S.rlKneeDir = -1;
-          S.llE.x = -12; S.llE.y = -10; S.llFootAngle = 0.78;
-          S.rlE.x = 8;   S.rlE.y = -18; S.rlFootAngle = 0.62;
-
-          // Braço de trás (la): relaxado/apoiado atrás junto às costas/quadril (como Deus na Capela Sistina!)
-          S.laElbowDir = 1;
-          S.laE.x = S.chestL.x - 12;
-          S.laE.y = S.chestL.y + 26;
-          S.laFistAngle = 0.6;
-          S.laFistScale = 1.38;
-
-          // Braço da frente (ra): ESTICADO RETO PRA FRENTE (em local space: -Y vira +X após bodyRot ~90°!)
-          S.raElbowDir = 1;
+          S.clothSway = -6;
           if (isStartup) {
-            S.raE.x = S.raS.x + 6;
-            S.raE.y = S.raS.y - 24;
-            S.raFistAngle = -0.95;
-            S.raFistScale = 1.44;
+            S.pelvis.x = -6; S.pelvis.y = -94;
+            S.waist.x = -12; S.waist.y = S.pelvis.y - 16;
+            S.chestL.x = S.waist.x - 9; S.chestL.y = S.waist.y - 18;
+            S.chestR.x = S.waist.x + 7; S.chestR.y = S.waist.y - 19;
+            S.headTilt = 0.08;
+            attachShouldersAndHips();
+
+            S.llKneeDir = -1;
+            S.rlKneeDir = -1;
+            S.llE.x = -26; S.llE.y = -54; S.llFootAngle = 0.58;
+            S.rlE.x = 18;  S.rlE.y = -62; S.rlFootAngle = 0.48;
+
+            S.raE.x = S.waist.x - 10; S.raE.y = S.waist.y + 4; S.raFistAngle = -0.2;
+            S.laE.x = S.waist.x - 18; S.laE.y = S.waist.y + 10; S.laFistAngle = -0.2;
           } else {
-            S.raE.x = S.raS.x + 12 + posK * 6;
-            S.raE.y = S.raS.y - 46 - posK * 10;
-            S.raFistAngle = -0.96;
-            S.raFistScale = 1.56 + posK * 0.42;
+            S.pelvis.x = 4 + posK * 6; S.pelvis.y = -94;
+            S.waist.x = S.pelvis.x + 8 * posK; S.waist.y = S.pelvis.y - 16;
+            S.chestL.x = S.waist.x - 4 + 6 * posK; S.chestL.y = S.waist.y - 18;
+            S.chestR.x = S.waist.x + 11 + 6 * posK; S.chestR.y = S.waist.y - 19;
+            S.headTilt = 0.12 * posK;
+            attachShouldersAndHips();
+
+            S.llKneeDir = -1;
+            S.rlKneeDir = -1;
+            S.llE.x = -28; S.llE.y = -54; S.llFootAngle = 0.60;
+            S.rlE.x = 16;  S.rlE.y = -62; S.rlFootAngle = 0.50;
+
+            S.raE.x = S.chestR.x + 26 + posK * 22; S.raE.y = S.chestR.y + 10 + posK * 6; S.raFistAngle = -Math.PI * 0.34;
+            S.laE.x = S.chestR.x + 20 + posK * 24; S.laE.y = S.chestR.y + 18 + posK * 6; S.laFistAngle = -Math.PI * 0.34;
+            S.raFistScale = 1.48 + posK * 0.46;
+            S.laFistScale = 1.54 + posK * 0.50;
           }
           break;
         }
