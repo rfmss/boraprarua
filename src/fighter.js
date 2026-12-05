@@ -801,15 +801,26 @@ export class Fighter {
     const inJuggle = !this.grounded && (this.state === 'HITSTUN' || this.state === 'KNOCKDOWN');
 
     if (this.state === 'HITSTUN' || this.state === 'BLOCKSTUN') {
+      const wasAirborne = !this.grounded;
       this.stunFrames--;
       const bounced = this.applyPhysics(inJuggle, callbacks);
       if (bounced) callbacks.onGroundBounce(this);
+
+      // Qualquer combo que terminou no ar SEMPRE derruba o Biro na calçada antes de ele se levantar!
+      if (this.state === 'HITSTUN' && wasAirborne && this.grounded) {
+        this.state = 'KNOCKDOWN';
+        this.stateFrame = 0;
+        this.stunFrames = 28;
+        this.vx *= 0.35;
+        this.vy = 0;
+        if (callbacks.onKnockdown) callbacks.onKnockdown(this);
+        return;
+      }
 
       if (this.stunFrames <= 0 && this.grounded) {
         this.state = 'IDLE';
         this.stateFrame = 0;
         this.crouching = false;
-        this.triggerSquash(0.88, 1.14);
         callbacks.onDummyRecover();
 
         if (this.dummyMode === 'MISTO') {
@@ -821,14 +832,22 @@ export class Fighter {
     }
 
     if (this.state === 'KNOCKDOWN') {
-      this.stunFrames--;
+      const wasAirborne = !this.grounded;
       const bounced = this.applyPhysics(inJuggle, callbacks);
       if (bounced) callbacks.onGroundBounce(this);
+
+      // Só começa a contar o tempo deitado DEPOIS que o Biro realmente bateu no chão!
+      if (wasAirborne && this.grounded) {
+        this.stunFrames = Math.max(this.stunFrames, 28);
+        this.vx *= 0.35;
+        if (callbacks.onKnockdown) callbacks.onKnockdown(this);
+      } else if (this.grounded) {
+        this.stunFrames--;
+      }
 
       if (this.stunFrames <= 0 && this.grounded) {
         this.state = 'IDLE';
         this.stateFrame = 0;
-        this.triggerSquash(0.8, 1.24);
         if (callbacks.onGetup) callbacks.onGetup(this);
         callbacks.onDummyRecover();
         if (this.dummyMode === 'MISTO') {

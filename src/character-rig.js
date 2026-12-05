@@ -907,59 +907,61 @@ function computeMocoPose(fighter, tick, comboHits) {
   }
 
   // =========================================================
-  // 7. HITSTUN — 6 POSES BEM DISTINTAS DE APANHAR (ZERO SQUASH/STRETCH!)
+  // 7. HITSTUN — 6 POSES DRAMÁTICAS DE APANHAR COM EXPRESSÃO REAL DE DOR!
   // =========================================================
   if (fighter.state === 'HITSTUN') {
     const recoil = Math.min(1, (fighter.stateFrame + 2) / 4);
     const inAir = !fighter.grounded;
     const variant = (fighter.hitVariant || 0) % 6;
-    S.face = 'hurt';
 
     switch (variant) {
       case 1: {
-        // 2) Soco na barriga (gut punch: dobrado bem pra frente em "C", mãos no estômago!)
-        S.pelvis.x = -16 * recoil;
-        S.pelvis.y = -84;
+        // 2) SOCO NO ESTÔMAGO: recolhido em "C" com as DUAS mãos apertadas na barriga + olhos arregalados de falta de ar!
+        S.face = 'hurtWide';
+        S.pelvis.x = -18 * recoil;
+        S.pelvis.y = -82;
         S.waist.x = -10 * recoil;
-        S.waist.y = S.pelvis.y - 13;
-        S.chestL.x = S.waist.x + 2;
-        S.chestL.y = S.waist.y - 14;
-        S.chestR.x = S.waist.x + 18;
-        S.chestR.y = S.waist.y - 13;
-        S.headTilt = 0.58 * recoil;
-        S.clothSway = 10 * recoil;
+        S.waist.y = S.pelvis.y - 12;
+        S.chestL.x = S.waist.x + 4;
+        S.chestL.y = S.waist.y - 13;
+        S.chestR.x = S.waist.x + 20;
+        S.chestR.y = S.waist.y - 12;
+        S.headTilt = 0.62 * recoil;
+        S.clothSway = 11 * recoil;
         attachShouldersAndHips();
 
         if (inAir) {
-          S.bodyRot = 0.56;
+          S.bodyRot = 0.58;
           S.bodyPivotX = 0; S.bodyPivotY = -88;
           S.llKneeDir = 1;
           S.llE.x = -24; S.llE.y = -48; S.llFootAngle = 0.62;
           S.rlE.x = 18;  S.rlE.y = -58; S.rlFootAngle = 0.50;
         } else {
-          S.bodyRot = 0.36 * recoil;
-          S.bodyPivotX = -6; S.bodyPivotY = -74;
+          S.bodyRot = 0.40 * recoil;
+          S.bodyPivotX = -8; S.bodyPivotY = -72;
           S.llE.x = -28; S.llE.y = -11;
           S.rlE.x = 24;  S.rlE.y = -11;
         }
-        S.raE.x = S.waist.x + 14; S.raE.y = S.waist.y + 8; S.raFistAngle = 1.1;
-        S.laE.x = S.waist.x + 6;  S.laE.y = S.waist.y + 12; S.laFistAngle = 0.8;
+        // Duas mãos cravadas bem juntas na boca do estômago!
+        S.raE.x = S.waist.x + 12; S.raE.y = S.waist.y + 6;  S.raFistAngle = 1.25;
+        S.laE.x = S.waist.x + 8;  S.laE.y = S.waist.y + 10; S.laFistAngle = 0.95;
         break;
       }
 
       case 2: {
-        // 3) Bofetão giratório (vira de costas/lado com o tranco, braços voando!)
+        // 3) SOCO NA CARA / BOFETÃO: ABRE OS BRAÇOS BEM LARGOS e VIRA A CARA de lado com dor aguda!
+        S.face = 'hurtWince';
         S.spinFlip = -1;
         S.pelvis.x = 4 * recoil;
         S.pelvis.y = -96;
         S.waist.x = 10 * recoil;
         S.waist.y = S.pelvis.y - 16;
-        S.chestL.x = S.waist.x - 6;
+        S.chestL.x = S.waist.x - 7;
         S.chestL.y = S.waist.y - 18;
-        S.chestR.x = S.waist.x + 8;
+        S.chestR.x = S.waist.x + 9;
         S.chestR.y = S.waist.y - 19;
-        S.headTilt = -0.34 * recoil;
-        S.clothSway = -11 * recoil;
+        S.headTilt = -0.38 * recoil;
+        S.clothSway = -12 * recoil;
         attachShouldersAndHips();
 
         if (inAir) {
@@ -970,16 +972,18 @@ function computeMocoPose(fighter, tick, comboHits) {
         } else {
           S.bodyRot = 0.24 * recoil;
           S.bodyPivotX = 0; S.bodyPivotY = -40;
-          S.llE.x = -22; S.llE.y = -11;
+          S.llE.x = -24; S.llE.y = -11;
           S.rlE.x = 28;  S.rlE.y = -20; S.rlFootAngle = -0.32;
         }
-        S.raE.x = S.chestR.x + 34; S.raE.y = S.chestR.y - 12; S.raFistAngle = -0.4;
-        S.laE.x = S.chestL.x - 32; S.laE.y = S.chestL.y + 6;  S.laFistAngle = 2.6;
+        // Braços completamente escancarados pra fora!
+        S.raE.x = S.chestR.x + 42; S.raE.y = S.chestR.y - 10; S.raFistAngle = -0.35;
+        S.laE.x = S.chestL.x - 42; S.laE.y = S.chestL.y - 6;  S.laFistAngle = -2.85;
         break;
       }
 
       case 3: {
-        // 4) Queixo estourado pro céu (esticado na ponta dos pés, braços erguidos em susto!)
+        // 4) QUEIXO ESTOURADO PRO CÉU: olhos arregalados gritando, na ponta dos pés, braços pro alto!
+        S.face = 'hurtScream';
         S.pelvis.x = 6 * recoil;
         S.pelvis.y = -110 - 5 * recoil;
         S.waist.x = -4 * recoil;
@@ -988,7 +992,7 @@ function computeMocoPose(fighter, tick, comboHits) {
         S.chestL.y = S.waist.y - 18;
         S.chestR.x = S.waist.x + 5;
         S.chestR.y = S.waist.y - 20;
-        S.headTilt = -0.64 * recoil;
+        S.headTilt = -0.66 * recoil;
         S.clothSway = 8 * recoil;
         attachShouldersAndHips();
 
@@ -998,18 +1002,19 @@ function computeMocoPose(fighter, tick, comboHits) {
           S.llE.x = -16; S.llE.y = -32; S.llFootAngle = 0.62;
           S.rlE.x = 28;  S.rlE.y = -44; S.rlFootAngle = 0.48;
         } else {
-          S.bodyRot = -0.20 * recoil;
+          S.bodyRot = -0.22 * recoil;
           S.bodyPivotX = 0; S.bodyPivotY = -12;
           S.llE.x = -16; S.llE.y = -22; S.llFootAngle = 0.48;
           S.rlE.x = 20;  S.rlE.y = -30; S.rlFootAngle = 0.40;
         }
-        S.raE.x = S.head.x + 18; S.raE.y = S.head.y - 26; S.raFistAngle = -1.3;
-        S.laE.x = S.head.x - 24; S.laE.y = S.head.y - 22; S.laFistAngle = -2.0;
+        S.raE.x = S.head.x + 22; S.raE.y = S.head.y - 26; S.raFistAngle = -1.3;
+        S.laE.x = S.head.x - 26; S.laE.y = S.head.y - 22; S.laFistAngle = -2.0;
         break;
       }
 
       case 4: {
-        // 5) Quase caindo de costas (desequilíbrio extremo, perna da frente chuta o ar!)
+        // 5) QUASE CAINDO DE COSTAS: olhos arregalados de pânico, perna da frente chuta o ar, braços escancarados!
+        S.face = 'hurtWide';
         S.pelvis.x = -10 * recoil;
         S.pelvis.y = -90;
         S.waist.x = -18 * recoil;
@@ -1018,7 +1023,7 @@ function computeMocoPose(fighter, tick, comboHits) {
         S.chestL.y = S.waist.y - 17;
         S.chestR.x = S.waist.x + 2;
         S.chestR.y = S.waist.y - 19;
-        S.headTilt = -0.36 * recoil;
+        S.headTilt = -0.38 * recoil;
         S.clothSway = -10 * recoil;
         attachShouldersAndHips();
 
@@ -1033,13 +1038,14 @@ function computeMocoPose(fighter, tick, comboHits) {
           S.llE.x = -30; S.llE.y = -11;
           S.rlE.x = 40;  S.rlE.y = -48; S.rlFootAngle = -0.62;
         }
-        S.raE.x = S.chestR.x + 32; S.raE.y = S.chestR.y + 18; S.raFistAngle = 0.5;
-        S.laE.x = S.chestL.x - 30; S.laE.y = S.chestL.y - 26; S.laFistAngle = -2.4;
+        S.raE.x = S.chestR.x + 36; S.raE.y = S.chestR.y + 12; S.raFistAngle = 0.4;
+        S.laE.x = S.chestL.x - 34; S.laE.y = S.chestL.y - 24; S.laFistAngle = -2.4;
         break;
       }
 
       case 5: {
-        // 6) Encolhido/agachado de dor ("ai, ai!", mãos no rosto e joelhos cedendo fundo!)
+        // 6) ENCOLHIDO DE DOR: olhos espremidos (> <), careta forte, agachado protegendo rosto/costelas!
+        S.face = 'hurtWince';
         S.pelvis.x = -8 * recoil;
         S.pelvis.y = -66;
         S.waist.x = 2 * recoil;
@@ -1048,7 +1054,7 @@ function computeMocoPose(fighter, tick, comboHits) {
         S.chestL.y = S.waist.y - 15;
         S.chestR.x = S.waist.x + 9;
         S.chestR.y = S.waist.y - 15;
-        S.headTilt = 0.44 * recoil;
+        S.headTilt = 0.46 * recoil;
         S.clothSway = 5 * recoil;
         attachShouldersAndHips();
 
@@ -1070,7 +1076,8 @@ function computeMocoPose(fighter, tick, comboHits) {
       }
 
       default: {
-        // 1) Tranco violento no rosto (tronco jogado pra trás, braços abertos em choque!)
+        // 1) TRANCO VIOLENTO NO ROSTO: cabeça jogada pra trás gritando, braços bem abertos em choque!
+        S.face = 'hurtScream';
         S.pelvis.x = 8 * recoil;
         S.pelvis.y = -98;
         S.waist.x = -12 * recoil;
@@ -1079,7 +1086,7 @@ function computeMocoPose(fighter, tick, comboHits) {
         S.chestL.y = S.waist.y - 17;
         S.chestR.x = S.waist.x + 0;
         S.chestR.y = S.waist.y - 20;
-        S.headTilt = -0.58 * recoil;
+        S.headTilt = -0.60 * recoil;
         attachShouldersAndHips();
 
         if (inAir) {
@@ -1093,8 +1100,8 @@ function computeMocoPose(fighter, tick, comboHits) {
           S.llE.x = -26; S.llE.y = -11;
           S.rlE.x = 26;  S.rlE.y = -28; S.rlFootAngle = -0.42;
         }
-        S.raE.x = S.chestR.x + 26; S.raE.y = S.chestR.y - 30; S.raFistAngle = -0.9;
-        S.laE.x = S.chestL.x - 28; S.laE.y = S.chestL.y - 18; S.laFistAngle = -2.2;
+        S.raE.x = S.chestR.x + 34; S.raE.y = S.chestR.y - 26; S.raFistAngle = -0.7;
+        S.laE.x = S.chestL.x - 36; S.laE.y = S.chestL.y - 16; S.laFistAngle = -2.4;
         break;
       }
     }
@@ -1144,85 +1151,118 @@ function computeMocoPose(fighter, tick, comboHits) {
 
     switch (m.pose) {
       case 'punchLight': {
+        if (inAir) {
+          // BASE AÉREA "CRIAÇÃO DE ADÃO" (Michelangelo): corpo levitando quase na horizontal,
+          // pernas estendidas e soltas atrás, cabeça olhando firme pro oponente e jab esticado!
+          S.bodyRot = 0.84 + clamp(airTilt * 0.35, -0.10, 0.14);
+          S.bodyPivotX = 0;
+          S.bodyPivotY = -94;
+          S.clothSway = -8;
+          S.pelvis.x = -4 + k * 4;
+          S.pelvis.y = -94;
+          S.waist.x = S.pelvis.x + 2 + k * 4;
+          S.waist.y = S.pelvis.y - 16;
+          S.chestL.x = S.waist.x - 8;
+          S.chestL.y = S.waist.y - 18;
+          S.chestR.x = S.waist.x + 9;
+          S.chestR.y = S.waist.y - 18;
+          S.headTilt = -0.52; // ergue a cabeça pra olhar reto pro Biro mesmo horizontal!
+          attachShouldersAndHips();
+
+          // Pernas estendidas e soltas atrás (levemente cruzadas flutuando no ar!)
+          S.llKneeDir = -1;
+          S.rlKneeDir = -1;
+          S.llE.x = -12; S.llE.y = -12; S.llFootAngle = 0.72;
+          S.rlE.x = 6;   S.rlE.y = -18; S.rlFootAngle = 0.58;
+
+          // Braço da frente estendido reto em direção ao Biro!
+          S.raFore.r = 5.8 + posK * 2.2 * comboJuice;
+          S.raE.r = 4.5 + posK * 2.4 * comboJuice;
+          S.raE.x = S.raS.x + 12 + k * 14;
+          S.raE.y = S.raS.y - 26 - k * 24;
+          S.raFistAngle = -0.84;
+          S.raFistScale = 1.40 + posK * 0.56 * comboJuice;
+
+          // Braço de trás descansando junto ao ombro/costas
+          S.laE.x = S.chestL.x - 14;
+          S.laE.y = S.chestL.y + 18;
+          S.laFistAngle = 0.5;
+          break;
+        }
+
         S.pelvis.x = -2 + k * 5;
-        if (inAir) S.pelvis.y = -90;
-        S.waist.x = (inAir ? 3 : 2) + k * 8;
-        if (inAir) S.waist.y = S.pelvis.y - 15;
+        S.waist.x = 2 + k * 8;
         S.chestL.x = S.waist.x - 8 + k * 3;
-        if (inAir) S.chestL.y = S.waist.y - 18;
         S.chestR.x = S.waist.x + 10 + k * 6;
-        if (inAir) S.chestR.y = S.waist.y - 18;
-        S.headTilt = k * 0.08 + (inAir ? 0.06 + airVyNorm * 0.06 : 0);
+        S.headTilt = k * 0.08;
         attachShouldersAndHips();
 
-        if (inAir) {
-          // Base aérea suspensa estilo Fei Long (coxas abertas na horizontal, joelhos dobrados, tênis soltos!)
-          S.bodyRot = clamp(airTilt * 0.72 + 0.05, -0.18, 0.22);
-          S.bodyPivotX = 0;
-          S.bodyPivotY = -90;
-          S.clothSway = -4 - airVyNorm * 3.5;
-          S.llKneeDir = 1;
-          S.rlKneeDir = -1;
-          S.llE.x = -30 - airVyNorm * 3;
-          S.llE.y = -40 - (1 - airVyNorm) * 4;
-          S.llFootAngle = 0.62 + airVyNorm * 0.10;
-          S.rlE.x = 26 - airVyNorm * 4;
-          S.rlE.y = -42 + airVyNorm * 4;
-          S.rlFootAngle = 0.46 + airVyNorm * 0.10;
-        } else {
-          S.llE.x = -26; S.llE.y = -11;
-          S.rlE.x = 32 + posK * 5; S.rlE.y = -11;
-        }
+        S.llE.x = -26; S.llE.y = -11;
+        S.rlE.x = 32 + posK * 5; S.rlE.y = -11;
 
         // Comprimento normal do braço — só o punho cresce elástico!
         S.raFore.r = 5.8 + posK * 2.2 * comboJuice;
         S.raE.r = 4.5 + posK * 2.4 * comboJuice;
         S.raE.x = S.raS.x + 26 + k * 28;
-        S.raE.y = S.raS.y + (inAir ? 4 + airVyNorm * 5 : -2);
-        S.raFistAngle = inAir ? 0.10 + airVyNorm * 0.12 : 0;
+        S.raE.y = S.raS.y - 2;
+        S.raFistAngle = 0;
         S.raFistScale = 1.40 + posK * 0.56 * comboJuice;
 
-        S.laE.x = S.chestL.x - 6 - posK * 8;
+        S.laE.x = S.chestL.x - 10 - posK * 8;
         S.laE.y = S.chestL.y + 18;
         break;
       }
 
       case 'punchMedium': {
+        if (inAir) {
+          // BASE AÉREA "CRIAÇÃO DE ADÃO" com cruzado aéreo do outro braço!
+          S.bodyRot = 0.90 + clamp(airTilt * 0.35, -0.10, 0.14);
+          S.bodyPivotX = 0;
+          S.bodyPivotY = -94;
+          S.clothSway = -9;
+          S.pelvis.x = -2 + k * 5;
+          S.pelvis.y = -94;
+          S.waist.x = S.pelvis.x + 4 + k * 5;
+          S.waist.y = S.pelvis.y - 16;
+          S.chestL.x = S.waist.x - 6;
+          S.chestL.y = S.waist.y - 18;
+          S.chestR.x = S.waist.x + 10;
+          S.chestR.y = S.waist.y - 18;
+          S.headTilt = -0.54;
+          attachShouldersAndHips();
+
+          S.llKneeDir = -1;
+          S.rlKneeDir = -1;
+          S.llE.x = -14; S.llE.y = -14; S.llFootAngle = 0.76;
+          S.rlE.x = 10;  S.rlE.y = -22; S.rlFootAngle = 0.60;
+
+          S.laFore.r = 6.2 + posK * 3.0 * comboJuice;
+          S.laE.r = 4.8 + posK * 3.2 * comboJuice;
+          S.laE.x = S.laS.x + 16 + k * 18;
+          S.laE.y = S.laS.y - 24 - k * 28;
+          S.laFistAngle = -0.88;
+          S.laFistScale = 1.48 + posK * 0.78 * comboJuice;
+
+          S.raE.x = S.chestR.x + 10;
+          S.raE.y = S.chestR.y + 20;
+          break;
+        }
+
         S.pelvis.x = 2 + k * 7;
-        if (inAir) S.pelvis.y = -90;
         S.waist.x = 5 + k * 11;
-        if (inAir) S.waist.y = S.pelvis.y - 15;
         S.chestL.x = S.waist.x - 2 + k * 10;
-        if (inAir) S.chestL.y = S.waist.y - 18;
         S.chestR.x = S.waist.x + 11 + k * 5;
-        if (inAir) S.chestR.y = S.waist.y - 18;
-        S.headTilt = k * 0.10 + (inAir ? 0.08 + airVyNorm * 0.06 : 0);
+        S.headTilt = k * 0.10;
         attachShouldersAndHips();
 
-        if (inAir) {
-          // Base aérea suspensa com giro de ombro pro cruzado no ar
-          S.bodyRot = clamp(airTilt * 0.78 + 0.09, -0.18, 0.25);
-          S.bodyPivotX = 0;
-          S.bodyPivotY = -90;
-          S.clothSway = -5 - airVyNorm * 3.5;
-          S.llKneeDir = 1;
-          S.rlKneeDir = -1;
-          S.llE.x = -32 - airVyNorm * 3;
-          S.llE.y = -42 - (1 - airVyNorm) * 4;
-          S.llFootAngle = 0.64 + airVyNorm * 0.10;
-          S.rlE.x = 24 - airVyNorm * 4;
-          S.rlE.y = -40 + airVyNorm * 4;
-          S.rlFootAngle = 0.48 + airVyNorm * 0.10;
-        } else {
-          S.llE.x = -28; S.llE.y = -11;
-          S.rlE.x = 36 + posK * 6; S.rlE.y = -11;
-        }
+        S.llE.x = -28; S.llE.y = -11;
+        S.rlE.x = 36 + posK * 6; S.rlE.y = -11;
 
         S.laFore.r = 6.2 + posK * 3.0 * comboJuice;
         S.laE.r = 4.8 + posK * 3.2 * comboJuice;
         S.laE.x = S.laS.x + 22 + k * 36;
-        S.laE.y = S.laS.y + (inAir ? 2 + airVyNorm * 6 : -4);
-        S.laFistAngle = inAir ? 0.08 + airVyNorm * 0.14 : -0.05;
+        S.laE.y = S.laS.y - 4;
+        S.laFistAngle = -0.05;
         S.laFistScale = 1.48 + posK * 0.78 * comboJuice;
 
         S.raE.x = S.chestR.x + 6 - posK * 14;
@@ -1231,41 +1271,63 @@ function computeMocoPose(fighter, tick, comboHits) {
       }
 
       case 'punchHeavy': {
+        if (inAir) {
+          // AIR_HP (Meteoro Aéreo!): flutuando horizontal estilo Criação de Adão, martelando firme pra baixo!
+          S.bodyRot = 0.96 + posK * 0.18;
+          S.bodyPivotX = 0;
+          S.bodyPivotY = -94;
+          S.clothSway = -10;
+          S.pelvis.x = k * 6;
+          S.pelvis.y = -94;
+          S.waist.x = S.pelvis.x + 4 + k * 6;
+          S.waist.y = S.pelvis.y - 16;
+          S.chestL.x = S.waist.x - 5;
+          S.chestL.y = S.waist.y - 18;
+          S.chestR.x = S.waist.x + 11;
+          S.chestR.y = S.waist.y - 18;
+          S.headTilt = -0.48;
+          attachShouldersAndHips();
+
+          S.llKneeDir = -1;
+          S.rlKneeDir = -1;
+          S.llE.x = -16; S.llE.y = -16; S.llFootAngle = 0.78;
+          S.rlE.x = 8;   S.rlE.y = -24; S.rlFootAngle = 0.64;
+
+          S.laFore.r = 6.4 + posK * 4.0 * comboJuice;
+          S.laE.r = 5.0 + posK * 4.2 * comboJuice;
+          S.laE.x = S.laS.x + 24 + k * 24;
+          S.laE.y = S.laS.y - 14 - k * 24;
+          S.laFistAngle = -0.58;
+          S.laFistScale = 1.54 + posK * 1.02 * comboJuice;
+
+          S.raE.x = S.chestR.x - 8;
+          S.raE.y = S.chestR.y + 22;
+          break;
+        }
+
         S.pelvis.x = k * 10;
-        S.pelvis.y = (inAir ? -90 : -102) + (isStartup ? 8 : 2);
+        S.pelvis.y = -102 + (isStartup ? 10 : 3);
         S.waist.x = S.pelvis.x + k * 13;
         S.waist.y = S.pelvis.y - 16;
         S.chestL.x = S.waist.x - 2 + k * 12;
         S.chestL.y = S.waist.y - 18;
         S.chestR.x = S.waist.x + 12 + k * 6;
         S.chestR.y = S.waist.y - 19;
-        S.headTilt = k * 0.12 + (inAir ? 0.12 : 0);
+        S.headTilt = k * 0.12;
         attachShouldersAndHips();
 
-        if (inAir) {
-          // AIR_HP (Meteoro Aéreo!): pernas dobradas suspensas + mergulho firme pra derrubar o Biro!
-          S.bodyRot = clamp(airTilt * 0.8 + 0.18 * posK, -0.14, 0.34);
-          S.bodyPivotX = 0;
-          S.bodyPivotY = -90;
-          S.clothSway = -7;
-          S.llKneeDir = 1;
-          S.rlKneeDir = -1;
-          S.llE.x = -30; S.llE.y = -46; S.llFootAngle = 0.68;
-          S.rlE.x = 20;  S.rlE.y = -46; S.rlFootAngle = 0.56;
-        } else {
-          S.llE.x = -34; S.llE.y = -11; S.llFootAngle = 0.16;
-          S.rlE.x = 38 + posK * 8; S.rlE.y = -11;
-        }
+        S.llE.x = -34; S.llE.y = -11; S.llFootAngle = 0.16;
+        S.rlE.x = 38 + posK * 8; S.rlE.y = -11;
 
         S.laFore.r = 6.4 + posK * 4.0 * comboJuice;
         S.laE.r = 5.0 + posK * 4.2 * comboJuice;
         S.laE.x = S.laS.x + 20 + k * 42;
-        S.laE.y = S.laS.y - 2 + (inAir ? posK * 20 : 0);
-        S.laFistAngle = inAir ? posK * 0.38 : 0;
+        S.laE.y = S.laS.y - 2;
+        S.laFistAngle = 0;
         S.laFistScale = 1.54 + posK * 1.02 * comboJuice;
 
         S.raE.x = S.chestR.x - 14 - posK * 14;
-        S.raE.y = S.chestR.y + (inAir ? 4 : 16);
+        S.raE.y = S.chestR.y + 16;
         break;
       }
 
@@ -1478,57 +1540,50 @@ function computeMocoPose(fighter, tick, comboHits) {
       case 'hadouken': {
         S.face = 'effort';
         if (inAir) {
-          // AIR_SP (Estrela no ar!): pose clássica kung-fu aéreo estilo Fei Long / Bruce Lee!
-          // Perna da frente dobrada por baixo do tronco (pé embaixo do quadril),
-          // perna de trás em "V" invertido alto, tronco inclinado pra frente,
-          // braço de trás recolhido alto no ombro e braço da frente estendido entregando/arremessando a estrela!
-          S.bodyRot = clamp(airTilt * 0.25, -0.08, 0.12);
+          // AIR_SP (Estrela no ar!): POSE "A CRIAÇÃO DE ADÃO" (Michelangelo)!
+          // Corpo levitando na horizontal, pernas estendidas soltas atrás (levemente cruzadas),
+          // braço da frente esticado reto pra frente entregando/lançando a estrela, braço de trás descansado!
+          S.bodyRot = 0.96 + clamp(airTilt * 0.25, -0.08, 0.12);
           S.bodyPivotX = 0;
-          S.bodyPivotY = -82;
-          S.clothSway = -7;
+          S.bodyPivotY = -94;
+          S.clothSway = -9;
 
-          S.pelvis.x = -12 + posK * 3;
-          S.pelvis.y = -76;
-          S.waist.x = -2 + posK * 4;
-          S.waist.y = S.pelvis.y - 14;
-          S.chestL.x = S.waist.x + 4 + posK * 3;
-          S.chestL.y = S.waist.y - 14;
-          S.chestR.x = S.waist.x + 20 + posK * 3;
-          S.chestR.y = S.waist.y - 15;
-          S.headTilt = 0.06;
+          S.pelvis.x = -4;
+          S.pelvis.y = -94;
+          S.waist.x = 0;
+          S.waist.y = S.pelvis.y - 16;
+          S.chestL.x = S.waist.x - 8;
+          S.chestL.y = S.waist.y - 18;
+          S.chestR.x = S.waist.x + 9;
+          S.chestR.y = S.waist.y - 18;
+          S.headTilt = -0.58; // cabeça erguida olhando reto pro Biro na pose divina!
           attachShouldersAndHips();
 
-          // Perna de trás (ll): joelho ALTO pra cima/trás em "V" invertido + canela descendo atrás!
-          S.llKneeDir = 1;
-          S.llE.x = -56;
-          S.llE.y = -32;
-          S.llFootAngle = -0.28;
-
-          // Perna da frente (rl): joelho dobrado pra frente sob o peito + tênis recolhido embaixo da cintura!
+          // Pernas estendidas flutuando soltas atrás (tênis apontados pra trás, uma levemente sobre a outra!)
+          S.llKneeDir = -1;
           S.rlKneeDir = -1;
-          S.rlE.x = -16;
-          S.rlE.y = -32;
-          S.rlFootAngle = 0.62;
+          S.llE.x = -12; S.llE.y = -10; S.llFootAngle = 0.78;
+          S.rlE.x = 8;   S.rlE.y = -18; S.rlFootAngle = 0.62;
 
-          // Braço de trás (la): cotovelo puxado alto e firme atrás do ombro (equilíbrio kung-fu!)
-          S.laElbowDir = -1;
-          S.laE.x = S.chestL.x - 16 - posK * 4;
-          S.laE.y = S.chestL.y - 15;
-          S.laFistAngle = -2.25;
-          S.laFistScale = 1.42;
+          // Braço de trás (la): relaxado/apoiado atrás junto às costas/quadril (como Deus na Capela Sistina!)
+          S.laElbowDir = 1;
+          S.laE.x = S.chestL.x - 12;
+          S.laE.y = S.chestL.y + 26;
+          S.laFistAngle = 0.6;
+          S.laFistScale = 1.38;
 
-          // Braço da frente (ra): estendido pra frente na altura baixa "entregando"/arremessando a estrela!
+          // Braço da frente (ra): ESTICADO RETO PRA FRENTE (em local space: -Y vira +X após bodyRot ~90°!)
           S.raElbowDir = 1;
           if (isStartup) {
-            S.raE.x = S.raS.x + 12;
-            S.raE.y = S.raS.y + 18;
-            S.raFistAngle = -0.35;
+            S.raE.x = S.raS.x + 6;
+            S.raE.y = S.raS.y - 24;
+            S.raFistAngle = -0.95;
             S.raFistScale = 1.44;
           } else {
-            S.raE.x = S.raS.x + 34 + posK * 18;
-            S.raE.y = S.raS.y + 14;
-            S.raFistAngle = -0.06;
-            S.raFistScale = 1.52 + posK * 0.44;
+            S.raE.x = S.raS.x + 12 + posK * 6;
+            S.raE.y = S.raS.y - 46 - posK * 10;
+            S.raFistAngle = -0.96;
+            S.raFistScale = 1.56 + posK * 0.42;
           }
           break;
         }
@@ -2024,6 +2079,85 @@ export class CharacterRigRenderer {
     const lx = 5.4;
     const rx = 12.8;
     const ey = 0.8;
+
+    if (S.face === 'hurtWide' || S.face === 'hurtScream') {
+      // OLHOS BRANCOS ARREGALADOS DE DOR/CHOQUE + PUPILA MINÚSCULA + BOCA ESCANCARADA!
+      const isScream = S.face === 'hurtScream';
+      // Olhos brancos grandes arregalados com contorno escuro
+      c.fillStyle = '#ffffff';
+      c.strokeStyle = skin.outline;
+      c.lineWidth = 1.9;
+      c.beginPath();
+      c.ellipse(lx, ey - 0.4, 3.6, 4.4, 0, 0, Math.PI * 2);
+      c.fill();
+      c.stroke();
+      c.beginPath();
+      c.ellipse(rx, ey - 0.4, 3.1, 4.1, 0, 0, Math.PI * 2);
+      c.fill();
+      c.stroke();
+
+      // Pupilas minúsculas de pânico/dor aguda
+      c.fillStyle = skin.outline;
+      fillCircle(c, lx + 0.4, ey - 0.2, 1.05);
+      fillCircle(c, rx + 0.3, ey - 0.2, 0.95);
+
+      // Sobrancelhas erguidas em arco de susto/dor
+      c.strokeStyle = skin.hairDark;
+      c.lineWidth = 2.6;
+      c.lineCap = 'round';
+      c.beginPath();
+      c.moveTo(lx - 4.0, ey - 5.2);
+      c.quadraticCurveTo(lx - 0.5, ey - 7.8, lx + 3.0, ey - 5.8);
+      c.moveTo(rx - 2.4, ey - 5.8);
+      c.quadraticCurveTo(rx + 0.4, ey - 7.6, rx + 2.6, ey - 5.2);
+      c.stroke();
+
+      // Boca escancarada de dor/falta de ar (com língua vermelha dentro!)
+      c.fillStyle = skin.outline;
+      fillEllipse(c, 10.2, 9.4, isScream ? 4.4 : 3.9, isScream ? 4.6 : 3.6, 0.08);
+      c.fillStyle = '#d93848';
+      fillEllipse(c, 10.4, 11.2, isScream ? 2.6 : 2.2, 1.4, 0);
+      c.fillStyle = '#f5f7fb';
+      c.fillRect(7.6, 6.2, 5.0, 1.5);
+      c.restore();
+      return;
+    }
+
+    if (S.face === 'hurtWince') {
+      // CARETA FORTE DE DOR (> <) + DENTES CERRADOS (bofetão / encolhido!)
+      c.strokeStyle = skin.outline;
+      c.lineWidth = 2.5;
+      c.lineCap = 'round';
+      c.lineJoin = 'round';
+      c.beginPath();
+      // Olho esquerdo espremido (>)
+      c.moveTo(lx - 3.0, ey - 2.6); c.lineTo(lx + 2.4, ey); c.lineTo(lx - 3.0, ey + 2.6);
+      // Olho direito espremido (<)
+      c.moveTo(rx + 2.6, ey - 2.4); c.lineTo(rx - 2.0, ey); c.lineTo(rx + 2.6, ey + 2.4);
+      c.stroke();
+
+      // Sobrancelhas bem franzidas de dor
+      c.strokeStyle = skin.hairDark;
+      c.lineWidth = 2.8;
+      c.beginPath();
+      c.moveTo(lx - 3.6, ey - 5.4); c.lineTo(lx + 2.8, ey - 3.0);
+      c.moveTo(rx + 2.6, ey - 5.4); c.lineTo(rx - 2.2, ey - 3.0);
+      c.stroke();
+
+      // Boca aberta torta com dentes cerrados
+      c.fillStyle = '#f5f7fb';
+      c.strokeStyle = skin.outline;
+      c.lineWidth = 2.0;
+      c.beginPath();
+      c.ellipse(10.0, 9.2, 4.3, 2.7, -0.10, 0, Math.PI * 2);
+      c.fill();
+      c.stroke();
+      c.beginPath();
+      c.moveTo(6.2, 9.3); c.lineTo(13.8, 8.9);
+      c.stroke();
+      c.restore();
+      return;
+    }
 
     if (S.face === 'hurt') {
       c.strokeStyle = skin.outline;
