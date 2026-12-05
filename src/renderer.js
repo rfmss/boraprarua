@@ -13,6 +13,7 @@ import {
   drawPyxKarameloDuo,
   drawRosterCloseup,
   drawRosterSuperArena,
+  drawRosterSuperBackdrop,
   drawSpecialProjectile
 } from './roster-fx.js';
 
@@ -915,8 +916,26 @@ export class GameRenderer {
       this._drawFighter(ctx, state.hero, state.tick, state.combo.hits);
       this._drawLulySuperArena(ctx, state.lulySuper, state.tick);
     } else if (state.rosterSuper && state.rosterSuper.active) {
+      drawRosterSuperBackdrop(ctx, state.rosterSuper, state.dummy, state.hero, state.tick);
       this._drawFighter(ctx, state.dummy, state.tick, 0);
-      if (state.rosterSuper.pid !== 'PYX_KARAMELO') {
+      if (state.rosterSuper.pid === 'MALLIPE' && state.rosterSuper.frame >= 58) {
+        // Clímax do BEIJO NEON: os dois patinadores se encontram frente a frente sob o globo espelhado!
+        ctx.save();
+        ctx.translate(state.hero.x, state.hero.y);
+        ctx.scale(state.hero.facing, 1);
+        const p = this._duoProxy;
+        p.profile = state.hero.profile;
+        p.state = 'VICTORY';
+        p.stateFrame = state.tick;
+        p.currentMove = null;
+        p.vx = 0;
+        p.vy = 0;
+        p.facing = state.hero.facing;
+        p.grounded = true;
+        p.hitFlash = 0;
+        this._drawMallipeArticulatedDuo(ctx, p, state.tick, 0);
+        ctx.restore();
+      } else if (state.rosterSuper.pid !== 'PYX_KARAMELO') {
         this._drawFighter(ctx, state.hero, state.tick, state.combo.hits);
       }
       drawRosterSuperArena(ctx, state.rosterSuper, state.dummy, state.tick, this);
@@ -2149,114 +2168,272 @@ export class GameRenderer {
   // === ESPECIAIS DO LULY NA ARENA (1: URNA ELETRÔNICA | 2: CABINE + SENHORINHA | 3: JOVENS ATROPELANDO) ===
   _drawLulySuperArena(ctx, ls, tick) {
     if (ls.kind === 1) {
-      // ESPECIAL 1: URNA ELETRÔNICA GIGANTE CAINDO NO BIRO!
+      // ESPECIAL 1: URNA ELETRÔNICA 3D CEL-SHADED ESTILO QUADRINHO CAINDO NO BIRO!
       const ux = ls.targetX;
       const uy = ls.urnaY - ls.urnaBounce;
-      const w = 166;
-      const h = 114;
-
+      const w = 186;
+      const h = 122;
       const alt = Math.max(0, STAGE.floorY - uy);
       const shadowScale = Math.max(0.25, 1 - alt / 460);
+
       ctx.save();
-      ctx.fillStyle = 'rgba(20, 14, 24, 0.36)';
+      // Rastro cinético vertical durante a queda
+      if (alt > 18) {
+        ctx.fillStyle = 'rgba(247, 195, 60, 0.24)';
+        ctx.fillRect(ux - w * 0.44, uy - h - 180, w * 0.88, 190);
+        ctx.strokeStyle = 'rgba(255, 245, 200, 0.75)';
+        ctx.lineWidth = 3.5;
+        ctx.beginPath();
+        ctx.moveTo(ux - 66, uy - h - 140); ctx.lineTo(ux - 66, uy - h - 12);
+        ctx.moveTo(ux + 68, uy - h - 160); ctx.lineTo(ux + 68, uy - h - 18);
+        ctx.stroke();
+      }
+
+      // Sombra de contato no chão
+      ctx.fillStyle = 'rgba(18, 10, 26, 0.42)';
       ctx.beginPath();
-      ctx.ellipse(ux, STAGE.floorY + 4, 86 * shadowScale, 12 * shadowScale, 0, 0, Math.PI * 2);
+      ctx.ellipse(ux + 4, STAGE.floorY + 4, 96 * shadowScale, 14 * shadowScale, 0, 0, Math.PI * 2);
       ctx.fill();
 
       ctx.translate(ux, uy);
+
+      // PASSADA 1: SILHUETA EXTERNA ÚNICA 3D (plano superior inclinado + frente + base)
+      const drawUrnaOuter = (pad) => {
+        ctx.beginPath();
+        ctx.moveTo(-w * 0.43 - pad, -h - 18 - pad);
+        ctx.lineTo(w * 0.43 + pad, -h - 18 - pad);
+        ctx.lineTo(w * 0.52 + pad, -h + 10);
+        ctx.lineTo(w * 0.52 + pad, -6 + pad);
+        ctx.lineTo(-w * 0.52 - pad, -6 + pad);
+        ctx.lineTo(-w * 0.52 - pad, -h + 10);
+        ctx.closePath();
+        ctx.fill();
+      };
       ctx.fillStyle = '#22121f';
-      drawRoundedRect(ctx, -w * 0.5 - 4, -h - 4, w + 8, h + 8, 16);
-      ctx.fill();
-      ctx.fillStyle = '#e6e3da';
-      drawRoundedRect(ctx, -w * 0.5, -h, w, h, 12);
-      ctx.fill();
-      ctx.fillStyle = '#c8c4b8';
-      ctx.fillRect(-w * 0.5 + 4, -22, w - 8, 18);
+      drawUrnaOuter(4.5);
 
-      ctx.fillStyle = '#1b5e36';
-      ctx.font = '900 10px system-ui, sans-serif';
-      ctx.textAlign = 'center';
-      ctx.fillText('JUSTIÇA ELEITORAL', 4, -h + 17);
+      // PASSADA 2: CARCAÇA EM 3 PLANOS DE COR CEL-SHADED (bege creme / sombra lateral / topo claro)
+      // Topo inclinado (visão 3/4 de cima!)
+      ctx.fillStyle = '#f2efe6';
+      ctx.beginPath();
+      ctx.moveTo(-w * 0.43, -h - 18);
+      ctx.lineTo(w * 0.43, -h - 18);
+      ctx.lineTo(w * 0.52, -h + 10);
+      ctx.lineTo(-w * 0.52, -h + 10);
+      ctx.closePath();
+      ctx.fill();
 
-      ctx.fillStyle = '#1c3b29';
-      drawRoundedRect(ctx, -w * 0.5 + 10, -h + 26, 78, 66, 8);
+      // Face frontal inclinada
+      ctx.fillStyle = '#e0dcd0';
+      ctx.beginPath();
+      ctx.moveTo(-w * 0.52, -h + 10);
+      ctx.lineTo(w * 0.52, -h + 10);
+      ctx.lineTo(w * 0.52, -6);
+      ctx.lineTo(-w * 0.52, -6);
+      ctx.closePath();
       ctx.fill();
-      ctx.fillStyle = '#edf5f8';
-      drawRoundedRect(ctx, -w * 0.5 + 15, -h + 31, 68, 56, 5);
-      ctx.fill();
-      ctx.fillStyle = '#1d1c24';
-      ctx.font = '900 32px system-ui, sans-serif';
-      ctx.fillText('13', -w * 0.5 + 49, -h + 71);
 
-      ctx.fillStyle = '#1c3b29';
-      drawRoundedRect(ctx, 12, -h + 26, 62, 66, 8);
+      // Sombra lateral esquerda & chanfro inferior
+      ctx.fillStyle = '#c5bfb0';
+      ctx.fillRect(-w * 0.52, -20, w * 1.04, 14);
+      ctx.beginPath();
+      ctx.moveTo(-w * 0.52, -h + 10);
+      ctx.lineTo(-w * 0.36, -h + 10);
+      ctx.lineTo(-w * 0.40, -6);
+      ctx.lineTo(-w * 0.52, -6);
+      ctx.closePath();
       ctx.fill();
-      ctx.fillStyle = '#1d1f26';
-      drawRoundedRect(ctx, 17, -h + 31, 24, 24, 4); ctx.fill();
-      drawRoundedRect(ctx, 45, -h + 31, 24, 24, 4); ctx.fill();
-      ctx.fillStyle = '#f5f7fa';
-      ctx.font = '900 14px system-ui, sans-serif';
-      ctx.fillText('1', 29, -h + 48);
-      ctx.fillText('3', 57, -h + 48);
-      ctx.fillStyle = tick % 6 < 3 ? '#1cb846' : '#28d658';
-      drawRoundedRect(ctx, 17, -h + 60, 52, 26, 5);
+
+      // Brasão / Tarja superior "JUSTIÇA ELEITORAL"
+      ctx.fillStyle = '#155c32';
+      drawRoundedRect(ctx, -w * 0.38, -h - 11, w * 0.76, 15, 4);
       ctx.fill();
-      ctx.fillStyle = '#f5f7fa';
+      ctx.fillStyle = '#f7e58c';
       ctx.font = '900 9.5px system-ui, sans-serif';
-      ctx.fillText('CONFIRMA', 43, -h + 77);
+      ctx.textAlign = 'center';
+      ctx.fillText('★ JUSTIÇA ELEITORAL ★', 0, -h - 0.5);
 
+      // Moldura esquerda da tela LCD com profundidade + reflexo diagonal
+      ctx.fillStyle = '#202630';
+      drawRoundedRect(ctx, -w * 0.46, -h + 18, 92, 78, 8);
+      ctx.fill();
+      ctx.fillStyle = '#e8f5fa';
+      drawRoundedRect(ctx, -w * 0.46 + 5, -h + 23, 82, 68, 5);
+      ctx.fill();
+      // Reflexo cel-shaded no vidro LCD
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.58)';
+      ctx.beginPath();
+      ctx.moveTo(-w * 0.46 + 10, -h + 23);
+      ctx.lineTo(-w * 0.46 + 28, -h + 23);
+      ctx.lineTo(-w * 0.46 + 14, -h + 91);
+      ctx.lineTo(-w * 0.46 + 5, -h + 91);
+      ctx.closePath();
+      ctx.fill();
+      // Conteúdo do LCD: cabeçalho "PRESIDENTE" + dígitos [1][3] em caixinhas!
+      ctx.fillStyle = '#1d222b';
+      ctx.font = '900 8px system-ui, sans-serif';
+      ctx.fillText('PRESIDENTE', -w * 0.46 + 46, -h + 34);
+      ctx.fillStyle = '#ffffff';
+      ctx.strokeStyle = '#1d222b';
+      ctx.lineWidth = 2;
+      ctx.fillRect(-w * 0.46 + 14, -h + 40, 28, 34);
+      ctx.strokeRect(-w * 0.46 + 14, -h + 40, 28, 34);
+      ctx.fillRect(-w * 0.46 + 48, -h + 40, 28, 34);
+      ctx.strokeRect(-w * 0.46 + 48, -h + 40, 28, 34);
+      ctx.fillStyle = '#1d222b';
+      ctx.font = '900 24px system-ui, sans-serif';
+      ctx.fillText('1', -w * 0.46 + 28, -h + 66);
+      ctx.fillText('3', -w * 0.46 + 62, -h + 66);
+      ctx.fillStyle = '#158f3c';
+      ctx.font = '900 7.5px system-ui, sans-serif';
+      ctx.fillText('LULY • PARTIDO 13', -w * 0.46 + 46, -h + 85);
+
+      // Painel direito: Teclado numérico preto real (3×3) + teclas BRANCO / CORRIGE / CONFIRMA!
+      ctx.fillStyle = '#181a22';
+      drawRoundedRect(ctx, 10, -h + 18, 78, 78, 8);
+      ctx.fill();
+      // Grade de 9 teclas numéricas
+      for (let r = 0; r < 3; r++) {
+        for (let c = 0; c < 3; c++) {
+          const num = r * 3 + c + 1;
+          const kx = 17 + c * 22;
+          const ky = -h + 24 + r * 14;
+          const activeKey = (num === 1 || num === 3);
+          ctx.fillStyle = activeKey ? '#343b4d' : '#262a36';
+          drawRoundedRect(ctx, kx, ky, 18, 11, 2.5);
+          ctx.fill();
+          ctx.fillStyle = activeKey ? '#f7e58c' : '#d2d8e4';
+          ctx.font = '900 8px system-ui, sans-serif';
+          ctx.fillText(String(num), kx + 9, ky + 8.5);
+        }
+      }
+      // Teclas BRANCO (branca), CORRIGE (laranja) e CONFIRMA (verde piscando!)
+      ctx.fillStyle = '#f2f4f8';
+      drawRoundedRect(ctx, 15, -h + 72, 18, 17, 3); ctx.fill();
+      ctx.fillStyle = '#eb6b26';
+      drawRoundedRect(ctx, 35, -h + 72, 20, 17, 3); ctx.fill();
+      ctx.fillStyle = tick % 6 < 3 ? '#18b846' : '#32eb68';
+      drawRoundedRect(ctx, 57, -h + 67, 26, 22, 4); ctx.fill();
+      ctx.fillStyle = '#ffffff';
+      ctx.font = '900 6.2px system-ui, sans-serif';
+      ctx.fillText('CONF.', 70, -h + 81);
+
+      // Ondas sonoras e selo brilhante do PILILIM!
       if (ls.pililimTimer > 0) {
+        const waveR = 40 + (46 - ls.pililimTimer) * 2.4;
+        ctx.strokeStyle = 'rgba(50, 235, 104, 0.72)';
+        ctx.lineWidth = 4;
+        ctx.beginPath();
+        ctx.arc(0, -h * 0.5, waveR, -Math.PI * 0.85, -Math.PI * 0.15);
+        ctx.stroke();
+
         ctx.fillStyle = '#f7c33c';
         ctx.strokeStyle = '#22121f';
-        ctx.lineWidth = 4;
-        ctx.font = '900 italic 20px system-ui, sans-serif';
-        ctx.strokeText('♪ PILILIM! ♪', 0, -h - 18);
-        ctx.fillText('♪ PILILIM! ♪', 0, -h - 18);
+        ctx.lineWidth = 5;
+        ctx.font = '900 italic 22px system-ui, sans-serif';
+        ctx.strokeText('♪ PILILIM!! ♪', 0, -h - 30);
+        ctx.fillText('♪ PILILIM!! ♪', 0, -h - 30);
       }
       ctx.restore();
     } else if (ls.kind === 2) {
-      // ESPECIAL 2: ARMA SECRETA — CABINE DE VOTAÇÃO + SENHORINHA DE ANDADOR + PILILIM!
+      // ESPECIAL 2: ARMA SECRETA — CABINE DE VOTAÇÃO 3D COM CORTINA PLISSADA + SENHORINHA DE ANDADOR!
       const bx = ls.targetX + ls.boothShake;
       const explodeLift = ls.boothExplode * 320;
       const by = ls.boothY - explodeLift;
-      const bw = 148;
-      const bh = 186;
+      const bw = 158;
+      const bh = 202;
 
       ctx.save();
       ctx.translate(bx, by);
       ctx.rotate(ls.boothExplode * 0.45 + ls.boothShake * 0.008);
+
+      // PASSADA 1: SILHUETA EXTERNA 3D DA CABINE (com pés metálicos + topo)
       ctx.fillStyle = '#22121f';
-      drawRoundedRect(ctx, -bw * 0.5 - 4, -bh - 4, bw + 8, bh + 8, 10);
+      drawRoundedRect(ctx, -bw * 0.5 - 4, -bh - 12, bw + 8, bh + 16, 10);
       ctx.fill();
-      ctx.fillStyle = '#eef1f6';
-      drawRoundedRect(ctx, -bw * 0.5, -bh, bw, bh, 7);
+
+      // Estrutura lateral cinza-alumínio (profundidade 3D!)
+      ctx.fillStyle = '#b4bfd1';
+      drawRoundedRect(ctx, -bw * 0.5, -bh - 8, bw, bh + 8, 7);
       ctx.fill();
-      ctx.fillStyle = '#1854b8';
-      ctx.fillRect(-bw * 0.5, -bh, 26, bh);
-      ctx.fillRect(bw * 0.5 - 26, -bh, 26, bh);
-      ctx.fillRect(-bw * 0.5, -bh, bw, 32);
-      ctx.fillStyle = '#f5f7fa';
-      ctx.font = '900 11px system-ui, sans-serif';
+      // Lateral esquerda mais sombreada
+      ctx.fillStyle = '#8b97ad';
+      ctx.fillRect(-bw * 0.5, -bh - 8, 22, bh + 8);
+      // Fundo interno escuro da cabine (quando a cortina balança)
+      ctx.fillStyle = '#182442';
+      ctx.fillRect(-bw * 0.5 + 22, -bh + 32, bw - 44, bh - 36);
+
+      // Placa superior oficial "SEÇÃO 13 • CABINE DE VOTAÇÃO"
+      ctx.fillStyle = '#164ea8';
+      drawRoundedRect(ctx, -bw * 0.5 + 4, -bh - 4, bw - 8, 34, 5);
+      ctx.fill();
+      ctx.fillStyle = '#2a6fd9';
+      ctx.fillRect(-bw * 0.5 + 8, -bh - 2, bw - 16, 8);
+      ctx.fillStyle = '#f7e48b';
+      ctx.font = '900 10.5px system-ui, sans-serif';
       ctx.textAlign = 'center';
-      ctx.fillText('CABINE DE VOTAÇÃO', 0, -bh + 20);
-      ctx.fillStyle = '#123a82';
-      drawRoundedRect(ctx, -38, -bh + 44, 76, bh - 48, 6);
-      ctx.fill();
-      ctx.fillStyle = '#f7c33c';
-      ctx.font = '900 18px system-ui, sans-serif';
-      ctx.fillText('13', 0, -bh + 96);
+      ctx.fillText('★ CABINE DE VOTAÇÃO ★', 0, -bh + 14);
+      ctx.fillStyle = '#e8f1ff';
+      ctx.font = '900 8px system-ui, sans-serif';
+      ctx.fillText('ZONA 13 • SEÇÃO DO POVO', 0, -bh + 25);
+
+      // Varão metálico + argolas da cortina
+      ctx.fillStyle = '#dce4f0';
+      ctx.fillRect(-bw * 0.5 + 18, -bh + 33, bw - 36, 5);
+
+      // Cortina azul plissada de verdade (abre um pouco quando a vovó entra, balança no voto!)
+      const sway = Math.sin(tick * 0.5) * (ls.vovoInside ? 7.5 : 2.0);
+      const openGap = ls.vovoInside ? 0 : 18;
+      const drawCurtainPanel = (x0, w0, shadeShift) => {
+        ctx.fillStyle = '#1d5ec9';
+        ctx.beginPath();
+        ctx.moveTo(x0, -bh + 38);
+        ctx.lineTo(x0 + w0, -bh + 38);
+        ctx.quadraticCurveTo(x0 + w0 + sway * 0.5, -bh + 120, x0 + w0 + sway, -12);
+        ctx.lineTo(x0 + sway * 0.6, -12);
+        ctx.closePath();
+        ctx.fill();
+        // Pregas verticais cel-shaded da cortina
+        ctx.fillStyle = '#134294';
+        const pleatW = w0 / 3;
+        for (let p = 0; p < 3; p++) {
+          ctx.beginPath();
+          ctx.moveTo(x0 + p * pleatW + shadeShift, -bh + 38);
+          ctx.lineTo(x0 + p * pleatW + pleatW * 0.42 + shadeShift, -bh + 38);
+          ctx.lineTo(x0 + p * pleatW + pleatW * 0.42 + sway * 0.7, -12);
+          ctx.lineTo(x0 + p * pleatW + sway * 0.6, -12);
+          ctx.closePath();
+          ctx.fill();
+        }
+        // Brilho cel-shaded na dobra da frente
+        ctx.fillStyle = '#4e91f5';
+        ctx.fillRect(x0 + w0 * 0.55, -bh + 42, 5, bh - 62);
+      };
+      drawCurtainPanel(-bw * 0.5 + 20, (bw - 40) * 0.5 - openGap * 0.5, 2);
+      drawCurtainPanel(openGap * 0.5, (bw - 40) * 0.5 - openGap * 0.5, 4);
+
+      // Nuvens de ação / estrelinhas saltando da cabine enquanto a vovó vota lá dentro!
+      if (ls.vovoInside) {
+        ctx.fillStyle = '#f7c33c';
+        for (let i = 0; i < 4; i++) {
+          const a = tick * 0.25 + i * 1.57;
+          ctx.beginPath();
+          ctx.arc(Math.cos(a) * (bw * 0.48), -bh * 0.55 + Math.sin(a * 1.3) * 28, 6.5, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
       ctx.restore();
 
       if (!ls.vovoInside && this.armaSecretaVovoImg && this.armaSecretaVovoImg._ready) {
-        const vw = 104;
-        const vh = 184;
+        const vw = 108;
+        const vh = 190;
         const stepBob = Math.abs(Math.sin(tick * 0.28)) * 5.5;
         ctx.save();
         ctx.translate(ls.vovoX, STAGE.floorY - stepBob);
         if (ls.vovoDir === -1) ctx.scale(-1, 1);
-        ctx.fillStyle = 'rgba(20, 14, 24, 0.30)';
+        ctx.fillStyle = 'rgba(20, 14, 24, 0.34)';
         ctx.beginPath();
-        ctx.ellipse(0, stepBob + 2, 38, 8, 0, 0, Math.PI * 2);
+        ctx.ellipse(0, stepBob + 2, 40, 8.5, 0, 0, Math.PI * 2);
         ctx.fill();
         ctx.drawImage(this.armaSecretaVovoImg, -vw * 0.5, -vh, vw, vh);
         ctx.restore();
@@ -2264,13 +2441,13 @@ export class GameRenderer {
 
       if (ls.pililimTimer > 0) {
         ctx.save();
-        ctx.translate(ls.targetX, STAGE.floorY - bh - 26 - (46 - ls.pililimTimer) * 0.7);
+        ctx.translate(ls.targetX, STAGE.floorY - bh - 34 - (46 - ls.pililimTimer) * 0.7);
         ctx.textAlign = 'center';
-        ctx.font = '900 italic 24px system-ui, sans-serif';
-        ctx.lineWidth = 5;
+        ctx.font = '900 italic 25px system-ui, sans-serif';
+        ctx.lineWidth = 5.5;
         ctx.strokeStyle = '#22121f';
         ctx.strokeText('♪ PILILIM!! ♪', 0, 0);
-        ctx.fillStyle = '#28e058';
+        ctx.fillStyle = '#32eb68';
         ctx.fillText('♪ PILILIM!! ♪', 0, 0);
         ctx.restore();
       }
