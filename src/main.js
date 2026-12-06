@@ -69,6 +69,8 @@ const btnVibButtons = document.getElementById('btn-vib-buttons');
 const btnSound = document.getElementById('btn-sound');
 const btnBgmNext = document.getElementById('btn-bgm-next');
 const bgmTrackLabel = document.getElementById('bgm-track-label');
+const btnSpriteModeSheet = document.getElementById('btn-sprite-mode-sheet');
+const btnSpriteModeVector = document.getElementById('btn-sprite-mode-vector');
 const btnFullscreen = document.getElementById('btn-fullscreen');
 const fullscreenLabel = document.getElementById('fullscreen-label');
 const btnGuide = document.getElementById('btn-guide');
@@ -2440,6 +2442,36 @@ if (btnBgmNext) {
   });
 }
 
+function syncSpriteModeUI() {
+  const on = Boolean(renderer && renderer.spriteSheets && renderer.spriteSheets.enabled);
+  if (btnSpriteModeSheet) {
+    btnSpriteModeSheet.classList.toggle('active', on);
+    btnSpriteModeSheet.setAttribute('aria-pressed', String(on));
+  }
+  if (btnSpriteModeVector) {
+    btnSpriteModeVector.classList.toggle('active', !on);
+    btnSpriteModeVector.setAttribute('aria-pressed', String(!on));
+  }
+}
+syncSpriteModeUI();
+
+if (btnSpriteModeSheet) {
+  btnSpriteModeSheet.addEventListener('click', () => {
+    sound.unlock();
+    if (renderer && renderer.spriteSheets) renderer.spriteSheets.setEnabled(true);
+    syncSpriteModeUI();
+    sound.playUiConfirm();
+  });
+}
+if (btnSpriteModeVector) {
+  btnSpriteModeVector.addEventListener('click', () => {
+    sound.unlock();
+    if (renderer && renderer.spriteSheets) renderer.spriteSheets.setEnabled(false);
+    syncSpriteModeUI();
+    sound.playUiConfirm();
+  });
+}
+
 function isFullscreenActive() {
   return Boolean(document.fullscreenElement || document.webkitFullscreenElement);
 }
@@ -2609,7 +2641,8 @@ rafId = requestAnimationFrame(loop);
     './assets/crowd-left.webp',
     './assets/crowd-right.webp',
     './assets/bar-table.webp',
-    './assets/janeral-explode-sheet.webp'
+    './assets/janeral-explode-sheet.webp',
+    './assets/sprites/gostoso-sheet.webp'
   ];
 
   const startedAt = performance.now();

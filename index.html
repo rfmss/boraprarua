@@ -10,7 +10,7 @@
   <title>Bora Pra Rua</title>
   <link rel="manifest" href="./manifest.webmanifest" />
   <link rel="icon" type="image/svg+xml" href="./assets/icon.svg" />
-  <link rel="stylesheet" href="./styles/main.css?v=0.23.5" />
+  <link rel="stylesheet" href="./styles/main.css?v=0.24.0" />
   <style>
     /* Tela de Carregando inline (pinta no frame 0 antes do CSS/JS — zero flash estranho!) */
     #boot-loader {
@@ -127,7 +127,7 @@
     <div class="boot-card">
       <img class="boot-logo" src="./assets/logo-bone.webp" alt="Bora Pra Rua" />
       <h1 class="boot-title">BORA PRA RUA</h1>
-      <p class="boot-sub">CARREGANDO ARENA • v0.23.5</p>
+      <p class="boot-sub">CARREGANDO ARENA • v0.24.0</p>
       <div class="boot-bar-wrap" aria-hidden="true">
         <div id="boot-bar-fill" class="boot-bar-fill"></div>
       </div>
@@ -183,7 +183,7 @@
     <!-- Controles físicos de borracha/silicone estilo SELECT/START (só o básico útil!) -->
     <header class="top-utility-bar" aria-label="Opções">
       <div class="utility-group utility-left">
-        <span class="brand-pill">BORA PRA RUA <small>v0.23.5</small></span>
+        <span class="brand-pill">BORA PRA RUA <small>v0.24.0</small></span>
         <button id="btn-roster" class="util-btn" type="button" title="Escolher lutador do elenco">
           ★ <strong>ELENCO</strong>
         </button>
@@ -255,6 +255,14 @@
         <div class="preset-pills haptics-pills">
           <span id="bgm-track-label" class="selected-chip">RAGE AGAINST IT ALL</span>
           <button id="btn-bgm-next" class="preset-btn active" type="button" title="Trocar música de fundo">🎵 TROCAR</button>
+        </div>
+      </div>
+
+      <div class="editor-section editor-row editor-haptics">
+        <span class="editor-title">PILOTO SPRITE</span>
+        <div class="preset-pills haptics-pills">
+          <button id="btn-sprite-mode-sheet" class="preset-btn active" type="button" aria-pressed="true" title="Testar Gostoso em Sprite Sheet 4×4 (16 poses)">🎨 SPRITE 4×4</button>
+          <button id="btn-sprite-mode-vector" class="preset-btn" type="button" aria-pressed="false" title="Voltar para o Rig Vetorial original">📐 RIG VETOR</button>
         </div>
       </div>
 
@@ -577,6 +585,6 @@
     </div>
   </div>
 
-  <script type="module" src="./src/main.js?v=0.23.5"></script>
+  <script type="module" src="./src/main.js?v=0.24.0"></script>
 </body>
 </html>

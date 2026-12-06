@@ -5,6 +5,7 @@
 
 import { INTRO_FIGHT_FRAMES, INTRO_TITLE_FRAMES, PALETTE, ROUND_TIME_SECONDS, STAGE } from './constants.js';
 import { CharacterRigRenderer, CHARACTER_SKINS, drawPalestineFlag, drawBrazilFlag } from './character-rig.js';
+import { SpriteSheetManager } from './sprite-sheet.js';
 import {
   drawBiroBurningFx,
   drawBurkaTrapOnBiro,
@@ -769,6 +770,7 @@ export class GameRenderer {
 
     // 3. Motor de Lutadores Mo.co × Mega Man (Gostoso, Luly, Janeral, Mallipe, Fatima & Biro — Zero-GC)
     this.charRig = new CharacterRigRenderer();
+    this.spriteSheets = new SpriteSheetManager();
     this._duoProxy = {
       isDummy: false,
       profile: null,
@@ -1849,9 +1851,11 @@ export class GameRenderer {
     // Zero squash/stretch artificial no corpo — mantém proporções 100% naturais!
     ctx.scale(fighter.facing, 1);
 
-    // Molde Funko Pop Articulado (Gostoso, Luly, Janeral, Mallipe, Fatima & Biro) + Rigs Especiais (Namastreze, Pyx & Karamelo)
+    // Piloto de Sprite Sheet 4×4 (se ativo e pronto para o lutador, desenha direto da folha WebP!)
     const pid = !fighter.isDummy && fighter.profile ? fighter.profile.id : '';
-    if (pid === 'NAMASTREZE') {
+    if (pid && this.spriteSheets && this.spriteSheets.hasReadySheet(pid)) {
+      this.spriteSheets.draw(ctx, fighter, tick);
+    } else if (pid === 'NAMASTREZE') {
       drawNamastrezeFighter(ctx, fighter, tick);
     } else if (pid === 'PYX_KARAMELO') {
       drawPyxKarameloDuo(ctx, fighter, tick);
