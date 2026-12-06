@@ -2560,3 +2560,80 @@ if ('serviceWorker' in navigator && navigator.serviceWorker) {
 
 applyOrientationAndResize();
 rafId = requestAnimationFrame(loop);
+
+// =========================================================
+// TELA DE CARREGANDO INICIAL (pré-carrega retratos do elenco + cenário sem flash estranho!)
+// =========================================================
+(function runBootLoader() {
+  const loaderEl = document.getElementById('boot-loader');
+  if (!loaderEl) return;
+  const fillEl = document.getElementById('boot-bar-fill');
+  const pctEl = document.getElementById('boot-pct');
+  const statusEl = document.getElementById('boot-status');
+
+  const criticalUrls = [
+    './assets/logo-bone.webp',
+    './assets/fazol-closeup.webp',
+    './assets/luly-closeup.webp',
+    './assets/janeral-closeup.webp',
+    './assets/namastreze-closeup.webp',
+    './assets/pyx-karamelo-closeup.webp',
+    './assets/mallipe-closeup.webp',
+    './assets/fatima-closeup.webp',
+    './assets/stage-barzinho.webp',
+    './assets/crowd-left.webp',
+    './assets/crowd-right.webp',
+    './assets/bar-table.webp'
+  ];
+
+  const startedAt = performance.now();
+  let loaded = 0;
+  let closed = false;
+
+  const setProgress = (pct, text) => {
+    const clamped = Math.max(14, Math.min(100, Math.round(pct)));
+    if (fillEl) fillEl.style.width = `${clamped}%`;
+    if (pctEl) pctEl.textContent = `${clamped}%`;
+    if (statusEl && text) statusEl.textContent = text;
+  };
+
+  const finishBoot = () => {
+    if (closed) return;
+    closed = true;
+    setProgress(100, 'PRONTO! BORA PRA RUA!');
+    const elapsed = performance.now() - startedAt;
+    const waitMs = Math.max(140, 520 - elapsed);
+    window.setTimeout(() => {
+      loaderEl.classList.add('is-done');
+      window.setTimeout(() => {
+        loaderEl.hidden = true;
+        if (loaderEl.parentNode) loaderEl.parentNode.removeChild(loaderEl);
+      }, 340);
+    }, waitMs);
+  };
+
+  const onOneDone = () => {
+    loaded++;
+    const ratio = loaded / criticalUrls.length;
+    const pct = 18 + ratio * 80;
+    const msg =
+      ratio < 0.35 ? 'CONVOCANDO O ELENCO...' :
+      ratio < 0.72 ? 'MONTANDO O BARZINHO...' :
+      'AFINANDO OS ESPECIAIS...';
+    setProgress(pct, msg);
+    if (loaded >= criticalUrls.length) {
+      finishBoot();
+    }
+  };
+
+  for (let i = 0; i < criticalUrls.length; i++) {
+    const img = new Image();
+    img.decoding = 'async';
+    img.onload = onOneDone;
+    img.onerror = onOneDone;
+    img.src = criticalUrls[i];
+  }
+
+  // Trava de segurança: mesmo em conexão lenta/offline nunca prende o jogador!
+  window.setTimeout(finishBoot, 3800);
+})();
