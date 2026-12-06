@@ -1788,9 +1788,10 @@ body {
   background: var(--comic-blue);
   color: var(--comic-paper);
   padding: 2px 7px;
-  font-size: 8.5px;
+  font-size: 8px;
   font-weight: 900;
-  letter-spacing: 0.12em;
+  letter-spacing: 0.08em;
+  line-height: 1.2;
   transform: skewX(-8deg);
   margin-bottom: 4px;
 }
@@ -1858,21 +1859,21 @@ body {
 .title-menu-col {
   display: flex;
   flex-direction: column;
-  gap: 9px;
+  gap: 7px;
 }
 
 .comic-menu-btn {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 9px;
   width: 100%;
-  padding: 10px 12px;
+  padding: 8px 11px;
   border: 3px solid var(--comic-ink);
   border-radius: 3px;
   cursor: pointer;
   text-align: left;
   transform: skewX(-6deg);
-  box-shadow: 5px 5px 0 var(--comic-ink);
+  box-shadow: 4px 4px 0 var(--comic-ink);
   transition: transform 70ms ease, box-shadow 70ms ease;
 }
 
@@ -1898,6 +1899,16 @@ body {
 .comic-menu-btn.neutral {
   background: var(--comic-ink);
   color: var(--comic-paper);
+}
+
+.comic-menu-btn.accent {
+  background: var(--comic-blue);
+  color: var(--comic-paper);
+}
+
+.comic-menu-btn.accent .cmb-tag {
+  background: var(--comic-yellow);
+  color: var(--comic-ink);
 }
 
 .cmb-tag {
@@ -2647,12 +2658,26 @@ body {
     aspect-ratio: 16 / 9;
   }
 
+  .title-menu-col {
+    gap: 5px;
+  }
+
   .comic-menu-btn {
-    padding: 7px 10px;
+    padding: 5.5px 9px;
+  }
+
+  .cmb-tag {
+    width: 22px;
+    height: 22px;
+    font-size: 10px;
   }
 
   .cmb-text strong {
-    font-size: 11.5px;
+    font-size: 11px;
+  }
+
+  .cmb-text small {
+    font-size: 7.8px;
   }
 
   .roster-header {

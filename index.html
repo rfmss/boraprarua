@@ -10,7 +10,7 @@
   <title>Bora Pra Rua</title>
   <link rel="manifest" href="./manifest.webmanifest" />
   <link rel="icon" type="image/svg+xml" href="./assets/icon.svg" />
-  <link rel="stylesheet" href="./styles/main.css?v=0.28.0" />
+  <link rel="stylesheet" href="./styles/main.css?v=0.28.1" />
   <style>
     /* Tela de Carregando inline — Identidade Marvel Tokon / HQ (frame 0 sem FOUC!) */
     #boot-loader {
@@ -154,7 +154,7 @@
       <span class="boot-issue-tag">EDIÇÃO Nº 28 • ARCADE HQ</span>
       <img class="boot-logo" src="./assets/logo-bone.webp" alt="Bora Pra Rua" />
       <h1 class="boot-title">BORA PRA RUA</h1>
-      <p class="boot-sub">AV. PAULISTA • v0.28.0</p>
+      <p class="boot-sub">AV. PAULISTA • v0.28.1</p>
       <div class="boot-bar-wrap" aria-hidden="true">
         <div id="boot-bar-fill" class="boot-bar-fill"></div>
       </div>
@@ -210,7 +210,7 @@
     <!-- Controles físicos de borracha/silicone estilo SELECT/START (só o básico útil!) -->
     <header class="top-utility-bar" aria-label="Opções">
       <div class="utility-group utility-left">
-        <span class="brand-pill">BORA PRA RUA <small>v0.28.0</small></span>
+        <span class="brand-pill">BORA PRA RUA <small>v0.28.1</small></span>
         <button id="btn-roster" class="util-btn" type="button" title="Escolher lutador do elenco">
           ★ <strong>ELENCO</strong>
         </button>
@@ -406,7 +406,7 @@
             <div class="title-masthead">
               <img class="title-cap-logo" src="./assets/logo-bone.webp" alt="Logo Bora Pra Rua" width="88" height="71" />
               <div class="title-wordblock">
-                <span class="title-eyebrow">QUADRINHO INTERATIVO DE LUTA</span>
+                <span class="title-eyebrow">A LUTA CONTINUA, ENTÃO BORA PRA RUA LUTAR!</span>
                 <h1 id="title-comic-heading" class="title-comic-h1">
                   <span class="t-red">BORA</span> <span class="t-yel">PRA RUA</span>
                 </h1>
@@ -440,6 +440,11 @@
               <span class="cmb-tag">03</span>
               <span class="cmb-text"><strong>GOLPES &amp; COMBOS</strong><small>MANUAL DA EDIÇÃO</small></span>
               <span class="cmb-arrow">?</span>
+            </button>
+            <button id="btn-title-fullscreen" class="comic-menu-btn accent" type="button" aria-pressed="false">
+              <span class="cmb-tag">04</span>
+              <span class="cmb-text"><strong id="title-fullscreen-label">TELA CHEIA</strong><small id="title-fullscreen-sub">MODO ARCADE SEM BORDAS</small></span>
+              <span class="cmb-arrow">⤢</span>
             </button>
           </nav>
         </div>
@@ -668,6 +673,6 @@
     </div>
   </div>
 
-  <script type="module" src="./src/main.js?v=0.28.0"></script>
+  <script type="module" src="./src/main.js?v=0.28.1"></script>
 </body>
 </html>

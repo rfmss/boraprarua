@@ -37,6 +37,9 @@ const titleModal = document.getElementById('title-modal');
 const btnTitleRoster = document.getElementById('btn-title-roster');
 const btnTitleQuick = document.getElementById('btn-title-quick');
 const btnTitleGuide = document.getElementById('btn-title-guide');
+const btnTitleFullscreen = document.getElementById('btn-title-fullscreen');
+const titleFullscreenLabel = document.getElementById('title-fullscreen-label');
+const titleFullscreenSub = document.getElementById('title-fullscreen-sub');
 const btnRosterBack = document.getElementById('btn-roster-back');
 const rosterModal = document.getElementById('roster-modal');
 const rosterGrid = document.getElementById('roster-grid');
@@ -2529,12 +2532,23 @@ function isFullscreenActive() {
 }
 
 function syncFullscreenUI() {
-  if (!btnFullscreen) return;
   const active = isFullscreenActive();
-  btnFullscreen.classList.toggle('active', active);
-  btnFullscreen.setAttribute('aria-pressed', String(active));
+  if (btnFullscreen) {
+    btnFullscreen.classList.toggle('active', active);
+    btnFullscreen.setAttribute('aria-pressed', String(active));
+  }
   if (fullscreenLabel) {
     fullscreenLabel.textContent = active ? '✕ SAIR' : '⤢ TELA';
+  }
+  if (btnTitleFullscreen) {
+    btnTitleFullscreen.classList.toggle('active', active);
+    btnTitleFullscreen.setAttribute('aria-pressed', String(active));
+  }
+  if (titleFullscreenLabel) {
+    titleFullscreenLabel.textContent = active ? 'SAIR DA TELA CHEIA' : 'TELA CHEIA';
+  }
+  if (titleFullscreenSub) {
+    titleFullscreenSub.textContent = active ? 'VOLTAR AO MODO JANELA' : 'MODO ARCADE SEM BORDAS';
   }
 }
 
@@ -2558,32 +2572,37 @@ function scheduleFullscreenReflow() {
   window.setTimeout(applyOrientationAndResize, 380);
 }
 
-if (btnFullscreen) {
-  btnFullscreen.addEventListener('click', async () => {
-    sound.unlock();
-    try {
-      const root = document.documentElement;
-      if (!isFullscreenActive()) {
-        if (root.requestFullscreen) {
-          await root.requestFullscreen({ navigationUI: 'hide' }).catch(() => root.requestFullscreen());
-        } else if (root.webkitRequestFullscreen) {
-          root.webkitRequestFullscreen();
-        }
-        // Destrava orientação no Android Chrome para NUNCA travar em vertical ao girar em tela cheia!
-        releaseFullscreenOrientationLock();
-      } else {
-        if (document.exitFullscreen) {
-          await document.exitFullscreen();
-        } else if (document.webkitExitFullscreen) {
-          document.webkitExitFullscreen();
-        }
-        releaseFullscreenOrientationLock();
+async function toggleFullscreen() {
+  sound.unlock();
+  try {
+    const root = document.documentElement;
+    if (!isFullscreenActive()) {
+      if (root.requestFullscreen) {
+        await root.requestFullscreen({ navigationUI: 'hide' }).catch(() => root.requestFullscreen());
+      } else if (root.webkitRequestFullscreen) {
+        root.webkitRequestFullscreen();
       }
-      sound.playToggle(!isFullscreenActive());
-    } catch (_) {}
-    syncFullscreenUI();
-    scheduleFullscreenReflow();
-  });
+      // Destrava orientação no Android Chrome para NUNCA travar em vertical ao girar em tela cheia!
+      releaseFullscreenOrientationLock();
+    } else {
+      if (document.exitFullscreen) {
+        await document.exitFullscreen();
+      } else if (document.webkitExitFullscreen) {
+        document.webkitExitFullscreen();
+      }
+      releaseFullscreenOrientationLock();
+    }
+    sound.playToggle(!isFullscreenActive());
+  } catch (_) {}
+  syncFullscreenUI();
+  scheduleFullscreenReflow();
+}
+
+if (btnFullscreen) {
+  btnFullscreen.addEventListener('click', toggleFullscreen);
+}
+if (btnTitleFullscreen) {
+  btnTitleFullscreen.addEventListener('click', toggleFullscreen);
 }
 
 document.addEventListener('fullscreenchange', () => {
