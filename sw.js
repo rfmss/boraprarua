@@ -1,12 +1,12 @@
-const CACHE_NAME = 'bora-pra-rua-v0.23.2';
+const CACHE_NAME = 'bora-pra-rua-v0.23.3';
 const CORE_ASSETS = [
   './',
   './index.html',
   './manifest.webmanifest',
   './assets/icon.svg',
   './assets/logo-bone.webp',
-  './styles/main.css?v=0.23.2',
-  './src/main.js?v=0.23.2',
+  './styles/main.css?v=0.23.3',
+  './src/main.js?v=0.23.3',
   './src/constants.js',
   './src/audio.js',
   './src/hud-editor.js',
@@ -78,6 +78,8 @@ const MEDIA_ASSETS = [
   './assets/sfx/special_fazol_call.ogg',
   './assets/sfx/special_fazol_brasil.ogg',
   './assets/sfx/special_urna_pililim.ogg',
+  './assets/sfx/special_luly_ole.ogg',
+  './assets/sfx/special_luly_olhala.ogg',
   './assets/sfx/special_luly_trump.ogg',
   './assets/sfx/special_dogs_theme.ogg',
   './assets/sfx/special_dogs_orig.ogg',
@@ -88,6 +90,7 @@ const MEDIA_ASSETS = [
   './assets/sfx/special_mallipe_80s.ogg',
   './assets/sfx/special_namastreze_zen.ogg',
   './assets/sfx/special_janeral_urgente.ogg',
+  './assets/sfx/explode_universal.ogg',
   './assets/sfx/victory_crowd.ogg',
   './assets/sfx/voice_attack_light.ogg',
   './assets/sfx/voice_attack_light_02.ogg',

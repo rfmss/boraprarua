@@ -418,12 +418,8 @@ function triggerExplodeFinisher() {
   state.explode.active = true;
   state.explode.pid = prof.id;
   state.explode.timer = 0;
-  // Duração calibrada para cada fala/teatrinho brilhar inteiro sem cortar no meio!
-  state.explode.maxTimer =
-    prof.id === 'FATIMA' ? 275 :
-    prof.id === 'PYX_KARAMELO' ? 200 :
-    prof.id === 'MALLIPE' ? 144 :
-    175;
+  // Duração sincronizada ao grito universal "EXPLODE!!" + torcida (2.3s)!
+  state.explode.maxTimer = 142;
   state.explode.quote = prof.explodeQuote || 'EXPLODE!!';
   state.shakeFrames = 16;
   state.shakeStrength = 10;
@@ -1104,11 +1100,8 @@ function stepSimulation() {
   if (state.explode.active) {
     state.explode.timer++;
     if (state.explode.pid === 'MALLIPE') {
-      if (state.explode.timer === 31) {
-        // *CLICK!* do abajur apaga a luz e corta o synth anos 80 pro blackout "CENSURA NUNCA MAIS"!
-        sound.stopSpecialAudio(0.03, false);
-        sound.playUiCursor();
-      }
+      // *CLICK!* do abajur no blackout "CENSURA NUNCA MAIS" sem cortar o grito "EXPLODE!!"
+      if (state.explode.timer === 31) sound.playUiCursor();
       if (state.explode.timer === 48) sound.playUiConfirm();
     }
     if (state.explode.timer >= state.explode.maxTimer) {
