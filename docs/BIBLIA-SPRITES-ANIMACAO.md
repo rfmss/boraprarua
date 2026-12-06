@@ -28,8 +28,9 @@ Por que os sprites de **Marvel vs. Capcom / Street Fighter Alpha / Darkstalkers*
    - Em vez de piscar entre 2 quadros (`A → B`), 3 quadros (`Alto → Médio → Baixo → Médio`) dão respiração orgânica de lutador arcade (ombros, joelhos e tecido subindo e descendo em onda).
 4. **Ação Sobreposta & Arrasto de Roupa/Cabelo (*Overlapping Action & Drag*):**
    - Bandana/pontas da máscara (Gostoso), gravata e abas do paletó (Biro), barba/chapéu (Luly), manto (Namastreze), orelhas/rabo (Pyx & Karamelo), jaqueta aberta/cabelo (Mallipe) e dobras da burca/véu (Fatima) **sempre atrasam 1 estado** em relação ao tronco. Quando o lutador avança, a roupa voa para trás; quando ele trava no extremo, a roupa ainda balança para frente.
-5. **Leitura de Silhueta Instantânea (*Silhouette Readability*):**
+5. **Leitura de Silhueta Instantânea (*Silhouette Readability*) & Lei do Contorno:**
    - Se pintarmos qualquer célula inteira de preto chapado, o jogador precisa reconhecer em 1/60s se é soco, chute, rasteira, defesa ou pulo em bolinha. Braços e pernas nunca ficam "colados" escondidos na frente do tronco durante ataques.
+   - **Lei Permanente do Contorno (DNA do Jogo):** **TODOS os personagens principais** (lutadores jogáveis + Biro) têm **contorno preto/escuro grosso e limpo em volta de todo o personagem** (estilo HQ cel-shaded Capcom × Fiona Staples). Já **golpes especiais, NPCs que aparecem neles, projéteis cinematográficos, cenários e tudo que NÃO é nossos chars** seguem a estética Fiona Staples **SEM esse contorno grosso**, mantendo separação instantânea entre lutador e fundo/efeitos!
 
 ---
 
