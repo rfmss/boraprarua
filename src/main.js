@@ -33,6 +33,11 @@ const dummyModeLabel = document.getElementById('dummy-mode-label');
 const btnAutoChain = document.getElementById('btn-auto-chain');
 const btnRoundReset = document.getElementById('btn-round-reset');
 const btnRoster = document.getElementById('btn-roster');
+const titleModal = document.getElementById('title-modal');
+const btnTitleRoster = document.getElementById('btn-title-roster');
+const btnTitleQuick = document.getElementById('btn-title-quick');
+const btnTitleGuide = document.getElementById('btn-title-guide');
+const btnRosterBack = document.getElementById('btn-roster-back');
 const rosterModal = document.getElementById('roster-modal');
 const rosterGrid = document.getElementById('roster-grid');
 const rosterSelName = document.getElementById('roster-sel-name');
@@ -266,13 +271,14 @@ const state = {
 };
 
 let input = null;
-let rosterOpen = true;
+let titleOpen = true;
+let rosterOpen = false;
 let hasStartedFirstMatch = false;
 let selectedRosterId = 'GOSTOSO_DA_PAULISTA';
 let guideOpen = false;
 
 function syncPausedState() {
-  state.paused = Boolean(rosterOpen || guideOpen || (hudEditor && hudEditor.editing));
+  state.paused = Boolean(titleOpen || rosterOpen || guideOpen || (hudEditor && hudEditor.editing));
 }
 
 // Editor livre de posição, tamanho e 2 presets (Arcade MvC2 / KOF Allstar)
@@ -2114,7 +2120,7 @@ function updateRosterPreview(entry) {
   if (rosterSelVictory) rosterSelVictory.textContent = entry.vitoria;
   if (btnRosterStart) {
     btnRosterStart.disabled = !entry.playable;
-    btnRosterStart.textContent = entry.playable ? 'BORA PRA RUA! ▶' : `EM BREVE (${entry.eta})`;
+    btnRosterStart.textContent = entry.playable ? '▶ LUTAR!' : `EM BREVE (${entry.eta})`;
   }
 }
 
@@ -2173,29 +2179,24 @@ function renderRosterGrid() {
     rosterGrid.appendChild(btn);
   }
 
-  // 8º card completando o grid 4×2 vermelho: 🎲 ALEATÓRIO!
+  // 8º card completando o grid 4×2 HQ: ? ALEATÓRIO (estilo quadrinho Marvel Tokon!)
   const randBtn = document.createElement('button');
   randBtn.type = 'button';
   randBtn.className = 'roster-slot roster-slot-random';
   randBtn.setAttribute('role', 'option');
   randBtn.setAttribute('aria-selected', 'false');
 
-  const randEta = document.createElement('span');
-  randEta.className = 'slot-eta ready';
-  randEta.textContent = 'SURPRESA';
-
   const randThumb = document.createElement('span');
-  randThumb.className = 'slot-thumb';
+  randThumb.className = 'slot-thumb slot-thumb-random';
   const randEm = document.createElement('span');
-  randEm.className = 'slot-emblem';
-  randEm.textContent = '🎲';
+  randEm.className = 'slot-random-mark';
+  randEm.textContent = '?';
   randThumb.appendChild(randEm);
 
   const randName = document.createElement('span');
   randName.className = 'slot-name';
   randName.textContent = 'ALEATÓRIO';
 
-  randBtn.appendChild(randEta);
   randBtn.appendChild(randThumb);
   randBtn.appendChild(randName);
   randBtn.addEventListener('click', () => {
@@ -2214,10 +2215,28 @@ function renderRosterGrid() {
   updateRosterPreview(activeEntry);
 }
 
+function setTitleOpen(open) {
+  titleOpen = Boolean(open);
+  if (titleModal) titleModal.hidden = !titleOpen;
+  if (titleOpen) {
+    hideVictoryModal();
+    if (rosterOpen) {
+      rosterOpen = false;
+      if (rosterModal) rosterModal.hidden = true;
+    }
+    if (hudEditor.editing) hudEditor.cancel();
+  }
+  syncPausedState();
+}
+
 function setRosterOpen(open) {
   rosterOpen = Boolean(open);
   if (rosterModal) rosterModal.hidden = !rosterOpen;
   if (rosterOpen) {
+    if (titleOpen) {
+      titleOpen = false;
+      if (titleModal) titleModal.hidden = true;
+    }
     hideVictoryModal();
     if (guideOpen) setGuideOpen(false);
     if (hudEditor.editing) hudEditor.cancel();
@@ -2236,8 +2255,39 @@ function confirmRosterSelection() {
   hero.name = profile.name;
   hasStartedFirstMatch = true;
   sound.playUiConfirm();
+  setTitleOpen(false);
   setRosterOpen(false);
   resetRound();
+}
+
+if (btnTitleRoster) {
+  btnTitleRoster.addEventListener('click', () => {
+    sound.unlock();
+    sound.playUiConfirm();
+    setRosterOpen(true);
+  });
+}
+
+if (btnTitleQuick) {
+  btnTitleQuick.addEventListener('click', () => {
+    confirmRosterSelection();
+  });
+}
+
+if (btnTitleGuide) {
+  btnTitleGuide.addEventListener('click', () => {
+    sound.unlock();
+    sound.playUiCursor();
+    setGuideOpen(true);
+  });
+}
+
+if (btnRosterBack) {
+  btnRosterBack.addEventListener('click', () => {
+    sound.unlock();
+    sound.playUiCursor();
+    setTitleOpen(true);
+  });
 }
 
 if (btnRoster) {
@@ -2276,11 +2326,13 @@ if (btnVictoryRoster) {
     sound.unlock();
     sound.stopVictoryAudio(0.10, true);
     sound.playUiCursor();
-    setRosterOpen(true);
+    renderRosterGrid();
+setTitleOpen(true);
   });
 }
 
-setRosterOpen(true);
+renderRosterGrid();
+setTitleOpen(true);
 
 if (btnGuide) {
   btnGuide.addEventListener('click', () => {

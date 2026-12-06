@@ -10,9 +10,9 @@
   <title>Bora Pra Rua</title>
   <link rel="manifest" href="./manifest.webmanifest" />
   <link rel="icon" type="image/svg+xml" href="./assets/icon.svg" />
-  <link rel="stylesheet" href="./styles/main.css?v=0.26.0" />
+  <link rel="stylesheet" href="./styles/main.css?v=0.27.0" />
   <style>
-    /* Tela de Carregando inline (pinta no frame 0 antes do CSS/JS — zero flash estranho!) */
+    /* Tela de Carregando inline — Identidade Marvel Tokon / HQ (frame 0 sem FOUC!) */
     #boot-loader {
       position: fixed;
       inset: 0;
@@ -20,11 +20,20 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      background: #191d30;
-      color: #f4f1ea;
+      background-color: #161a28;
+      background-image:
+        radial-gradient(rgba(245, 193, 56, 0.14) 1.25px, transparent 1.25px),
+        repeating-linear-gradient(
+          -14deg,
+          rgba(214, 34, 52, 0.14) 0 28px,
+          transparent 28px 68px
+        );
+      background-size: 12px 12px, 100% 100%;
+      color: #f2ede2;
       font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-      transition: opacity 320ms ease, transform 320ms ease;
+      transition: opacity 280ms ease, transform 280ms ease;
       overflow: hidden;
+      padding: 16px;
     }
     #boot-loader.is-done {
       opacity: 0;
@@ -33,75 +42,89 @@
     }
     .boot-stripe {
       position: absolute;
-      inset: -25%;
+      inset: 0;
       background:
-        repeating-linear-gradient(
-          -18deg,
-          rgba(229, 36, 50, 0.08) 0 32px,
-          rgba(247, 195, 60, 0.05) 32px 64px,
-          transparent 64px 128px
-        );
+        linear-gradient(90deg, rgba(72, 184, 224, 0.08) 1px, transparent 1px) 0 0 / 28px 28px,
+        linear-gradient(rgba(72, 184, 224, 0.08) 1px, transparent 1px) 0 0 / 28px 28px;
       pointer-events: none;
     }
     .boot-card {
       position: relative;
       z-index: 2;
-      width: min(88vw, 390px);
-      padding: 26px 24px 22px;
-      border-radius: 20px;
-      background: #21263d;
-      border: 4px solid #f7c33c;
-      box-shadow: 0 12px 0 #0e101c, 0 22px 44px rgba(10, 12, 22, 0.55);
+      width: min(92vw, 410px);
+      padding: 20px 22px 18px;
+      border-radius: 4px;
+      background: #f2ede2;
+      color: #151824;
+      border: 4px solid #151824;
+      box-shadow: 7px 7px 0 #d62234, 11px 11px 0 #151824;
       display: flex;
       flex-direction: column;
       align-items: center;
       text-align: center;
-      gap: 12px;
+      gap: 10px;
+    }
+    .boot-issue-tag {
+      position: absolute;
+      top: -13px;
+      left: 14px;
+      background: #f5c138;
+      color: #151824;
+      border: 2.5px solid #151824;
+      box-shadow: 3px 3px 0 #151824;
+      padding: 2px 9px;
+      font-size: 9.5px;
+      font-weight: 900;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      transform: skewX(-8deg);
     }
     .boot-logo {
-      width: 96px;
-      height: 96px;
+      width: 86px;
+      height: 86px;
       object-fit: contain;
-      filter: drop-shadow(0 6px 0 rgba(14, 16, 28, 0.7));
-      animation: bootFloat 1.5s ease-in-out infinite alternate;
+      filter: drop-shadow(3px 4px 0 #151824);
+      animation: bootFloat 1.4s ease-in-out infinite alternate;
     }
     @keyframes bootFloat {
-      from { transform: translateY(0px) rotate(-2deg); }
-      to   { transform: translateY(-6px) rotate(2deg); }
+      from { transform: translateY(0px) rotate(-3deg); }
+      to   { transform: translateY(-5px) rotate(2deg); }
     }
     .boot-title {
       margin: 0;
-      font-size: 26px;
+      font-size: 28px;
       font-weight: 900;
       font-style: italic;
-      letter-spacing: 0.05em;
-      color: #f7c33c;
-      text-shadow: 3px 3px 0 #10121f;
-      line-height: 1.05;
+      letter-spacing: 0.02em;
+      color: #d62234;
+      text-shadow: 3px 3px 0 #151824;
+      line-height: 0.98;
+      transform: skewX(-6deg);
     }
     .boot-sub {
-      margin: -4px 0 2px;
-      font-size: 11px;
-      font-weight: 800;
+      margin: -2px 0 2px;
+      font-size: 10px;
+      font-weight: 900;
       letter-spacing: 0.14em;
       text-transform: uppercase;
-      color: #a8b4d0;
+      color: #2259b8;
     }
     .boot-bar-wrap {
       width: 100%;
       height: 16px;
-      border-radius: 999px;
-      background: #121524;
-      border: 2.5px solid #353e5e;
+      border-radius: 2px;
+      background: #151824;
+      border: 2.5px solid #151824;
       padding: 2px;
       overflow: hidden;
       box-sizing: border-box;
+      transform: skewX(-10deg);
     }
     .boot-bar-fill {
       height: 100%;
       width: 14%;
-      border-radius: 999px;
-      background: linear-gradient(90deg, #e52432 0%, #f7c33c 100%);
+      border-radius: 1px;
+      background: linear-gradient(90deg, #d62234 0%, #f5c138 100%);
       transition: width 180ms ease-out;
     }
     .boot-meta {
@@ -109,14 +132,17 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
-      font-size: 11.5px;
-      font-weight: 800;
+      font-size: 10.5px;
+      font-weight: 900;
       letter-spacing: 0.06em;
-      color: #d6deef;
+      color: #151824;
     }
     #boot-pct {
-      color: #f7c33c;
+      background: #151824;
+      color: #f5c138;
+      padding: 1px 6px;
       font-variant-numeric: tabular-nums;
+      transform: skewX(-8deg);
     }
   </style>
 </head>
@@ -125,9 +151,10 @@
   <div id="boot-loader" role="status" aria-live="polite" aria-label="Carregando Bora Pra Rua">
     <div class="boot-stripe" aria-hidden="true"></div>
     <div class="boot-card">
+      <span class="boot-issue-tag">EDIÇÃO Nº 27 • ARCADE HQ</span>
       <img class="boot-logo" src="./assets/logo-bone.webp" alt="Bora Pra Rua" />
       <h1 class="boot-title">BORA PRA RUA</h1>
-      <p class="boot-sub">CARREGANDO ARENA • v0.25.0</p>
+      <p class="boot-sub">AV. PAULISTA • v0.27.0</p>
       <div class="boot-bar-wrap" aria-hidden="true">
         <div id="boot-bar-fill" class="boot-bar-fill"></div>
       </div>
@@ -183,7 +210,7 @@
     <!-- Controles físicos de borracha/silicone estilo SELECT/START (só o básico útil!) -->
     <header class="top-utility-bar" aria-label="Opções">
       <div class="utility-group utility-left">
-        <span class="brand-pill">BORA PRA RUA <small>v0.25.0</small></span>
+        <span class="brand-pill">BORA PRA RUA <small>v0.27.0</small></span>
         <button id="btn-roster" class="util-btn" type="button" title="Escolher lutador do elenco">
           ★ <strong>ELENCO</strong>
         </button>
@@ -254,15 +281,15 @@
         <span class="editor-title">MÚSICA</span>
         <div class="preset-pills haptics-pills">
           <span id="bgm-track-label" class="selected-chip">RAGE AGAINST IT ALL</span>
-          <button id="btn-bgm-next" class="preset-btn active" type="button" title="Trocar música de fundo">🎵 TROCAR</button>
+          <button id="btn-bgm-next" class="preset-btn active" type="button" title="Trocar música de fundo">♪ TROCAR</button>
         </div>
       </div>
 
       <div class="editor-section editor-row editor-haptics">
-        <span class="editor-title">PILOTO SPRITE</span>
+        <span class="editor-title">VISUAL HQ</span>
         <div class="preset-pills haptics-pills">
-          <button id="btn-sprite-mode-sheet" class="preset-btn active" type="button" aria-pressed="true" title="Testar Gostoso em Sprite Sheet 4×4 (16 poses)">🎨 SPRITE 4×4</button>
-          <button id="btn-sprite-mode-vector" class="preset-btn" type="button" aria-pressed="false" title="Voltar para o Rig Vetorial original">📐 RIG VETOR</button>
+          <button id="btn-sprite-mode-sheet" class="preset-btn active" type="button" aria-pressed="true" title="Usar sprites 2D de quadrinhos (48 poses)">🎨 SPRITE HQ</button>
+          <button id="btn-sprite-mode-vector" class="preset-btn" type="button" aria-pressed="false" title="Usar rig vetorial clássico">📐 VETOR</button>
         </div>
       </div>
 
@@ -365,14 +392,69 @@
       </button>
     </div>
 
-    <!-- Tela de Seleção de Personagens (Logo Boné Azul + Grid Vermelho Arcade — 7 Slots vs Biro!) -->
-    <div id="roster-modal" class="roster-modal" role="dialog" aria-modal="true" aria-labelledby="roster-title">
+    <!-- Capa de Início estilo Marvel Tokon / Edição de Quadrinhos -->
+    <div id="title-modal" class="title-modal" role="dialog" aria-modal="true" aria-labelledby="title-comic-heading">
+      <div class="title-comic-board">
+        <div class="comic-issue-bar">
+          <span class="issue-stamp">EDIÇÃO Nº 13</span>
+          <span class="issue-meta">ARCADE 2D • AV. PAULISTA</span>
+          <span class="issue-price">GRÁTIS</span>
+        </div>
+
+        <div class="title-comic-body">
+          <div class="title-hero-col">
+            <div class="title-masthead">
+              <img class="title-cap-logo" src="./assets/logo-bone.webp" alt="Logo Bora Pra Rua" width="88" height="71" />
+              <div class="title-wordblock">
+                <span class="title-eyebrow">QUADRINHO INTERATIVO DE LUTA</span>
+                <h1 id="title-comic-heading" class="title-comic-h1">
+                  <span class="t-red">BORA</span> <span class="t-yel">PRA RUA</span>
+                </h1>
+              </div>
+            </div>
+
+            <div class="title-comic-strip" aria-hidden="true">
+              <figure class="comic-panel-slice"><img src="./assets/fazol-closeup.webp" alt="" /></figure>
+              <figure class="comic-panel-slice"><img src="./assets/luly-closeup.webp" alt="" /></figure>
+              <figure class="comic-panel-slice"><img src="./assets/janeral-closeup.webp" alt="" /></figure>
+              <figure class="comic-panel-slice"><img src="./assets/fatima-closeup.webp" alt="" /></figure>
+            </div>
+
+            <p class="title-tagline">
+              <strong>7 LUTADORES VS BIRO</strong> • COMBOS AÉREOS • RAJADÃO • EXPLODE!!
+            </p>
+          </div>
+
+          <nav class="title-menu-col" aria-label="Menu Principal">
+            <button id="btn-title-roster" class="comic-menu-btn primary" type="button">
+              <span class="cmb-tag">01</span>
+              <span class="cmb-text"><strong>ESCOLHER LUTADOR</strong><small>7 SLOTS + ALEATÓRIO</small></span>
+              <span class="cmb-arrow">▶</span>
+            </button>
+            <button id="btn-title-quick" class="comic-menu-btn secondary" type="button">
+              <span class="cmb-tag">02</span>
+              <span class="cmb-text"><strong>LUTA RÁPIDA</strong><small>ENTRAR DIRETO NA PAULISTA</small></span>
+              <span class="cmb-arrow">⚡</span>
+            </button>
+            <button id="btn-title-guide" class="comic-menu-btn neutral" type="button">
+              <span class="cmb-tag">03</span>
+              <span class="cmb-text"><strong>GOLPES &amp; COMBOS</strong><small>MANUAL DA EDIÇÃO</small></span>
+              <span class="cmb-arrow">?</span>
+            </button>
+          </nav>
+        </div>
+      </div>
+    </div>
+
+    <!-- Tela de Seleção de Personagens (Cards Colecionáveis estilo Marvel Tokon!) -->
+    <div id="roster-modal" class="roster-modal" hidden role="dialog" aria-modal="true" aria-labelledby="roster-title">
       <div class="roster-card">
         <header class="roster-header">
           <div class="roster-brand">
-            <img class="roster-cap-logo" src="./assets/logo-bone.webp" alt="Logo Bora Pra Rua" width="96" height="77" />
+            <button id="btn-roster-back" class="roster-back-btn" type="button" title="Voltar para a capa inicial">← CAPA</button>
+            <img class="roster-cap-logo" src="./assets/logo-bone.webp" alt="Logo Bora Pra Rua" width="64" height="51" />
             <div class="roster-brand-text">
-              <span class="roster-kicker">ELENCO OFICIAL • 7 SLOTS</span>
+              <span class="roster-kicker">EDIÇÃO OFICIAL • 7 SLOTS</span>
               <h1 id="roster-title">ESCOLHA SEU LUTADOR</h1>
             </div>
           </div>
@@ -390,31 +472,32 @@
         <footer class="roster-footer">
           <div class="roster-preview">
             <div class="roster-preview-top">
+              <span class="p1-comic-tag">P1</span>
               <strong id="roster-sel-name">GOSTOSO DA PAULISTA</strong>
-              <span id="roster-sel-status" class="roster-status-pill ready">PRONTO</span>
+              <span id="roster-sel-status" class="roster-status-pill ready" hidden>PRONTO</span>
             </div>
             <p class="roster-move-line"><span>SP:</span> <span id="roster-sel-sp"></span></p>
             <p class="roster-move-line"><span>★:</span> <span id="roster-sel-super"></span></p>
-            <p class="roster-move-line"><span>VITÓRIA:</span> <span id="roster-sel-victory"></span></p>
+            <p class="roster-move-line roster-victory-line"><span>VITÓRIA:</span> <span id="roster-sel-victory"></span></p>
           </div>
           <button id="btn-roster-start" class="roster-start-btn" type="button">
-            BORA PRA RUA! ▶
+            ▶ LUTAR!
           </button>
         </footer>
       </div>
     </div>
 
-    <!-- Tela de Vitória Garantida (Estilo Gráfico 13ORA: Fundo Verde + Duotone Azul + Estrelas Vermelhas!) -->
+    <!-- Tela de Vitória Garantida (Pôster HQ 13ORA: Halftone + Duotone Azul + Moldura Nanquim!) -->
     <div id="victory-modal" class="victory-modal" hidden role="dialog" aria-modal="true" aria-labelledby="victory-title">
       <div class="victory-card">
-        <span class="v-star v-star-1" aria-hidden="true">★</span>
-        <span class="v-star v-star-2" aria-hidden="true">★</span>
-        <span class="v-star v-star-3" aria-hidden="true">★</span>
-
-        <div class="victory-wordmark" aria-hidden="true">
-          <span class="vw-13">13</span><span class="vw-ora">ORA</span>
+        <div class="victory-comic-top">
+          <span class="v-star" aria-hidden="true">★</span>
+          <div class="victory-wordmark" aria-hidden="true">
+            <span class="vw-13">13</span><span class="vw-ora">ORA</span>
+          </div>
+          <span class="v-star" aria-hidden="true">★</span>
         </div>
-        <h2 id="victory-title" class="victory-sub">VITÓRIA GARANTIDA!</h2>
+        <h2 id="victory-title" class="victory-sub">VITÓRIA GARANTIDA • K.O.!</h2>
 
         <div class="victory-hero-row">
           <div class="victory-portrait-wrap">
@@ -444,7 +527,7 @@
         </div>
 
         <div class="victory-actions">
-          <button id="btn-victory-rematch" class="victory-btn primary" type="button">REVANCHE ↻</button>
+          <button id="btn-victory-rematch" class="victory-btn primary" type="button">↻ REVANCHE</button>
           <button id="btn-victory-roster" class="victory-btn secondary" type="button">★ TROCAR LUTADOR</button>
         </div>
       </div>
@@ -585,6 +668,6 @@
     </div>
   </div>
 
-  <script type="module" src="./src/main.js?v=0.26.0"></script>
+  <script type="module" src="./src/main.js?v=0.27.0"></script>
 </body>
 </html>
