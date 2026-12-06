@@ -1,9 +1,22 @@
-const CACHE_NAME = 'bora-pra-rua-v0.22.0';
-const ASSETS = [
+const CACHE_NAME = 'bora-pra-rua-v0.22.1';
+const CORE_ASSETS = [
   './',
   './index.html',
   './manifest.webmanifest',
   './assets/icon.svg',
+  './styles/main.css?v=0.22.1',
+  './src/main.js?v=0.22.1',
+  './src/constants.js',
+  './src/audio.js',
+  './src/hud-editor.js',
+  './src/input.js',
+  './src/fighter.js',
+  './src/character-rig.js',
+  './src/roster-fx.js',
+  './src/renderer.js'
+];
+
+const MEDIA_ASSETS = [
   './assets/logo-bone.webp',
   './assets/stage-barzinho.webp',
   './assets/crowd-left.webp',
@@ -94,24 +107,20 @@ const ASSETS = [
   './assets/sfx/whoosh_heavy.ogg',
   './assets/sfx/whoosh_light.ogg',
   './assets/sfx/whoosh_medium.ogg',
-  './assets/sfx/whoosh_special.ogg',
-  './styles/main.css',
-  './src/main.js',
-  './src/constants.js',
-  './src/audio.js',
-  './src/hud-editor.js',
-  './src/input.js',
-  './src/fighter.js',
-  './src/character-rig.js',
-  './src/roster-fx.js',
-  './src/renderer.js'
+  './assets/sfx/whoosh_special.ogg'
 ];
+
+self.addEventListener('message', (event) => {
+  if (event.data && event.data.type === 'SKIP_WAITING') {
+    self.skipWaiting();
+  }
+});
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
     caches.open(CACHE_NAME)
       .then((cache) =>
-        cache.addAll(ASSETS.map((url) => new Request(url, { cache: 'reload' })))
+        cache.addAll(CORE_ASSETS.map((url) => new Request(url, { cache: 'reload' })))
       )
       .then(() => self.skipWaiting())
   );
@@ -119,28 +128,45 @@ self.addEventListener('install', (event) => {
 
 self.addEventListener('activate', (event) => {
   event.waitUntil(
-    caches.keys().then((keys) =>
-      Promise.all(keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k)))
-    ).then(() => self.clients.claim())
+    caches.keys()
+      .then((keys) =>
+        Promise.all(keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k)))
+      )
+      .then(() => self.clients.claim())
+      .then(() => {
+        // Aquece mídia em segundo plano sem jamais bloquear a ativação da nova versão
+        caches.open(CACHE_NAME).then((cache) => {
+          Promise.allSettled(
+            MEDIA_ASSETS.map((url) =>
+              cache.match(url).then((hit) => hit || cache.add(url))
+            )
+          ).catch(() => {});
+        }).catch(() => {});
+      })
   );
 });
 
 self.addEventListener('fetch', (event) => {
   if (event.request.method !== 'GET') return;
   const reqUrl = new URL(event.request.url);
+  const isSameOrigin = reqUrl.origin === self.location.origin;
   const isCode =
-    reqUrl.origin === self.location.origin &&
+    isSameOrigin &&
     (event.request.mode === 'navigate' || /\.(html|js|css)$/.test(reqUrl.pathname));
 
+  const networkPromise = isCode
+    ? fetch(event.request.url, { cache: 'no-cache' })
+    : fetch(event.request);
+
   event.respondWith(
-    fetch(isCode ? new Request(event.request, { cache: 'no-cache' }) : event.request)
+    networkPromise
       .then((response) => {
-        if (response && response.status === 200) {
+        if (response && response.status === 200 && isSameOrigin) {
           const clone = response.clone();
           caches.open(CACHE_NAME).then((cache) => cache.put(event.request, clone));
         }
         return response;
       })
-      .catch(() => caches.match(event.request))
+      .catch(() => caches.match(event.request, { ignoreSearch: isCode }))
   );
 });

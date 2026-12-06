@@ -2466,14 +2466,26 @@ if ('serviceWorker' in navigator && navigator.serviceWorker) {
     swReloading = true;
     window.location.reload();
   });
-  window.addEventListener('load', () => {
+  const registerSw = () => {
     navigator.serviceWorker
       .register('./sw.js', { updateViaCache: 'none' })
       .then((reg) => {
-        if (reg && typeof reg.update === 'function') reg.update().catch(() => {});
+        if (!reg) return;
+        if (reg.waiting) reg.waiting.postMessage({ type: 'SKIP_WAITING' });
+        if (typeof reg.update === 'function') reg.update().catch(() => {});
+        document.addEventListener('visibilitychange', () => {
+          if (document.visibilityState === 'visible' && typeof reg.update === 'function') {
+            reg.update().catch(() => {});
+          }
+        });
       })
       .catch(() => {});
-  });
+  };
+  if (document.readyState === 'complete') {
+    registerSw();
+  } else {
+    window.addEventListener('load', registerSw, { once: true });
+  }
 }
 
 applyOrientationAndResize();
