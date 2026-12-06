@@ -1845,16 +1845,85 @@ export class GameRenderer {
     }
   }
 
+  _syncDuoProxy(fighter) {
+    const p = this._duoProxy;
+    p.profile = fighter.profile;
+    p.state = fighter.state === 'ATTACK' ? 'IDLE' : fighter.state;
+    p.stateFrame = fighter.stateFrame;
+    p.moveFrame = 0;
+    p.currentMove = null;
+    p.vx = fighter.vx;
+    p.vy = fighter.vy;
+    p.facing = fighter.facing;
+    p.grounded = fighter.grounded;
+    p.hitFlash = fighter.hitFlash;
+    p.hitVariant = fighter.hitVariant;
+    p.guardActive = fighter.guardActive;
+    p.guardCrouching = fighter.guardCrouching;
+    p.dashForward = fighter.dashForward;
+    p.rollDir = fighter.rollDir;
+    p.isSuperJumping = fighter.isSuperJumping;
+    return p;
+  }
+
+  _drawSpriteDuo(ctx, fighter, tick, primaryId, secondaryId, backX = -28, frontX = 14) {
+    const p = this._syncDuoProxy(fighter);
+    const activeIdx = fighter.state === 'ATTACK' ? (fighter.duoTurn || 0) : 0;
+    const backId = activeIdx === 1 ? primaryId : secondaryId;
+    const frontId = activeIdx === 1 ? secondaryId : primaryId;
+
+    ctx.save();
+    ctx.translate(backX, 0);
+    this.spriteSheets.draw(ctx, p, tick + 24, backId);
+    ctx.restore();
+
+    ctx.save();
+    ctx.translate(frontX, 0);
+    this.spriteSheets.draw(ctx, fighter, tick, frontId);
+    ctx.restore();
+  }
+
+  _drawNamastrezeSprite(ctx, fighter, tick) {
+    const hover = Math.sin(tick * 0.11) * 4.5;
+    const attacking = fighter.state === 'ATTACK' && fighter.currentMove;
+    const isVictory = fighter.state === 'VICTORY';
+
+    // 1. Stand Guerreiro Azul atrás/acima batendo pelo Namastreze!
+    if (this.spriteSheets.hasReadySheet('NAMASTREZE_STAND')) {
+      ctx.save();
+      ctx.translate(attacking ? 18 : -8, -14 + hover * 0.5);
+      ctx.globalAlpha = attacking ? 0.94 : isVictory ? 0.78 : 0.42 + Math.sin(tick * 0.09) * 0.08;
+      this.spriteSheets.draw(ctx, fighter, tick, 'NAMASTREZE_STAND');
+      ctx.restore();
+    }
+
+    // 2. Namastreze em lótus flutuando na frente (mantém meditação mesmo enquanto o Stand bate!)
+    const bodyState = attacking ? this._syncDuoProxy(fighter) : fighter;
+    ctx.save();
+    ctx.translate(0, hover - 8);
+    if (fighter.teleportFlash > 0) {
+      ctx.globalAlpha = 0.45 + 0.55 * (1 - fighter.teleportFlash / 10);
+    }
+    this.spriteSheets.draw(ctx, bodyState, tick, 'NAMASTREZE_BODY');
+    ctx.restore();
+  }
+
   _drawFighter(ctx, fighter, tick, comboHits = 0) {
     ctx.save();
     ctx.translate(fighter.x, fighter.y);
     // Zero squash/stretch artificial no corpo — mantém proporções 100% naturais!
     ctx.scale(fighter.facing, 1);
 
-    // Motor Oficial de Sprite Sheets 4×4 (32 ou 48 poses): vale para heróis E oponente (ex.: Biro), com fallback automático para o rig vetorial!
+    // Motor Oficial de Sprite Sheets 4×4 (32, 48 ou 16 poses): vale para heróis, duplas, Stand E oponente (Biro), com fallback automático para o rig vetorial!
     const pid = fighter.profile ? fighter.profile.id : (fighter.isDummy ? 'BIRO' : '');
-    if (pid && this.spriteSheets && this.spriteSheets.hasReadySheet(pid)) {
+    if (pid && this.spriteSheets && this.spriteSheets.hasReadySheet(pid, fighter)) {
       this.spriteSheets.draw(ctx, fighter, tick);
+    } else if (!fighter.isDummy && pid === 'NAMASTREZE' && this.spriteSheets && this.spriteSheets.hasReadySheet('NAMASTREZE_BODY')) {
+      this._drawNamastrezeSprite(ctx, fighter, tick);
+    } else if (!fighter.isDummy && pid === 'PYX_KARAMELO' && this.spriteSheets && this.spriteSheets.hasReadySheet('PYX') && this.spriteSheets.hasReadySheet('KARAMELO')) {
+      this._drawSpriteDuo(ctx, fighter, tick, 'PYX', 'KARAMELO', -34, 18);
+    } else if (!fighter.isDummy && pid === 'MALLIPE' && this.spriteSheets && this.spriteSheets.hasReadySheet('MALLIPE_RED') && this.spriteSheets.hasReadySheet('MALLIPE_WHITE')) {
+      this._drawSpriteDuo(ctx, fighter, tick, 'MALLIPE_RED', 'MALLIPE_WHITE', -28, 15);
     } else if (!fighter.isDummy && pid === 'NAMASTREZE') {
       drawNamastrezeFighter(ctx, fighter, tick);
     } else if (!fighter.isDummy && pid === 'PYX_KARAMELO') {

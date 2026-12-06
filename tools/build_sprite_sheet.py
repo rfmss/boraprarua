@@ -59,6 +59,12 @@ LAYOUT_PROFILES = {
         'ground_centered_x': {13, 14, 15},
         'keep_main': {8},
     },
+    'compact16': {
+        'stand': {0, 1, 2, 3, 6, 7, 8, 9, 12, 13, 15},
+        'air_centered': {5},
+        'ground_centered_x': {14},
+        'keep_main': {12},
+    },
 }
 
 
