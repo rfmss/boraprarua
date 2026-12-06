@@ -642,10 +642,10 @@ export class Fighter {
       this.rollFrames--;
       this.vx = this.rollDir * STAGE.rollSpeed * (0.45 + 0.55 * (this.rollFrames / 16));
       if (this.rollFrames % 3 === 0) this.pushAfterimage();
-      this.applyPhysics(false);
+      this.applyPhysics(false, callbacks);
       if (this.rollFrames <= 0) {
-        this.state = 'IDLE';
-        this.crouching = false;
+        this.state = inp.down ? 'CROUCH' : 'IDLE';
+        this.crouching = Boolean(inp.down);
         this.stateFrame = 0;
         this.vx *= 0.3;
       }
@@ -795,11 +795,13 @@ export class Fighter {
 
       this.applyPhysics(false, callbacks);
 
-      // Pousar encerra golpes aéreos limpo
+      // Pousar encerra golpes aéreos limpo (sincroniza agachar na hora para jump-in -> combo baixo!)
       if (m.id.startsWith('AIR_') && this.grounded) {
-        this.state = 'IDLE';
+        this.state = inp.down ? 'CROUCH' : 'IDLE';
+        this.crouching = Boolean(inp.down);
         this.currentMove = null;
         this.isSuperJumping = false;
+        this.stateFrame = 0;
         this.triggerSquash(1.22, 0.82);
         return;
       }
@@ -921,7 +923,6 @@ export class Fighter {
       if (bounced && callbacks && callbacks.onGroundBounce) callbacks.onGroundBounce(this);
       if (wasAirborne && this.grounded) {
         this.vx *= 0.3;
-        if (callbacks && callbacks.onKnockdown) callbacks.onKnockdown(this);
       } else if (this.grounded) {
         this.vx *= 0.72;
       }
@@ -967,10 +968,10 @@ export class Fighter {
       if (bounced) callbacks.onGroundBounce(this);
 
       // Só começa a contar o tempo deitado DEPOIS que o Biro realmente bateu no chão!
+      // (applyPhysics já dispara callbacks.onKnockdown uma única vez no impacto!)
       if (wasAirborne && this.grounded) {
         this.stunFrames = Math.max(this.stunFrames, 28);
         this.vx *= 0.35;
-        if (callbacks.onKnockdown) callbacks.onKnockdown(this);
       } else if (this.grounded) {
         this.stunFrames--;
       }

@@ -74,6 +74,11 @@ const fullscreenLabel = document.getElementById('fullscreen-label');
 const btnGuide = document.getElementById('btn-guide');
 const guideModal = document.getElementById('guide-modal');
 const btnGuideClose = document.getElementById('btn-guide-close');
+const guideFighterTitle = document.getElementById('guide-fighter-title');
+const guideSpName = document.getElementById('guide-sp-name');
+const guideSpDesc = document.getElementById('guide-sp-desc');
+const guideSuperName = document.getElementById('guide-super-name');
+const guideSuperDesc = document.getElementById('guide-super-desc');
 const portraitGuard = document.getElementById('portrait-guard');
 const btnDismissPortrait = document.getElementById('btn-dismiss-portrait');
 
@@ -289,7 +294,8 @@ input = new InputController({
   arenaViewport,
   twoFingerBadge,
   sound,
-  isEditing: () => hudEditor.editing
+  isEditing: () => hudEditor.editing,
+  isUiBlocked: () => state.paused || state.victory.modalShown
 });
 input.setPreset(hudEditor.preset);
 
@@ -306,6 +312,7 @@ input.onAction = (action) => {
 };
 
 function openFinishWindow() {
+  sound.stopSpecialAudio(0.08, false);
   state.finishWindow.active = true;
   state.finishWindow.timer = 0;
   dummy.koLocked = false;
@@ -317,6 +324,7 @@ function openFinishWindow() {
   input.updateSuperReadyUI(true);
   syncSuperButtonLabel();
   if (explodePrompt) explodePrompt.hidden = false;
+  sound.playVoice('voice_ko', dummy.x);
   sound.playHyperDrama(hero.x);
 }
 
@@ -451,6 +459,7 @@ function triggerVictory(bannerText = 'K.O.!!') {
 
   state.shakeFrames = Math.max(state.shakeFrames, 12);
   state.shakeStrength = Math.max(state.shakeStrength, 8);
+  sound.stopSpecialAudio(0.10, false);
   sound.playHyperFinish(hero.x);
   sound.playVictoryCrowd();
 }
@@ -462,6 +471,7 @@ function startRoundIntro() {
 }
 
 function resetRound() {
+  sound.stopAllCinemaAudio(0.08);
   hero.resetForRound(280, 1);
   dummy.resetForRound(560, -1);
 
@@ -1121,8 +1131,14 @@ function stepSimulation() {
     return;
   }
 
-  // Cronômetro oficial de 90s (60Hz fixos; pausa durante abertura e Super Freeze!)
-  if (state.timer.framesLeft > 0) {
+  // Cronômetro oficial de 90s (60Hz fixos; pausa durante abertura, Super Freeze e Cinemáticas de Especial!)
+  const superCinemaBlockingClock = Boolean(
+    state.opticBeam.active ||
+    state.crowdRush.active ||
+    state.lulySuper.active ||
+    state.rosterSuper.active
+  );
+  if (state.timer.framesLeft > 0 && !superCinemaBlockingClock) {
     state.timer.framesLeft--;
     const nextSec = Math.ceil(state.timer.framesLeft / FPS);
     if (nextSec !== state.timer.seconds) {
@@ -1140,9 +1156,19 @@ function stepSimulation() {
         state.timer.winnerText = `${hero.name} VENCEU!`;
         state.opticBeam.active = false;
         state.opticBeam.phase = 'off';
+        state.crowdRush.active = false;
+        state.crowdRush.phase = 'off';
+        state.crowdRush.busRise = 0;
+        state.lulySuper.active = false;
+        state.lulySuper.kind = 0;
+        state.rosterSuper.active = false;
+        state.rosterSuper.pid = '';
+        state.burkaTrap.active = false;
+        state.burkaTrap.timer = 0;
         for (let i = 0; i < PROJECTILE_POOL_SIZE; i++) {
           projectiles[i].active = false;
         }
+        sound.stopSpecialAudio(0.10, false);
         state.shakeFrames = Math.max(state.shakeFrames, 8);
         state.shakeStrength = Math.max(state.shakeStrength, 5);
         sound.playTimeOver();
@@ -1195,6 +1221,12 @@ function stepSimulation() {
   }
 
   // MEGA OPTIC BLAST (Feixe contínuo estilo Ciclope — 48 HITS + metamorfose!)
+  const wasSuperCinemaActive = Boolean(
+    state.opticBeam.active ||
+    state.crowdRush.active ||
+    state.lulySuper.active ||
+    state.rosterSuper.active
+  );
   const beamState = state.opticBeam;
   if (hero.state === 'ATTACK' && hero.currentMove && hero.currentMove.beam) {
     const m = hero.currentMove;
@@ -1739,6 +1771,17 @@ function stepSimulation() {
     rs.pid = '';
   }
 
+  // Acabou o Especial -> encerra imediatamente o áudio do Especial (zero acúmulo!) e devolve a BGM!
+  const isSuperCinemaActive = Boolean(
+    state.opticBeam.active ||
+    state.crowdRush.active ||
+    state.lulySuper.active ||
+    state.rosterSuper.active
+  );
+  if (wasSuperCinemaActive && !isSuperCinemaActive) {
+    sound.stopSpecialAudio(0.10, true);
+  }
+
   // Burca da Fatima sufocando o Biro estilo Capa do Doutor Estranho (enquanto ela luta em traje afegão!)
   if (state.burkaTrap.active) {
     state.burkaTrap.timer--;
@@ -1969,8 +2012,20 @@ if (btnTheme) {
   });
 }
 
+function syncGuideForActiveFighter() {
+  const pid = hero.profile ? hero.profile.id : 'GOSTOSO_DA_PAULISTA';
+  const entry = ROSTER.find((r) => r.id === pid) || ROSTER[0];
+  if (!entry) return;
+  if (guideFighterTitle) guideFighterTitle.textContent = `2. ESPECIAIS — ${entry.shortName}`;
+  if (guideSpName) guideSpName.textContent = hero.profile && hero.profile.specialTag ? hero.profile.specialTag : 'RAJADA';
+  if (guideSpDesc) guideSpDesc.textContent = entry.rajadao;
+  if (guideSuperName) guideSuperName.textContent = `SUPER: ${hero.profile && hero.profile.rageBanner ? hero.profile.rageBanner : 'RAJADÃO!!'}`;
+  if (guideSuperDesc) guideSuperDesc.textContent = entry.especial;
+}
+
 function setGuideOpen(open) {
   guideOpen = Boolean(open);
+  if (guideOpen) syncGuideForActiveFighter();
   if (guideModal) guideModal.hidden = !guideOpen;
   if (guideOpen && hudEditor.editing) hudEditor.cancel();
   syncPausedState();
@@ -2150,6 +2205,7 @@ if (btnVictoryRematch) {
 if (btnVictoryRoster) {
   btnVictoryRoster.addEventListener('click', () => {
     sound.unlock();
+    sound.stopVictoryAudio(0.10, true);
     sound.playUiCursor();
     setRosterOpen(true);
   });
@@ -2327,7 +2383,7 @@ function syncFullscreenUI() {
   btnFullscreen.classList.toggle('active', active);
   btnFullscreen.setAttribute('aria-pressed', String(active));
   if (fullscreenLabel) {
-    fullscreenLabel.textContent = active ? '⛶ SAIR' : '⛶ TELA';
+    fullscreenLabel.textContent = active ? '✕ SAIR' : '⤢ TELA';
   }
 }
 
@@ -2372,6 +2428,7 @@ function applyOrientationAndResize() {
   document.body.classList.toggle('portrait-mode', isPortrait);
   if (portraitGuard) portraitGuard.hidden = true;
   hudEditor.setOrientation(isPortrait ? 'portrait' : 'landscape');
+  syncSuperButtonLabel();
   renderer.resize();
 }
 
@@ -2394,7 +2451,14 @@ if (typeof ResizeObserver === 'function' && arenaViewport) {
   ro.observe(arenaViewport);
 }
 
-if ('serviceWorker' in navigator) {
+// Remove foco residual dos botões da barra superior após clique para teclado (Espaço/Setas) nunca disparar botão sem querer!
+document.querySelectorAll('.top-utility-bar .util-btn').forEach((btn) => {
+  btn.addEventListener('click', () => {
+    if (typeof btn.blur === 'function') btn.blur();
+  });
+});
+
+if ('serviceWorker' in navigator && navigator.serviceWorker) {
   const hadController = Boolean(navigator.serviceWorker.controller);
   let swReloading = false;
   navigator.serviceWorker.addEventListener('controllerchange', () => {

@@ -68,14 +68,14 @@ export const HUD_PRESETS = {
       SUPER: { code: '★', sub: 'RAJADÃO' }
     },
     controls: {
-      // Abas da carcaça Game Boy: 0..17.5% (esq) e 82.5..100% (dir)
-      dpad:  { x: 9.2,  y: 71, scale: 0.94 },
-      LP:    { x: 80.5, y: 63, scale: 0.92 },
-      HP:    { x: 87.8, y: 59, scale: 0.92 },
-      SP:    { x: 95.0, y: 62, scale: 0.92 },
-      LK:    { x: 81.2, y: 81, scale: 0.92 },
-      HK:    { x: 88.5, y: 78, scale: 0.92 },
-      SUPER: { x: 95.2, y: 81, scale: 0.96 }
+      // Abas da carcaça Game Boy: D-Pad na aba esq. e 6 botões firmes na aba dir. (sem invadir a telinha!)
+      dpad:  { x: 9.0,  y: 71, scale: 0.94 },
+      LP:    { x: 83.2, y: 63, scale: 0.90 },
+      HP:    { x: 89.4, y: 59, scale: 0.90 },
+      SP:    { x: 95.4, y: 62, scale: 0.90 },
+      LK:    { x: 83.6, y: 81, scale: 0.90 },
+      HK:    { x: 89.8, y: 78, scale: 0.90 },
+      SUPER: { x: 95.6, y: 81, scale: 0.94 }
     }
   },
   kofas: {

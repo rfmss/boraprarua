@@ -58,7 +58,7 @@
     <!-- Controles físicos de borracha/silicone estilo SELECT/START (só o básico útil!) -->
     <header class="top-utility-bar" aria-label="Opções">
       <div class="utility-group utility-left">
-        <span class="brand-pill">BORA PRA RUA <small>v0.20.2</small></span>
+        <span class="brand-pill">BORA PRA RUA <small>v0.22.0</small></span>
         <button id="btn-roster" class="util-btn" type="button" title="Escolher lutador do elenco">
           ★ <strong>ELENCO</strong>
         </button>
@@ -78,7 +78,7 @@
         </button>
         <button id="btn-sound" class="util-btn active" type="button" aria-pressed="true" title="Ligar/Desligar som">SOM</button>
         <button id="btn-fullscreen" class="util-btn" type="button" aria-pressed="false" title="Tela cheia (vertical ou horizontal)">
-          <span id="fullscreen-label">⛶ TELA</span>
+          <span id="fullscreen-label">⤢ TELA</span>
         </button>
         <button id="btn-edit-hud" class="util-btn util-edit" type="button" title="Opções e editar controles">
           ⚙ OPÇÕES
@@ -360,13 +360,13 @@
             </div>
           </section>
 
-          <!-- 2. GOLPES ESPECIAIS -->
+          <!-- 2. GOLPES ESPECIAIS (atualiza automaticamente para o lutador em campo!) -->
           <section class="guide-block">
-            <h3 class="guide-sec-title">2. ESPECIAIS — GOSTOSO DA PAULISTA</h3>
+            <h3 id="guide-fighter-title" class="guide-sec-title">2. ESPECIAIS — GOSTOSO DA PAULISTA</h3>
             <div class="guide-moves-list">
               <div class="guide-move-row">
                 <div class="cmd-seq"><span class="mini-cap cap-sp">SP</span></div>
-                <div class="move-info"><strong>RAJADA ESTRELA</strong><small>Disparo reto horizontal (funciona no ar!)</small></div>
+                <div class="move-info"><strong id="guide-sp-name">RAJADA ESTRELA</strong><small id="guide-sp-desc">Estrela Vermelha • Granada • Shoryuken • Tatsumaki (funciona no ar!)</small></div>
               </div>
               <div class="guide-move-row">
                 <div class="cmd-seq"><span class="mini-dir">↓</span><span class="cmd-plus">+</span><span class="mini-cap cap-sp">SP</span></div>
@@ -382,7 +382,7 @@
               </div>
               <div class="guide-move-row move-super-row">
                 <div class="cmd-seq"><span class="mini-cap cap-super">★</span></div>
-                <div class="move-info"><strong>SUPER: FAZ O L!!</strong><small>Ponto de ônibus + passeata (24 hits)</small></div>
+                <div class="move-info"><strong id="guide-super-name">SUPER: FAZ O L!!</strong><small id="guide-super-desc">FAZ O L!! (Ponto de ônibus + Passeata 24 hits)</small></div>
               </div>
             </div>
           </section>
@@ -427,6 +427,7 @@
               <div class="combo-card combo-basics">
                 <span><strong>DEFESA:</strong> segure <span class="mini-dir">←</span> ou toque com <strong>2 dedos</strong> na tela.</span>
                 <span><strong>DASH:</strong> dois toques <span class="mini-dir">→</span><span class="mini-dir">→</span> ou deslize o dedo na tela.</span>
+                <span><strong>TECLADO:</strong> <strong>WASD / Setas</strong> (mover) • <strong>U / I / O</strong> (LP / HP / SP) • <strong>J / K / L</strong> (LK / HK / ★) • <strong>Shift</strong> (Rolar) • <strong>Espaço</strong> (Defesa).</span>
               </div>
             </div>
           </section>

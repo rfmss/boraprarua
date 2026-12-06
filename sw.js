@@ -1,4 +1,4 @@
-const CACHE_NAME = 'bora-pra-rua-v0.21.0';
+const CACHE_NAME = 'bora-pra-rua-v0.22.0';
 const ASSETS = [
   './',
   './index.html',
@@ -74,6 +74,20 @@ const ASSETS = [
   './assets/sfx/special_coringa_trabalhador.ogg',
   './assets/sfx/special_coringa_hino.ogg',
   './assets/sfx/victory_crowd.ogg',
+  './assets/sfx/voice_attack_light.ogg',
+  './assets/sfx/voice_attack_light_02.ogg',
+  './assets/sfx/voice_attack_light_03.ogg',
+  './assets/sfx/voice_attack_heavy.ogg',
+  './assets/sfx/voice_attack_heavy_02.ogg',
+  './assets/sfx/voice_hurt_light.ogg',
+  './assets/sfx/voice_hurt_light_02.ogg',
+  './assets/sfx/voice_hurt_light_03.ogg',
+  './assets/sfx/voice_hurt_heavy.ogg',
+  './assets/sfx/voice_hurt_heavy_02.ogg',
+  './assets/sfx/voice_hurt_heavy_03.ogg',
+  './assets/sfx/voice_ko.ogg',
+  './assets/sfx/voice_special_fireball.ogg',
+  './assets/sfx/voice_super_start.ogg',
   './assets/sfx/ui_confirm.ogg',
   './assets/sfx/ui_cursor.ogg',
   './assets/sfx/ui_time_over.ogg',

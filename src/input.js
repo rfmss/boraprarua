@@ -40,13 +40,14 @@ function safeVibrate(pattern) {
 }
 
 export class InputController {
-  constructor({ dpadZone, controlsLayer, arenaViewport, twoFingerBadge, sound, isEditing }) {
+  constructor({ dpadZone, controlsLayer, arenaViewport, twoFingerBadge, sound, isEditing, isUiBlocked }) {
     this.dpadZone = dpadZone;
     this.controlsLayer = controlsLayer;
     this.arenaViewport = arenaViewport;
     this.twoFingerBadge = twoFingerBadge;
     this.sound = sound;
     this.isEditing = isEditing;
+    this.isUiBlocked = isUiBlocked;
 
     this.preset = 'arcade'; // 'arcade' | 'kofas'
     this.autoChainToggle = false;
@@ -512,8 +513,16 @@ export class InputController {
       ShiftRight: 'ROLL'
     };
 
+    const combatNavKeys = new Set(['Space', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight']);
+
     window.addEventListener('keydown', (e) => {
-      if (e.repeat || this.isEditing()) return;
+      if (this.isEditing()) return;
+      if (this.isUiBlocked && this.isUiBlocked()) return;
+      if (combatNavKeys.has(e.code)) {
+        // Impede Espaço/Setas de rolar a página ou clicar em botões da barra superior que ficaram com foco!
+        e.preventDefault();
+      }
+      if (e.repeat) return;
       this.sound.unlock();
       this.keys.add(e.code);
       this._trackDirectionGestures(this.peekDirection());

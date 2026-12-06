@@ -25,36 +25,6 @@ export const BGM_TRACKS = [
     title: 'Rage Against It All 2.0',
     url: './assets/bgm/rage-against-it-all-2.mp3',
     mainPool: true
-  },
-  {
-    id: 'olha_la',
-    title: 'Olha Lá',
-    url: './assets/bgm/olha-la.mp3',
-    mainPool: true
-  },
-  {
-    id: 'free_free_palestine',
-    title: 'Free Free Palestine',
-    url: './assets/bgm/free-free-palestine.mp3',
-    mainPool: true
-  },
-  {
-    id: 'trabalhador_coringa',
-    title: 'Trabalhador (Coringa)',
-    url: './assets/bgm/trabalhador-coringa.mp3',
-    mainPool: false
-  },
-  {
-    id: 'hino_nacional_coringa',
-    title: 'Hino Nacional (Coringa)',
-    url: './assets/bgm/hino-nacional-coringa.mp3',
-    mainPool: false
-  },
-  {
-    id: 'dogs_original_coringa',
-    title: 'Dogs Original (Coringa)',
-    url: './assets/bgm/dogs-original-coringa.mp3',
-    mainPool: false
   }
 ];
 
@@ -116,13 +86,19 @@ export const SFX_MANIFEST = {
   ui_time_over: './assets/sfx/ui_time_over.ogg'
 };
 
-// Slots reservados para gravações autorais de Vozes & Locução (ver docs/ROTEIRO-VOZES.md)
-// Quando um arquivo for adicionado em assets/sfx/, basta incluir sua chave em AVAILABLE_VOICE_SLOTS.
+// Vozes de combate CC0 (esforço/ataque, dor/impacto, K.O.) + Locução
 export const VOICE_MANIFEST = {
   voice_attack_light: './assets/sfx/voice_attack_light.ogg',
+  voice_attack_light_02: './assets/sfx/voice_attack_light_02.ogg',
+  voice_attack_light_03: './assets/sfx/voice_attack_light_03.ogg',
   voice_attack_heavy: './assets/sfx/voice_attack_heavy.ogg',
+  voice_attack_heavy_02: './assets/sfx/voice_attack_heavy_02.ogg',
   voice_hurt_light: './assets/sfx/voice_hurt_light.ogg',
+  voice_hurt_light_02: './assets/sfx/voice_hurt_light_02.ogg',
+  voice_hurt_light_03: './assets/sfx/voice_hurt_light_03.ogg',
   voice_hurt_heavy: './assets/sfx/voice_hurt_heavy.ogg',
+  voice_hurt_heavy_02: './assets/sfx/voice_hurt_heavy_02.ogg',
+  voice_hurt_heavy_03: './assets/sfx/voice_hurt_heavy_03.ogg',
   voice_ko: './assets/sfx/voice_ko.ogg',
   voice_special_fireball: './assets/sfx/voice_special_fireball.ogg',
   voice_super_start: './assets/sfx/voice_super_start.ogg',
@@ -133,7 +109,30 @@ export const VOICE_MANIFEST = {
   announcer_amazing: './assets/sfx/announcer_amazing.ogg'
 };
 
-const AVAILABLE_VOICE_SLOTS = ['announcer_round1'];
+const AVAILABLE_VOICE_SLOTS = [
+  'announcer_round1',
+  'voice_attack_light',
+  'voice_attack_light_02',
+  'voice_attack_light_03',
+  'voice_attack_heavy',
+  'voice_attack_heavy_02',
+  'voice_hurt_light',
+  'voice_hurt_light_02',
+  'voice_hurt_light_03',
+  'voice_hurt_heavy',
+  'voice_hurt_heavy_02',
+  'voice_hurt_heavy_03',
+  'voice_ko',
+  'voice_special_fireball',
+  'voice_super_start'
+];
+
+const VOICE_VARIANTS = {
+  voice_attack_light: ['voice_attack_light', 'voice_attack_light_02', 'voice_attack_light_03'],
+  voice_attack_heavy: ['voice_attack_heavy', 'voice_attack_heavy_02'],
+  voice_hurt_light: ['voice_hurt_light', 'voice_hurt_light_02', 'voice_hurt_light_03'],
+  voice_hurt_heavy: ['voice_hurt_heavy', 'voice_hurt_heavy_02', 'voice_hurt_heavy_03']
+};
 
 function clamp(v, min, max) {
   return v < min ? min : v > max ? max : v;
@@ -168,6 +167,11 @@ export class AudioManager {
     this.enabled = true;
     this.stepToggle = 0;
     this.lastStepAt = 0;
+    this.lastAttackVoiceAt = 0;
+    this.lastHurtVoiceAt = 0;
+    this.lastVoicePick = Object.create(null);
+    this.activeSpecialNodes = [];
+    this.activeVictoryNodes = [];
     this.missingVoicesLogged = false;
     this.pendingRoundIntro = false;
     this.rawPreloadCache = Object.create(null);
@@ -360,6 +364,7 @@ export class AudioManager {
       this.masterGain.gain.setValueAtTime(this.enabled ? 1.0 : 0, this.ctx.currentTime);
     }
     if (!this.enabled) {
+      this.stopAllCinemaAudio(0.02);
       this.pauseBgm();
     } else if (this.ctx) {
       this.resumeBgm();
@@ -407,10 +412,6 @@ export class AudioManager {
     const buf = this.buffers[key];
     if (!buf) return false;
 
-    const isPriority = Boolean(opts && opts.priority);
-    const ch = this._acquireChannel(isPriority);
-    if (!ch) return false;
-
     const volume = opts && opts.volume !== undefined ? opts.volume : 0.85;
     const baseRate = opts && opts.rate !== undefined ? opts.rate : 1.0;
     const pitchMin = opts && opts.pitchMin !== undefined ? opts.pitchMin : 0.93;
@@ -419,6 +420,7 @@ export class AudioManager {
     const volMax = opts && opts.volMax !== undefined ? opts.volMax : 1.00;
     const delay = opts && opts.delay ? opts.delay : 0;
     const pan = opts && opts.x !== undefined ? this._xToPan(opts.x) : 0;
+    const trackAs = opts && opts.trackAs ? opts.trackAs : null;
 
     const now = this.ctx.currentTime;
     const startAt = delay > 0 ? now + delay : now;
@@ -429,7 +431,47 @@ export class AudioManager {
     src.playbackRate.setValueAtTime(clamp(baseRate * rateMul, 0.5, 2.0), startAt);
 
     const volMul = volMin === volMax ? volMin : randomRange(volMin, volMax);
-    ch.gain.gain.setValueAtTime(clamp(volume * volMul, 0, 1.35), startAt);
+    const targetGain = clamp(volume * volMul, 0, 1.35);
+
+    if (trackAs) {
+      // Trilhas/áudios de Especial ou Vitória usam envelope dedicado para fade-out limpo sem ocupar o pool
+      const envGain = this.ctx.createGain();
+      envGain.gain.setValueAtTime(targetGain, startAt);
+      const panner = typeof this.ctx.createStereoPanner === 'function' ? this.ctx.createStereoPanner() : null;
+      if (panner) {
+        panner.pan.setValueAtTime(pan, startAt);
+        src.connect(envGain);
+        envGain.connect(panner);
+        panner.connect(this.sfxBus);
+      } else {
+        src.connect(envGain);
+        envGain.connect(this.sfxBus);
+      }
+
+      const list = trackAs === 'victory' ? this.activeVictoryNodes : this.activeSpecialNodes;
+      const entry = { src, envGain, panner, kind: trackAs, startAt, stopped: false };
+      list.push(entry);
+
+      src.onended = () => {
+        entry.stopped = true;
+        const idx = list.indexOf(entry);
+        if (idx !== -1) list.splice(idx, 1);
+        try { src.disconnect(); } catch (_) {}
+        try { envGain.disconnect(); } catch (_) {}
+        if (panner) {
+          try { panner.disconnect(); } catch (_) {}
+        }
+      };
+
+      src.start(startAt);
+      return true;
+    }
+
+    const isPriority = Boolean(opts && opts.priority);
+    const ch = this._acquireChannel(isPriority);
+    if (!ch) return false;
+
+    ch.gain.gain.setValueAtTime(targetGain, startAt);
     if (ch.panner) {
       ch.panner.pan.setValueAtTime(pan, startAt);
     }
@@ -451,6 +493,61 @@ export class AudioManager {
 
     src.start(startAt);
     return true;
+  }
+
+  _fadeAndStopList(list, fadeSec = 0.09) {
+    if (!list || list.length === 0) return;
+    const now = this.ctx ? this.ctx.currentTime : 0;
+    const items = list.splice(0, list.length);
+    for (let i = 0; i < items.length; i++) {
+      const entry = items[i];
+      if (!entry || entry.stopped) continue;
+      entry.stopped = true;
+      try {
+        if (this.ctx && entry.envGain && fadeSec > 0 && this.ctx.state === 'running') {
+          const g = entry.envGain.gain;
+          g.cancelScheduledValues(now);
+          g.setValueAtTime(Math.max(0.0001, g.value), now);
+          g.linearRampToValueAtTime(0.0001, now + fadeSec);
+          const stopAt = Math.max(now + fadeSec + 0.02, (entry.startAt || now) + 0.01);
+          entry.src.stop(stopAt);
+        } else {
+          entry.src.stop();
+        }
+      } catch (_) {}
+    }
+  }
+
+  // Encerra imediatamente (com fade-out anti-clique) qualquer áudio do Especial em andamento e devolve a BGM!
+  stopSpecialAudio(fadeSec = 0.09, restoreBgm = true) {
+    const hadActive = this.activeSpecialNodes.length > 0;
+    this._fadeAndStopList(this.activeSpecialNodes, fadeSec);
+    if (restoreBgm && hadActive) {
+      this.unduckBgm(0.24);
+    }
+  }
+
+  stopVictoryAudio(fadeSec = 0.08, restoreBgm = false) {
+    const hadActive = this.activeVictoryNodes.length > 0;
+    this._fadeAndStopList(this.activeVictoryNodes, fadeSec);
+    if (restoreBgm && hadActive) {
+      this.unduckBgm(0.24);
+    }
+  }
+
+  stopAllCinemaAudio(fadeSec = 0.08) {
+    this._fadeAndStopList(this.activeSpecialNodes, fadeSec);
+    this._fadeAndStopList(this.activeVictoryNodes, fadeSec);
+    this.unduckBgm(0.22);
+  }
+
+  unduckBgm(fadeSec = 0.24) {
+    if (!this.ctx || !this.bgmBus) return;
+    const now = this.ctx.currentTime;
+    const g = this.bgmBus.gain;
+    g.cancelScheduledValues(now);
+    g.setValueAtTime(g.value, now);
+    g.linearRampToValueAtTime(BGM_MASTER_GAIN, now + Math.max(0.04, fadeSec));
   }
 
   /**
@@ -711,10 +808,12 @@ export class AudioManager {
   playShoryuken(x) {
     this._playSample('whoosh_special', { volume: 0.88, rate: 1.24, pitchMin: 0.98, pitchMax: 1.04, x });
     this._playSample('hit_launcher', { volume: 0.66, rate: 1.18, x });
+    this.playVoice('voice_attack_heavy', x);
   }
 
   playTatsumakiSpin(x) {
     this._playSample('whoosh_heavy', { volume: 0.84, rate: 1.16, pitchMin: 0.94, pitchMax: 1.12, x });
+    this.playVoice('voice_attack_heavy', x);
   }
 
   playFireballHit(x) {
@@ -732,6 +831,7 @@ export class AudioManager {
   }
 
   playFazOLStart(x) {
+    this.stopSpecialAudio(0.06, false);
     this._playSample('special_super_flash', { volume: 0.86, pitchMin: 0.99, pitchMax: 1.01, x });
     this._playSample('special_fazol_call', {
       volume: 1.05,
@@ -741,14 +841,16 @@ export class AudioManager {
       volMax: 1.0,
       delay: 0.05,
       priority: true,
+      trackAs: 'special',
       x: STAGE.width * 0.5
     });
     this.duckBgm(3.9, 0.16);
   }
 
   playFazOLCrowd(x) {
-    // Camada de impacto da passeata + faixa "Eu também quero ir pro Brasil!" protegida no pool de voz!
-    this._playSample('special_optic_beam', { volume: 0.44, rate: 0.88, pitchMin: 0.99, pitchMax: 1.01, x });
+    // Encerra suavemente a chamada inicial se ainda estiver sobrando e entra "Eu também quero ir pro Brasil!"
+    this.stopSpecialAudio(0.14, false);
+    this._playSample('special_optic_beam', { volume: 0.44, rate: 0.88, pitchMin: 0.99, pitchMax: 1.01, trackAs: 'specialAccent', x });
     this._playSample('whoosh_special', { volume: 0.62, rate: 0.86, x });
     this._playSample('special_fazol_brasil', {
       volume: 1.05,
@@ -758,12 +860,13 @@ export class AudioManager {
       volMax: 1.0,
       delay: 0.06,
       priority: true,
+      trackAs: 'special',
       x: STAGE.width * 0.5
     });
     this.duckBgm(3.1, 0.16);
   }
 
-  // Som oficial "pililililim" da Urna Eletrônica (sample real normalizado no pool protegido + fallback sintetizado!)
+  // Som oficial "pililililim" da Urna Eletrônica (sample real normalizado no canal do Especial + fallback sintetizado!)
   playUrnaPililim() {
     if (this._playSample('special_urna_pililim', {
       volume: 1.12,
@@ -772,6 +875,7 @@ export class AudioManager {
       volMin: 1.0,
       volMax: 1.0,
       priority: true,
+      trackAs: 'specialAccent',
       x: STAGE.width * 0.5
     })) {
       this.duckBgm(1.1, 0.24);
@@ -812,7 +916,15 @@ export class AudioManager {
   }
 
   playOpticBeam(x) {
-    this._playSample('special_optic_beam', { volume: 0.92, pitchMin: 0.99, pitchMax: 1.01, volMin: 1.0, volMax: 1.0, x });
+    this._playSample('special_optic_beam', {
+      volume: 0.92,
+      pitchMin: 0.99,
+      pitchMax: 1.01,
+      volMin: 1.0,
+      volMax: 1.0,
+      trackAs: 'specialAccent',
+      x
+    });
     this.duckBgm(2.2, 0.25);
   }
 
@@ -826,7 +938,13 @@ export class AudioManager {
     this.playAnnouncer('announcer_hyper_finish');
   }
 
-  _playProtectedTheme(key, duckSec = 4.6, volume = 1.04, delay = 0.05) {
+  _playProtectedTheme(key, duckSec = 4.6, volume = 1.04, delay = 0.05, trackAs = 'special') {
+    if (trackAs === 'victory') {
+      this.stopSpecialAudio(0.10, false);
+      this.stopVictoryAudio(0.06, false);
+    } else {
+      this.stopSpecialAudio(0.06, false);
+    }
     const played = this._playSample(key, {
       volume,
       pitchMin: 1.0,
@@ -835,6 +953,7 @@ export class AudioManager {
       volMax: 1.0,
       delay,
       priority: true,
+      trackAs,
       x: STAGE.width * 0.5
     });
     if (played) {
@@ -844,11 +963,12 @@ export class AudioManager {
   }
 
   playLulySpecial(kind, x) {
+    this.stopSpecialAudio(0.06, false);
     this._playSample('special_super_flash', { volume: 0.86, pitchMin: 0.99, pitchMax: 1.01, x });
     if (kind === 1) {
-      this._playProtectedTheme('special_luly_anunciacao', 4.8, 1.06, 0.05);
+      this._playProtectedTheme('special_luly_anunciacao', 4.8, 1.06, 0.05, 'special');
     } else if (kind === 3) {
-      this._playProtectedTheme('special_luly_trump', 5.0, 1.08, 0.05);
+      this._playProtectedTheme('special_luly_trump', 5.0, 1.08, 0.05, 'special');
     } else {
       // Especial 2 (Arma Secreta — Vovó): mantém a pista limpa para o pililililim da urna brilhar!
       this.duckBgm(2.6, 0.24);
@@ -856,13 +976,14 @@ export class AudioManager {
   }
 
   playRosterSpecial(pid, x) {
+    this.stopSpecialAudio(0.06, false);
     this._playSample('special_super_flash', { volume: 0.86, pitchMin: 0.99, pitchMax: 1.01, x });
     if (pid === 'PYX_KARAMELO') {
-      this._playProtectedTheme('special_dogs_theme', 6.8, 1.08, 0.04);
+      this._playProtectedTheme('special_dogs_theme', 6.8, 1.08, 0.04, 'special');
     } else if (pid === 'FATIMA') {
-      this._playProtectedTheme('special_fatima_march', 4.1, 1.10, 0.03);
+      this._playProtectedTheme('special_fatima_march', 4.1, 1.10, 0.03, 'special');
     } else if (pid === 'JANERAL') {
-      this._playProtectedTheme('special_coringa_trabalhador', 6.4, 1.02, 0.05);
+      this._playProtectedTheme('special_coringa_trabalhador', 6.4, 1.02, 0.05, 'special');
     } else {
       this.duckBgm(2.6, 0.25);
       this.playVoice('voice_super_start', x);
@@ -870,17 +991,18 @@ export class AudioManager {
   }
 
   playExplodeTheme(pid, x) {
+    this.stopSpecialAudio(0.06, false);
     this._playSample('special_hyper_finish', { volume: 0.88, pitchMin: 0.99, pitchMax: 1.01, x });
     if (pid === 'LULY') {
-      this._playProtectedTheme('special_luly_anunciacao', 4.8, 1.06, 0.08);
+      this._playProtectedTheme('special_luly_anunciacao', 4.8, 1.06, 0.08, 'special');
     } else if (pid === 'PYX_KARAMELO') {
-      this._playProtectedTheme('special_dogs_orig', 5.5, 1.08, 0.08);
+      this._playProtectedTheme('special_dogs_orig', 5.5, 1.08, 0.08, 'special');
     } else if (pid === 'FATIMA') {
-      this._playProtectedTheme('special_fatima_speech', 4.6, 1.12, 0.08);
+      this._playProtectedTheme('special_fatima_speech', 4.6, 1.12, 0.08, 'special');
     } else if (pid === 'GOSTOSO_DA_PAULISTA' || pid === 'NAMASTREZE') {
-      this._playProtectedTheme('special_coringa_hino', 5.8, 1.00, 0.08);
+      this._playProtectedTheme('special_coringa_hino', 5.8, 1.00, 0.08, 'special');
     } else if (pid === 'JANERAL') {
-      this._playProtectedTheme('special_coringa_trabalhador', 6.2, 1.02, 0.08);
+      this._playProtectedTheme('special_coringa_trabalhador', 6.2, 1.02, 0.08, 'special');
     } else {
       // Mallipe: deixa o clima calmo pro *CLICK!* do abajur e o blackout "CENSURA NUNCA MAIS"!
       this.duckBgm(2.8, 0.18);
@@ -888,19 +1010,56 @@ export class AudioManager {
   }
 
   playVictoryCrowd() {
-    this._playProtectedTheme('victory_crowd', 7.4, 1.04, 0.04);
+    this._playProtectedTheme('victory_crowd', 7.4, 1.04, 0.04, 'victory');
   }
 
   // =========================================================
-  // 6. VOZES & LOCUÇÃO (Dispara assim que os .ogg do roteiro forem entregues!)
+  // 6. VOZES DE COMBATE (Ataque, Dor, K.O.) & LOCUÇÃO
   // =========================================================
+  _pickVoiceVariant(key) {
+    const variants = VOICE_VARIANTS[key];
+    if (!variants || variants.length === 0) return key;
+    const ready = variants.filter((k) => Boolean(this.buffers[k]));
+    if (ready.length === 0) return key;
+    if (ready.length === 1) return ready[0];
+    const prev = this.lastVoicePick[key];
+    let pick = ready[Math.floor(Math.random() * ready.length)];
+    if (pick === prev) {
+      pick = ready[(ready.indexOf(pick) + 1) % ready.length];
+    }
+    this.lastVoicePick[key] = pick;
+    return pick;
+  }
+
   playVoice(key, x) {
-    if (!this.buffers[key]) return false;
-    return this._playSample(key, {
-      volume: 0.90,
-      pitchMin: 0.96,
-      pitchMax: 1.04,
-      volMin: 0.94,
+    const now = typeof performance !== 'undefined' ? performance.now() : Date.now();
+    const isAttack = key === 'voice_attack_light' || key === 'voice_attack_heavy';
+    const isHurt = key === 'voice_hurt_light' || key === 'voice_hurt_heavy';
+    if (isAttack) {
+      if (now - this.lastAttackVoiceAt < 165) return false;
+      this.lastAttackVoiceAt = now;
+    } else if (isHurt) {
+      if (now - this.lastHurtVoiceAt < 145) return false;
+      this.lastHurtVoiceAt = now;
+    }
+
+    const chosen = this._pickVoiceVariant(key);
+    if (!this.buffers[chosen]) return false;
+
+    const vol =
+      key === 'voice_ko' ? 0.96 :
+      key === 'voice_super_start' ? 0.84 :
+      key === 'voice_special_fireball' ? 0.78 :
+      key === 'voice_hurt_heavy' ? 0.78 :
+      key === 'voice_hurt_light' ? 0.68 :
+      key === 'voice_attack_heavy' ? 0.70 :
+      0.58;
+
+    return this._playSample(chosen, {
+      volume: vol,
+      pitchMin: key === 'voice_ko' ? 0.96 : 0.94,
+      pitchMax: key === 'voice_ko' ? 1.03 : 1.08,
+      volMin: 0.92,
       volMax: 1.00,
       x
     });
