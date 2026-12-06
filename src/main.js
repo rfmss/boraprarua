@@ -2642,7 +2642,8 @@ rafId = requestAnimationFrame(loop);
     './assets/crowd-right.webp',
     './assets/bar-table.webp',
     './assets/janeral-explode-sheet.webp',
-    './assets/sprites/gostoso-sheet.webp'
+    './assets/sprites/gostoso-sheet.webp',
+    './assets/sprites/gostoso-sheet-2.webp'
   ];
 
   const startedAt = performance.now();

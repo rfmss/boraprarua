@@ -1,12 +1,12 @@
-const CACHE_NAME = 'bora-pra-rua-v0.24.1';
+const CACHE_NAME = 'bora-pra-rua-v0.24.2';
 const CORE_ASSETS = [
   './',
   './index.html',
   './manifest.webmanifest',
   './assets/icon.svg',
   './assets/logo-bone.webp',
-  './styles/main.css?v=0.24.1',
-  './src/main.js?v=0.24.1',
+  './styles/main.css?v=0.24.2',
+  './src/main.js?v=0.24.2',
   './src/constants.js',
   './src/audio.js',
   './src/hud-editor.js',
@@ -52,6 +52,7 @@ const MEDIA_ASSETS = [
   './assets/mallipe-sp-close3-costas.webp',
   './assets/janeral-explode-sheet.webp',
   './assets/sprites/gostoso-sheet.webp',
+  './assets/sprites/gostoso-sheet-2.webp',
   './assets/sfx/announcer_round1.ogg',
   './assets/sfx/guard_crush.ogg',
   './assets/sfx/guard_heavy.ogg',
