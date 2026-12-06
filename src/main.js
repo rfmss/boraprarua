@@ -52,6 +52,7 @@ const victoryStatDmg = document.getElementById('victory-stat-dmg');
 const victoryStatTime = document.getElementById('victory-stat-time');
 const btnVictoryRematch = document.getElementById('btn-victory-rematch');
 const btnVictoryRoster = document.getElementById('btn-victory-roster');
+const janeralExplodeVideo = document.getElementById('janeral-explode-video');
 const explodePrompt = document.getElementById('explode-prompt');
 const btnExplodeNow = document.getElementById('btn-explode-now');
 const btnSuperSub = document.querySelector('#btn-super .btn-sub');
@@ -85,6 +86,25 @@ const btnDismissPortrait = document.getElementById('btn-dismiss-portrait');
 const sound = new SoundFX();
 sound.tryAutoUnlock();
 const renderer = new GameRenderer(canvas);
+renderer.janeralExplodeVideo = janeralExplodeVideo;
+
+function stopJaneralExplosionVideo() {
+  if (!janeralExplodeVideo) return;
+  try {
+    janeralExplodeVideo.pause();
+    janeralExplodeVideo.currentTime = 0;
+  } catch (_) {}
+}
+
+function playJaneralExplosionVideo() {
+  if (!janeralExplodeVideo) return;
+  try {
+    janeralExplodeVideo.muted = true;
+    janeralExplodeVideo.currentTime = 0;
+    const p = janeralExplodeVideo.play();
+    if (p && typeof p.catch === 'function') p.catch(() => {});
+  } catch (_) {}
+}
 
 const hero = new Fighter({ id: 'hero', name: CHARACTERS.GOSTOSO_DA_PAULISTA.name, x: 280, facing: 1, isDummy: false });
 hero.profile = CHARACTERS.GOSTOSO_DA_PAULISTA;
@@ -488,6 +508,7 @@ function startRoundIntro() {
 
 function resetRound() {
   sound.stopAllCinemaAudio(0.08);
+  stopJaneralExplosionVideo();
   hero.resetForRound(280, 1);
   dummy.resetForRound(560, -1);
 
@@ -1742,11 +1763,16 @@ function stepSimulation() {
     };
 
     if (rs.pid === 'JANERAL') {
-      // PESSOAL, URGENTE! (sincronizado ao áudio real de 8.7s: "Pessoal! Urgente!" no close -> avalanche -> "EXPLODE!!" no frame 314 + farda + selfie com Luly!)
+      // PESSOAL, URGENTE! (sincronizado ao áudio real de 8.7s: "Pessoal! Urgente!" no close -> avalanche -> "EXPLODE!!" no frame 314 com VÍDEO DA EXPLOSÃO + farda + selfie!)
       if (rs.frame >= 20 && rs.frame <= 308 && (rs.frame - 20) % 24 === 0) {
         dealSuperTick(22, false, rs.targetX + (Math.random() - 0.5) * 44, STAGE.floorY - 56);
       } else if (rs.frame === 314) {
         dealSuperTick(100, true, rs.targetX, STAGE.floorY - 64);
+        sound.playJaneralBoom(hero.x);
+        playJaneralExplosionVideo();
+        state.shakeFrames = Math.max(state.shakeFrames, 26);
+        state.shakeStrength = Math.max(state.shakeStrength, 12);
+        triggerTableShake(1.6, 30);
         if (!rs.outfitSwapped) {
           rs.outfitSwapped = true;
           hero.outfit = 'farda';
@@ -1805,6 +1831,7 @@ function stepSimulation() {
   );
   if (wasSuperCinemaActive && !isSuperCinemaActive) {
     sound.stopSpecialAudio(0.10, true);
+    stopJaneralExplosionVideo();
   }
 
   // Burca da Fatima sufocando o Biro estilo Capa do Doutor Estranho (enquanto ela luta em traje afegão!)

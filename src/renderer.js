@@ -1017,7 +1017,7 @@ export class GameRenderer {
       };
       drawRosterCloseup(ctx, cw, ch, state.rosterSuper, imgMap[state.rosterSuper.pid]);
     } else if (state.rosterSuper && state.rosterSuper.active && state.rosterSuper.pid === 'JANERAL') {
-      drawJaneralSelfieOverlay(ctx, cw, ch, state.rosterSuper, state.tick, this.janeralSelfieFgImg);
+      drawJaneralSelfieOverlay(ctx, cw, ch, state.rosterSuper, state.tick, this.janeralSelfieFgImg, this.janeralExplodeVideo);
     } else if (state.rosterSuper && state.rosterSuper.active && state.rosterSuper.pid === 'MALLIPE') {
       drawMallipeSpecialClosesOverlay(ctx, cw, ch, state.rosterSuper, state.tick, this);
     }

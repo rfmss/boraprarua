@@ -1,12 +1,12 @@
-const CACHE_NAME = 'bora-pra-rua-v0.23.3';
+const CACHE_NAME = 'bora-pra-rua-v0.23.4';
 const CORE_ASSETS = [
   './',
   './index.html',
   './manifest.webmanifest',
   './assets/icon.svg',
   './assets/logo-bone.webp',
-  './styles/main.css?v=0.23.3',
-  './src/main.js?v=0.23.3',
+  './styles/main.css?v=0.23.4',
+  './src/main.js?v=0.23.4',
   './src/constants.js',
   './src/audio.js',
   './src/hud-editor.js',
@@ -49,6 +49,7 @@ const MEDIA_ASSETS = [
   './assets/mallipe-sp-close1-beijo.webp',
   './assets/mallipe-sp-close2-dorso.webp',
   './assets/mallipe-sp-close3-costas.webp',
+  './assets/janeral-explode.mp4',
   './assets/sfx/announcer_round1.ogg',
   './assets/sfx/guard_crush.ogg',
   './assets/sfx/guard_heavy.ogg',
@@ -90,6 +91,7 @@ const MEDIA_ASSETS = [
   './assets/sfx/special_mallipe_80s.ogg',
   './assets/sfx/special_namastreze_zen.ogg',
   './assets/sfx/special_janeral_urgente.ogg',
+  './assets/sfx/janeral_boom.ogg',
   './assets/sfx/explode_universal.ogg',
   './assets/sfx/victory_crowd.ogg',
   './assets/sfx/voice_attack_light.ogg',

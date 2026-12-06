@@ -82,6 +82,7 @@ export const SFX_MANIFEST = {
   special_mallipe_80s: './assets/sfx/special_mallipe_80s.ogg',
   special_namastreze_zen: './assets/sfx/special_namastreze_zen.ogg',
   special_janeral_urgente: './assets/sfx/special_janeral_urgente.ogg',
+  janeral_boom: './assets/sfx/janeral_boom.ogg',
   explode_universal: './assets/sfx/explode_universal.ogg',
   victory_crowd: './assets/sfx/victory_crowd.ogg',
 
@@ -191,7 +192,7 @@ export class AudioManager {
       'special_fazol_call', 'special_fazol_brasil',
       'special_urna_pililim', 'special_luly_ole', 'special_luly_olhala', 'special_luly_trump',
       'special_dogs_theme', 'special_fatima_march',
-      'special_mallipe_80s', 'special_namastreze_zen', 'special_janeral_urgente',
+      'special_mallipe_80s', 'special_namastreze_zen', 'special_janeral_urgente', 'janeral_boom',
       'explode_universal', 'victory_crowd'
     ];
     for (let i = 0; i < bootPrefetchSfx.length; i++) {
@@ -1025,6 +1026,18 @@ export class AudioManager {
     this.stopSpecialAudio(0.06, false);
     this._playSample('special_hyper_finish', { volume: 0.82, pitchMin: 0.99, pitchMax: 1.01, x });
     this._playProtectedTheme('explode_universal', 2.6, 1.15, 0.02, 'special');
+  }
+
+  playJaneralBoom(x) {
+    this._playSample('janeral_boom', {
+      volume: 0.96,
+      pitchMin: 0.99,
+      pitchMax: 1.01,
+      volMin: 1.0,
+      volMax: 1.0,
+      trackAs: 'specialAccent',
+      x
+    });
   }
 
   playBurnIgnite(x) {

@@ -2052,20 +2052,32 @@ export function drawMallipeSpecialClosesOverlay(ctx, cw, ch, rs, tick, assets) {
   ctx.restore();
 }
 
-export function drawJaneralSelfieOverlay(ctx, cw, ch, rs, tick, img) {
-  if (rs.pid !== 'JANERAL' || rs.frame < 312) return;
-  const enter = Math.min(1, (rs.frame - 312) / 12);
-  const ease = 1 - (1 - enter) * (1 - enter);
-  const bob = Math.sin(tick * 0.24) * 3.0;
+export function drawJaneralSelfieOverlay(ctx, cw, ch, rs, tick, img, videoEl = null) {
+  if (rs.pid !== 'JANERAL' || rs.frame < 314) return;
+  const expFrame = rs.frame - 314;
 
   ctx.save();
-  if (img && img._ready) {
-    const targetH = ch * 0.74;
+  // 1) VÍDEO REAL DA EXPLOSÃO NUCLEAR EM TELA CHEIA SEM EMENDAS NO INSTANTE EXATO DA PALAVRA "EXPLODE!!"
+  if (videoEl && videoEl.readyState >= 2 && videoEl.videoWidth > 0 && videoEl.videoHeight > 0) {
+    ctx.drawImage(videoEl, 0, 0, cw, ch);
+  } else {
+    // Fallback instantâneo caso o vídeo ainda esteja decodificando o 1º frame
+    ctx.fillStyle = '#e86a18';
+    ctx.fillRect(0, 0, cw, ch);
+  }
+
+  // 2) Selfie do Janeral de farda + Luly de óculos estrelinha entra 0.45s depois na frente da nuvem cogumelo!
+  if (expFrame >= 26 && img && img._ready) {
+    const enter = Math.min(1, (expFrame - 26) / 12);
+    const ease = 1 - (1 - enter) * (1 - enter);
+    const bob = Math.sin(tick * 0.24) * 3.0;
+    const targetH = ch * 0.72;
     const targetW = targetH * (img.width / img.height);
     ctx.drawImage(img, -targetW * 0.02, ch - targetH * ease + bob + 4, targetW, targetH);
   }
+
   if (rs.shutterFlash > 0) {
-    ctx.fillStyle = `rgba(255, 253, 245, ${(rs.shutterFlash / 16) * 0.85})`;
+    ctx.fillStyle = `rgba(255, 253, 245, ${(rs.shutterFlash / 18) * 0.88})`;
     ctx.fillRect(0, 0, cw, ch);
   }
   ctx.restore();
