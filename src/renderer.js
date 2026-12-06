@@ -6,6 +6,7 @@
 import { INTRO_FIGHT_FRAMES, INTRO_TITLE_FRAMES, PALETTE, ROUND_TIME_SECONDS, STAGE } from './constants.js';
 import { CharacterRigRenderer, CHARACTER_SKINS, drawPalestineFlag, drawBrazilFlag } from './character-rig.js';
 import {
+  drawBiroBurningFx,
   drawBurkaTrapOnBiro,
   drawExplodeFinisher,
   drawJaneralSelfieOverlay,
@@ -958,6 +959,11 @@ export class GameRenderer {
     // Burca da Fatima sufocando o Biro estilo Capa do Doutor Estranho!
     if (state.burkaTrap && state.burkaTrap.active) {
       drawBurkaTrapOnBiro(ctx, state.dummy, state.burkaTrap, state.tick);
+    }
+
+    // Biro pegando fogo pelo incenso aceso do Namastreze!
+    if (state.burn && state.burn.timer > 0) {
+      drawBiroBurningFx(ctx, state.dummy, state.burn.timer, state.tick);
     }
 
     // Explosão da Granada (↓ + SP)
@@ -2970,11 +2976,16 @@ export class GameRenderer {
       rageFinish: 'EXPLODE!!'
     };
 
-    ctx.fillStyle = isFull ? PALETTE.goldLight : '#e6dcc8';
+    const superLabel = isFull ? prof.rageReady : `RAJADÃO ${Math.floor(state.hero.superMeter)}%`;
     ctx.font = `900 ${Math.max(9, Math.round(superH * 0.90))}px system-ui, sans-serif`;
     ctx.textAlign = 'left';
     ctx.textBaseline = 'top';
-    ctx.fillText(isFull ? prof.rageReady : `RAJADÃO ${Math.floor(state.hero.superMeter)}%`, padX + 2, superY + superH + 4);
+    ctx.lineJoin = 'round';
+    ctx.lineWidth = 3.2;
+    ctx.strokeStyle = 'rgba(20, 12, 24, 0.88)';
+    ctx.strokeText(superLabel, padX + 2, superY + superH + 4);
+    ctx.fillStyle = isFull ? PALETTE.goldLight : '#f0e6d2';
+    ctx.fillText(superLabel, padX + 2, superY + superH + 4);
 
     const shownHits = state.combo.hits > 0 ? state.combo.hits : (state.combo.displayHits || 0);
     const shownDamage = state.combo.hits > 0 ? state.combo.damage : (state.combo.displayDamage || 0);

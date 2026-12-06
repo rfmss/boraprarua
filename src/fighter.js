@@ -809,6 +809,7 @@ export class Fighter {
       const totalFrames = m.startup + m.active + m.recovery;
       if (this.moveFrame >= totalFrames && (!m.isShoryuken || this.grounded)) {
         this.state = this.grounded ? (inp.down ? 'CROUCH' : 'IDLE') : 'JUMP';
+        this.crouching = this.grounded && Boolean(inp.down);
         this.currentMove = null;
         this.canSuperJumpCancel = false;
         this.stateFrame = 0;
@@ -1027,7 +1028,9 @@ export class Fighter {
     this.applyPhysics(false);
   }
 
-  canBlockMove(hitHeight) {
+  canBlockMove(hitHeight, hitSpec) {
+    // Especiais cinematográficos (★) quebram guarda passiva do Biro — nunca travam no bloqueio!
+    if (hitSpec && hitSpec.isSuper) return false;
     // Oponente em HITSTUN ou KNOCKDOWN (já levando combo!) NUNCA pode bloquear no meio do combo!
     if (this.state === 'HITSTUN' || this.state === 'KNOCKDOWN') return false;
     if (!this.guardActive || !this.grounded) return false;
@@ -1037,7 +1040,7 @@ export class Fighter {
   }
 
   receiveHit(hitSpec, attackerFacing) {
-    const blocked = this.canBlockMove(hitSpec.hitHeight || 'mid');
+    const blocked = this.canBlockMove(hitSpec.hitHeight || 'mid', hitSpec);
     this.regenDelay = 120;
 
     if (blocked) {

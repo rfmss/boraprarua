@@ -214,6 +214,9 @@ const state = {
     timer: 0,
     maxTimer: 58
   },
+  burn: {
+    timer: 0
+  },
   finishWindow: {
     active: false,
     timer: 0
@@ -300,7 +303,18 @@ input = new InputController({
 input.setPreset(hudEditor.preset);
 
 input.onAction = (action) => {
-  if (state.timer.timeOver || state.intro.controlsLocked || state.victory.active || state.explode.active || rosterOpen) return;
+  if (state.timer.timeOver || state.victory.active || state.explode.active || rosterOpen) return;
+  // Permite pular a abertura "BORA pra RUA" após 0.6s apertando qualquer golpe (fluidez de arcade!)
+  if (state.intro.phase !== 'done' && state.intro.controlsLocked) {
+    if (state.intro.phase === 'title' && state.intro.frame >= 18) {
+      sound.clearPendingRoundIntro();
+      state.intro.phase = 'fight';
+      state.intro.frame = INTRO_FIGHT_LOCK_FRAMES;
+      state.intro.controlsLocked = false;
+      sound.playFightCall();
+    }
+    return;
+  }
   // Pausa de fim de round com botão único ★ EXPLODE!! (só ★ ou o botão da tela disparam — nunca pula sem querer!)
   if (state.finishWindow.active) {
     if (action === 'SUPER') {
@@ -404,7 +418,12 @@ function triggerExplodeFinisher() {
   state.explode.active = true;
   state.explode.pid = prof.id;
   state.explode.timer = 0;
-  state.explode.maxTimer = prof.id === 'MALLIPE' ? 128 : 116;
+  // Duração calibrada para cada fala/teatrinho brilhar inteiro sem cortar no meio!
+  state.explode.maxTimer =
+    prof.id === 'FATIMA' ? 275 :
+    prof.id === 'PYX_KARAMELO' ? 200 :
+    prof.id === 'MALLIPE' ? 144 :
+    175;
   state.explode.quote = prof.explodeQuote || 'EXPLODE!!';
   state.shakeFrames = 16;
   state.shakeStrength = 10;
@@ -443,6 +462,7 @@ function triggerVictory(bannerText = 'K.O.!!') {
   state.rosterSuper.closeupTimer = 0;
   state.burkaTrap.active = false;
   state.burkaTrap.timer = 0;
+  state.burn.timer = 0;
   hideFinishWindow();
   state.explode.active = false;
   state.hyperBgTimer = 0;
@@ -526,6 +546,7 @@ function resetRound() {
 
   state.burkaTrap.active = false;
   state.burkaTrap.timer = 0;
+  state.burn.timer = 0;
   hideFinishWindow();
   state.explode.active = false;
   state.explode.timer = 0;
@@ -633,10 +654,16 @@ function spawnProjectileFromPool(fighter, move) {
 
   slot.active = true;
   slot.kind = spec.kind || 'star';
+  slot.setsFire = Boolean(spec.setsFire);
   if (slot.kind === 'janeralBubble') {
+    // Aleatório entre: 0=Coração, 1=Like, 2=Balãozinho de fala, 3=Compartilhar, 4=Salvar!
+    slot.socialKind = Math.floor(Math.random() * 5);
+    slot.socialSeed = Math.floor(Math.random() * 999);
     const words = ['VAGABUNDO!', 'FAKE NEWS!', 'BANDIDO!'];
-    slot.label = words[Math.floor(Math.random() * words.length)];
+    slot.label = slot.socialKind === 2 ? words[Math.floor(Math.random() * words.length)] : '';
   } else {
+    slot.socialKind = 0;
+    slot.socialSeed = 0;
     slot.label = '';
   }
   slot.owner = fighter.id;
@@ -1077,7 +1104,11 @@ function stepSimulation() {
   if (state.explode.active) {
     state.explode.timer++;
     if (state.explode.pid === 'MALLIPE') {
-      if (state.explode.timer === 31) sound.playUiCursor();
+      if (state.explode.timer === 31) {
+        // *CLICK!* do abajur apaga a luz e corta o synth anos 80 pro blackout "CENSURA NUNCA MAIS"!
+        sound.stopSpecialAudio(0.03, false);
+        sound.playUiCursor();
+      }
       if (state.explode.timer === 48) sound.playUiConfirm();
     }
     if (state.explode.timer >= state.explode.maxTimer) {
@@ -1803,6 +1834,32 @@ function stepSimulation() {
     }
   }
 
+  // Biro pegando fogo (incenso aceso do Namastreze — chamas cel-shaded + faíscas + dano leve contínuo!)
+  if (state.burn.timer > 0) {
+    state.burn.timer--;
+    if (state.tick % 4 === 0) {
+      spawnParticle(
+        'dot',
+        dummy.x + (Math.random() - 0.5) * 44,
+        dummy.y - 30 - Math.random() * 84,
+        (Math.random() - 0.5) * 1.4,
+        -2.4 - Math.random() * 2.2,
+        5 + Math.random() * 4,
+        0,
+        Math.random() < 0.5 ? '#ff7b1c' : '#ffe85c',
+        12
+      );
+    }
+    if (state.burn.timer > 0 && state.burn.timer % 30 === 0 && dummy.hp > 0 && !state.victory.active && !state.finishWindow.active) {
+      dummy.hp = Math.max(0, dummy.hp - 8);
+      dummy.hitFlash = Math.max(dummy.hitFlash, 3);
+      state.victory.totalDamage += 8;
+      if (dummy.hp <= 0) {
+        openFinishWindow();
+      }
+    }
+  }
+
   // Esconde o chapéu do Luly enquanto o chapéu voa; ativa traje tradicional afegão da Fatima enquanto a burca está fora!
   let hatFlying = false;
   let burkaFlying = state.burkaTrap.active;
@@ -1864,6 +1921,16 @@ function stepSimulation() {
         // Burca envolve o Biro inteiro estilo Capa do Doutor Estranho e aperta até cair sem ar!
         state.burkaTrap.active = true;
         state.burkaTrap.timer = state.burkaTrap.maxTimer;
+      }
+
+      if (p.setsFire) {
+        // Incenso aceso do Namastreze faz o Biro PEGAR FOGO!
+        state.burn.timer = 110;
+        sound.playBurnIgnite(dummy.x);
+        for (let fi = 0; fi < 10; fi++) {
+          const ang = (Math.PI * 2 * fi) / 10 + Math.random() * 0.3;
+          spawnParticle('dot', dummy.x, dummy.y - 70, Math.cos(ang) * 4.5, Math.sin(ang) * 4.5 - 2.2, 8, 0, fi % 2 === 0 ? '#ff6a1a' : '#ffe85c', 16);
+        }
       }
 
       p.hitsLeft--;
@@ -2084,7 +2151,9 @@ function renderRosterGrid() {
     label.className = 'slot-name';
     label.textContent = entry.shortName;
 
-    btn.appendChild(eta);
+    if (!entry.playable) {
+      btn.appendChild(eta);
+    }
     btn.appendChild(thumb);
     btn.appendChild(label);
 

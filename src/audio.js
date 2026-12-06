@@ -70,7 +70,6 @@ export const SFX_MANIFEST = {
   special_fazol_call: './assets/sfx/special_fazol_call.ogg',
   special_fazol_brasil: './assets/sfx/special_fazol_brasil.ogg',
   special_urna_pililim: './assets/sfx/special_urna_pililim.ogg',
-  special_luly_anunciacao: './assets/sfx/special_luly_anunciacao.ogg',
   special_luly_trump: './assets/sfx/special_luly_trump.ogg',
   special_dogs_theme: './assets/sfx/special_dogs_theme.ogg',
   special_dogs_orig: './assets/sfx/special_dogs_orig.ogg',
@@ -78,6 +77,8 @@ export const SFX_MANIFEST = {
   special_fatima_speech: './assets/sfx/special_fatima_speech.ogg',
   special_coringa_trabalhador: './assets/sfx/special_coringa_trabalhador.ogg',
   special_coringa_hino: './assets/sfx/special_coringa_hino.ogg',
+  special_mallipe_80s: './assets/sfx/special_mallipe_80s.ogg',
+  special_namastreze_zen: './assets/sfx/special_namastreze_zen.ogg',
   victory_crowd: './assets/sfx/victory_crowd.ogg',
 
   // Interface
@@ -176,16 +177,20 @@ export class AudioManager {
     this.pendingRoundIntro = false;
     this.rawPreloadCache = Object.create(null);
 
-    // Pré-baixa imediatamente a abertura e os áudios principais dos Especiais/Vitória (sem precisar esperar AudioContext!)
+    // Pré-baixa imediatamente a abertura e TODOS os áudios de Especiais/EXPLODE/Vitória (zero especial mudo no 1º uso!)
     this._prefetchRaw('announcer_round1', VOICE_MANIFEST.announcer_round1);
     this._prefetchRaw('special_fazol_call', SFX_MANIFEST.special_fazol_call);
     this._prefetchRaw('special_fazol_brasil', SFX_MANIFEST.special_fazol_brasil);
     this._prefetchRaw('special_urna_pililim', SFX_MANIFEST.special_urna_pililim);
-    this._prefetchRaw('special_luly_anunciacao', SFX_MANIFEST.special_luly_anunciacao);
     this._prefetchRaw('special_luly_trump', SFX_MANIFEST.special_luly_trump);
     this._prefetchRaw('special_dogs_theme', SFX_MANIFEST.special_dogs_theme);
+    this._prefetchRaw('special_dogs_orig', SFX_MANIFEST.special_dogs_orig);
     this._prefetchRaw('special_fatima_march', SFX_MANIFEST.special_fatima_march);
     this._prefetchRaw('special_fatima_speech', SFX_MANIFEST.special_fatima_speech);
+    this._prefetchRaw('special_coringa_trabalhador', SFX_MANIFEST.special_coringa_trabalhador);
+    this._prefetchRaw('special_coringa_hino', SFX_MANIFEST.special_coringa_hino);
+    this._prefetchRaw('special_mallipe_80s', SFX_MANIFEST.special_mallipe_80s);
+    this._prefetchRaw('special_namastreze_zen', SFX_MANIFEST.special_namastreze_zen);
     this._prefetchRaw('victory_crowd', SFX_MANIFEST.victory_crowd);
   }
 
@@ -966,12 +971,13 @@ export class AudioManager {
     this.stopSpecialAudio(0.06, false);
     this._playSample('special_super_flash', { volume: 0.86, pitchMin: 0.99, pitchMax: 1.01, x });
     if (kind === 1) {
-      this._playProtectedTheme('special_luly_anunciacao', 4.8, 1.06, 0.05, 'special');
+      // Luly 4 (Urna): trilha livre trabalhador + pililililim da urna no impacto (sem música com direitos autorais!)
+      this._playProtectedTheme('special_coringa_trabalhador', 4.8, 1.04, 0.05, 'special');
     } else if (kind === 3) {
       this._playProtectedTheme('special_luly_trump', 5.0, 1.08, 0.05, 'special');
     } else {
-      // Especial 2 (Arma Secreta — Vovó): mantém a pista limpa para o pililililim da urna brilhar!
-      this.duckBgm(2.6, 0.24);
+      // Especial 2 (Arma Secreta — Vovó): mantém a BGM audível num duck leve até o pililililim da urna brilhar!
+      this.duckBgm(2.4, 0.48);
     }
   }
 
@@ -984,6 +990,10 @@ export class AudioManager {
       this._playProtectedTheme('special_fatima_march', 4.1, 1.10, 0.03, 'special');
     } else if (pid === 'JANERAL') {
       this._playProtectedTheme('special_coringa_trabalhador', 6.4, 1.02, 0.05, 'special');
+    } else if (pid === 'NAMASTREZE') {
+      this._playProtectedTheme('special_namastreze_zen', 4.3, 1.08, 0.04, 'special');
+    } else if (pid === 'MALLIPE') {
+      this._playProtectedTheme('special_mallipe_80s', 4.5, 1.08, 0.04, 'special');
     } else {
       this.duckBgm(2.6, 0.25);
       this.playVoice('voice_super_start', x);
@@ -994,19 +1004,27 @@ export class AudioManager {
     this.stopSpecialAudio(0.06, false);
     this._playSample('special_hyper_finish', { volume: 0.88, pitchMin: 0.99, pitchMax: 1.01, x });
     if (pid === 'LULY') {
-      this._playProtectedTheme('special_luly_anunciacao', 4.8, 1.06, 0.08, 'special');
+      // Lula Maromba: hino épico livre (sem Anunciação!)
+      this._playProtectedTheme('special_coringa_hino', 4.8, 1.04, 0.08, 'special');
     } else if (pid === 'PYX_KARAMELO') {
       this._playProtectedTheme('special_dogs_orig', 5.5, 1.08, 0.08, 'special');
     } else if (pid === 'FATIMA') {
-      this._playProtectedTheme('special_fatima_speech', 4.6, 1.12, 0.08, 'special');
+      this._playProtectedTheme('special_fatima_speech', 4.8, 1.12, 0.08, 'special');
     } else if (pid === 'GOSTOSO_DA_PAULISTA' || pid === 'NAMASTREZE') {
       this._playProtectedTheme('special_coringa_hino', 5.8, 1.00, 0.08, 'special');
     } else if (pid === 'JANERAL') {
       this._playProtectedTheme('special_coringa_trabalhador', 6.2, 1.02, 0.08, 'special');
+    } else if (pid === 'MALLIPE') {
+      // Mallipe EXPLODE: synth romântico anos 80 que corta seco no *CLICK!* do abajur -> "CENSURA NUNCA MAIS"!
+      this._playProtectedTheme('special_mallipe_80s', 2.8, 0.96, 0.06, 'special');
     } else {
-      // Mallipe: deixa o clima calmo pro *CLICK!* do abajur e o blackout "CENSURA NUNCA MAIS"!
       this.duckBgm(2.8, 0.18);
     }
+  }
+
+  playBurnIgnite(x) {
+    this._playSample('whoosh_special', { volume: 0.72, rate: 1.24, pitchMin: 0.96, pitchMax: 1.06, x });
+    this._playSample('special_fireball_hit', { volume: 0.65, rate: 1.18, pitchMin: 0.95, pitchMax: 1.05, delay: 0.03, x });
   }
 
   playVictoryCrowd() {

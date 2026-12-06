@@ -82,7 +82,7 @@ export const CHARACTERS = {
     rageReady: '★ SIGILO PRONTO!',
     rageBanner: 'ABRE O SIGILO!!',
     rageFinish: 'LULYSTÊ!!',
-    specialTag: 'ATÉ TEU PAI!',
+    specialTag: 'INCENSO!',
     victoryLine: 'LULYSTÊ!',
     explodeQuote: 'SIGILO ABERTO!!',
     portrait: './assets/namastreze-closeup.webp'
@@ -184,7 +184,7 @@ export const ROSTER = [
     eta: 'PRONTO',
     accent: '#189648',
     portrait: './assets/janeral-closeup.webp',
-    rajadao: 'Balões aleatórios: VAGABUNDO • FAKE NEWS • BANDIDO',
+    rajadao: 'Likes, Corações, Balões, Compartilhar e Salvar aleatórios!',
     especial: 'PESSOAL, EXPLODE! (Avalanche de likes + farda + selfie com Luly)',
     vitoria: 'Continência'
   },
@@ -197,7 +197,7 @@ export const ROSTER = [
     eta: 'PRONTO',
     accent: '#1a68e0',
     portrait: './assets/namastreze-closeup.webp',
-    rajadao: 'ATÉ TEU PAI! (Pose única lótus + teleporte + Aura Azul)',
+    rajadao: 'Incensos acesos (incendeia o Biro!) • Pose lótus + teleporte + Stand Azul',
     especial: 'ABRE O SIGILO (Meditação + tela escura + fantasmas)',
     vitoria: 'Meditação + "LULYSTÊ"'
   },
@@ -1008,22 +1008,22 @@ export const MOVES = {
   },
   SP_NAMASTREZE_PAI: {
     id: 'SP_NAMASTREZE_PAI',
-    name: 'ATÉ TEU PAI',
-    tag: 'ATÉ TEU PAI!!',
+    name: 'Incenso Aceso',
+    tag: 'INCENSO!!',
     startup: 8, active: 5, recovery: 14,
-    damage: 78, chip: 13, hitstun: 24, blockstun: 14, hitstop: 6, pushback: 7.5, meterGain: 12,
+    damage: 72, chip: 13, hitstun: 24, blockstun: 14, hitstop: 6, pushback: 7.2, meterGain: 12,
     hitHeight: 'mid', pose: 'hadouken',
-    projectile: { kind: 'ateTeuPai', speed: 12.4, vy: 0, radius: 28, offsetX: 56, offsetY: -92, damage: 78, chip: 13, hitstun: 24, blockstun: 14, hitstop: 6, pushback: 7.5, colorOuter: '#2e86ff', colorInner: '#a8e4ff', hits: 1 },
+    projectile: { kind: 'incense', speed: 12.6, vy: 0, radius: 26, offsetX: 52, offsetY: -86, damage: 72, chip: 13, hitstun: 24, blockstun: 14, hitstop: 6, pushback: 7.2, colorOuter: '#ff6a1a', colorInner: '#ffe066', hits: 1, setsFire: true },
     hitbox: null, cancelInto: ['SUPER']
   },
   AIR_SP_NAMASTREZE_PAI: {
     id: 'AIR_SP_NAMASTREZE_PAI',
-    name: 'ATÉ TEU PAI Aéreo',
-    tag: 'ATÉ TEU PAI!!',
+    name: 'Incenso Aéreo',
+    tag: 'INCENSO!!',
     startup: 7, active: 5, recovery: 12,
-    damage: 74, chip: 12, hitstun: 24, blockstun: 14, hitstop: 5, pushback: 6.5, heroFloat: -4.0, meterGain: 12,
+    damage: 68, chip: 12, hitstun: 24, blockstun: 14, hitstop: 5, pushback: 6.2, heroFloat: -4.0, meterGain: 12,
     hitHeight: 'mid', pose: 'hadouken',
-    projectile: { kind: 'ateTeuPai', speed: 11.8, vy: 3.0, radius: 26, offsetX: 48, offsetY: -74, damage: 74, chip: 12, hitstun: 24, blockstun: 14, hitstop: 5, pushback: 6.5, colorOuter: '#2e86ff', colorInner: '#a8e4ff', hits: 1 },
+    projectile: { kind: 'incense', speed: 12.0, vy: 3.0, radius: 24, offsetX: 46, offsetY: -72, damage: 68, chip: 12, hitstun: 24, blockstun: 14, hitstop: 5, pushback: 6.2, colorOuter: '#ff6a1a', colorInner: '#ffe066', hits: 1, setsFire: true },
     hitbox: null, cancelInto: ['SUPER']
   },
   SP_PYX_EAGLE: {

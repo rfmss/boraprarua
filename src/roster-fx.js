@@ -78,8 +78,8 @@ function fillBridge(ctx, x1, y1, r1, x2, y2, r2) {
 
 export function drawNamastrezeFighter(ctx, fighter, tick) {
   const outline = '#1e1222';
-  const hover = Math.sin(tick * 0.11) * 4.8;
-  const breath = Math.sin(tick * 0.08) * 1.4;
+  const hover = Math.sin(tick * 0.11) * 4.2;
+  const breath = Math.sin(tick * 0.08) * 1.2;
   const isVictory = fighter.state === 'VICTORY';
   const ext = getMoveExt(fighter);
   const attacking = fighter.state === 'ATTACK' && fighter.currentMove;
@@ -87,99 +87,187 @@ export function drawNamastrezeFighter(ctx, fighter, tick) {
 
   ctx.save();
 
-  // A) STAND / BUSTO GUERREIRO AZUL ESPIRITUAL (ESCULPIDO, MUSCULOSO, ARTICULADO — ZERO BONECO DE NEVE!)
-  const auraAlpha = attacking ? 0.90 : isVictory ? 0.68 : 0.24 + Math.sin(tick * 0.09) * 0.06;
-  const pose = attacking ? fighter.currentMove.pose : 'idle';
-  const auraReach = attacking ? Math.max(0, ext) : isVictory ? 0.45 : 0.12;
-  const isKick = pose && (pose.includes('kick') || pose === 'sweep' || pose === 'airKick' || pose === 'tatsumaki');
+  // A) STAND / GUERREIRO AZUL ESPIRITUAL — ACABAMENTO CEL-SHADED + SOCOS E CHUTES!
+  const auraAlpha = attacking ? 0.94 : isVictory ? 0.74 : 0.30 + Math.sin(tick * 0.09) * 0.06;
+  const pose = attacking ? (fighter.currentMove.pose || 'punchLight') : 'idle';
+  const auraReach = attacking ? Math.max(0, ext) : isVictory ? 0.42 : 0.10;
+  const isKick = Boolean(pose && (pose.includes('kick') || pose === 'sweep' || pose === 'airKick' || pose === 'tatsumaki'));
+  const isLowKick = pose === 'sweep' || pose === 'kickLight';
+  const isHighKick = pose === 'kickHeavy' || pose === 'airKick';
+  const isTatsumaki = pose === 'tatsumaki';
   const isUpper = pose === 'uppercut' || pose === 'shoryuken';
+  const isHadouken = pose === 'hadouken';
+  const standScale = 0.86;
 
   ctx.save();
-  ctx.translate(10 + auraReach * 28, -96 + hover * 0.55 - (isUpper ? auraReach * 34 : 0));
+  ctx.translate(-4 + auraReach * (isKick ? 18 : 22), -76 + hover * 0.55 - (isUpper ? auraReach * 28 : 0));
+  ctx.scale(standScale, standScale);
   ctx.globalAlpha = auraAlpha;
 
   // Halo espiritual azul-elétrico atrás do Stand
-  ctx.fillStyle = 'rgba(30, 118, 255, 0.26)';
-  fillEllipse(ctx, 8, -14, 62 + auraReach * 20, 74, 0);
+  ctx.fillStyle = 'rgba(30, 118, 255, 0.24)';
+  fillEllipse(ctx, 6, -8, 56 + auraReach * 18, 68, 0);
 
-  // Silhueta do Busto Guerreiro Espiritual (Passada 1: contorno azul-marinho profundo)
-  const drawStandBust = (pad) => {
-    // Torso heroico em V (peitoral largo -> cintura espiritual que dissolve em névoa)
+  // Silhueta esculpida do Guerreiro Espiritual (tronco atlético, ombreiras de aura, cabeça + faixa flutuante)
+  const drawStandBody = (pad) => {
+    // Torso em V atlético com cintura definida e cauda etérea (ou quadril quando chuta!)
     ctx.beginPath();
-    ctx.moveTo(-40 - pad, -32 - pad * 0.5);
-    ctx.quadraticCurveTo(0, -48 - pad, 42 + pad, -30 - pad * 0.5);
-    ctx.quadraticCurveTo(36 + pad, 6, 18 + pad, 34 + pad);
-    ctx.lineTo(0, 48 + pad);
-    ctx.lineTo(-20 - pad, 32 + pad);
-    ctx.quadraticCurveTo(-38 - pad, 4, -40 - pad, -32 - pad * 0.5);
+    ctx.moveTo(-36 - pad, -34 - pad * 0.5);
+    ctx.quadraticCurveTo(0, -48 - pad, 38 + pad, -32 - pad * 0.5);
+    ctx.quadraticCurveTo(32 + pad, 2, 20 + pad, 28 + pad);
+    ctx.lineTo(0, isKick ? 36 + pad : 46 + pad);
+    ctx.lineTo(-22 - pad, 26 + pad);
+    ctx.quadraticCurveTo(-34 - pad, 2, -36 - pad, -34 - pad * 0.5);
     ctx.closePath();
     ctx.fill();
-    // Ombros deltoides esculpidos
-    fillCircle(ctx, -34, -22, 18 + pad);
-    fillCircle(ctx, 34, -22, 18 + pad);
-    // Pescoço forte + cabeça guerreira + crista espiritual / coque flamejante
-    fillBridge(ctx, 0, -42, 11 + pad, 2, -62, 10 + pad);
-    fillEllipse(ctx, 3, -68, 19 + pad, 22 + pad, 0.04);
+    // Ombreiras angulares de energia (acabamento anime!)
+    fillEllipse(ctx, -34, -24, 17 + pad, 14 + pad, -0.35);
+    fillEllipse(ctx, 34, -24, 17 + pad, 14 + pad, 0.35);
+    // Pescoço forte + cabeça heroica + crista flamejante + faixa astral esvoaçante
+    fillBridge(ctx, 0, -42, 10 + pad, 2, -60, 9.5 + pad);
+    fillEllipse(ctx, 3, -67, 17.5 + pad, 20 + pad, 0.05);
+    // Crista de cabelo flamejante
     ctx.beginPath();
-    ctx.moveTo(-12 - pad, -84);
-    ctx.quadraticCurveTo(-2, -112 - pad, 10 + pad, -96);
-    ctx.quadraticCurveTo(18 + pad, -88, 14 + pad, -78);
+    ctx.moveTo(-14 - pad, -78);
+    ctx.quadraticCurveTo(-18 - pad, -104 - pad, 0, -108 - pad);
+    ctx.quadraticCurveTo(14 + pad, -98 - pad, 17 + pad, -78);
+    ctx.closePath();
+    ctx.fill();
+    // Pontas da faixa espiritual tremulando atrás da cabeça
+    const tailWave = Math.sin(tick * 0.22) * 7;
+    ctx.beginPath();
+    ctx.moveTo(-12, -74);
+    ctx.quadraticCurveTo(-36 - pad, -84 + tailWave, -52 - pad, -72 + tailWave * 1.2);
+    ctx.quadraticCurveTo(-34, -64 + tailWave * 0.5, -12, -66);
     ctx.closePath();
     ctx.fill();
   };
 
-  const drawStandArm = (pad) => {
-    if (!attacking) return;
+  // Braço de guarda traseiro (sempre presente pra silhueta marcial completa!)
+  const drawStandGuardArm = (pad) => {
+    const shX = -32;
+    const shY = -20;
+    const elbX = -46;
+    const elbY = isKick ? -2 : 4;
+    const handX = isHadouken ? 34 + auraReach * 32 : -24;
+    const handY = isHadouken ? -24 : -14;
+    fillBridge(ctx, shX, shY, 10 + pad, elbX, elbY, 9 + pad);
+    fillBridge(ctx, elbX, elbY, 9 + pad, handX, handY, 8.5 + pad);
+    fillEllipse(ctx, handX, handY, 12.5 + pad, 11.5 + pad, 0.1);
+  };
+
+  // Braço atacante (Socos / Uppercut / Hadouken / Guarda quando em Idle ou Chute!)
+  const drawStandFrontArm = (pad) => {
     const shX = 32;
     const shY = -22;
-    const fistX = 48 + auraReach * (isKick ? 78 : 88);
-    const fistY = isUpper ? -76 - auraReach * 38 : isKick ? 26 : -22 + Math.sin(tick * 0.4) * 4;
+    if (!attacking || isKick) {
+      // Guarda marcial firme enquanto em idle ou executando chute!
+      const elbX = 44;
+      const elbY = -2;
+      const handX = isKick ? 26 : 36;
+      const handY = isKick ? -28 : -16 + Math.sin(tick * 0.14) * 3;
+      fillBridge(ctx, shX, shY, 10 + pad, elbX, elbY, 9 + pad);
+      fillBridge(ctx, elbX, elbY, 9 + pad, handX, handY, 8.5 + pad);
+      fillEllipse(ctx, handX, handY, 12.5 + pad, 11.5 + pad, -0.15);
+      return;
+    }
+    const fistX = 48 + auraReach * (isHadouken ? 64 : 88);
+    const fistY = isUpper ? -76 - auraReach * 38 : pose === 'crouchPunch' ? 14 : -22 + Math.sin(tick * 0.4) * 3;
     const elbX = (shX + fistX) * 0.46;
-    const elbY = (shY + fistY) * 0.5 + (isUpper ? 24 : 18);
-    const fistR = 19 + auraReach * 15;
-    fillBridge(ctx, shX, shY, 11.5 + pad, elbX, elbY, 10.2 + pad);
-    fillBridge(ctx, elbX, elbY, 10.2 + pad, fistX - 6, fistY, 9.0 + pad);
-    fillEllipse(ctx, fistX, fistY, fistR + pad, fistR * 0.90 + pad, isUpper ? -0.4 : 0.08);
+    const elbY = (shY + fistY) * 0.5 + (isUpper ? 22 : 16);
+    const fistR = 17.5 + auraReach * 13;
+    fillBridge(ctx, shX, shY, 11 + pad, elbX, elbY, 9.8 + pad);
+    fillBridge(ctx, elbX, elbY, 9.8 + pad, fistX - 6, fistY, 9.0 + pad);
+    fillEllipse(ctx, fistX, fistY, fistR + pad, fistR * 0.88 + pad, isUpper ? -0.42 : 0.06);
   };
 
-  // Passada 1 unificada (contorno externo azul-marinho único do Busto + Braço — ZERO costura no ombro!)
-  ctx.fillStyle = '#0a205c';
-  drawStandBust(4.0);
-  drawStandArm(3.8);
+  // Perna espiritual atacante (CHUTES: rasteira, chute médio, chute alto, aéreo e tatsumaki!)
+  const drawStandKickLeg = (pad) => {
+    if (!attacking || !isKick) return;
+    const hipX = 8;
+    const hipY = 24;
+    const spinOsc = isTatsumaki ? Math.sin(tick * 0.75) * 18 : 0;
+    const footX = 46 + auraReach * (isLowKick ? 88 : isHighKick ? 82 : 92) + spinOsc;
+    const footY = isLowKick ? 56 : isHighKick ? -22 - auraReach * 22 : 16;
+    const kneeX = (hipX + footX) * 0.48;
+    const kneeY = (hipY + footY) * 0.46 - (isLowKick ? -8 : 14);
+    const footAngle = Math.atan2(footY - kneeY, footX - kneeX);
+    // Coxa + canela blindada de aura + pé energético!
+    fillBridge(ctx, hipX, hipY, 13.5 + pad, kneeX, kneeY, 11.2 + pad);
+    fillBridge(ctx, kneeX, kneeY, 11.0 + pad, footX - 8, footY, 9.5 + pad);
+    fillEllipse(ctx, footX + 4, footY, 21 + auraReach * 10 + pad, 12.5 + auraReach * 4 + pad, footAngle);
+  };
 
-  // Passada 2 unificada (preenchimento azul elétrico contínuo!)
-  ctx.fillStyle = '#1b66f2';
-  drawStandBust(0);
-  ctx.fillStyle = '#2478ff';
-  drawStandArm(0);
+  // Passada 1 unificada (contorno externo azul-marinho único — ZERO costura entre tronco, braços e perna!)
+  ctx.fillStyle = '#071a4d';
+  drawStandBody(3.8);
+  drawStandGuardArm(3.4);
+  drawStandFrontArm(3.6);
+  drawStandKickLeg(3.8);
 
-  // Cel-shading duotone ciano do guerreiro espiritual (peitoral, clavícula, ombros e rosto esculpido!)
-  ctx.fillStyle = '#0e3c9c';
-  fillEllipse(ctx, -26, -12, 14, 28, -0.14);
-  fillEllipse(ctx, -8, 14, 15, 22, 0.1);
+  // Passada 2 unificada (azul elétrico vibrante)
+  ctx.fillStyle = '#1554d6';
+  drawStandGuardArm(0);
+  ctx.fillStyle = '#1d6bff';
+  drawStandBody(0);
+  ctx.fillStyle = '#2982ff';
+  drawStandFrontArm(0);
+  drawStandKickLeg(0);
+
+  // Cel-shading duotone detalhado (peitoral, abdômen, ombreiras, crista e rosto esculpido!)
+  ctx.fillStyle = '#0d3690';
+  fillEllipse(ctx, -22, -12, 12, 26, -0.14);
+  fillEllipse(ctx, -8, 14, 13, 20, 0.10);
+  // Linhas sutis de peitoral e abdômen em luz ciano
   ctx.fillStyle = '#6ecbff';
-  // Peitoral iluminado + deltoide dianteiro
-  fillEllipse(ctx, 14, -24, 15, 11, -0.12);
-  fillEllipse(ctx, 36, -26, 10, 12, 0.22);
-  fillEllipse(ctx, 11, -74, 8, 9, -0.1);
+  fillEllipse(ctx, 13, -24, 14, 10, -0.10);
+  fillEllipse(ctx, -11, -24, 11, 8.5, 0.12);
+  fillEllipse(ctx, 35, -26, 9.5, 8.5, 0.30);
+  fillEllipse(ctx, -34, -27, 9, 7.5, -0.30);
+  fillEllipse(ctx, 8, -5, 9, 5.5, 0);
+  fillEllipse(ctx, 7, 7, 8, 5, 0);
+  // Brilho na testa/crista
+  fillEllipse(ctx, 9, -73, 7.5, 8.5, -0.1);
+  fillEllipse(ctx, 0, -96, 6, 9, 0.15);
+  // Faixa luminosa na testa do guerreiro
+  ctx.fillStyle = '#bfefff';
+  drawRoundedRect(ctx, -12, -77, 30, 4.5, 2);
+  ctx.fill();
   // Olhos luminosos intensos + sobrancelha heroica
-  ctx.fillStyle = '#eef8ff';
+  ctx.fillStyle = '#ffffff';
   ctx.beginPath();
-  ctx.moveTo(4, -71); ctx.lineTo(13, -69); ctx.lineTo(11, -66); ctx.lineTo(5, -67); ctx.closePath(); ctx.fill();
+  ctx.moveTo(3, -71); ctx.lineTo(12, -68.5); ctx.lineTo(10, -65.5); ctx.lineTo(4, -67); ctx.closePath(); ctx.fill();
   ctx.beginPath();
-  ctx.moveTo(16, -69); ctx.lineTo(22, -71); ctx.lineTo(21, -67); ctx.lineTo(16, -66); ctx.closePath(); ctx.fill();
+  ctx.moveTo(15, -68.5); ctx.lineTo(21, -71); ctx.lineTo(20, -67); ctx.lineTo(15, -65.5); ctx.closePath(); ctx.fill();
 
-  // Brilho ciano + rastro cinético no punhão quando ataca!
+  // Brilho ciano + rastro cinético no punhão OU no chutão!
   if (attacking) {
-    const fistX = 48 + auraReach * (isKick ? 78 : 88);
-    const fistY = isUpper ? -76 - auraReach * 38 : isKick ? 26 : -22 + Math.sin(tick * 0.4) * 4;
-    const fistR = 19 + auraReach * 15;
-    ctx.fillStyle = 'rgba(120, 218, 255, 0.36)';
-    fillEllipse(ctx, fistX - 16, fistY, 32 + auraReach * 16, fistR * 0.80, isUpper ? -0.6 : 0);
-    ctx.fillStyle = '#9be2ff';
-    fillEllipse(ctx, fistX + fistR * 0.22, fistY - fistR * 0.22, fistR * 0.46, fistR * 0.32, -0.2);
-    fillCircle(ctx, fistX + fistR * 0.50, fistY - fistR * 0.10, fistR * 0.20);
-    fillCircle(ctx, fistX + fistR * 0.50, fistY + fistR * 0.20, fistR * 0.18);
+    if (isKick) {
+      const spinOsc = isTatsumaki ? Math.sin(tick * 0.75) * 18 : 0;
+      const footX = 46 + auraReach * (isLowKick ? 88 : isHighKick ? 82 : 92) + spinOsc;
+      const footY = isLowKick ? 56 : isHighKick ? -22 - auraReach * 22 : 16;
+      ctx.fillStyle = 'rgba(120, 224, 255, 0.40)';
+      fillEllipse(ctx, footX - 18, footY, 38 + auraReach * 18, 16, isHighKick ? -0.35 : isLowKick ? 0.25 : 0);
+      ctx.fillStyle = '#b0ebff';
+      fillEllipse(ctx, footX + 6, footY - 3, 14, 7, isHighKick ? -0.35 : 0.1);
+      if (isTatsumaki) {
+        ctx.strokeStyle = 'rgba(130, 232, 255, 0.65)';
+        ctx.lineWidth = 4;
+        ctx.beginPath();
+        ctx.ellipse(24, 16, 68, 20, 0, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+    } else {
+      const fistX = 48 + auraReach * (isHadouken ? 64 : 88);
+      const fistY = isUpper ? -76 - auraReach * 38 : pose === 'crouchPunch' ? 14 : -22 + Math.sin(tick * 0.4) * 3;
+      const fistR = 17.5 + auraReach * 13;
+      ctx.fillStyle = 'rgba(120, 218, 255, 0.38)';
+      fillEllipse(ctx, fistX - 16, fistY, 32 + auraReach * 16, fistR * 0.78, isUpper ? -0.6 : 0);
+      ctx.fillStyle = '#aef0ff';
+      fillEllipse(ctx, fistX + fistR * 0.22, fistY - fistR * 0.20, fistR * 0.46, fistR * 0.30, -0.2);
+      fillCircle(ctx, fistX + fistR * 0.50, fistY - fistR * 0.12, fistR * 0.18);
+      fillCircle(ctx, fistX + fistR * 0.50, fistY + fistR * 0.18, fistR * 0.16);
+    }
   }
   ctx.restore();
 
@@ -188,16 +276,16 @@ export function drawNamastrezeFighter(ctx, fighter, tick) {
     ctx.save();
     ctx.globalAlpha = tpFlash * 0.78;
     ctx.fillStyle = '#4cb8ff';
-    fillEllipse(ctx, 0, -76 + hover, 56 * (1.2 - tpFlash * 0.3), 86, 0);
+    fillEllipse(ctx, 0, -56 + hover, 40 * (1.2 - tpFlash * 0.3), 66, 0);
     ctx.fillStyle = '#eef8ff';
-    fillEllipse(ctx, 0, -76 + hover, 26, 70, 0);
+    fillEllipse(ctx, 0, -56 + hover, 18, 52, 0);
     ctx.restore();
   }
 
-  // C) CORPO DO NAMASTREZE — ESCALA 1.24× COM SILHUETA EXTERNA ÚNICA (ZERO STROKES INTERNOS!)
+  // C) CORPO DO NAMASTREZE — ESCALA 0.72× (CABEÇA 13.8px = EXATAMENTE IGUAL À CABEÇA 13.6px DO BIRO!)
   ctx.save();
-  ctx.translate(0, -16 + hover);
-  ctx.scale(1.24, 1.24);
+  ctx.translate(0, -14 + hover);
+  ctx.scale(0.72, 0.72);
   if (tpFlash > 0.35) ctx.globalAlpha = 0.45;
 
   // Aura de lótus no chão abaixo dele
@@ -567,46 +655,154 @@ function drawCartoonDog(ctx, x, y, opts) {
   ctx.restore();
 }
 
-export function drawDefeatedEagle(ctx, x, y, scale = 1, rot = 0) {
-  const outline = '#22121f';
+export function drawDefeatedEagle(ctx, x, y, scale = 1, rot = 0, eagleImg = null) {
+  const outline = '#1e1120';
   ctx.save();
   ctx.translate(x, y);
   ctx.rotate(rot);
   ctx.scale(scale, scale);
 
-  const drawEagleShape = (pad) => {
-    fillEllipse(ctx, -26, -8, 20 + pad, 8.5 + pad, -0.22);
-    fillEllipse(ctx, 26, -8, 20 + pad, 8.5 + pad, 0.22);
-    fillEllipse(ctx, 0, -10, 24 + pad, 12 + pad, 0);
-    fillCircle(ctx, 22, -14, 10.5 + pad);
+  // Gancho pronto para o sprite recortado da Fiona ('./assets/aguia-morta.webp') assim que entrar!
+  if (eagleImg && eagleImg._ready) {
+    const iw = eagleImg.naturalWidth || 256;
+    const ih = eagleImg.naturalHeight || 160;
+    const drawW = 104;
+    const drawH = drawW * (ih / Math.max(1, iw));
+    ctx.drawImage(eagleImg, -drawW * 0.5, -drawH * 0.5 - 6, drawW, drawH);
+    ctx.restore();
+    return;
+  }
+
+  // Fallback HQ em comic cel-shaded (penas recortadas, bico curvo, língua pra fora, garras e olho X!)
+  const drawEagleHull = (pad) => {
+    // Cauda em leque de penas brancas (esquerda)
+    ctx.beginPath();
+    ctx.moveTo(-20, -10);
+    ctx.lineTo(-48 - pad, -22 - pad);
+    ctx.lineTo(-52 - pad, -10);
+    ctx.lineTo(-46 - pad, 2 + pad);
+    ctx.lineTo(-20, -2);
+    ctx.closePath();
+    ctx.fill();
+
+    // Asa superior caída com recortes de penas
+    ctx.beginPath();
+    ctx.moveTo(-18, -14);
+    ctx.quadraticCurveTo(-34 - pad, -36 - pad, -10, -34 - pad);
+    ctx.quadraticCurveTo(6, -36 - pad, 16, -22);
+    ctx.lineTo(10, -10);
+    ctx.closePath();
+    ctx.fill();
+
+    // Asa dianteira molenga
+    ctx.beginPath();
+    ctx.moveTo(-16, -4);
+    ctx.quadraticCurveTo(-26 - pad, 16 + pad, -4, 14 + pad);
+    ctx.quadraticCurveTo(10, 14 + pad, 18, 0);
+    ctx.closePath();
+    ctx.fill();
+
+    // Corpo oval plumado + pescoço + cabeça branca
+    fillEllipse(ctx, -2, -8, 25 + pad, 13.5 + pad, -0.05);
+    fillEllipse(ctx, 24, -14, 13.5 + pad, 11.5 + pad, 0.12);
+
+    // Bico adunco grande
+    ctx.beginPath();
+    ctx.moveTo(33, -19 - pad * 0.5);
+    ctx.quadraticCurveTo(50 + pad, -19 - pad * 0.4, 48 + pad, -7 + pad * 0.5);
+    ctx.quadraticCurveTo(42, -9, 34, -8 + pad * 0.5);
+    ctx.closePath();
+    ctx.fill();
+
+    // Garras amarelas caídas
+    fillEllipse(ctx, 6, 8, 9 + pad * 0.6, 5.5 + pad * 0.6, 0.25);
   };
 
+  // Passada 1: silhueta única espessa de quadrinho
   ctx.fillStyle = outline;
-  drawEagleShape(3.2);
+  drawEagleHull(3.0);
 
-  ctx.fillStyle = '#6e492c';
-  fillEllipse(ctx, -26, -8, 19, 7.5, -0.22);
-  fillEllipse(ctx, 26, -8, 19, 7.5, 0.22);
-  ctx.fillStyle = '#5c3b22';
-  fillEllipse(ctx, 0, -10, 23, 11.5, 0);
-  ctx.fillStyle = '#f2f4f8';
-  fillCircle(ctx, 22, -14, 10.2);
-
-  // Bico amarelo caído
-  ctx.fillStyle = '#f2b824';
+  // Cauda branca com pontas de pena sombreadas
+  ctx.fillStyle = '#e8edf5';
   ctx.beginPath();
-  ctx.moveTo(29, -17);
-  ctx.lineTo(42, -12);
-  ctx.lineTo(29, -9);
+  ctx.moveTo(-20, -9);
+  ctx.lineTo(-46, -20);
+  ctx.lineTo(-49, -10);
+  ctx.lineTo(-44, 0);
+  ctx.lineTo(-20, -3);
   ctx.closePath();
   ctx.fill();
-  // Olho X cartunesco
-  ctx.strokeStyle = outline;
-  ctx.lineWidth = 2.0;
+  ctx.fillStyle = '#c4cfde';
+  ctx.fillRect(-44, -12, 22, 3);
+
+  // Asa traseira marrom escuro + corpo plumado
+  ctx.fillStyle = '#4e301a';
   ctx.beginPath();
-  ctx.moveTo(20, -17); ctx.lineTo(25, -12);
-  ctx.moveTo(25, -17); ctx.lineTo(20, -12);
+  ctx.moveTo(-18, -14);
+  ctx.quadraticCurveTo(-32, -33, -10, -31);
+  ctx.quadraticCurveTo(4, -33, 14, -20);
+  ctx.lineTo(8, -10);
+  ctx.closePath();
+  ctx.fill();
+
+  ctx.fillStyle = '#6e4526';
+  fillEllipse(ctx, -2, -8, 24, 12.5, -0.05);
+  // Highlight marrom quente nas costas
+  ctx.fillStyle = '#8f5d38';
+  fillEllipse(ctx, -4, -14, 16, 5.5, -0.08);
+
+  // Asa dianteira caída com 3 penas bem desenhadas
+  ctx.fillStyle = '#5c381f';
+  ctx.beginPath();
+  ctx.moveTo(-14, -4);
+  ctx.quadraticCurveTo(-23, 13, -3, 11.5);
+  ctx.quadraticCurveTo(9, 11, 16, -1);
+  ctx.closePath();
+  ctx.fill();
+  ctx.fillStyle = '#7e502d';
+  fillEllipse(ctx, -5, 2, 11, 4.5, 0.15);
+
+  // Garras amarelas flácidas
+  ctx.fillStyle = '#f2b824';
+  fillEllipse(ctx, 6, 8, 8.2, 4.6, 0.25);
+
+  // Pescoço recortado em penas + cabeça branca
+  ctx.fillStyle = '#f4f7fc';
+  fillEllipse(ctx, 24, -14, 12.8, 10.8, 0.12);
+  ctx.beginPath();
+  ctx.moveTo(12, -20); ctx.lineTo(18, -13); ctx.lineTo(11, -7); ctx.lineTo(17, -4); ctx.lineTo(24, -14);
+  ctx.closePath();
+  ctx.fill();
+  ctx.fillStyle = '#d3dce8';
+  fillEllipse(ctx, 21, -7, 9.5, 4.2, 0.12);
+
+  // Bico adunco dourado + linguinha rosa de nocaute!
+  ctx.fillStyle = '#f5be28';
+  ctx.beginPath();
+  ctx.moveTo(33, -18.5);
+  ctx.quadraticCurveTo(48, -18.5, 46.5, -7.5);
+  ctx.quadraticCurveTo(41, -10.5, 34, -10.5);
+  ctx.closePath();
+  ctx.fill();
+  ctx.fillStyle = '#ffdf78';
+  fillEllipse(ctx, 39, -16, 4.8, 1.8, 0.12);
+  // Língua cartunesca pra fora
+  ctx.fillStyle = '#e84a70';
+  fillEllipse(ctx, 39, -8.2, 4.6, 2.6, 0.35);
+
+  // Olho X bem expressivo estilo quadrinho + sobrancelha caída
+  ctx.strokeStyle = outline;
+  ctx.lineWidth = 2.4;
+  ctx.lineCap = 'round';
+  ctx.beginPath();
+  ctx.moveTo(22.5, -18.5); ctx.lineTo(28.5, -12.5);
+  ctx.moveTo(28.5, -18.5); ctx.lineTo(22.5, -12.5);
   ctx.stroke();
+
+  // Estrelinha de tontura em cima da cabeça
+  ctx.fillStyle = '#ffe052';
+  drawStar5(ctx, 26, -29, 4.5, 2.0);
+  ctx.fill();
 
   ctx.restore();
 }
@@ -685,37 +881,70 @@ export function drawSpecialProjectile(ctx, proj, tick) {
   ctx.translate(proj.x, proj.y);
 
   if (proj.kind === 'janeralBubble') {
-    const txt = proj.label || 'FAKE NEWS!';
-    const w = Math.max(108, txt.length * 10.5 + 24);
-    const h = 36;
-    ctx.fillStyle = outline;
-    drawRoundedRect(ctx, -w * 0.5 - 3, -h * 0.5 - 3, w + 6, h + 6, 12);
-    ctx.fill();
-    ctx.fillStyle = txt.includes('FAKE') ? '#f7c33c' : txt.includes('BANDIDO') ? '#e52432' : '#f5f7fa';
-    drawRoundedRect(ctx, -w * 0.5, -h * 0.5, w, h, 9);
-    ctx.fill();
-    ctx.fillStyle = txt.includes('BANDIDO') ? '#f5f7fa' : '#1b1420';
-    ctx.font = '900 italic 13px system-ui, sans-serif';
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'middle';
-    ctx.fillText(txt, 0, 1);
+    // Janeral SP: arremessa aleatoriamente Coração, Like, Balãozinho de fala, Compartilhar ou Salvar!
+    const sk = proj.socialKind !== undefined ? proj.socialKind : 2;
+    const bob = Math.sin(tick * 0.45) * 2.5;
+    const tilt = Math.sin(tick * 0.35) * 0.14 * proj.facing;
+    ctx.translate(0, bob);
+    ctx.rotate(tilt);
+    ctx.scale(1.18, 1.18);
+    drawSocialAvalancheItem(ctx, sk, proj.socialSeed || 0, outline, proj.label);
     ctx.restore();
     return true;
   }
 
-  if (proj.kind === 'ateTeuPai') {
-    const pulse = Math.sin(tick * 0.6) * 4;
-    ctx.fillStyle = 'rgba(46, 134, 255, 0.35)';
-    fillCircle(ctx, 0, 0, 32 + pulse);
-    ctx.fillStyle = outline;
-    drawRoundedRect(ctx, -64, -18, 128, 36, 14); ctx.fill();
-    ctx.fillStyle = '#1b64f2';
-    drawRoundedRect(ctx, -60, -14, 120, 28, 11); ctx.fill();
-    ctx.fillStyle = '#fff5c8';
-    ctx.font = '900 italic 13px system-ui, sans-serif';
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'middle';
-    ctx.fillText('ATÉ TEU PAI!', 0, 1);
+  if (proj.kind === 'incense' || proj.kind === 'ateTeuPai') {
+    // Namastreze SP: feixe de 3 varetas de INCENSO ACESAS com brasa pulsante + fumaça aromática!
+    ctx.scale(proj.facing, 1);
+    const pulse = Math.sin(tick * 0.65) * 2.8;
+
+    // Trilha de fumaça perfumada ondulante atrás das brasas
+    for (let s = 0; s < 4; s++) {
+      const sx = -10 - s * 13;
+      const sy = Math.sin(tick * 0.35 + s * 1.4) * (5 + s * 2.2) - s * 1.8;
+      const sr = 5.5 + s * 2.8;
+      ctx.fillStyle = s % 2 === 0 ? 'rgba(235, 224, 255, 0.50)' : 'rgba(165, 225, 255, 0.38)';
+      fillCircle(ctx, sx, sy, sr);
+    }
+
+    // 3 varetas de incenso em leque fechado (bambu + carvão aromático + ponta em brasa!)
+    const sticks = [
+      { dy: -7, ang: -0.10 },
+      { dy: 0,  ang: 0.0 },
+      { dy: 7,  ang: 0.10 }
+    ];
+    for (let i = 0; i < sticks.length; i++) {
+      const st = sticks[i];
+      ctx.save();
+      ctx.translate(0, st.dy);
+      ctx.rotate(st.ang);
+      // Contorno da vareta
+      ctx.fillStyle = outline;
+      drawRoundedRect(ctx, -30, -3.6, 56, 7.2, 3);
+      ctx.fill();
+      // Haste de bambu (trás)
+      ctx.fillStyle = '#e0a95c';
+      drawRoundedRect(ctx, -28, -2.0, 20, 4.0, 2);
+      ctx.fill();
+      // Massa aromática marrom-escuro (frente)
+      ctx.fillStyle = '#4a2b20';
+      drawRoundedRect(ctx, -10, -2.2, 34, 4.4, 2);
+      ctx.fill();
+      // Halo de brasa quente na ponta
+      ctx.fillStyle = 'rgba(255, 92, 24, 0.55)';
+      fillCircle(ctx, 25, 0, 8.5 + pulse * 0.5);
+      // Brasa vermelha-laranja + núcleo branco-amarelo incandescente
+      ctx.fillStyle = '#ff4b18';
+      fillCircle(ctx, 24.5, 0, 4.4 + pulse * 0.25);
+      ctx.fillStyle = '#fff399';
+      fillCircle(ctx, 25.5, 0, 2.2);
+      ctx.restore();
+    }
+
+    // Faíscas voando da brasa
+    ctx.fillStyle = '#ffbf36';
+    fillCircle(ctx, 20 + Math.sin(tick * 0.9) * 5, -13, 2.2);
+    fillCircle(ctx, 14 + Math.cos(tick * 0.8) * 6, 13, 2.0);
     ctx.restore();
     return true;
   }
@@ -858,6 +1087,76 @@ export function drawBurkaTrapOnBiro(ctx, dummy, trap, tick) {
 }
 
 // =========================================================================
+// 6B. BIRO PEGANDO FOGO (CHAMAS CEL-SHADED DO INCENSO DO NAMASTREZE!)
+// =========================================================================
+export function drawBiroBurningFx(ctx, dummy, burnTimer, tick) {
+  if (!dummy || burnTimer <= 0) return;
+  const fade = Math.min(1, burnTimer / 18);
+  const baseY = dummy.y - (dummy.state === 'KNOCKDOWN' ? 18 : 16);
+  const outline = '#380b0b';
+
+  ctx.save();
+  ctx.translate(dummy.x, baseY);
+  ctx.globalAlpha = fade * 0.94;
+
+  // Brilho quente atrás do Biro
+  ctx.fillStyle = 'rgba(255, 110, 20, 0.24)';
+  fillEllipse(ctx, 0, -56, 48, 66, 0);
+
+  // 5 línguas de fogo cel-shaded subindo pelo terno e cabeça do Biro!
+  const tongues = [
+    { x: -24, y: -20, h: 48, w: 14, ph: 0.0 },
+    { x: 24,  y: -22, h: 46, w: 14, ph: 1.7 },
+    { x: -12, y: -56, h: 52, w: 15, ph: 3.1 },
+    { x: 14,  y: -58, h: 50, w: 15, ph: 4.4 },
+    { x: 0,   y: -96, h: 42, w: 14, ph: 2.3 }
+  ];
+
+  for (let i = 0; i < tongues.length; i++) {
+    const f = tongues[i];
+    const sway = Math.sin(tick * 0.42 + f.ph) * 6.5;
+    const stretch = 0.86 + Math.sin(tick * 0.55 + f.ph * 1.3) * 0.18;
+    const h = f.h * stretch;
+    const w = f.w;
+
+    const drawFlameDrop = (sx, sy, fw, fh, sw) => {
+      ctx.beginPath();
+      ctx.moveTo(sx, sy + fw * 0.6);
+      ctx.bezierCurveTo(sx - fw, sy + fw * 0.2, sx - fw * 0.9, sy - fh * 0.45, sx + sw, sy - fh);
+      ctx.bezierCurveTo(sx + fw * 0.9, sy - fh * 0.45, sx + fw, sy + fw * 0.2, sx, sy + fw * 0.6);
+      ctx.closePath();
+      ctx.fill();
+    };
+
+    // Contorno vermelho escuro
+    ctx.fillStyle = outline;
+    drawFlameDrop(f.x, f.y, w + 2.6, h + 3.2, sway);
+    // Chama externa vermelha-laranja
+    ctx.fillStyle = '#e83414';
+    drawFlameDrop(f.x, f.y, w, h, sway);
+    // Chama média laranja brilhante
+    ctx.fillStyle = '#ff8c1a';
+    drawFlameDrop(f.x, f.y - 2, w * 0.68, h * 0.72, sway * 0.8);
+    // Núcleo amarelo incandescente
+    ctx.fillStyle = '#fff27a';
+    drawFlameDrop(f.x, f.y - 4, w * 0.36, h * 0.42, sway * 0.5);
+  }
+
+  // Fumaça escura + brasas subindo acima da cabeça!
+  for (let k = 0; k < 4; k++) {
+    const prog = ((tick * 0.045 + k * 0.25) % 1);
+    const sx = Math.sin(tick * 0.18 + k * 2.1) * 18;
+    const sy = -112 - prog * 54;
+    ctx.fillStyle = `rgba(42, 34, 40, ${(1 - prog) * 0.45})`;
+    fillCircle(ctx, sx, sy, 6 + prog * 8);
+    ctx.fillStyle = '#ffd24d';
+    fillCircle(ctx, -sx * 0.8, sy + 14, 2.4 * (1 - prog * 0.5));
+  }
+
+  ctx.restore();
+}
+
+// =========================================================================
 // 7. CINEMÁTICAS DOS ESPECIAIS DOS 5 NOVOS LUTADORES (BACKDROP + ARENA + OVERLAY!)
 // =========================================================================
 function drawHeartShape(ctx, cx, cy, size) {
@@ -882,8 +1181,8 @@ function drawFourPointSparkle(ctx, cx, cy, r) {
   ctx.closePath();
 }
 
-// Objetos cel-shaded reais de redes sociais para a avalanche do Janeral (coração, like 👍, chat, share, hashtag!)
-function drawSocialAvalancheItem(ctx, kind, seed, outline) {
+// Objetos cel-shaded reais de redes sociais para o Janeral (0: coração ❤️, 1: like 👍, 2: balão 💬, 3: compartilhar ↗, 4: salvar 🔖!)
+function drawSocialAvalancheItem(ctx, kind, seed, outline, customBubbleText = null) {
   if (kind === 0) {
     // Coração vermelho 3D cel-shaded
     ctx.fillStyle = outline;
@@ -910,17 +1209,28 @@ function drawSocialAvalancheItem(ctx, kind, seed, outline) {
     return;
   }
   if (kind === 2) {
-    // Balãozinho de chat/comentário com pontinha + linhas de mensagem!
+    // Balãozinho de fala/comentário com pontinha!
+    const hasTxt = Boolean(customBubbleText);
+    const w = hasTxt ? Math.max(76, customBubbleText.length * 8.4 + 20) : 52;
+    const h = 28;
     ctx.fillStyle = outline;
-    drawRoundedRect(ctx, -26, -16, 52, 28, 9); ctx.fill();
+    drawRoundedRect(ctx, -w * 0.5, -h * 0.5 - 2, w, h, 9); ctx.fill();
     ctx.beginPath(); ctx.moveTo(-14, 10); ctx.lineTo(-22, 21); ctx.lineTo(-4, 10); ctx.closePath(); ctx.fill();
     ctx.fillStyle = '#f5f7fa';
-    drawRoundedRect(ctx, -23, -13, 46, 22, 7); ctx.fill();
+    drawRoundedRect(ctx, -w * 0.5 + 3, -h * 0.5 + 1, w - 6, h - 6, 7); ctx.fill();
     ctx.beginPath(); ctx.moveTo(-13, 7); ctx.lineTo(-19, 16); ctx.lineTo(-5, 7); ctx.closePath(); ctx.fill();
-    ctx.fillStyle = '#1b74e4';
-    drawRoundedRect(ctx, -16, -7, 30, 4, 2); ctx.fill();
-    ctx.fillStyle = '#9aa6bd';
-    drawRoundedRect(ctx, -16, 0, 22, 4, 2); ctx.fill();
+    if (hasTxt) {
+      ctx.fillStyle = '#1b1420';
+      ctx.font = '900 italic 10.5px system-ui, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(customBubbleText, 0, -1);
+    } else {
+      ctx.fillStyle = '#1b74e4';
+      drawRoundedRect(ctx, -16, -7, 30, 4, 2); ctx.fill();
+      ctx.fillStyle = '#9aa6bd';
+      drawRoundedRect(ctx, -16, 0, 22, 4, 2); ctx.fill();
+    }
     return;
   }
   if (kind === 3) {
@@ -941,20 +1251,32 @@ function drawSocialAvalancheItem(ctx, kind, seed, outline) {
     ctx.fill();
     return;
   }
-  // Tag viral dourada (#EXPLODE / #13 / #LULY)
-  const tags = ['#EXPLODE', '#13', '#BORA!!'];
-  const txt = tags[seed % tags.length];
+  // kind === 4: Botão de SALVAR (🔖 bandeirinha bookmark dourada/roxa cel-shaded!)
   ctx.fillStyle = outline;
-  drawRoundedRect(ctx, -34, -15, 68, 30, 10); ctx.fill();
-  ctx.fillStyle = '#f7c33c';
-  drawRoundedRect(ctx, -31, -12, 62, 24, 8); ctx.fill();
-  ctx.fillStyle = '#ffea94';
-  ctx.fillRect(-26, -10, 52, 5);
-  ctx.fillStyle = '#1b1420';
-  ctx.font = '900 italic 11px system-ui, sans-serif';
-  ctx.textAlign = 'center';
-  ctx.textBaseline = 'middle';
-  ctx.fillText(txt, 0, 1);
+  drawRoundedRect(ctx, -21, -21, 42, 42, 11); ctx.fill();
+  ctx.fillStyle = '#f7b928';
+  drawRoundedRect(ctx, -18, -18, 36, 36, 8.5); ctx.fill();
+  ctx.fillStyle = '#ffe27a';
+  fillEllipse(ctx, -5, -10, 8, 4, -0.2);
+  // Bandeirinha bookmark branca recortada no centro
+  ctx.fillStyle = outline;
+  ctx.beginPath();
+  ctx.moveTo(-10, -12);
+  ctx.lineTo(10, -12);
+  ctx.lineTo(10, 14);
+  ctx.lineTo(0, 6);
+  ctx.lineTo(-10, 14);
+  ctx.closePath();
+  ctx.fill();
+  ctx.fillStyle = '#ffffff';
+  ctx.beginPath();
+  ctx.moveTo(-7.5, -9.5);
+  ctx.lineTo(7.5, -9.5);
+  ctx.lineTo(7.5, 10.5);
+  ctx.lineTo(0, 4);
+  ctx.lineTo(-7.5, 10.5);
+  ctx.closePath();
+  ctx.fill();
 }
 
 // Espectro etéreo alongado do Namastreze (ZERO fantasminha de Pac-Man!)
