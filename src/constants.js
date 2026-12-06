@@ -31,8 +31,8 @@ export const STAGE = {
 export const INPUT_BUFFER_FRAMES = 10;
 
 export const DUMMY_MODES = [
-  { id: 'MISTO', label: 'MISTO' },
   { id: 'PARADO', label: 'PARADO' },
+  { id: 'MISTO', label: 'MISTO' },
   { id: 'BLOQUEIA', label: 'BLOQUEIA' },
   { id: 'AGACHADO', label: 'AGACHADO' }
 ];

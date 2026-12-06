@@ -66,7 +66,7 @@ export class Fighter {
     this.twoFingerGuard = false;
 
     // Dummy training state
-    this.dummyMode = 'MISTO';
+    this.dummyMode = 'PARADO';
     this.dummyBlockTimer = 0;
     this.dummyCrouchBlock = false;
     this.regenDelay = 0;

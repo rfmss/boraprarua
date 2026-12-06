@@ -1,12 +1,12 @@
-const CACHE_NAME = 'bora-pra-rua-v0.28.1';
+const CACHE_NAME = 'bora-pra-rua-v0.28.2';
 const CORE_ASSETS = [
   './',
   './index.html',
   './manifest.webmanifest',
   './assets/icon.svg',
   './assets/logo-bone.webp',
-  './styles/main.css?v=0.28.1',
-  './src/main.js?v=0.28.1',
+  './styles/main.css?v=0.28.2',
+  './src/main.js?v=0.28.2',
   './src/constants.js',
   './src/audio.js',
   './src/hud-editor.js',
