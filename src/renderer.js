@@ -1851,15 +1851,15 @@ export class GameRenderer {
     // Zero squash/stretch artificial no corpo — mantém proporções 100% naturais!
     ctx.scale(fighter.facing, 1);
 
-    // Piloto de Sprite Sheet 4×4 (se ativo e pronto para o lutador, desenha direto da folha WebP!)
-    const pid = !fighter.isDummy && fighter.profile ? fighter.profile.id : '';
+    // Motor Oficial de Sprite Sheets 4×4 (32 ou 48 poses): vale para heróis E oponente (ex.: Biro), com fallback automático para o rig vetorial!
+    const pid = fighter.profile ? fighter.profile.id : (fighter.isDummy ? 'BIRO' : '');
     if (pid && this.spriteSheets && this.spriteSheets.hasReadySheet(pid)) {
       this.spriteSheets.draw(ctx, fighter, tick);
-    } else if (pid === 'NAMASTREZE') {
+    } else if (!fighter.isDummy && pid === 'NAMASTREZE') {
       drawNamastrezeFighter(ctx, fighter, tick);
-    } else if (pid === 'PYX_KARAMELO') {
+    } else if (!fighter.isDummy && pid === 'PYX_KARAMELO') {
       drawPyxKarameloDuo(ctx, fighter, tick);
-    } else if (pid === 'MALLIPE') {
+    } else if (!fighter.isDummy && pid === 'MALLIPE') {
       this._drawMallipeArticulatedDuo(ctx, fighter, tick, comboHits);
     } else {
       this.charRig.draw(ctx, fighter, tick, comboHits);

@@ -1,8 +1,10 @@
-// Bora Pra Rua — Motor de Sprite Sheet 4×4 (Suporta 1 ou 2 Folhas = até 32 Poses Chave estilo MK1 / SF Alpha / HQ Fiona Staples)
-// Zero-GC por frame: desenha direto do WebP pré-carregado com âncora exata nos pés e fallback automático para o rig vetorial!
+// Bora Pra Rua — Motor Oficial de Sprite Sheets 4×4 (Suporta Legado 2 Folhas = 32 Poses & Padrão ASK/Capcom 3 Folhas = 48 Poses)
+// Baseado em docs/BIBLIA-SPRITES-ANIMACAO.md (The Animator's Survival Kit: 3 estados Startup -> Extreme -> Follow-through + Caminhada 4 fases)
+// Zero-GC por frame: desenha direto dos WebPs pré-carregados com âncora matemática nos pés, flash de impacto recortado na silhueta e fallback automático para o rig vetorial!
 
 import { drawPalestineFlag } from './character-rig.js';
 
+// === LAYOUT LEGADO (2 Folhas 4×4 = 32 poses — Piloto Gostoso v0.24.2) ===
 export const SPRITE_CELLS = {
   // Folha 1 (0..15): Base em pé, andar, agachar, defesa, pulo, golpes de chão, vitória
   IDLE_1: 0,
@@ -41,38 +43,192 @@ export const SPRITE_CELLS = {
   KNOCKDOWN: 31
 };
 
-// Registro de folhas de sprite disponíveis (sheet2 opcional: entra automaticamente quando o arquivo existir!)
+// === LAYOUT OFICIAL CAPCOM / ANIMATOR'S SURVIVAL KIT (3 Folhas 4×4 = 48 poses) ===
+export const SPRITE_CELLS_48 = {
+  // Folha 1 (00..15): Idle 3 estados, agachar, caminhada 4 fases, defesas, dashes, pulo 3 estados & Vitória
+  IDLE_HIGH: 0,
+  IDLE_MID: 1,
+  IDLE_LOW: 2,
+  CROUCH: 3,
+  WALK_CONTACT: 4,
+  WALK_DOWN: 5,
+  WALK_PASSING: 6,
+  WALK_UP: 7,
+  GUARD_STAND: 8,
+  GUARD_CROUCH: 9,
+  DASH_FWD: 10,
+  DASH_BACK: 11,
+  JUMP_ANTICIP: 12,
+  JUMP_SPIN_BALL: 13,
+  JUMP_APEX: 14,
+  VICTORY: 15,
+
+  // Folha 2 (16..31): Golpes de chão em 3 estados (Antecipação -> Extremo -> Follow-through)
+  PUNCH_ANTICIP: 16,
+  PUNCH_LIGHT: 17,
+  PUNCH_HEAVY: 18,
+  PUNCH_FOLLOW: 19,
+  KICK_CHAMBER: 20,
+  KICK_MID: 21,
+  KICK_HIGH: 22,
+  KICK_FOLLOW: 23,
+  CROUCH_PUNCH: 24,
+  SWEEP_ANTICIP: 25,
+  SWEEP_EXTREME: 26,
+  SWEEP_FOLLOW: 27,
+  LAUNCHER_ANTICIP: 28,
+  LAUNCHER_EXTREME: 29,
+  SP_CHARGE: 30,
+  SP_RELEASE: 31,
+
+  // Folha 3 (32..47): Combos aéreos em 3 estados, Especial ★, Dor em pé (Head/Gut) & Queda/Levantar em 3 estados
+  AIR_PUNCH_ANTICIP: 32,
+  AIR_PUNCH_LIGHT: 33,
+  AIR_SLAM_ANTICIP: 34,
+  AIR_SLAM_IMPACT: 35,
+  AIR_KICK_CHAMBER: 36,
+  AIR_KICK_FLYING: 37,
+  AIR_KICK_DIVE: 38,
+  AIR_SPIN_KICK: 39,
+  AIR_SP_RELEASE: 40,
+  SUPER_POSE: 41,
+  HIT_HEAD: 42,
+  HIT_GUT: 43,
+  AIR_HIT_LAUNCHED: 44,
+  KNOCKDOWN_FLAT: 45,
+  KNOCKDOWN_BOUNCE: 46,
+  GETUP_RISE: 47
+};
+
+// Ciclos pré-alocados (Zero-GC por frame!)
+const LEGACY_WALK_CYCLE = [
+  SPRITE_CELLS.WALK_1,
+  SPRITE_CELLS.WALK_2,
+  SPRITE_CELLS.WALK_3,
+  SPRITE_CELLS.WALK_2
+];
+
+const ASK48_IDLE_CYCLE = [
+  SPRITE_CELLS_48.IDLE_HIGH,
+  SPRITE_CELLS_48.IDLE_MID,
+  SPRITE_CELLS_48.IDLE_LOW,
+  SPRITE_CELLS_48.IDLE_MID
+];
+
+const ASK48_WALK_CYCLE = [
+  SPRITE_CELLS_48.WALK_CONTACT,
+  SPRITE_CELLS_48.WALK_DOWN,
+  SPRITE_CELLS_48.WALK_PASSING,
+  SPRITE_CELLS_48.WALK_UP
+];
+
+// Registro de folhas de sprite disponíveis:
+// - layout: 'legacy32' (1-2 folhas, piloto Gostoso) ou 'ask48' (padrão oficial 3 folhas = 48 poses)
+// - sheets: array de 1 a 3 URLs WebP (também aceita src / src2 / src3 por retrocompatibilidade)
 export const SPRITE_SHEET_REGISTRY = {
   GOSTOSO_DA_PAULISTA: {
-    src: './assets/sprites/gostoso-sheet.webp',
-    src2: './assets/sprites/gostoso-sheet-2.webp',
+    layout: 'legacy32',
+    sheets: [
+      './assets/sprites/gostoso-sheet.webp',
+      './assets/sprites/gostoso-sheet-2.webp'
+    ],
     cols: 4,
     rows: 4,
     drawHeight: 192,
     footRatio: 0.935,
-    offsetX: 0
+    offsetX: 0,
+    victoryPalestineFlag: true
   }
+  // Exemplo pronto para plugar o Biro assim que os 3 WebPs estiverem em assets/sprites/:
+  // BIRO: {
+  //   layout: 'ask48',
+  //   sheets: [
+  //     './assets/sprites/biro-sheet-1.webp',
+  //     './assets/sprites/biro-sheet-2.webp',
+  //     './assets/sprites/biro-sheet-3.webp'
+  //   ],
+  //   cols: 4,
+  //   rows: 4,
+  //   drawHeight: 192,
+  //   footRatio: 0.935,
+  //   offsetX: 0
+  // }
 };
+
+function isAsk48AirCenteredCell(cell) {
+  return (
+    cell === SPRITE_CELLS_48.JUMP_SPIN_BALL ||
+    cell === SPRITE_CELLS_48.JUMP_APEX ||
+    cell === SPRITE_CELLS_48.AIR_PUNCH_ANTICIP ||
+    cell === SPRITE_CELLS_48.AIR_PUNCH_LIGHT ||
+    cell === SPRITE_CELLS_48.AIR_SLAM_ANTICIP ||
+    cell === SPRITE_CELLS_48.AIR_SLAM_IMPACT ||
+    cell === SPRITE_CELLS_48.AIR_KICK_CHAMBER ||
+    cell === SPRITE_CELLS_48.AIR_KICK_FLYING ||
+    cell === SPRITE_CELLS_48.AIR_KICK_DIVE ||
+    cell === SPRITE_CELLS_48.AIR_SPIN_KICK ||
+    cell === SPRITE_CELLS_48.AIR_SP_RELEASE ||
+    cell === SPRITE_CELLS_48.AIR_HIT_LAUNCHED
+  );
+}
+
+function isLegacyAirCenteredCell(cell) {
+  return (
+    cell === SPRITE_CELLS.SPIN_BALL ||
+    cell === SPRITE_CELLS.AIR_KICK_HEAVY ||
+    cell === SPRITE_CELLS.AIR_HADOUKEN ||
+    cell === SPRITE_CELLS.TATSUMAKI ||
+    cell === SPRITE_CELLS.AIR_HIT
+  );
+}
 
 export class SpriteSheetManager {
   constructor() {
     this.sheets = Object.create(null);
     this.enabled = this._loadInitialMode();
+    this._flashCanvas = null;
+    this._flashCtx = null;
+
+    if (typeof document !== 'undefined') {
+      this._flashCanvas = document.createElement('canvas');
+      this._flashCanvas.width = 320;
+      this._flashCanvas.height = 320;
+      this._flashCtx = this._flashCanvas.getContext('2d');
+    }
+
     for (const [id, cfg] of Object.entries(SPRITE_SHEET_REGISTRY)) {
+      this._registerEntry(id, cfg);
+    }
+  }
+
+  _registerEntry(id, cfg) {
+    const urls = Array.isArray(cfg.sheets)
+      ? cfg.sheets
+      : [cfg.src, cfg.src2, cfg.src3].filter(Boolean);
+
+    const imgs = urls.map((url) => {
+      if (typeof Image === 'undefined') {
+        return { _ready: false, naturalWidth: 0, naturalHeight: 0, src: url };
+      }
       const img = new Image();
       img._ready = false;
       img.onload = () => { img._ready = true; };
-      img.src = cfg.src;
+      img.src = url;
+      return img;
+    });
 
-      let img2 = null;
-      if (cfg.src2) {
-        img2 = new Image();
-        img2._ready = false;
-        img2.onload = () => { img2._ready = true; };
-        img2.src = cfg.src2;
-      }
-      this.sheets[id] = { cfg, img, img2 };
-    }
+    this.sheets[id] = {
+      cfg: {
+        layout: cfg.layout || (urls.length >= 3 ? 'ask48' : 'legacy32'),
+        cols: cfg.cols || 4,
+        rows: cfg.rows || 4,
+        drawHeight: cfg.drawHeight || 192,
+        footRatio: cfg.footRatio !== undefined ? cfg.footRatio : 0.935,
+        offsetX: cfg.offsetX || 0,
+        victoryPalestineFlag: Boolean(cfg.victoryPalestineFlag)
+      },
+      imgs
+    };
   }
 
   _loadInitialMode() {
@@ -100,12 +256,210 @@ export class SpriteSheetManager {
     } catch (_) {}
   }
 
+  _isImgReady(img) {
+    return Boolean(img && img._ready && img.naturalWidth > 0);
+  }
+
   hasReadySheet(profileId) {
     if (!this.enabled || !profileId) return false;
     const entry = this.sheets[profileId];
-    return Boolean(entry && entry.img && entry.img._ready && entry.img.naturalWidth > 0);
+    return Boolean(entry && entry.imgs.length > 0 && this._isImgReady(entry.imgs[0]));
   }
 
+  // =========================================================================
+  // RESOLVER PADRÃO OFICIAL 3 FOLHAS = 48 POSES (The Animator's Survival Kit)
+  // =========================================================================
+  resolveCell48(fighter, tick, hasSheet2, hasSheet3) {
+    const C = SPRITE_CELLS_48;
+    const st = fighter.state;
+    const airborne = !fighter.grounded;
+
+    if (st === 'VICTORY') return C.VICTORY;
+
+    if (st === 'KNOCKDOWN') {
+      if (airborne) return hasSheet3 ? C.AIR_HIT_LAUNCHED : C.JUMP_APEX;
+      if (!hasSheet3) return C.CROUCH;
+      if (fighter.koLocked) {
+        return fighter.stateFrame <= 4 ? C.KNOCKDOWN_BOUNCE : C.KNOCKDOWN_FLAT;
+      }
+      if (fighter.stunFrames > 0 && fighter.stunFrames <= 9) {
+        return C.GETUP_RISE;
+      }
+      if (fighter.stateFrame <= 4 || (fighter.stunFrames >= 24 && fighter.stunFrames <= 28)) {
+        return C.KNOCKDOWN_BOUNCE;
+      }
+      return C.KNOCKDOWN_FLAT;
+    }
+
+    if (st === 'HITSTUN') {
+      if (airborne) return hasSheet3 ? C.AIR_HIT_LAUNCHED : C.JUMP_APEX;
+      if (!hasSheet3) return C.DASH_BACK;
+      if (fighter.crouching) return C.HIT_GUT;
+      return ((fighter.hitVariant || 0) % 2 === 0) ? C.HIT_HEAD : C.HIT_GUT;
+    }
+
+    if (st === 'BLOCKSTUN') {
+      return fighter.guardCrouching ? C.GUARD_CROUCH : C.GUARD_STAND;
+    }
+
+    if (st === 'ROLL') {
+      return C.JUMP_SPIN_BALL;
+    }
+
+    if (st === 'JUMP') {
+      if (fighter.stateFrame < 2) return C.JUMP_ANTICIP;
+      if (fighter.airAttacksUsed > 0) return C.JUMP_APEX;
+      return C.JUMP_SPIN_BALL;
+    }
+
+    if (st === 'CROUCH') {
+      return fighter.guardActive ? C.GUARD_CROUCH : C.CROUCH;
+    }
+
+    if (st === 'ATTACK' && fighter.currentMove) {
+      const m = fighter.currentMove;
+      const pose = m.pose || '';
+      const f = fighter.moveFrame;
+      const inStartup = f < m.startup;
+      const activeEnd = m.startup + m.active;
+      const inActive = f >= m.startup && f < activeEnd;
+      const recFrame = f - activeEnd;
+      const inEarlyRecovery = !inStartup && !inActive && recFrame < Math.max(2, Math.ceil(m.recovery * 0.6));
+
+      // Especial cinematográfico ★ (FAZ O L, Luly 1-3, Janeral, Namastreze, Pyx, Mallipe, Fatima, Optic Blast)
+      const isSuper =
+        pose === 'fazOL' ||
+        pose === 'opticBlast' ||
+        m.id === 'SUPER' ||
+        Boolean(m.crowdRush) ||
+        Boolean(m.lulySpecial) ||
+        Boolean(m.rosterSuper) ||
+        Boolean(m.beam) ||
+        (m.meterCost >= 100);
+      if (isSuper) {
+        if (m.crowdRush && (inStartup || (!inActive && recFrame >= 0))) {
+          return C.JUMP_APEX;
+        }
+        return hasSheet3 ? C.SUPER_POSE : C.VICTORY;
+      }
+
+      // Chute giratório aéreo (← + SP)
+      if (pose === 'tatsumaki' || m.isTatsumaki) {
+        if (inStartup) return hasSheet3 ? C.AIR_KICK_CHAMBER : C.JUMP_APEX;
+        if (inActive || inEarlyRecovery) {
+          return hasSheet3 ? C.AIR_SPIN_KICK : (hasSheet2 ? C.KICK_HIGH : C.JUMP_APEX);
+        }
+        return C.JUMP_APEX;
+      }
+
+      // Golpes no AR (3 estados da Folha 3: Antecipação/Chamber -> Impacto/Voadora -> Ápice)
+      if (airborne || m.id.startsWith('AIR_')) {
+        if (pose === 'hadouken' || m.projectile) {
+          if (inStartup) return C.JUMP_APEX;
+          if (inActive || inEarlyRecovery) {
+            return hasSheet3 ? C.AIR_SP_RELEASE : (hasSheet2 ? C.SP_RELEASE : C.JUMP_APEX);
+          }
+          return C.JUMP_APEX;
+        }
+        if (m.id === 'AIR_HP' || pose === 'punchHeavy') {
+          if (inStartup) return hasSheet3 ? C.AIR_SLAM_ANTICIP : C.JUMP_APEX;
+          if (inActive || inEarlyRecovery) {
+            return hasSheet3 ? C.AIR_SLAM_IMPACT : (hasSheet2 ? C.PUNCH_HEAVY : C.JUMP_APEX);
+          }
+          return C.JUMP_APEX;
+        }
+        if (pose === 'punchLight' || pose === 'punchMedium' || pose === 'airPunch' || m.id === 'AIR_LP' || m.id === 'AIR_MP') {
+          if (inStartup) return hasSheet3 ? C.AIR_PUNCH_ANTICIP : C.JUMP_APEX;
+          if (inActive || inEarlyRecovery) {
+            return hasSheet3 ? C.AIR_PUNCH_LIGHT : (hasSheet2 ? C.PUNCH_LIGHT : C.JUMP_APEX);
+          }
+          return C.JUMP_APEX;
+        }
+        if (m.id === 'AIR_HK') {
+          if (inStartup) return hasSheet3 ? C.AIR_KICK_CHAMBER : C.JUMP_APEX;
+          if (inActive || inEarlyRecovery) {
+            return hasSheet3 ? C.AIR_KICK_DIVE : (hasSheet2 ? C.KICK_HIGH : C.JUMP_APEX);
+          }
+          return C.JUMP_APEX;
+        }
+        // AIR_LK / AIR_MK: voadora clássica
+        if (inStartup) return hasSheet3 ? C.AIR_KICK_CHAMBER : C.JUMP_APEX;
+        if (inActive || inEarlyRecovery) {
+          return hasSheet3 ? C.AIR_KICK_FLYING : (hasSheet2 ? C.KICK_MID : C.JUMP_APEX);
+        }
+        return C.JUMP_APEX;
+      }
+
+      // Golpes AGACHADOS no chão (Folha 2 em 3 estados!)
+      if (fighter.crouching || m.id.startsWith('CROUCH_') || pose === 'sweep' || pose === 'crouchPunch' || pose === 'crouchKick') {
+        if (!hasSheet2) return C.CROUCH;
+        if (pose === 'sweep' || pose === 'crouchKick' || m.id === 'CROUCH_HK' || m.id === 'CROUCH_LK') {
+          if (inStartup) return C.SWEEP_ANTICIP;
+          if (inActive) return C.SWEEP_EXTREME;
+          return inEarlyRecovery ? C.SWEEP_FOLLOW : C.CROUCH;
+        }
+        if (inStartup) return C.CROUCH;
+        return (inActive || inEarlyRecovery) ? C.CROUCH_PUNCH : C.CROUCH;
+      }
+
+      // Golpes EM PÉ no chão (Folha 2 em 3 estados!)
+      if (!hasSheet2) return C.IDLE_MID;
+
+      // Uppercut / Gancho Celeste (↓+HP) / Shoryuken (→+SP) — preserva HK (Chute Lançador) no bloco de chutes!
+      if (pose === 'uppercut' || pose === 'shoryuken' || m.isShoryuken || (m.isLauncher && pose !== 'kickHeavy')) {
+        if (inStartup) return C.LAUNCHER_ANTICIP;
+        if (inActive || inEarlyRecovery || airborne) return C.LAUNCHER_EXTREME;
+        return C.IDLE_MID;
+      }
+
+      // SP de chão (Hadouken / Granada / Arremessos do Elenco)
+      if (pose === 'hadouken' || pose === 'bombBlast' || m.projectile || m.isBomb) {
+        if (inStartup) return C.SP_CHARGE;
+        return (inActive || inEarlyRecovery) ? C.SP_RELEASE : C.IDLE_MID;
+      }
+
+      // Chutes em pé (Chamber -> Mid/High -> Follow-through)
+      if (pose === 'kickLight' || pose === 'kickMedium' || pose === 'kickHeavy') {
+        if (inStartup) return C.KICK_CHAMBER;
+        if (inActive) return pose === 'kickHeavy' ? C.KICK_HIGH : C.KICK_MID;
+        return inEarlyRecovery ? C.KICK_FOLLOW : C.IDLE_MID;
+      }
+
+      // Socos em pé (Anticip -> Light/Heavy -> Follow-through)
+      if (inStartup) return C.PUNCH_ANTICIP;
+      if (inActive) return pose === 'punchLight' ? C.PUNCH_LIGHT : C.PUNCH_HEAVY;
+      return inEarlyRecovery ? C.PUNCH_FOLLOW : C.IDLE_MID;
+    }
+
+    if (st === 'DASH') {
+      return fighter.dashForward ? C.DASH_FWD : C.DASH_BACK;
+    }
+
+    if (st === 'WALK') {
+      // Caminhada oficial em 4 fases do Richard Williams (Contact -> Down -> Passing -> Up)
+      const phase = Math.floor(tick / 5) % 4;
+      const walkingBackward = fighter.vx * fighter.facing < -0.1;
+      const idx = walkingBackward ? (4 - phase) % 4 : phase;
+      return ASK48_WALK_CYCLE[idx];
+    }
+
+    if (fighter.guardActive) {
+      return C.GUARD_STAND;
+    }
+
+    // Squash de aterrissagem (3 frames após cair de um pulo!)
+    if (st === 'IDLE' && fighter.stateFrame <= 3 && fighter.scaleY < 0.92) {
+      return C.JUMP_ANTICIP;
+    }
+
+    // Respiração Idle em 3 estados Ping-Pong (High -> Mid -> Low -> Mid), defasada para o oponente
+    const phaseTick = tick + (fighter.isDummy ? 15 : 0);
+    return ASK48_IDLE_CYCLE[Math.floor(phaseTick / 10) % 4];
+  }
+
+  // =========================================================================
+  // RESOLVER LEGADO 2 FOLHAS = 32 POSES (Piloto Gostoso v0.24.2 preservado!)
+  // =========================================================================
   resolveCell(fighter, tick, hasSheet2) {
     const st = fighter.state;
     const airborne = !fighter.grounded;
@@ -125,7 +479,6 @@ export class SpriteSheetManager {
       return hasSheet2 ? SPRITE_CELLS.SPIN_BALL : SPRITE_CELLS.JUMP;
     }
     if (st === 'JUMP') {
-      // Pulo em bolinha giratória estilo MK!
       if (hasSheet2) return SPRITE_CELLS.SPIN_BALL;
       return SPRITE_CELLS.JUMP;
     }
@@ -143,7 +496,6 @@ export class SpriteSheetManager {
         return fighter.crouching ? SPRITE_CELLS.CROUCH : SPRITE_CELLS.IDLE_2;
       }
 
-      // Pose exclusiva do Especial FAZ O L (bandeira da Palestina + L no topo do ponto de ônibus!)
       if (pose === 'fazOL' || m.crowdRush) {
         return hasSheet2 ? SPRITE_CELLS.SPECIAL_FLAG : SPRITE_CELLS.VICTORY;
       }
@@ -151,7 +503,6 @@ export class SpriteSheetManager {
         return hasSheet2 ? SPRITE_CELLS.TATSUMAKI : SPRITE_CELLS.KICK_HEAVY;
       }
 
-      // Golpes no AR (Air Rave — zero boneco em pé no ar!)
       if (airborne || m.id.startsWith('AIR_')) {
         if (pose === 'hadouken' || m.projectile) {
           return hasSheet2 ? SPRITE_CELLS.AIR_HADOUKEN : SPRITE_CELLS.HADOUKEN;
@@ -162,11 +513,9 @@ export class SpriteSheetManager {
         if (pose === 'airPunch' || m.id === 'AIR_LP' || m.id === 'AIR_MP') {
           return hasSheet2 ? SPRITE_CELLS.AIR_HADOUKEN : SPRITE_CELLS.PUNCH_LIGHT;
         }
-        // Chutes aéreos (AIR_LK, AIR_MK, AIR_HK): voadora clássica no ar com joelho dobrado!
         return hasSheet2 ? SPRITE_CELLS.AIR_KICK_HEAVY : SPRITE_CELLS.KICK_HEAVY;
       }
 
-      // Golpes AGACHADOS no chão (rasteira real + chute baixo + soco agachado!)
       if (fighter.crouching || m.id.startsWith('CROUCH_') || pose === 'sweep' || pose === 'crouchPunch') {
         if (pose === 'sweep' || m.id === 'CROUCH_HK' || m.id === 'CROUCH_LK' || pose === 'kickLight') {
           return hasSheet2 ? SPRITE_CELLS.SWEEP : SPRITE_CELLS.KICK_LIGHT;
@@ -174,7 +523,6 @@ export class SpriteSheetManager {
         return hasSheet2 ? SPRITE_CELLS.LOW_KICK : SPRITE_CELLS.PUNCH_LIGHT;
       }
 
-      // Golpes EM PÉ
       if (pose === 'hadouken' || pose === 'opticBlast' || m.projectile) {
         return SPRITE_CELLS.HADOUKEN;
       }
@@ -201,8 +549,7 @@ export class SpriteSheetManager {
       return (Math.floor(tick / 3) % 2 === 0) ? SPRITE_CELLS.WALK_1 : SPRITE_CELLS.WALK_3;
     }
     if (st === 'WALK') {
-      const cycle = [SPRITE_CELLS.WALK_1, SPRITE_CELLS.WALK_2, SPRITE_CELLS.WALK_3, SPRITE_CELLS.WALK_2];
-      return cycle[Math.floor(tick / 6) % cycle.length];
+      return LEGACY_WALK_CYCLE[Math.floor(tick / 6) % LEGACY_WALK_CYCLE.length];
     }
     if (fighter.guardActive) {
       return SPRITE_CELLS.GUARD;
@@ -210,17 +557,48 @@ export class SpriteSheetManager {
     return (Math.floor(tick / 16) % 2 === 0) ? SPRITE_CELLS.IDLE_1 : SPRITE_CELLS.IDLE_2;
   }
 
-  draw(ctx, fighter, tick) {
-    const pid = fighter.profile ? fighter.profile.id : '';
-    const entry = this.sheets[pid];
-    if (!entry || !entry.img._ready) return false;
+  _drawSpriteWithOptionalFlash(ctx, activeImg, sx, sy, sw, sh, dx, dy, dw, dh, hitFlash) {
+    if (hitFlash > 0 && this._flashCanvas && this._flashCtx) {
+      const fCanvas = this._flashCanvas;
+      const fCtx = this._flashCtx;
+      const bw = Math.max(1, Math.min(320, Math.ceil(sw)));
+      const bh = Math.max(1, Math.min(320, Math.ceil(sh)));
+      if (fCanvas.width !== bw || fCanvas.height !== bh) {
+        fCanvas.width = bw;
+        fCanvas.height = bh;
+      }
+      fCtx.globalCompositeOperation = 'source-over';
+      fCtx.clearRect(0, 0, bw, bh);
+      fCtx.drawImage(activeImg, sx, sy, sw, sh, 0, 0, bw, bh);
+      fCtx.globalCompositeOperation = 'source-atop';
+      fCtx.fillStyle = 'rgba(255, 244, 210, 0.58)';
+      fCtx.fillRect(0, 0, bw, bh);
+      fCtx.globalCompositeOperation = 'source-over';
+      ctx.drawImage(fCanvas, 0, 0, bw, bh, dx, dy, dw, dh);
+      return;
+    }
+    ctx.drawImage(activeImg, sx, sy, sw, sh, dx, dy, dw, dh);
+  }
 
-    const { cfg, img, img2 } = entry;
-    const hasSheet2 = Boolean(img2 && img2._ready && img2.naturalWidth > 0);
-    const cell = this.resolveCell(fighter, tick, hasSheet2);
-    const useSecond = cell >= 16 && hasSheet2;
-    const activeImg = useSecond ? img2 : img;
-    const localIdx = useSecond ? cell - 16 : cell;
+  draw(ctx, fighter, tick) {
+    const pid = fighter.profile ? fighter.profile.id : (fighter.isDummy ? 'BIRO' : '');
+    const entry = this.sheets[pid];
+    if (!entry || !this._isImgReady(entry.imgs[0])) return false;
+
+    const { cfg, imgs } = entry;
+    const isAsk48 = cfg.layout === 'ask48';
+    const hasSheet2 = this._isImgReady(imgs[1]);
+    const hasSheet3 = this._isImgReady(imgs[2]);
+
+    const cell = isAsk48
+      ? this.resolveCell48(fighter, tick, hasSheet2, hasSheet3)
+      : this.resolveCell(fighter, tick, hasSheet2);
+
+    const sheetIdx = Math.floor(cell / 16);
+    const activeImg = (sheetIdx < imgs.length && this._isImgReady(imgs[sheetIdx]))
+      ? imgs[sheetIdx]
+      : imgs[0];
+    const localIdx = activeImg === imgs[0] && sheetIdx > 0 ? 0 : (cell % 16);
 
     const col = localIdx % cfg.cols;
     const row = Math.floor(localIdx / cfg.cols);
@@ -239,65 +617,70 @@ export class SpriteSheetManager {
     let snapX = cfg.offsetX || 0;
     let snapY = 0;
     let rot = 0;
+    let flipX = 1;
 
-    if (isAttackActive && !(fighter.currentMove && fighter.currentMove.crowdRush)) {
-      snapX += 7;
+    if (isAttackActive && !(fighter.currentMove && (fighter.currentMove.crowdRush || fighter.currentMove.meterCost >= 100))) {
+      snapX += isAsk48 ? 5 : 7;
     }
-    if (fighter.state === 'IDLE') {
+
+    // No padrão ASK 48 poses a respiração já existe em 3 quadros reais; mantém apenas micro-respiro sutil no legado
+    if (!isAsk48 && fighter.state === 'IDLE') {
       snapY = Math.sin(tick * 0.14) * 1.4;
     }
 
-    // Bolinha giratória 360° no Rolamento E em QUALQUER Pulo (vertical ou diagonal estilo MK!)
     const isTatsumaki = fighter.state === 'ATTACK' && fighter.currentMove && fighter.currentMove.isTatsumaki;
-    const isAirCentered =
-      cell === SPRITE_CELLS.SPIN_BALL ||
-      cell === SPRITE_CELLS.AIR_KICK_HEAVY ||
-      cell === SPRITE_CELLS.AIR_HADOUKEN ||
-      cell === SPRITE_CELLS.TATSUMAKI ||
-      cell === SPRITE_CELLS.AIR_HIT;
+    const isSpinBall = isAsk48
+      ? cell === SPRITE_CELLS_48.JUMP_SPIN_BALL
+      : (fighter.state === 'ROLL' || (fighter.state === 'JUMP' && hasSheet2));
+    const isAirCentered = isAsk48
+      ? isAsk48AirCenteredCell(cell)
+      : isLegacyAirCenteredCell(cell);
 
-    let flipX = 1;
-    if (fighter.state === 'ROLL' || (fighter.state === 'JUMP' && hasSheet2)) {
-      rot = tick * (fighter.state === 'ROLL' ? 0.48 : 0.38);
+    if (isSpinBall) {
+      const spinDir = fighter.state === 'ROLL'
+        ? (fighter.rollDir * fighter.facing)
+        : (fighter.vx * fighter.facing < -0.5 ? -1 : 1);
+      const speed = fighter.state === 'ROLL' ? 0.48 : (fighter.isSuperJumping ? 0.48 : 0.38);
+      rot = tick * speed * (spinDir || 1);
       snapY = fighter.state === 'ROLL' ? -52 : -82;
-    } else if (isTatsumaki) {
+    } else if (isTatsumaki && (!isAsk48 || cell === SPRITE_CELLS_48.AIR_SPIN_KICK)) {
       flipX = (Math.floor(tick / 4) % 2 === 0) ? 1 : -1;
       snapY = -78;
     } else if (isAirCentered) {
       snapY = -78;
-    } else if (fighter.state === 'KNOCKDOWN' && fighter.grounded && !hasSheet2) {
+    } else if (fighter.state === 'KNOCKDOWN' && fighter.grounded && ((isAsk48 && !hasSheet3) || (!isAsk48 && !hasSheet2))) {
       rot = -Math.PI * 0.48;
       snapY = -18;
     }
 
-    // Bandeira da Palestina animada extra apenas na Vitória (no FAZ O L a Folha 2 já traz a bandeira ilustrada!)
-    const isFazOL = fighter.state === 'ATTACK' && fighter.currentMove && (fighter.currentMove.pose === 'fazOL' || fighter.currentMove.crowdRush);
-    if ((fighter.state === 'VICTORY') || (isFazOL && !useSecond)) {
-      drawPalestineFlag(ctx, -26, -78, 88, 66, 40, tick, -1, '#1c1018');
+    // Bandeira da Palestina animada extra apenas no Gostoso (Vitória ou fallback do FAZ O L sem folha de especial)
+    if (cfg.victoryPalestineFlag) {
+      const isFazOL = fighter.state === 'ATTACK' && fighter.currentMove && (fighter.currentMove.pose === 'fazOL' || fighter.currentMove.crowdRush);
+      const hasSpecialSheet = isAsk48 ? hasSheet3 : hasSheet2;
+      if (fighter.state === 'VICTORY' || (isFazOL && !hasSpecialSheet)) {
+        drawPalestineFlag(ctx, -26, -78, 88, 66, 40, tick, -1, '#1c1018');
+      }
     }
+
+    const sx = col * cellW;
+    const sy = row * cellH;
 
     ctx.save();
     if (rot !== 0 || isAirCentered || flipX !== 1) {
       ctx.translate(snapX, snapY);
       if (flipX !== 1) ctx.scale(flipX, 1);
       if (rot !== 0) ctx.rotate(rot);
-      ctx.drawImage(
-        activeImg,
-        col * cellW, row * cellH, cellW, cellH,
-        -drawW * 0.5, -drawH * 0.5, drawW, drawH
+      this._drawSpriteWithOptionalFlash(
+        ctx, activeImg, sx, sy, cellW, cellH,
+        -drawW * 0.5, -drawH * 0.5, drawW, drawH,
+        fighter.hitFlash
       );
     } else {
-      ctx.drawImage(
-        activeImg,
-        col * cellW, row * cellH, cellW, cellH,
-        snapX - drawW * 0.5, snapY - drawH * cfg.footRatio, drawW, drawH
+      this._drawSpriteWithOptionalFlash(
+        ctx, activeImg, sx, sy, cellW, cellH,
+        snapX - drawW * 0.5, snapY - drawH * cfg.footRatio, drawW, drawH,
+        fighter.hitFlash
       );
-    }
-
-    if (fighter.hitFlash > 0) {
-      ctx.globalCompositeOperation = 'source-atop';
-      ctx.fillStyle = 'rgba(255, 244, 210, 0.55)';
-      ctx.fillRect(-drawW, -drawH, drawW * 2, drawH * 1.5);
     }
     ctx.restore();
     return true;
