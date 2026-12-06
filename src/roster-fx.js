@@ -2002,22 +2002,60 @@ export function drawRosterCloseup(ctx, cw, ch, rs, img) {
   }
   ctx.restore();
 
-  ctx.strokeStyle = '#f7c33c';
-  ctx.lineWidth = Math.max(4, ch * 0.012);
+  ctx.strokeStyle = '#151824';
+  ctx.lineWidth = Math.max(7, ch * 0.02);
   ctx.beginPath();
   ctx.moveTo(0, bandY + ch * 0.04); ctx.lineTo(cw, bandY - ch * 0.03);
   ctx.moveTo(0, bandY + bandH + ch * 0.04); ctx.lineTo(cw, bandY + bandH - ch * 0.03);
   ctx.stroke();
 
+  ctx.strokeStyle = '#f5c138';
+  ctx.lineWidth = Math.max(3.5, ch * 0.01);
+  ctx.beginPath();
+  ctx.moveTo(0, bandY + ch * 0.04); ctx.lineTo(cw, bandY - ch * 0.03);
+  ctx.moveTo(0, bandY + bandH + ch * 0.04); ctx.lineTo(cw, bandY + bandH - ch * 0.03);
+  ctx.stroke();
+
+  // Placa HQ inclinada para o letreiro do Especial no close-up (contraste blindado + maxWidth!)
+  const sz = Math.max(17, Math.round(ch * 0.068));
+  ctx.font = `900 italic ${sz}px system-ui, sans-serif`;
+  const maxW = cw * 0.84;
+  const textW = Math.min(maxW, ctx.measureText(rs.banner).width + 26);
+  const slabH = Math.max(30, Math.round(sz * 1.42));
+  const slabX = (cw - textW) * 0.5;
+  const slabY = bandY + bandH - slabH * 0.65;
+  const sk = 8;
+
+  ctx.save();
+  ctx.beginPath();
+  ctx.moveTo(slabX + sk + 4, slabY + 4);
+  ctx.lineTo(slabX + textW + sk + 4, slabY + 4);
+  ctx.lineTo(slabX + textW + 4, slabY + slabH + 4);
+  ctx.lineTo(slabX + 4, slabY + slabH + 4);
+  ctx.closePath();
+  ctx.fillStyle = '#d62234';
+  ctx.fill();
+
+  ctx.beginPath();
+  ctx.moveTo(slabX + sk, slabY);
+  ctx.lineTo(slabX + textW + sk, slabY);
+  ctx.lineTo(slabX + textW, slabY + slabH);
+  ctx.lineTo(slabX, slabY + slabH);
+  ctx.closePath();
+  ctx.fillStyle = '#151824';
+  ctx.fill();
+  ctx.lineWidth = 3;
+  ctx.strokeStyle = '#f5c138';
+  ctx.stroke();
+
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
-  const sz = Math.max(19, Math.round(ch * 0.078));
-  ctx.font = `900 italic ${sz}px system-ui, sans-serif`;
-  ctx.lineWidth = 6;
-  ctx.strokeStyle = '#22121f';
-  ctx.strokeText(rs.banner, cw * 0.5, bandY + bandH - sz * 0.55);
-  ctx.fillStyle = '#fff5cc';
-  ctx.fillText(rs.banner, cw * 0.5, bandY + bandH - sz * 0.55);
+  ctx.lineJoin = 'round';
+  ctx.fillStyle = '#d62234';
+  ctx.fillText(rs.banner, cw * 0.5 + sk * 0.5 + 2, slabY + slabH * 0.54 + 2, maxW - 14);
+  ctx.fillStyle = '#f5c138';
+  ctx.fillText(rs.banner, cw * 0.5 + sk * 0.5, slabY + slabH * 0.54, maxW - 14);
+  ctx.restore();
   ctx.restore();
 }
 

@@ -2950,12 +2950,149 @@ export class GameRenderer {
     }
   }
 
+  _drawSkewRect(ctx, x, y, w, h, skew) {
+    ctx.beginPath();
+    ctx.moveTo(x + skew, y);
+    ctx.lineTo(x + w + skew, y);
+    ctx.lineTo(x + w, y + h);
+    ctx.lineTo(x, y + h);
+    ctx.closePath();
+  }
+
+  _drawComicBanner(ctx, cw, ch, tick, opts) {
+    const {
+      yRatio = 0.30,
+      kicker = '',
+      title = '',
+      subtitle = '',
+      bandBg = '#151824',
+      trimTop = '#d62234',
+      trimBot = '#f5c138',
+      titleColor = '#f5c138',
+      titleShadow = '#d62234',
+      subBg = '#d62234',
+      subColor = '#f2ede2',
+      scalePop = 1,
+      tilt = -0.032
+    } = opts;
+
+    const bandH = subtitle ? Math.max(66, Math.round(ch * 0.205)) : Math.max(54, Math.round(ch * 0.165));
+    const maxW = cw * 0.86;
+
+    ctx.save();
+    ctx.translate(cw * 0.5, ch * yRatio);
+    ctx.scale(scalePop, scalePop);
+    ctx.rotate(tilt);
+
+    // 1. Sombra seca de HQ + faixa principal com borda nanquim pesada
+    ctx.fillStyle = '#151824';
+    ctx.fillRect(-cw * 0.62, -bandH * 0.5 - 4, cw * 1.24, bandH + 12);
+
+    ctx.fillStyle = bandBg;
+    ctx.fillRect(-cw * 0.62, -bandH * 0.5, cw * 1.24, bandH);
+
+    // 2. Listras diagonais sutis + linhas cinéticas estilo Marvel Tōkon
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(-cw * 0.62, -bandH * 0.5, cw * 1.24, bandH);
+    ctx.clip();
+    ctx.fillStyle = 'rgba(242, 237, 226, 0.06)';
+    for (let sx = -cw * 0.65; sx < cw * 0.65; sx += 26) {
+      ctx.beginPath();
+      ctx.moveTo(sx + 10, -bandH * 0.5);
+      ctx.lineTo(sx + 20, -bandH * 0.5);
+      ctx.lineTo(sx + 6, bandH * 0.5);
+      ctx.lineTo(sx - 4, bandH * 0.5);
+      ctx.closePath();
+      ctx.fill();
+    }
+    ctx.fillStyle = 'rgba(245, 193, 56, 0.24)';
+    for (let i = 0; i < 4; i++) {
+      const ly = -bandH * 0.34 + i * (bandH * 0.22);
+      const lw = cw * (0.14 + (i % 2) * 0.09);
+      const lx = ((tick * (18 + i * 5) + i * 190) % (cw * 1.2)) - cw * 0.6;
+      ctx.fillRect(lx, ly, lw, 2.5);
+    }
+    ctx.restore();
+
+    // 3. Frisos duplos cortantes (topo e base)
+    ctx.fillStyle = trimTop;
+    ctx.fillRect(-cw * 0.62, -bandH * 0.5, cw * 1.24, 5);
+    ctx.fillStyle = trimBot;
+    ctx.fillRect(-cw * 0.62, bandH * 0.5 - 5, cw * 1.24, 5);
+
+    // 4. Selo kicker no topo (ex.: ★ RAJADÃO ★ / K.O. • VITÓRIA / TEMPO ESGOTADO)
+    if (kicker) {
+      const kSize = Math.max(8.5, Math.round(ch * 0.026));
+      ctx.font = `900 italic ${kSize}px system-ui, sans-serif`;
+      const kw = Math.min(maxW * 0.72, ctx.measureText(kicker).width + 20);
+      const kh = Math.max(16, Math.round(kSize * 1.55));
+      const ky = -bandH * 0.5 - kh * 0.62;
+      const kx = -kw * 0.5;
+
+      ctx.fillStyle = '#151824';
+      this._drawSkewRect(ctx, kx + 3, ky + 3, kw, kh, 6);
+      ctx.fill();
+      ctx.fillStyle = trimBot;
+      this._drawSkewRect(ctx, kx, ky, kw, kh, 6);
+      ctx.fill();
+      ctx.lineWidth = 2.5;
+      ctx.strokeStyle = '#151824';
+      ctx.stroke();
+
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillStyle = '#151824';
+      ctx.fillText(kicker, 3, ky + kh * 0.54, kw - 10);
+    }
+
+    // 5. Manchete principal inclinada com sombra sólida deslocada (zero corte lateral!)
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    const titleSize = Math.max(20, Math.round(ch * (subtitle ? 0.082 : 0.086)));
+    const titleY = subtitle ? -Math.round(bandH * 0.14) : 1;
+    ctx.font = `900 italic ${titleSize}px system-ui, sans-serif`;
+    ctx.lineJoin = 'round';
+    ctx.fillStyle = titleShadow;
+    ctx.fillText(title, 4, titleY + 4, maxW);
+    ctx.lineWidth = Math.max(5, Math.round(titleSize * 0.16));
+    ctx.strokeStyle = '#151824';
+    ctx.strokeText(title, 0, titleY, maxW);
+    ctx.fillStyle = titleColor;
+    ctx.fillText(title, 0, titleY, maxW);
+
+    // 6. Subtítulo em etiqueta HQ (ex.: fala de vitória ou vencedor no Time Over)
+    if (subtitle) {
+      const subSize = Math.max(10, Math.round(ch * 0.032));
+      ctx.font = `900 italic ${subSize}px system-ui, sans-serif`;
+      const sw = Math.min(maxW * 0.82, ctx.measureText(subtitle).width + 22);
+      const sh = Math.max(18, Math.round(subSize * 1.5));
+      const sy = Math.round(bandH * 0.14);
+      const sx = -sw * 0.5;
+
+      ctx.fillStyle = '#151824';
+      this._drawSkewRect(ctx, sx + 2.5, sy + 2.5, sw, sh, 5);
+      ctx.fill();
+      ctx.fillStyle = subBg;
+      this._drawSkewRect(ctx, sx, sy, sw, sh, 5);
+      ctx.fill();
+      ctx.lineWidth = 2;
+      ctx.strokeStyle = '#151824';
+      ctx.stroke();
+
+      ctx.fillStyle = subColor;
+      ctx.fillText(subtitle, 2.5, sy + sh * 0.54, sw - 12);
+    }
+
+    ctx.restore();
+  }
+
   _drawHUD(ctx, cw, ch, state) {
-    const padX = Math.max(14, cw * 0.035);
-    const topY = Math.max(12, ch * 0.036);
-    const barH = Math.max(16, ch * 0.042);
-    const timerW = Math.max(54, Math.round(barH * 2.8));
-    const timerH = Math.max(30, Math.round(barH * 1.62));
+    const padX = Math.max(14, cw * 0.032);
+    const topY = Math.max(18, ch * 0.058);
+    const barH = Math.max(15, Math.round(ch * 0.040));
+    const timerW = Math.max(52, Math.round(barH * 3.1));
+    const timerH = Math.max(32, Math.round(barH * 1.9));
     const barW = (cw - padX * 2 - timerW - 14) * 0.5;
 
     ctx.save();
@@ -2963,7 +3100,7 @@ export class GameRenderer {
     this._drawHealthBar(ctx, padX, topY, barW, barH, state.hero, false);
     this._drawHealthBar(ctx, cw - padX - barW, topY, barW, barH, state.dummy, true);
 
-    // Cronômetro central de 90s estilo AFK Journey + Supercell (100% chapado, stroke só por fora!)
+    // Cronômetro central de 90s — Placa HQ Chanfrada Marvel Tōkon (zero cápsula SaaS!)
     const timer = state.timer || { seconds: ROUND_TIME_SECONDS, timeOver: false, urgentPulse: 0 };
     const secs = Math.max(0, Math.min(ROUND_TIME_SECONDS, Math.floor(timer.seconds)));
     const secStr = secs < 10 ? `0${secs}` : `${secs}`;
@@ -2973,74 +3110,89 @@ export class GameRenderer {
     const pulseScale = isUrgent ? 1 + (timer.urgentPulse / 14) * 0.14 : 1;
 
     const tx = cw * 0.5;
-    const ty = topY + barH * 0.52;
+    const ty = topY + barH * 0.45;
     const tw = timerW;
     const th = timerH;
-    const tr = Math.max(8, Math.round(th * 0.28));
+    const cut = 6;
 
     ctx.save();
     ctx.translate(tx, ty);
     ctx.scale(pulseScale, pulseScale);
 
-    // 1. Stroke externo único
-    ctx.fillStyle = PALETTE.outline;
-    drawRoundedRect(ctx, -tw * 0.5 - 3, -th * 0.5 - 3, tw + 6, th + 6, tr + 2.5);
-    ctx.fill();
+    const drawOct = (ox, oy, w, h, c) => {
+      const hw = w * 0.5;
+      const hh = h * 0.5;
+      ctx.beginPath();
+      ctx.moveTo(ox - hw + c, oy - hh);
+      ctx.lineTo(ox + hw - c, oy - hh);
+      ctx.lineTo(ox + hw, oy - hh + c);
+      ctx.lineTo(ox + hw, oy + hh - c);
+      ctx.lineTo(ox + hw - c, oy + hh);
+      ctx.lineTo(ox - hw + c, oy + hh);
+      ctx.lineTo(ox - hw, oy + hh - c);
+      ctx.lineTo(ox - hw, oy - hh + c);
+      ctx.closePath();
+    };
 
-    // 2. Moldura dourada/latão (pisca rubi nos últimos 10s!)
     const urgentBlink = (isUrgent && state.tick % 16 < 8) || isTimeOver;
-    ctx.fillStyle = urgentBlink ? '#ff4054' : isFrozen ? PALETTE.goldLight : PALETTE.gold;
-    drawRoundedRect(ctx, -tw * 0.5, -th * 0.5, tw, th, tr);
+
+    // 1. Sombra seca HQ deslocada
+    ctx.fillStyle = '#151824';
+    drawOct(3, 3.5, tw + 4, th + 4, cut + 1);
     ctx.fill();
 
-    // 3. Miolo ameixa escuro
-    ctx.fillStyle = urgentBlink ? '#3d1020' : '#1b1124';
-    drawRoundedRect(ctx, -tw * 0.5 + 3, -th * 0.5 + 3, tw - 6, th - 6, Math.max(4, tr - 2.5));
+    // 2. Moldura amarela/vermelha HQ + contorno nanquim
+    ctx.fillStyle = urgentBlink ? '#d62234' : isFrozen ? '#48b8e0' : '#f5c138';
+    drawOct(0, 0, tw, th, cut);
+    ctx.fill();
+    ctx.lineWidth = 3;
+    ctx.strokeStyle = '#151824';
+    ctx.stroke();
+
+    // 3. Miolo nanquim escuro
+    ctx.fillStyle = urgentBlink ? '#3c101b' : '#151824';
+    drawOct(0, 0, tw - 7, th - 7, Math.max(3, cut - 2));
     ctx.fill();
 
-    // 4. Filete superior chapado de brilho sutil (estilo Supercell, sem gradiente!)
-    ctx.fillStyle = urgentBlink ? 'rgba(255, 128, 140, 0.22)' : 'rgba(255, 242, 176, 0.14)';
-    drawRoundedRect(ctx, -tw * 0.5 + 5, -th * 0.5 + 4, tw - 10, Math.max(4, (th - 8) * 0.34), 3);
-    ctx.fill();
-
-    // 5. Dígitos grandes 99..00 com contorno externo nítido
-    const timerFontSize = Math.max(16, Math.round(th * 0.68));
-    ctx.font = `900 ${timerFontSize}px system-ui, sans-serif`;
+    // 4. Dígitos grandes inclinados de placar HQ
+    const timerFontSize = Math.max(16, Math.round(th * 0.62));
+    ctx.font = `900 italic ${timerFontSize}px system-ui, sans-serif`;
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
-    ctx.lineWidth = 4;
-    ctx.strokeStyle = PALETTE.outline;
-    ctx.strokeText(secStr, 0, 1.5);
-    ctx.fillStyle = isTimeOver ? '#ff525e' : isUrgent ? (state.tick % 16 < 8 ? '#fffdf4' : '#ff6b78') : PALETTE.goldLight;
-    ctx.fillText(secStr, 0, 1.5);
+    ctx.lineWidth = 3.5;
+    ctx.strokeStyle = '#151824';
+    ctx.strokeText(secStr, -0.5, 1.5);
+    ctx.fillStyle = isTimeOver ? '#ff525e' : isUrgent ? (state.tick % 16 < 8 ? '#f2ede2' : '#ff6b78') : '#f5c138';
+    ctx.fillText(secStr, -0.5, 1.5);
     ctx.restore();
 
-    // Barra de Especial estilo Supercell / AFK Journey (moldura latão + brilho interno sem stroke!)
-    const superY = topY + barH + 7;
-    const superH = Math.max(9, Math.round(barH * 0.52));
-    const superW = barW * 0.80;
+    // Barra de Especial (RAJADÃO) em paralelogramo HQ + selo de status próprio (nunca briga com a placa BAR!)
+    const superY = topY + barH + 6;
+    const superH = Math.max(8, Math.round(barH * 0.50));
+    const superW = barW * 0.78;
     const superPct = Math.max(0, Math.min(1, state.hero.superMeter / 100));
     const isFull = superPct >= 1;
+    const skew = 5;
 
-    ctx.fillStyle = PALETTE.outline;
-    drawRoundedRect(ctx, padX - 2, superY - 2, superW + 4, superH + 4, (superH + 4) * 0.5);
+    // Sombra seca + fundo nanquim
+    ctx.fillStyle = '#151824';
+    this._drawSkewRect(ctx, padX + 2.5, superY + 2.5, superW, superH, skew);
     ctx.fill();
-
-    ctx.fillStyle = isFull ? PALETTE.gold : PALETTE.goldTrim;
-    drawRoundedRect(ctx, padX, superY, superW, superH, superH * 0.5);
+    ctx.fillStyle = '#151824';
+    this._drawSkewRect(ctx, padX - 2, superY - 2, superW + 4, superH + 4, skew);
     ctx.fill();
-
-    ctx.fillStyle = '#1b1124';
-    drawRoundedRect(ctx, padX + 2, superY + 2, superW - 4, superH - 4, (superH - 4) * 0.5);
+    ctx.fillStyle = '#23293d';
+    this._drawSkewRect(ctx, padX, superY, superW, superH, skew);
     ctx.fill();
 
     if (superPct > 0.01) {
-      const fw = (superW - 4) * superPct;
-      ctx.fillStyle = isFull ? (state.tick % 14 < 7 ? PALETTE.gold : '#ff4054') : '#28d8f5';
-      drawRoundedRect(ctx, padX + 2, superY + 2, fw, superH - 4, (superH - 4) * 0.5);
+      const fw = Math.max(4, superW * superPct);
+      ctx.fillStyle = isFull ? (state.tick % 14 < 7 ? '#f5c138' : '#d62234') : '#48b8e0';
+      this._drawSkewRect(ctx, padX, superY, fw, superH, skew);
       ctx.fill();
-      ctx.fillStyle = 'rgba(255,255,255,0.42)';
-      drawRoundedRect(ctx, padX + 4, superY + 3, Math.max(2, fw - 4), (superH - 6) * 0.42, 3);
+      // Filete superior de brilho HQ
+      ctx.fillStyle = 'rgba(242, 237, 226, 0.36)';
+      this._drawSkewRect(ctx, padX + 2, superY + 1, Math.max(2, fw - 3), Math.max(2, superH * 0.34), skew * 0.34);
       ctx.fill();
     }
 
@@ -3050,55 +3202,110 @@ export class GameRenderer {
       rageFinish: 'EXPLODE!!'
     };
 
+    // Etiqueta HQ inclinada abaixo da barra de Rajadão (contraste 100% blindado sobre o cenário!)
     const superLabel = isFull ? prof.rageReady : `RAJADÃO ${Math.floor(state.hero.superMeter)}%`;
-    ctx.font = `900 ${Math.max(9, Math.round(superH * 0.90))}px system-ui, sans-serif`;
-    ctx.textAlign = 'left';
-    ctx.textBaseline = 'top';
-    ctx.lineJoin = 'round';
-    ctx.lineWidth = 3.2;
-    ctx.strokeStyle = 'rgba(20, 12, 24, 0.88)';
-    ctx.strokeText(superLabel, padX + 2, superY + superH + 4);
-    ctx.fillStyle = isFull ? PALETTE.goldLight : '#f0e6d2';
-    ctx.fillText(superLabel, padX + 2, superY + superH + 4);
+    const tagFont = Math.max(8.5, Math.round(superH * 0.92));
+    ctx.font = `900 italic ${tagFont}px system-ui, sans-serif`;
+    const tagW = Math.min(barW, ctx.measureText(superLabel).width + 14);
+    const tagH = Math.max(14, Math.round(tagFont * 1.48));
+    const tagY = superY + superH + 4;
 
+    ctx.fillStyle = '#151824';
+    this._drawSkewRect(ctx, padX + 2, tagY + 2, tagW, tagH, 4);
+    ctx.fill();
+    ctx.fillStyle = isFull ? (state.tick % 16 < 8 ? '#f5c138' : '#d62234') : '#151824';
+    this._drawSkewRect(ctx, padX, tagY, tagW, tagH, 4);
+    ctx.fill();
+    ctx.lineWidth = 2;
+    ctx.strokeStyle = '#151824';
+    ctx.stroke();
+
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'middle';
+    ctx.fillStyle = isFull ? (state.tick % 16 < 8 ? '#151824' : '#f2ede2') : '#f2ede2';
+    ctx.fillText(superLabel, padX + 8, tagY + tagH * 0.54, tagW - 10);
+
+    // Contador de Combo estilo Marvel Tōkon / HQ (placa inclinada + número gigante 3D + tarja de título!)
     const shownHits = state.combo.hits > 0 ? state.combo.hits : (state.combo.displayHits || 0);
     const shownDamage = state.combo.hits > 0 ? state.combo.damage : (state.combo.displayDamage || 0);
     if (state.combo.displayTimer > 0 && shownHits > 0) {
       const pop = Math.min(1, state.combo.popScale);
-      const comboX = padX + 4;
-      const comboY = topY + barH + superH + 30;
+      const comboX = padX + 2;
+      const comboY = tagY + tagH + 10;
 
       ctx.save();
       ctx.translate(comboX, comboY);
-      ctx.scale(1 + pop * 0.18, 1 + pop * 0.18);
+      ctx.scale(1 + pop * 0.16, 1 + pop * 0.16);
 
       ctx.textAlign = 'left';
       ctx.textBaseline = 'top';
-      const bigSize = Math.max(22, Math.round(ch * 0.078));
-      ctx.font = `900 italic ${bigSize}px system-ui, sans-serif`;
-      ctx.lineWidth = 5;
-      ctx.strokeStyle = PALETTE.outline;
-      const hitText = `${shownHits} ${shownHits === 1 ? 'HIT' : 'HITS'}`;
-      ctx.strokeText(hitText, 0, 0);
-      ctx.fillStyle = shownHits >= 20 ? PALETTE.goldLight : shownHits >= 5 ? PALETTE.gold : '#ff525e';
-      ctx.fillText(hitText, 0, 0);
+      const numSize = Math.max(26, Math.round(ch * 0.092));
+      const labelSize = Math.max(11, Math.round(ch * 0.032));
+      const numStr = `${shownHits}`;
+      const unitStr = shownHits === 1 ? 'HIT' : 'HITS';
 
+      // Número gigante com sombra sólida vermelha/nanquim
+      ctx.font = `900 italic ${numSize}px system-ui, sans-serif`;
+      ctx.lineJoin = 'round';
+      const numW = ctx.measureText(numStr).width;
+      ctx.fillStyle = '#d62234';
+      ctx.fillText(numStr, 4, 4);
+      ctx.lineWidth = Math.max(5, Math.round(numSize * 0.16));
+      ctx.strokeStyle = '#151824';
+      ctx.strokeText(numStr, 0, 0);
+      ctx.fillStyle = shownHits >= 20 ? '#f5c138' : shownHits >= 5 ? '#f5c138' : '#f2ede2';
+      ctx.fillText(numStr, 0, 0);
+
+      // Etiqueta "HITS" encaixada ao lado do número
+      ctx.font = `900 italic ${labelSize}px system-ui, sans-serif`;
+      ctx.lineWidth = 3.5;
+      ctx.strokeStyle = '#151824';
+      ctx.strokeText(unitStr, numW + 5, numSize * 0.44);
+      ctx.fillStyle = '#48b8e0';
+      ctx.fillText(unitStr, numW + 5, numSize * 0.44);
+
+      let nextY = numSize + 2;
+
+      // Tarja HQ do título do combo (TOMA / AMASSOU / CPF CANCELADO / SENTE O RAJADÃO!)
       if (state.combo.callout) {
-        const subSize = Math.max(11, Math.round(ch * 0.034));
+        const subSize = Math.max(10, Math.round(ch * 0.032));
         ctx.font = `900 italic ${subSize}px system-ui, sans-serif`;
-        ctx.strokeText(state.combo.callout, 0, bigSize + 2);
-        ctx.fillStyle = '#3ee6ff';
-        ctx.fillText(state.combo.callout, 0, bigSize + 2);
+        const callW = Math.min(cw * 0.44, ctx.measureText(state.combo.callout).width + 16);
+        const callH = Math.max(16, Math.round(subSize * 1.52));
+
+        ctx.fillStyle = '#151824';
+        this._drawSkewRect(ctx, 2.5, nextY + 2.5, callW, callH, 5);
+        ctx.fill();
+        ctx.fillStyle = shownHits >= 15 ? '#d62234' : '#f5c138';
+        this._drawSkewRect(ctx, 0, nextY, callW, callH, 5);
+        ctx.fill();
+        ctx.lineWidth = 2;
+        ctx.strokeStyle = '#151824';
+        ctx.stroke();
+
+        ctx.textBaseline = 'middle';
+        ctx.fillStyle = shownHits >= 15 ? '#f2ede2' : '#151824';
+        ctx.fillText(state.combo.callout, 8, nextY + callH * 0.54, callW - 12);
+        nextY += callH + 4;
       }
 
-      const dmgSize = Math.max(10, Math.round(ch * 0.026));
-      ctx.font = `800 ${dmgSize}px system-ui, sans-serif`;
-      ctx.fillStyle = '#fff9e6';
-      ctx.fillText(`${shownDamage} DANO`, 2, bigSize + Math.max(16, ch * 0.046));
+      // Etiqueta compacta de dano acumulado
+      const dmgSize = Math.max(8.5, Math.round(ch * 0.025));
+      const dmgText = `${shownDamage} DANO`;
+      ctx.font = `900 ${dmgSize}px system-ui, sans-serif`;
+      const dmgW = ctx.measureText(dmgText).width + 12;
+      const dmgH = Math.max(13, Math.round(dmgSize * 1.48));
+      ctx.fillStyle = '#151824';
+      this._drawSkewRect(ctx, 0, nextY, dmgW, dmgH, 4);
+      ctx.fill();
+      ctx.textBaseline = 'middle';
+      ctx.fillStyle = '#f2ede2';
+      ctx.fillText(dmgText, 7, nextY + dmgH * 0.54);
+
       ctx.restore();
     }
 
-    // Banner Monumental AFK Journey + Supercell (não desenha por cima do close-up inicial dos Especiais!)
+    // Banner Monumental de Especial / Finalização (unificado no sistema Marvel Tōkon HQ!)
     const closeupActive =
       (state.crowdRush && state.crowdRush.closeupTimer > 0) ||
       (state.lulySuper && state.lulySuper.closeupTimer > 0) ||
@@ -3110,133 +3317,99 @@ export class GameRenderer {
         : state.rosterSuper && state.rosterSuper.active
           ? (isFinish ? state.rosterSuper.finishBanner : state.rosterSuper.banner)
           : (isFinish ? prof.rageFinish : prof.rageBanner);
-      ctx.save();
-      ctx.translate(cw * 0.5, ch * 0.29);
-      ctx.rotate(-0.032);
-
-      // Faixa rubi-ameixa translúcida elegante com friso dourado
-      ctx.fillStyle = isFinish ? 'rgba(220, 36, 56, 0.92)' : 'rgba(24, 12, 42, 0.88)';
-      ctx.fillRect(-cw * 0.58, -28, cw * 1.16, 56);
-      ctx.fillStyle = PALETTE.gold;
-      ctx.fillRect(-cw * 0.58, -28, cw * 1.16, 4);
-      ctx.fillRect(-cw * 0.58, 24, cw * 1.16, 4);
-      ctx.fillStyle = 'rgba(255, 242, 176, 0.35)';
-      ctx.fillRect(-cw * 0.58, -21, cw * 1.16, 2);
-
-      // Estrelas de 4 pontas brilhando nas laterais do título
-      ctx.fillStyle = PALETTE.goldLight;
-      drawFourPointStar(ctx, -cw * 0.34, 0, 14, 4.5, state.tick * 0.12);
-      drawFourPointStar(ctx, cw * 0.34, 0, 14, 4.5, -state.tick * 0.12);
-
-      ctx.textAlign = 'center';
-      ctx.textBaseline = 'middle';
-      const sz = Math.max(20, Math.round(ch * 0.082));
-      ctx.font = `900 italic ${sz}px system-ui, sans-serif`;
-      ctx.lineWidth = 6;
-      ctx.strokeStyle = PALETTE.outline;
-      ctx.strokeText(text, 0, 1);
-      ctx.fillStyle = isFinish ? '#fffdf4' : PALETTE.goldLight;
-      ctx.fillText(text, 0, 1);
-      ctx.restore();
+      this._drawComicBanner(ctx, cw, ch, state.tick, {
+        yRatio: 0.29,
+        kicker: isFinish ? '★ CLÍMAX DO RAJADÃO ★' : '★ RAJADÃO ATIVADO ★',
+        title: text,
+        bandBg: isFinish ? '#d62234' : '#151824',
+        trimTop: isFinish ? '#f5c138' : '#d62234',
+        trimBot: '#f5c138',
+        titleColor: isFinish ? '#f2ede2' : '#f5c138',
+        titleShadow: isFinish ? '#151824' : '#d62234'
+      });
     }
 
-    // Prompt de EXPLODE agora é exibido como pausa limpa + botão único centralizado (#explode-prompt)!
-
-    // Banner K.O.! / VITÓRIA! na arena durante a pose triunfante antes do cartão 13ORA
+    // Banner K.O.! / VITÓRIA! na arena durante a pose triunfante antes do pôster 13ORA
     if (state.victory && state.victory.active && !state.victory.modalShown) {
       const pop = Math.min(1, state.victory.timer / 14);
-      const scalePop = 1 + (1 - pop) * 0.25;
-      ctx.save();
-      ctx.translate(cw * 0.5, ch * 0.30);
-      ctx.scale(scalePop, scalePop);
-      ctx.rotate(-0.03);
-
-      ctx.fillStyle = 'rgba(20, 152, 42, 0.94)';
-      ctx.fillRect(-cw * 0.58, -36, cw * 1.16, 72);
-      ctx.fillStyle = '#f5f7fa';
-      ctx.fillRect(-cw * 0.58, -36, cw * 1.16, 4);
-      ctx.fillRect(-cw * 0.58, 32, cw * 1.16, 4);
-
-      ctx.textAlign = 'center';
-      ctx.textBaseline = 'middle';
-      const titleSize = Math.max(24, Math.round(ch * 0.092));
-      ctx.font = `900 italic ${titleSize}px system-ui, sans-serif`;
-      ctx.lineWidth = 6;
-      ctx.strokeStyle = PALETTE.outline;
-      ctx.strokeText(state.victory.banner || 'VITÓRIA!!', 0, -6);
-      ctx.fillStyle = '#f5f7fa';
-      ctx.fillText(state.victory.banner || 'VITÓRIA!!', 0, -6);
-
-      const subSize = Math.max(11, Math.round(ch * 0.036));
-      ctx.font = `900 ${subSize}px system-ui, sans-serif`;
-      ctx.lineWidth = 4;
-      ctx.strokeText(prof.victoryLine || prof.name, 0, 22);
-      ctx.fillStyle = PALETTE.goldLight;
-      ctx.fillText(prof.victoryLine || prof.name, 0, 22);
-      ctx.restore();
+      const scalePop = 1 + (1 - pop) * 0.22;
+      this._drawComicBanner(ctx, cw, ch, state.tick, {
+        yRatio: 0.30,
+        kicker: '★ K.O. • VITÓRIA NA RUA ★',
+        title: state.victory.banner || 'VITÓRIA!!',
+        subtitle: prof.victoryLine || prof.name,
+        bandBg: '#148a3b',
+        trimTop: '#f5c138',
+        trimBot: '#f2ede2',
+        titleColor: '#f2ede2',
+        titleShadow: '#151824',
+        subBg: '#d62234',
+        subColor: '#f2ede2',
+        scalePop
+      });
     }
 
     // Banner Monumental TIME OVER! (quando a minutagem de 90s zera)
     if (state.timer && state.timer.timeOver && !(state.victory && state.victory.active)) {
-      ctx.save();
-      ctx.translate(cw * 0.5, ch * 0.36);
-      ctx.rotate(-0.025);
-
-      ctx.fillStyle = 'rgba(24, 12, 42, 0.92)';
-      ctx.fillRect(-cw * 0.58, -36, cw * 1.16, 72);
-      ctx.fillStyle = PALETTE.gold;
-      ctx.fillRect(-cw * 0.58, -36, cw * 1.16, 4);
-      ctx.fillRect(-cw * 0.58, 32, cw * 1.16, 4);
-
-      ctx.fillStyle = PALETTE.goldLight;
-      drawFourPointStar(ctx, -cw * 0.30, -4, 13, 4.2, state.tick * 0.1);
-      drawFourPointStar(ctx, cw * 0.30, -4, 13, 4.2, -state.tick * 0.1);
-
-      ctx.textAlign = 'center';
-      ctx.textBaseline = 'middle';
-      const titleSize = Math.max(22, Math.round(ch * 0.084));
-      ctx.font = `900 italic ${titleSize}px system-ui, sans-serif`;
-      ctx.lineWidth = 6;
-      ctx.strokeStyle = PALETTE.outline;
-      ctx.strokeText('TIME OVER!', 0, -6);
-      ctx.fillStyle = PALETTE.goldLight;
-      ctx.fillText('TIME OVER!', 0, -6);
-
-      if (state.timer.winnerText) {
-        const subSize = Math.max(12, Math.round(ch * 0.038));
-        ctx.font = `900 ${subSize}px system-ui, sans-serif`;
-        ctx.lineWidth = 4;
-        ctx.strokeText(state.timer.winnerText, 0, 21);
-        ctx.fillStyle = '#3ee6ff';
-        ctx.fillText(state.timer.winnerText, 0, 21);
-      }
-      ctx.restore();
+      this._drawComicBanner(ctx, cw, ch, state.tick, {
+        yRatio: 0.35,
+        kicker: 'TEMPO ESGOTADO • 90s',
+        title: 'TIME OVER!',
+        subtitle: state.timer.winnerText || 'VITÓRIA GARANTIDA!',
+        bandBg: '#151824',
+        trimTop: '#d62234',
+        trimBot: '#f5c138',
+        titleColor: '#f5c138',
+        titleShadow: '#d62234',
+        subBg: '#2259b8',
+        subColor: '#f2ede2',
+        tilt: -0.025
+      });
     }
 
-    // Letreiro de abertura de round estilo Street Fighter Alpha 3:
+    // Letreiro de abertura de round estilo Marvel Tōkon × Street Fighter Alpha 3:
     // Fase 1 (<3s): BORA / pra (menor no meio) / RUA
-    // Fase 2 (2s): LUTAR!
-    if (state.intro && state.intro.phase !== 'done') {
+    // Fase 2 (2s): LUTAR! (some imediatamente se um Especial/Close-up ou Vitória entrar antes!)
+    const specialOrVictoryActive =
+      closeupActive ||
+      state.superBannerTimer > 0 ||
+      state.hyperFinishTimer > 0 ||
+      Boolean(state.victory && state.victory.active);
+    if (!specialOrVictoryActive && state.intro && state.intro.phase !== 'done') {
       this._drawRoundIntro(ctx, cw, ch, state);
     }
 
+    // Aviso de Combo Aéreo em selo HQ inclinado (contraste total sobre o cenário!)
     if (state.launcherHintTimer > 0) {
+      const hintText = '▲ APERTE CIMA PARA COMBO AÉREO!';
+      const hSize = Math.max(10.5, Math.round(ch * 0.032));
+      ctx.font = `900 italic ${hSize}px system-ui, sans-serif`;
+      const hw = Math.min(cw * 0.78, ctx.measureText(hintText).width + 22);
+      const hh = Math.max(20, Math.round(hSize * 1.65));
+      const hx = cw * 0.5 - hw * 0.5;
+      const hy = ch * 0.22 - hh * 0.5;
+
+      ctx.fillStyle = '#d62234';
+      this._drawSkewRect(ctx, hx + 3, hy + 3, hw, hh, 6);
+      ctx.fill();
+      ctx.fillStyle = '#151824';
+      this._drawSkewRect(ctx, hx, hy, hw, hh, 6);
+      ctx.fill();
+      ctx.lineWidth = 2.5;
+      ctx.strokeStyle = '#f5c138';
+      ctx.stroke();
+
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
-      ctx.font = `900 italic ${Math.max(13, Math.round(ch * 0.04))}px system-ui, sans-serif`;
-      ctx.lineWidth = 4;
-      ctx.strokeStyle = PALETTE.outline;
-      ctx.strokeText('▲ CIMA PARA COMBO AÉREO!', cw * 0.5, ch * 0.22);
-      ctx.fillStyle = PALETTE.goldLight;
-      ctx.fillText('▲ CIMA PARA COMBO AÉREO!', cw * 0.5, ch * 0.22);
+      ctx.fillStyle = '#f5c138';
+      ctx.fillText(hintText, cw * 0.5 + 3, hy + hh * 0.54, hw - 14);
     }
 
     if (state.showHitboxes) {
       const info = `${state.fps} FPS | TRAL: ${state.hero.state}${state.hero.currentMove ? ` (${state.hero.currentMove.id})` : ''} | Y:${Math.round(STAGE.floorY - state.hero.y)}`;
-      ctx.fillStyle = '#0e141f';
-      drawRoundedRect(ctx, cw * 0.5 - 180, ch - 26, 360, 18, 9);
-      ctx.fill();
-      ctx.fillStyle = '#7bf5ff';
+      ctx.fillStyle = '#151824';
+      ctx.fillRect(cw * 0.5 - 180, ch - 26, 360, 18);
+      ctx.fillStyle = '#48b8e0';
       ctx.font = '700 10px ui-monospace, monospace';
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
@@ -3249,73 +3422,96 @@ export class GameRenderer {
   _drawHealthBar(ctx, x, y, w, h, fighter, flipRight) {
     const pct = Math.max(0, Math.min(1, fighter.hp / fighter.maxHp));
     const trailPct = Math.max(pct, Math.min(1, fighter.displayHp / fighter.maxHp));
-    const r = h * 0.45;
+    const skew = flipRight ? -6 : 6;
 
-    // 1. Stroke externo único + moldura dourada AFK Journey / Supercell
-    ctx.fillStyle = PALETTE.outline;
-    drawRoundedRect(ctx, x - 2.5, y - 2.5, w + 5, h + 5, r + 2);
+    // 1. Etiqueta de Nome HQ encaixada logo acima da barra (100% legível, nunca briga com a vida!)
+    const nameSize = Math.max(8.5, Math.round(h * 0.58));
+    const tagH = Math.max(13, Math.round(nameSize * 1.42));
+    const tagY = y - tagH + 1;
+    const labelText = flipRight ? `${fighter.name}` : `P1 • ${fighter.name}`;
+    ctx.font = `900 italic ${nameSize}px system-ui, sans-serif`;
+    const tagW = Math.min(w * 0.92, ctx.measureText(labelText).width + 14);
+    const tagX = flipRight ? (x + w - tagW - 2) : (x + 4);
+
+    ctx.fillStyle = '#151824';
+    this._drawSkewRect(ctx, tagX, tagY, tagW, tagH, flipRight ? -4 : 4);
+    ctx.fill();
+    ctx.fillStyle = flipRight ? '#2259b8' : '#d62234';
+    ctx.fillRect(flipRight ? (tagX + tagW - 4) : (tagX + 2), tagY, 3, tagH);
+
+    ctx.textBaseline = 'middle';
+    ctx.fillStyle = '#f2ede2';
+    if (flipRight) {
+      ctx.textAlign = 'right';
+      ctx.fillText(labelText, tagX + tagW - 8, tagY + tagH * 0.54, tagW - 14);
+    } else {
+      ctx.textAlign = 'left';
+      ctx.fillText(labelText, tagX + 9, tagY + tagH * 0.54, tagW - 14);
+    }
+
+    // 2. Sombra seca + moldura nanquim em paralelogramo HQ
+    ctx.fillStyle = '#151824';
+    this._drawSkewRect(ctx, x + 3, y + 3, w, h, skew);
+    ctx.fill();
+    ctx.fillStyle = '#151824';
+    this._drawSkewRect(ctx, x - 2.5, y - 2.5, w + 5, h + 5, skew);
     ctx.fill();
 
-    ctx.fillStyle = PALETTE.goldTrim;
-    drawRoundedRect(ctx, x, y, w, h, r);
+    // Moldura amarela/azul de destaque + miolo escuro
+    ctx.fillStyle = flipRight ? '#48b8e0' : '#f5c138';
+    this._drawSkewRect(ctx, x, y, w, h, skew);
     ctx.fill();
 
-    // Fundo escuro interno
-    const innerX = x + 2.5;
-    const innerY = y + 2.5;
-    const innerW = w - 5;
-    const innerH = h - 5;
-    ctx.fillStyle = '#1b1124';
-    drawRoundedRect(ctx, innerX, innerY, innerW, innerH, Math.max(3, r - 2));
+    const innerX = x + 2;
+    const innerY = y + 2;
+    const innerW = w - 4;
+    const innerH = h - 4;
+    ctx.fillStyle = '#1c2030';
+    this._drawSkewRect(ctx, innerX, innerY, innerW, innerH, skew);
     ctx.fill();
 
-    // Trilha dourada de dano recente
+    // 3. Recorte interno para trilha de dano + preenchimento da vida + divisórias sutis de quadrinho
+    ctx.save();
+    this._drawSkewRect(ctx, innerX, innerY, innerW, innerH, skew);
+    ctx.clip();
+
     if (trailPct > 0.005) {
       const tw = innerW * trailPct;
       const tx = flipRight ? innerX : innerX + (innerW - tw);
-      ctx.fillStyle = PALETTE.gold;
-      drawRoundedRect(ctx, tx, innerY, tw, innerH, Math.max(3, r - 2));
-      ctx.fill();
+      ctx.fillStyle = '#f5c138';
+      ctx.fillRect(tx - 8, innerY, tw + 16, innerH);
     }
 
-    // Barra de vida (cores dividindo brilho superior + corpo rico, zero stroke interno!)
     if (pct > 0.005) {
       const fw = innerW * pct;
       const fx = flipRight ? innerX : innerX + (innerW - fw);
-      ctx.fillStyle = fighter.isDummy ? '#5b7296' : '#e8323e';
-      drawRoundedRect(ctx, fx, innerY, fw, innerH, Math.max(3, r - 2));
-      ctx.fill();
+      ctx.fillStyle = fighter.isDummy ? '#2e68c4' : '#d62234';
+      ctx.fillRect(fx - 8, innerY, fw + 16, innerH);
 
-      // Faixa de brilho superior estilo Supercell
-      ctx.fillStyle = fighter.isDummy ? 'rgba(186, 208, 238, 0.48)' : 'rgba(255, 148, 152, 0.52)';
-      drawRoundedRect(ctx, fx + 2, innerY + 1.5, Math.max(2, fw - 4), innerH * 0.40, 3);
-      ctx.fill();
+      // Faixa superior chapada de destaque HQ
+      ctx.fillStyle = fighter.isDummy ? 'rgba(130, 198, 255, 0.42)' : 'rgba(255, 190, 140, 0.36)';
+      ctx.fillRect(fx - 8, innerY, fw + 16, innerH * 0.36);
     }
 
-    // Nome do personagem (ex.: GOSTOSO DA PAULISTA / BIRO) limpo e integrado sem vazar da barra!
-    const nameSize = Math.max(10, Math.round(h * 0.58));
-    const maxNameW = Math.max(40, w - 18);
-    ctx.font = `900 ${nameSize}px system-ui, sans-serif`;
-    ctx.textBaseline = 'middle';
-    ctx.lineWidth = 3.5;
-    ctx.strokeStyle = PALETTE.outline;
-    if (flipRight) {
-      ctx.textAlign = 'right';
-      ctx.strokeText(fighter.name, x + w - 8, y + h * 0.52, maxNameW);
-      ctx.fillStyle = '#fff9e6';
-      ctx.fillText(fighter.name, x + w - 8, y + h * 0.52, maxNameW);
-    } else {
-      ctx.textAlign = 'left';
-      ctx.strokeText(fighter.name, x + 8, y + h * 0.52, maxNameW);
-      ctx.fillStyle = '#fff9e6';
-      ctx.fillText(fighter.name, x + 8, y + h * 0.52, maxNameW);
+    // Marcas sutis de 25% / 50% / 75% estilo barra de luta ArcSys
+    ctx.fillStyle = 'rgba(21, 24, 36, 0.28)';
+    for (let s = 1; s <= 3; s++) {
+      const sx = innerX + innerW * (s * 0.25);
+      ctx.beginPath();
+      ctx.moveTo(sx + skew * 0.5, innerY);
+      ctx.lineTo(sx + skew * 0.5 + 1.5, innerY);
+      ctx.lineTo(sx + 1.5, innerY + innerH);
+      ctx.lineTo(sx, innerY + innerH);
+      ctx.closePath();
+      ctx.fill();
     }
+    ctx.restore();
   }
 
   /**
-   * Letreiro de abertura estilo Street Fighter Alpha 3 (Zero 3):
-   * - Fase 'title' (<3s): faixas diagonais cortantes + "BORA" (topo), "pra" (menor, no meio) e "RUA" (base)
-   * - Fase 'fight' (2s): explosão de impacto + call to action "LUTAR!" liberando a arena!
+   * Letreiro de abertura estilo Marvel Tōkon × Street Fighter Alpha 3:
+   * - Fase 'title' (<3s): faixa diagonal HQ com listras cinéticas + "BORA" / selo "pra" / "RUA"
+   * - Fase 'fight' (2s): impacto explosivo HQ + "LUTAR!" liberando a arena!
    */
   _drawRoundIntro(ctx, cw, ch, state) {
     const { phase, frame } = state.intro;
@@ -3335,33 +3531,48 @@ export class GameRenderer {
       const bandAlpha = outT > 0 ? Math.max(0, 1 - easeOut) : Math.min(1, frame / 10);
       const bandH = Math.max(108, ch * 0.34);
 
-      // Faixa diagonal estilo Street Fighter Alpha 3 (100% chapada!)
       ctx.save();
       ctx.translate(cx, cy);
-      ctx.rotate(-0.055);
-      ctx.globalAlpha = bandAlpha * 0.90;
+      ctx.rotate(-0.052);
+      ctx.globalAlpha = bandAlpha * 0.94;
 
-      ctx.fillStyle = '#111833';
-      ctx.fillRect(-cw * 0.7, -bandH * 0.5, cw * 1.4, bandH);
+      // Borda nanquim pesada + miolo escuro HQ
+      ctx.fillStyle = '#151824';
+      ctx.fillRect(-cw * 0.7, -bandH * 0.5 - 4, cw * 1.4, bandH + 10);
 
-      // Frisos elétricos SFA3 (vermelho em cima + dourado embaixo + listras velozes)
-      ctx.fillStyle = '#e8323e';
-      ctx.fillRect(-cw * 0.7, -bandH * 0.5, cw * 1.4, 7);
-      ctx.fillStyle = PALETTE.gold;
-      ctx.fillRect(-cw * 0.7, bandH * 0.5 - 7, cw * 1.4, 7);
-
-      // Linhas de velocidade passando rápido atrás do título
-      ctx.fillStyle = 'rgba(255, 242, 176, 0.22)';
+      // Listras diagonais sutis + linhas cinéticas
+      ctx.save();
+      ctx.beginPath();
+      ctx.rect(-cw * 0.7, -bandH * 0.5, cw * 1.4, bandH);
+      ctx.clip();
+      ctx.fillStyle = 'rgba(72, 184, 224, 0.08)';
+      for (let sx = -cw * 0.7; sx < cw * 0.7; sx += 30) {
+        ctx.beginPath();
+        ctx.moveTo(sx + 14, -bandH * 0.5);
+        ctx.lineTo(sx + 24, -bandH * 0.5);
+        ctx.lineTo(sx + 4, bandH * 0.5);
+        ctx.lineTo(sx - 6, bandH * 0.5);
+        ctx.closePath();
+        ctx.fill();
+      }
+      ctx.fillStyle = 'rgba(245, 193, 56, 0.26)';
       for (let i = 0; i < 6; i++) {
         const ly = -bandH * 0.36 + i * (bandH * 0.14);
         const lw = cw * (0.18 + (i % 3) * 0.10);
         const lx = ((frame * (24 + i * 5) + i * 180) % (cw * 1.3)) - cw * 0.65;
         ctx.fillRect(lx, ly, lw, 3);
       }
+      ctx.restore();
+
+      // Frisos HQ (vermelho em cima + amarelo embaixo)
+      ctx.fillStyle = '#d62234';
+      ctx.fillRect(-cw * 0.7, -bandH * 0.5, cw * 1.4, 7);
+      ctx.fillStyle = '#f5c138';
+      ctx.fillRect(-cw * 0.7, bandH * 0.5 - 7, cw * 1.4, 7);
 
       // Flash rápido no encaixe central (frames 17..23)
       if (frame >= 17 && frame <= 23) {
-        ctx.fillStyle = `rgba(255, 250, 230, ${(24 - frame) * 0.08})`;
+        ctx.fillStyle = `rgba(242, 237, 226, ${(24 - frame) * 0.08})`;
         ctx.fillRect(-cw * 0.7, -bandH * 0.5, cw * 1.4, bandH);
       }
 
@@ -3383,36 +3594,38 @@ export class GameRenderer {
       ctx.save();
       ctx.translate(boraOffsetX, -rowGap);
       ctx.font = `900 italic ${bigSize}px system-ui, sans-serif`;
-      // Sombra sólida deslocada estilo SFA3
-      ctx.fillStyle = '#c41c2c';
+      ctx.fillStyle = '#d62234';
       ctx.fillText('BORA', 5, 5);
       ctx.lineWidth = Math.max(5, Math.round(bigSize * 0.14));
       ctx.lineJoin = 'round';
-      ctx.strokeStyle = PALETTE.outline;
+      ctx.strokeStyle = '#151824';
       ctx.strokeText('BORA', 0, 0);
-      ctx.fillStyle = '#fffdf4';
+      ctx.fillStyle = '#f2ede2';
       ctx.fillText('BORA', 0, 0);
       ctx.restore();
 
-      // 2) "pra" (MENOR, NO MEIO — selo/faixa central contrastada!)
+      // 2) "pra" (MENOR, NO MEIO — selo chanfrado de HQ!)
       if (praScale > 0.02) {
         ctx.save();
         ctx.scale(praScale, praScale);
         const pillW = Math.max(66, Math.round(midSize * 3.1));
         const pillH = Math.max(22, Math.round(midSize * 1.25));
-        ctx.fillStyle = PALETTE.outline;
-        drawRoundedRect(ctx, -pillW * 0.5 - 3, -pillH * 0.5 - 3, pillW + 6, pillH + 6, 8);
+        ctx.fillStyle = '#151824';
+        this._drawSkewRect(ctx, -pillW * 0.5 + 3, -pillH * 0.5 + 3, pillW, pillH, 7);
         ctx.fill();
-        ctx.fillStyle = '#e8323e';
-        drawRoundedRect(ctx, -pillW * 0.5, -pillH * 0.5, pillW, pillH, 6);
+        ctx.fillStyle = '#d62234';
+        this._drawSkewRect(ctx, -pillW * 0.5, -pillH * 0.5, pillW, pillH, 7);
         ctx.fill();
+        ctx.lineWidth = 3;
+        ctx.strokeStyle = '#151824';
+        ctx.stroke();
 
         ctx.font = `900 italic ${midSize}px system-ui, sans-serif`;
         ctx.lineWidth = 3.5;
-        ctx.strokeStyle = PALETTE.outline;
-        ctx.strokeText('pra', 0, 1);
-        ctx.fillStyle = PALETTE.goldLight;
-        ctx.fillText('pra', 0, 1);
+        ctx.strokeStyle = '#151824';
+        ctx.strokeText('pra', 3.5, 1);
+        ctx.fillStyle = '#f5c138';
+        ctx.fillText('pra', 3.5, 1);
         ctx.restore();
       }
 
@@ -3420,13 +3633,13 @@ export class GameRenderer {
       ctx.save();
       ctx.translate(ruaOffsetX, rowGap);
       ctx.font = `900 italic ${Math.round(bigSize * 1.08)}px system-ui, sans-serif`;
-      ctx.fillStyle = '#d44c19';
+      ctx.fillStyle = '#d62234';
       ctx.fillText('RUA', 5, 5);
       ctx.lineWidth = Math.max(5, Math.round(bigSize * 0.15));
       ctx.lineJoin = 'round';
-      ctx.strokeStyle = PALETTE.outline;
+      ctx.strokeStyle = '#151824';
       ctx.strokeText('RUA', 0, 0);
-      ctx.fillStyle = PALETTE.gold;
+      ctx.fillStyle = '#f5c138';
       ctx.fillText('RUA', 0, 0);
       ctx.restore();
 
@@ -3448,21 +3661,33 @@ export class GameRenderer {
       ctx.rotate(-0.045);
       ctx.globalAlpha = alpha;
 
-      // Anel de choque + raios curtos no punch inicial (frames 0..26)
+      // Raios angulosos de impacto de HQ nos primeiros frames (0..26)
       if (frame < 26) {
         const p = frame / 26;
-        ctx.strokeStyle = `rgba(247, 195, 60, ${(1 - p) * 0.85})`;
-        ctx.lineWidth = Math.max(2, (1 - p) * 10);
+        ctx.strokeStyle = `rgba(245, 193, 56, ${(1 - p) * 0.9})`;
+        ctx.lineWidth = Math.max(2, (1 - p) * 9);
+        const rx = 56 + p * cw * 0.34;
+        const ry = 28 + p * ch * 0.16;
         ctx.beginPath();
-        ctx.ellipse(0, 0, 48 + p * cw * 0.34, 24 + p * ch * 0.16, 0, 0, Math.PI * 2);
+        for (let i = 0; i < 12; i++) {
+          const a = (i / 12) * Math.PI * 2;
+          const mult = i % 2 === 0 ? 1.15 : 0.72;
+          const px = Math.cos(a) * rx * mult;
+          const py = Math.sin(a) * ry * mult;
+          if (i === 0) ctx.moveTo(px, py);
+          else ctx.lineTo(px, py);
+        }
+        ctx.closePath();
         ctx.stroke();
       }
 
-      // Faixa vermelha-rubi cortante atrás do "LUTAR!"
-      const stripeH = Math.max(52, ch * 0.16);
-      ctx.fillStyle = 'rgba(218, 32, 52, 0.88)';
+      // Faixa vermelha cortante HQ com borda nanquim + friso amarelo
+      const stripeH = Math.max(54, ch * 0.17);
+      ctx.fillStyle = '#151824';
+      ctx.fillRect(-cw * 0.65, -stripeH * 0.5 - 4, cw * 1.3, stripeH + 10);
+      ctx.fillStyle = '#d62234';
       ctx.fillRect(-cw * 0.65, -stripeH * 0.5, cw * 1.3, stripeH);
-      ctx.fillStyle = PALETTE.gold;
+      ctx.fillStyle = '#f5c138';
       ctx.fillRect(-cw * 0.65, -stripeH * 0.5, cw * 1.3, 5);
       ctx.fillRect(-cw * 0.65, stripeH * 0.5 - 5, cw * 1.3, 5);
 
@@ -3472,14 +3697,13 @@ export class GameRenderer {
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
 
-      // Sombra 3D arcade + contorno espesso + preenchimento ouro-marfim
-      ctx.fillStyle = '#991426';
+      ctx.fillStyle = '#151824';
       ctx.fillText('LUTAR!', 6, 6);
       ctx.lineWidth = Math.max(6, Math.round(fightSize * 0.14));
       ctx.lineJoin = 'round';
-      ctx.strokeStyle = PALETTE.outline;
+      ctx.strokeStyle = '#151824';
       ctx.strokeText('LUTAR!', 0, 0);
-      ctx.fillStyle = frame < 5 ? '#ffffff' : PALETTE.goldLight;
+      ctx.fillStyle = frame < 5 ? '#f2ede2' : '#f5c138';
       ctx.fillText('LUTAR!', 0, 0);
 
       ctx.restore();
