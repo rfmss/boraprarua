@@ -13,8 +13,8 @@
 | # | Lutador | Padrão | Referência Visual | Status | Versão |
 |---|---|---|---|---|---|
 | 0 | **BIRO** | 3 Folhas `4×4` (48 poses) | `biro-sheet-1/2/3.webp` (`ref_h=224`) | **DONE (NO AR)** | `v0.25.0` |
-| 1 | **LULY** | 3 Folhas `4×4` (48 poses) | `assets/luly-closeup.webp` + `luly-sheet-1.webp` (`ref_h=243`) | **IN_PROGRESS (F1 ✅, F3 ✅, falta F2)** | `v0.25.1` |
-| 2 | **JANERAL** | 3 Folhas `4×4` (48 poses) | `assets/janeral-closeup.webp` (camisa verde-amarela, vitória Continência) | **TODO** | `v0.26.0` |
+| 1 | **LULY** | 3 Folhas `4×4` (48 poses) | `luly-sheet-1/2/3.webp` (`ref_h=243`) | **DONE (NO AR)** | `v0.25.1` |
+| 2 | **JANERAL** | 3 Folhas `4×4` (48 poses) | `assets/janeral-closeup.webp` (camisa verde-amarela, vitória Continência) | **IN_PROGRESS** | `v0.26.0` |
 | 3 | **GOSTOSO DA PAULISTA** | Upgrade 32 → 48 poses (3 Folhas `4×4`) | `assets/sprites/gostoso-sheet.webp` + `assets/fazol-closeup.webp` | **TODO** | `v0.27.0` |
 | 4 | **FATIMA** (*My name is Fatima. I am not Bibi*) | 3 Folhas `4×4` (48 poses) | `assets/fatima-closeup.webp` (burca azul-celeste fluida, Vitória NY) | **TODO** | `v0.28.0` |
 | 5 | **NAMASTREZE** | 2 Folhas `4×4` (1 Namastreze lótus + 1 Stand Azul) | `assets/namastreze-closeup.webp` | **TODO** | `v0.29.0` |
@@ -25,12 +25,10 @@
 
 ## Notas Técnicas por Personagem Pendente
 
-1. **LULY (próximo passo imediato):**
-   - Já existem recortadas e limpas: `assets/sprites/luly-sheet-1.webp` (`ref_h=243`) e `assets/sprites/luly-sheet-3.webp`.
-   - Gerar apenas **Folha 2** usando Prompt 2 de `docs/prompts/LULY-SPRITES-48.md` travado na Folha 1 (`/home/codespace/.gemini/antigravity-cli/brain/603b4e5a-6f4d-43a4-968b-692c5e14ba4a/luly_sheet_1_raw_v3_1796558946673.jpg` ou `assets/sprites/luly-sheet-1.webp`).
-   - Recortar com `--layout ask2 --ref-h 243 --protect-white`, limpar bolsões brancos puros fechados, inspecionar preview `#123c42`, registrar `LULY` (`ask48`) em `src/sprite-sheet.js`, preload em `src/main.js`, cache em `sw.js`, subir versão `v0.25.1` e publicar!
+1. **LULY (CONCLUÍDO — `v0.25.1`):**
+   - 3 folhas 4×4 (48 poses) recortadas, limpas e publicadas em `assets/sprites/luly-sheet-1/2/3.webp` (`ref_h=243`).
 
-2. **JANERAL:**
+2. **JANERAL (próximo passo imediato):**
    - Ler `assets/janeral-closeup.webp` e `CHARACTER_SKINS.JANERAL_BASE` em `src/character-rig.js` antes de gerar.
    - Camisa verde-amarela mangas curtas com punho verde, gola V verde, cabelo escuro cacheado, calça escura, tênis esportivo; `SP` gesto de lançar post/balão sem desenhar projétil; Especial pose dramática `PESSOAL, EXPLODE!`; Vitória **Continência militar**!
    - Usar `biro-sheet-1.webp` / `luly-sheet-1.webp` como referência de escala + contorno preto grosso HQ.

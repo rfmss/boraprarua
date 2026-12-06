@@ -171,6 +171,19 @@ export const SPRITE_SHEET_REGISTRY = {
     drawHeight: 192,
     footRatio: 0.935,
     offsetX: 0
+  },
+  LULY: {
+    layout: 'ask48',
+    sheets: [
+      './assets/sprites/luly-sheet-1.webp',
+      './assets/sprites/luly-sheet-2.webp',
+      './assets/sprites/luly-sheet-3.webp'
+    ],
+    cols: 4,
+    rows: 4,
+    drawHeight: 192,
+    footRatio: 0.935,
+    offsetX: 0
   }
 };
 

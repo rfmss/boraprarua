@@ -2,10 +2,10 @@
 
 > **Padrão Oficial:** [`docs/BIBLIA-SPRITES-ANIMACAO.md`](../BIBLIA-SPRITES-ANIMACAO.md) (*The Animator's Survival Kit* × Capcom/MvC2, 3 Folhas `4×4` = 48 poses) + **Lei Permanente do Contorno** (contorno preto grosso HQ ao redor do lutador).
 >
-> **Status atual:**
+> **Status atual (FECHADO — `v0.25.1`):**
 > - **Folha 1 (`assets/sprites/luly-sheet-1.webp`, 166 KB):** **PRONTA, RECORTADA E LIMPA** (`ref_h=243.0` travado!).
+> - **Folha 2 (`assets/sprites/luly-sheet-2.webp`, ~171 KB):** **PRONTA, RECORTADA E LIMPA** (`ref_h=243.0` travado, bolsões brancos e sobras de borda removidos!).
 > - **Folha 3 (`assets/sprites/luly-sheet-3.webp`, 148 KB):** **PRONTA, RECORTADA E LIMPA** (`ref_h=243.0` travado, legendas 100% removidas!).
-> - **Folha 2 (`luly-sheet-2.webp` — golpes de chão):** única pendente! Assim que gerada (anexando `luly-sheet-1.webp` como referência) e recortada com `--layout ask2 --ref-h 243 --protect-white`, o Luly 48 poses entra instantaneamente no jogo!
 
 ---
 
