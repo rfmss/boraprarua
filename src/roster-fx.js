@@ -2052,16 +2052,23 @@ export function drawMallipeSpecialClosesOverlay(ctx, cw, ch, rs, tick, assets) {
   ctx.restore();
 }
 
-export function drawJaneralSelfieOverlay(ctx, cw, ch, rs, tick, img, videoEl = null) {
+export function drawJaneralSelfieOverlay(ctx, cw, ch, rs, tick, img, sheetImg = null) {
   if (rs.pid !== 'JANERAL' || rs.frame < 314) return;
   const expFrame = rs.frame - 314;
 
   ctx.save();
-  // 1) VÍDEO REAL DA EXPLOSÃO NUCLEAR EM TELA CHEIA SEM EMENDAS NO INSTANTE EXATO DA PALAVRA "EXPLODE!!"
-  if (videoEl && videoEl.readyState >= 2 && videoEl.videoWidth > 0 && videoEl.videoHeight > 0) {
-    ctx.drawImage(videoEl, 0, 0, cw, ch);
+  // 1) EXPLOSÃO NUCLEAR REAL EM SPRITE SHEET 5×5 (25 FRAMES, 100% IMUNE A BUG DE <video> NO MOBILE!)
+  if (sheetImg && sheetImg._ready && sheetImg.naturalWidth > 0) {
+    const cols = 5;
+    const rows = 5;
+    const totalCells = cols * rows;
+    const idx = Math.min(totalCells - 1, Math.max(0, Math.floor((expFrame / 110) * totalCells)));
+    const col = idx % cols;
+    const row = Math.floor(idx / cols);
+    const cellW = sheetImg.naturalWidth / cols;
+    const cellH = sheetImg.naturalHeight / rows;
+    ctx.drawImage(sheetImg, col * cellW, row * cellH, cellW, cellH, 0, 0, cw, ch);
   } else {
-    // Fallback instantâneo caso o vídeo ainda esteja decodificando o 1º frame
     ctx.fillStyle = '#e86a18';
     ctx.fillRect(0, 0, cw, ch);
   }

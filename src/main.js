@@ -52,7 +52,6 @@ const victoryStatDmg = document.getElementById('victory-stat-dmg');
 const victoryStatTime = document.getElementById('victory-stat-time');
 const btnVictoryRematch = document.getElementById('btn-victory-rematch');
 const btnVictoryRoster = document.getElementById('btn-victory-roster');
-const janeralExplodeVideo = document.getElementById('janeral-explode-video');
 const explodePrompt = document.getElementById('explode-prompt');
 const btnExplodeNow = document.getElementById('btn-explode-now');
 const btnSuperSub = document.querySelector('#btn-super .btn-sub');
@@ -86,25 +85,6 @@ const btnDismissPortrait = document.getElementById('btn-dismiss-portrait');
 const sound = new SoundFX();
 sound.tryAutoUnlock();
 const renderer = new GameRenderer(canvas);
-renderer.janeralExplodeVideo = janeralExplodeVideo;
-
-function stopJaneralExplosionVideo() {
-  if (!janeralExplodeVideo) return;
-  try {
-    janeralExplodeVideo.pause();
-    janeralExplodeVideo.currentTime = 0;
-  } catch (_) {}
-}
-
-function playJaneralExplosionVideo() {
-  if (!janeralExplodeVideo) return;
-  try {
-    janeralExplodeVideo.muted = true;
-    janeralExplodeVideo.currentTime = 0;
-    const p = janeralExplodeVideo.play();
-    if (p && typeof p.catch === 'function') p.catch(() => {});
-  } catch (_) {}
-}
 
 const hero = new Fighter({ id: 'hero', name: CHARACTERS.GOSTOSO_DA_PAULISTA.name, x: 280, facing: 1, isDummy: false });
 hero.profile = CHARACTERS.GOSTOSO_DA_PAULISTA;
@@ -508,7 +488,6 @@ function startRoundIntro() {
 
 function resetRound() {
   sound.stopAllCinemaAudio(0.08);
-  stopJaneralExplosionVideo();
   hero.resetForRound(280, 1);
   dummy.resetForRound(560, -1);
 
@@ -1769,7 +1748,6 @@ function stepSimulation() {
       } else if (rs.frame === 314) {
         dealSuperTick(100, true, rs.targetX, STAGE.floorY - 64);
         sound.playJaneralBoom(hero.x);
-        playJaneralExplosionVideo();
         state.shakeFrames = Math.max(state.shakeFrames, 26);
         state.shakeStrength = Math.max(state.shakeStrength, 12);
         triggerTableShake(1.6, 30);
@@ -1831,7 +1809,6 @@ function stepSimulation() {
   );
   if (wasSuperCinemaActive && !isSuperCinemaActive) {
     sound.stopSpecialAudio(0.10, true);
-    stopJaneralExplosionVideo();
   }
 
   // Burca da Fatima sufocando o Biro estilo Capa do Doutor Estranho (enquanto ela luta em traje afegão!)
@@ -2477,6 +2454,26 @@ function syncFullscreenUI() {
   }
 }
 
+function releaseFullscreenOrientationLock() {
+  try {
+    if (screen && screen.orientation) {
+      if (typeof screen.orientation.lock === 'function') {
+        screen.orientation.lock('any').catch(() => {
+          try { if (typeof screen.orientation.unlock === 'function') screen.orientation.unlock(); } catch (_) {}
+        });
+      } else if (typeof screen.orientation.unlock === 'function') {
+        screen.orientation.unlock();
+      }
+    }
+  } catch (_) {}
+}
+
+function scheduleFullscreenReflow() {
+  applyOrientationAndResize();
+  window.setTimeout(applyOrientationAndResize, 120);
+  window.setTimeout(applyOrientationAndResize, 380);
+}
+
 if (btnFullscreen) {
   btnFullscreen.addEventListener('click', async () => {
     sound.unlock();
@@ -2488,28 +2485,36 @@ if (btnFullscreen) {
         } else if (root.webkitRequestFullscreen) {
           root.webkitRequestFullscreen();
         }
+        // Destrava orientação no Android Chrome para NUNCA travar em vertical ao girar em tela cheia!
+        releaseFullscreenOrientationLock();
       } else {
         if (document.exitFullscreen) {
           await document.exitFullscreen();
         } else if (document.webkitExitFullscreen) {
           document.webkitExitFullscreen();
         }
+        releaseFullscreenOrientationLock();
       }
       sound.playToggle(!isFullscreenActive());
     } catch (_) {}
     syncFullscreenUI();
-    scheduleResize();
+    scheduleFullscreenReflow();
   });
 }
 
 document.addEventListener('fullscreenchange', () => {
+  if (isFullscreenActive()) releaseFullscreenOrientationLock();
   syncFullscreenUI();
-  scheduleResize();
+  scheduleFullscreenReflow();
 });
 document.addEventListener('webkitfullscreenchange', () => {
+  if (isFullscreenActive()) releaseFullscreenOrientationLock();
   syncFullscreenUI();
-  scheduleResize();
+  scheduleFullscreenReflow();
 });
+if (screen && screen.orientation && typeof screen.orientation.addEventListener === 'function') {
+  screen.orientation.addEventListener('change', scheduleFullscreenReflow);
+}
 syncFullscreenUI();
 
 let resizeTimer = null;
@@ -2603,7 +2608,8 @@ rafId = requestAnimationFrame(loop);
     './assets/stage-barzinho.webp',
     './assets/crowd-left.webp',
     './assets/crowd-right.webp',
-    './assets/bar-table.webp'
+    './assets/bar-table.webp',
+    './assets/janeral-explode-sheet.webp'
   ];
 
   const startedAt = performance.now();

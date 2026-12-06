@@ -802,6 +802,7 @@ export class GameRenderer {
     this.lulySelfieFgImg = this._loadImage('./assets/luly-selfie-fg.webp');
     this.janeralCloseupImg = this._loadImage('./assets/janeral-closeup.webp');
     this.janeralSelfieFgImg = this._loadImage('./assets/janeral-selfie-fg.webp');
+    this.janeralExplodeSheetImg = this._loadImage('./assets/janeral-explode-sheet.webp');
     this.namastrezeCloseupImg = this._loadImage('./assets/namastreze-closeup.webp');
     this.pyxKarameloCloseupImg = this._loadImage('./assets/pyx-karamelo-closeup.webp');
     this.mallipeCloseupImg = this._loadImage('./assets/mallipe-closeup.webp');
@@ -1017,7 +1018,7 @@ export class GameRenderer {
       };
       drawRosterCloseup(ctx, cw, ch, state.rosterSuper, imgMap[state.rosterSuper.pid]);
     } else if (state.rosterSuper && state.rosterSuper.active && state.rosterSuper.pid === 'JANERAL') {
-      drawJaneralSelfieOverlay(ctx, cw, ch, state.rosterSuper, state.tick, this.janeralSelfieFgImg, this.janeralExplodeVideo);
+      drawJaneralSelfieOverlay(ctx, cw, ch, state.rosterSuper, state.tick, this.janeralSelfieFgImg, this.janeralExplodeSheetImg);
     } else if (state.rosterSuper && state.rosterSuper.active && state.rosterSuper.pid === 'MALLIPE') {
       drawMallipeSpecialClosesOverlay(ctx, cw, ch, state.rosterSuper, state.tick, this);
     }
