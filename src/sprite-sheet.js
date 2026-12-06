@@ -138,21 +138,20 @@ export const SPRITE_SHEET_REGISTRY = {
     footRatio: 0.935,
     offsetX: 0,
     victoryPalestineFlag: true
+  },
+  BIRO: {
+    layout: 'ask48',
+    sheets: [
+      './assets/sprites/biro-sheet-1.webp',
+      './assets/sprites/biro-sheet-2.webp',
+      './assets/sprites/biro-sheet-3.webp'
+    ],
+    cols: 4,
+    rows: 4,
+    drawHeight: 192,
+    footRatio: 0.935,
+    offsetX: 0
   }
-  // Exemplo pronto para plugar o Biro assim que os 3 WebPs estiverem em assets/sprites/:
-  // BIRO: {
-  //   layout: 'ask48',
-  //   sheets: [
-  //     './assets/sprites/biro-sheet-1.webp',
-  //     './assets/sprites/biro-sheet-2.webp',
-  //     './assets/sprites/biro-sheet-3.webp'
-  //   ],
-  //   cols: 4,
-  //   rows: 4,
-  //   drawHeight: 192,
-  //   footRatio: 0.935,
-  //   offsetX: 0
-  // }
 };
 
 function isAsk48AirCenteredCell(cell) {
