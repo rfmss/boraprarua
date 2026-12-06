@@ -184,6 +184,19 @@ export const SPRITE_SHEET_REGISTRY = {
     drawHeight: 192,
     footRatio: 0.935,
     offsetX: 0
+  },
+  JANERAL: {
+    layout: 'ask48',
+    sheets: [
+      './assets/sprites/janeral-sheet-1.webp',
+      './assets/sprites/janeral-sheet-2.webp',
+      './assets/sprites/janeral-sheet-3.webp'
+    ],
+    cols: 4,
+    rows: 4,
+    drawHeight: 192,
+    footRatio: 0.935,
+    offsetX: 0
   }
 };
 
