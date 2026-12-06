@@ -67,6 +67,8 @@ const btnVibAll = document.getElementById('btn-vib-all');
 const btnVibDpad = document.getElementById('btn-vib-dpad');
 const btnVibButtons = document.getElementById('btn-vib-buttons');
 const btnSound = document.getElementById('btn-sound');
+const btnBgmNext = document.getElementById('btn-bgm-next');
+const bgmTrackLabel = document.getElementById('bgm-track-label');
 const btnFullscreen = document.getElementById('btn-fullscreen');
 const fullscreenLabel = document.getElementById('fullscreen-label');
 const btnGuide = document.getElementById('btn-guide');
@@ -398,7 +400,7 @@ function triggerExplodeFinisher() {
   state.explode.quote = prof.explodeQuote || 'EXPLODE!!';
   state.shakeFrames = 16;
   state.shakeStrength = 10;
-  sound.playHyperFinish(hero.x);
+  sound.playExplodeTheme(prof.id, hero.x);
   syncSuperButtonLabel();
 }
 
@@ -450,6 +452,7 @@ function triggerVictory(bannerText = 'K.O.!!') {
   state.shakeFrames = Math.max(state.shakeFrames, 12);
   state.shakeStrength = Math.max(state.shakeStrength, 8);
   sound.playHyperFinish(hero.x);
+  sound.playVictoryCrowd();
 }
 
 function startRoundIntro() {
@@ -880,7 +883,7 @@ const fighterCallbacks = {
       ls.hitsDealt = 0;
       ls.hitCooldown = 0;
       ls.comboLinked = inCombo;
-      sound.playHyperDrama(fighter ? fighter.x : STAGE.width * 0.5);
+      sound.playLulySpecial(ls.kind, fighter ? fighter.x : STAGE.width * 0.5);
     } else if (move && move.rosterSuper) {
       const rs = state.rosterSuper;
       rs.active = true;
@@ -900,7 +903,7 @@ const fighterCallbacks = {
       rs.hitsDealt = 0;
       rs.hitCooldown = 0;
       rs.comboLinked = inCombo;
-      sound.playHyperDrama(fighter ? fighter.x : STAGE.width * 0.5);
+      sound.playRosterSpecial(rs.pid, fighter ? fighter.x : STAGE.width * 0.5);
     } else if (move && move.crowdRush) {
       state.crowdRush.active = true;
       state.crowdRush.phase = 'ascend';
@@ -1710,12 +1713,14 @@ function stepSimulation() {
         dealSuperTick(isFinal ? 68 : 13, isFinal, dummy.x, STAGE.floorY - 82 + (Math.random() - 0.5) * 30);
       }
     } else if (rs.pid === 'MALLIPE') {
-      // GLOBO ESPELHADO + PATINAÇÃO EM CÍRCULO + BEIJO NEON EXPLODINDO CORAÇÕES!
+      // GLOBO ESPELHADO + PATINAÇÃO EM CÍRCULO + 3 CLOSES NEON DA FIONA!
+      if (rs.frame === 42 || rs.frame === 70 || rs.frame === 98) {
+        sound.playCameraShutter(hero.x);
+      }
       if (rs.frame >= 16 && rs.frame <= 60 && rs.frame % 6 === 4) {
         hero.x = Math.max(STAGE.leftWall + 20, Math.min(STAGE.rightWall - 20, rs.targetX + Math.cos(rs.frame * 0.25) * 86));
         dealSuperTick(28, false, rs.targetX, STAGE.floorY - 72);
       } else if (rs.frame === 66) {
-        sound.playCameraShutter(hero.x);
         dealSuperTick(112, true, rs.targetX, STAGE.floorY - 84);
       }
     } else if (rs.pid === 'FATIMA') {
@@ -2294,6 +2299,23 @@ btnSound.addEventListener('click', () => {
   btnSound.setAttribute('aria-pressed', String(next));
   if (next) sound.playToggle(true);
 });
+
+function syncBgmLabel() {
+  if (bgmTrackLabel) {
+    bgmTrackLabel.textContent = sound.getBgmTitle().toUpperCase();
+  }
+}
+
+syncBgmLabel();
+
+if (btnBgmNext) {
+  btnBgmNext.addEventListener('click', () => {
+    sound.unlock();
+    sound.cycleBgm();
+    syncBgmLabel();
+    sound.playUiConfirm();
+  });
+}
 
 function isFullscreenActive() {
   return Boolean(document.fullscreenElement || document.webkitFullscreenElement);

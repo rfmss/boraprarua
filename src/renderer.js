@@ -808,6 +808,14 @@ export class GameRenderer {
     this.lulaMarombaExplodeImg = this._loadImage('./assets/lula-maromba-explode.webp');
     this.mallipeExplodeImg = this._loadImage('./assets/mallipe-explode.webp');
     this.pyxKarameloExplodeImg = this._loadImage('./assets/pyx-karamelo-explode.webp');
+    this.megazordDogImg = this._loadImage('./assets/megazord-dog.webp');
+    this.gostosoExplodeImg = this._loadImage('./assets/gostoso-explode.webp');
+    this.janeralExplodeImg = this._loadImage('./assets/janeral-explode.webp');
+    this.namastrezeExplodeImg = this._loadImage('./assets/namastreze-explode.webp');
+    this.fatimaExplodeImg = this._loadImage('./assets/fatima-explode.webp');
+    this.mallipeSpClose1Img = this._loadImage('./assets/mallipe-sp-close1-beijo.webp');
+    this.mallipeSpClose2Img = this._loadImage('./assets/mallipe-sp-close2-dorso.webp');
+    this.mallipeSpClose3Img = this._loadImage('./assets/mallipe-sp-close3-costas.webp');
   }
 
   _loadImage(src) {

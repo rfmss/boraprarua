@@ -17,12 +17,44 @@ export const BGM_TRACKS = [
   {
     id: 'rage_against_it_all',
     title: 'Rage Against It All',
-    url: './assets/bgm/rage-against-it-all.mp3'
+    url: './assets/bgm/rage-against-it-all.mp3',
+    mainPool: true
   },
   {
     id: 'rage_against_it_all_2',
     title: 'Rage Against It All 2.0',
-    url: './assets/bgm/rage-against-it-all-2.mp3'
+    url: './assets/bgm/rage-against-it-all-2.mp3',
+    mainPool: true
+  },
+  {
+    id: 'olha_la',
+    title: 'Olha Lá',
+    url: './assets/bgm/olha-la.mp3',
+    mainPool: true
+  },
+  {
+    id: 'free_free_palestine',
+    title: 'Free Free Palestine',
+    url: './assets/bgm/free-free-palestine.mp3',
+    mainPool: true
+  },
+  {
+    id: 'trabalhador_coringa',
+    title: 'Trabalhador (Coringa)',
+    url: './assets/bgm/trabalhador-coringa.mp3',
+    mainPool: false
+  },
+  {
+    id: 'hino_nacional_coringa',
+    title: 'Hino Nacional (Coringa)',
+    url: './assets/bgm/hino-nacional-coringa.mp3',
+    mainPool: false
+  },
+  {
+    id: 'dogs_original_coringa',
+    title: 'Dogs Original (Coringa)',
+    url: './assets/bgm/dogs-original-coringa.mp3',
+    mainPool: false
   }
 ];
 
@@ -68,6 +100,15 @@ export const SFX_MANIFEST = {
   special_fazol_call: './assets/sfx/special_fazol_call.ogg',
   special_fazol_brasil: './assets/sfx/special_fazol_brasil.ogg',
   special_urna_pililim: './assets/sfx/special_urna_pililim.ogg',
+  special_luly_anunciacao: './assets/sfx/special_luly_anunciacao.ogg',
+  special_luly_trump: './assets/sfx/special_luly_trump.ogg',
+  special_dogs_theme: './assets/sfx/special_dogs_theme.ogg',
+  special_dogs_orig: './assets/sfx/special_dogs_orig.ogg',
+  special_fatima_march: './assets/sfx/special_fatima_march.ogg',
+  special_fatima_speech: './assets/sfx/special_fatima_speech.ogg',
+  special_coringa_trabalhador: './assets/sfx/special_coringa_trabalhador.ogg',
+  special_coringa_hino: './assets/sfx/special_coringa_hino.ogg',
+  victory_crowd: './assets/sfx/victory_crowd.ogg',
 
   // Interface
   ui_cursor: './assets/sfx/ui_cursor.ogg',
@@ -115,7 +156,9 @@ export class AudioManager {
     this.voiceChannels = [];
     this.bgmSource = null;
     this.bgmBuffer = null;
-    this.bgmTrack = BGM_TRACKS[Math.floor(Math.random() * BGM_TRACKS.length)];
+    const mainTracks = BGM_TRACKS.filter((t) => t.mainPool);
+    this.bgmTrack = mainTracks[Math.floor(Math.random() * mainTracks.length)] || BGM_TRACKS[0];
+    this.bgmTrackIndex = Math.max(0, BGM_TRACKS.indexOf(this.bgmTrack));
     this.bgmEl = null;
     this.bgmMediaNode = null;
     this.bgmPlaying = false;
@@ -129,11 +172,17 @@ export class AudioManager {
     this.pendingRoundIntro = false;
     this.rawPreloadCache = Object.create(null);
 
-    // Pré-baixa imediatamente a abertura e os áudios principais dos Especiais (sem precisar esperar AudioContext!)
+    // Pré-baixa imediatamente a abertura e os áudios principais dos Especiais/Vitória (sem precisar esperar AudioContext!)
     this._prefetchRaw('announcer_round1', VOICE_MANIFEST.announcer_round1);
     this._prefetchRaw('special_fazol_call', SFX_MANIFEST.special_fazol_call);
     this._prefetchRaw('special_fazol_brasil', SFX_MANIFEST.special_fazol_brasil);
     this._prefetchRaw('special_urna_pililim', SFX_MANIFEST.special_urna_pililim);
+    this._prefetchRaw('special_luly_anunciacao', SFX_MANIFEST.special_luly_anunciacao);
+    this._prefetchRaw('special_luly_trump', SFX_MANIFEST.special_luly_trump);
+    this._prefetchRaw('special_dogs_theme', SFX_MANIFEST.special_dogs_theme);
+    this._prefetchRaw('special_fatima_march', SFX_MANIFEST.special_fatima_march);
+    this._prefetchRaw('special_fatima_speech', SFX_MANIFEST.special_fatima_speech);
+    this._prefetchRaw('victory_crowd', SFX_MANIFEST.victory_crowd);
   }
 
   _prefetchRaw(key, url) {
@@ -506,6 +555,21 @@ export class AudioManager {
     }
   }
 
+  getBgmTitle() {
+    return this.bgmTrack ? this.bgmTrack.title : 'Trilha';
+  }
+
+  cycleBgm() {
+    this.bgmTrackIndex = (this.bgmTrackIndex + 1) % BGM_TRACKS.length;
+    this.bgmTrack = BGM_TRACKS[this.bgmTrackIndex];
+    if (this.enabled) {
+      this.playBgm(this.bgmTrack.url);
+    } else if (this.bgmEl) {
+      this.bgmEl.src = this.bgmTrack.url;
+    }
+    return this.bgmTrack;
+  }
+
   stopBgm() {
     this.pauseBgm();
     if (this.bgmEl) {
@@ -760,6 +824,71 @@ export class AudioManager {
     this._playSample('special_hyper_finish', { volume: 0.96, pitchMin: 0.99, pitchMax: 1.01, x });
     this.duckBgm(1.2, 0.30);
     this.playAnnouncer('announcer_hyper_finish');
+  }
+
+  _playProtectedTheme(key, duckSec = 4.6, volume = 1.04, delay = 0.05) {
+    const played = this._playSample(key, {
+      volume,
+      pitchMin: 1.0,
+      pitchMax: 1.0,
+      volMin: 1.0,
+      volMax: 1.0,
+      delay,
+      priority: true,
+      x: STAGE.width * 0.5
+    });
+    if (played) {
+      this.duckBgm(duckSec, 0.16);
+    }
+    return played;
+  }
+
+  playLulySpecial(kind, x) {
+    this._playSample('special_super_flash', { volume: 0.86, pitchMin: 0.99, pitchMax: 1.01, x });
+    if (kind === 1) {
+      this._playProtectedTheme('special_luly_anunciacao', 4.8, 1.06, 0.05);
+    } else if (kind === 3) {
+      this._playProtectedTheme('special_luly_trump', 5.0, 1.08, 0.05);
+    } else {
+      // Especial 2 (Arma Secreta — Vovó): mantém a pista limpa para o pililililim da urna brilhar!
+      this.duckBgm(2.6, 0.24);
+    }
+  }
+
+  playRosterSpecial(pid, x) {
+    this._playSample('special_super_flash', { volume: 0.86, pitchMin: 0.99, pitchMax: 1.01, x });
+    if (pid === 'PYX_KARAMELO') {
+      this._playProtectedTheme('special_dogs_theme', 6.8, 1.08, 0.04);
+    } else if (pid === 'FATIMA') {
+      this._playProtectedTheme('special_fatima_march', 4.1, 1.10, 0.03);
+    } else if (pid === 'JANERAL') {
+      this._playProtectedTheme('special_coringa_trabalhador', 6.4, 1.02, 0.05);
+    } else {
+      this.duckBgm(2.6, 0.25);
+      this.playVoice('voice_super_start', x);
+    }
+  }
+
+  playExplodeTheme(pid, x) {
+    this._playSample('special_hyper_finish', { volume: 0.88, pitchMin: 0.99, pitchMax: 1.01, x });
+    if (pid === 'LULY') {
+      this._playProtectedTheme('special_luly_anunciacao', 4.8, 1.06, 0.08);
+    } else if (pid === 'PYX_KARAMELO') {
+      this._playProtectedTheme('special_dogs_orig', 5.5, 1.08, 0.08);
+    } else if (pid === 'FATIMA') {
+      this._playProtectedTheme('special_fatima_speech', 4.6, 1.12, 0.08);
+    } else if (pid === 'GOSTOSO_DA_PAULISTA' || pid === 'NAMASTREZE') {
+      this._playProtectedTheme('special_coringa_hino', 5.8, 1.00, 0.08);
+    } else if (pid === 'JANERAL') {
+      this._playProtectedTheme('special_coringa_trabalhador', 6.2, 1.02, 0.08);
+    } else {
+      // Mallipe: deixa o clima calmo pro *CLICK!* do abajur e o blackout "CENSURA NUNCA MAIS"!
+      this.duckBgm(2.8, 0.18);
+    }
+  }
+
+  playVictoryCrowd() {
+    this._playProtectedTheme('victory_crowd', 7.4, 1.04, 0.04);
   }
 
   // =========================================================

@@ -77,19 +77,22 @@ Guia rápido de retomada para qualquer nova sessão de trabalho no repositório 
   - **Mallipe (`src/roster-fx.js`, `src/renderer.js`):** **globo espelhado facetado real** girando com reflexos estrelados, **pista synthwave neon anos 80** em perspectiva no chão e a dupla realmente se unindo frente a frente no clímax do **`♥ BEIJO NEON!! ♥`** com corações cel-shaded.
   - **Fatima (`src/roster-fx.js`):** **Marcha das Mulheres** em 2 fileiras de profundidade com figuras articuladas de burcas plissadas esvoaçantes, mastros de madeira reais (`FATIMA!`, `DIREITOS!`, `LIBERDADE!`, `NÃO NOS CALARÃO!`) e faixas diagonais dourada/azul.
   - **Finalizações `EXPLODE` em Xilogravura 3-Cores (`src/roster-fx.js`):** eliminado o fallback geométrico esquisito — todos os lutadores agora exibem **pôsteres de alto contraste em xilogravura 3-cores** (`#b82630` vermelho, `#100e18` preto, `#56c4e8` ciano via cache offscreen Zero-GC sobre os retratos HD oficiais) + balão poligonal roxo; e a cena do **Mallipe** traz o quarto de motel em xilogravura 3-cores com cone de luz do abajur clicando `*CLICK!*` → blackout neon **`CENSURA NUNCA MAIS`**.
-- **Mini Teatrinhos de `EXPLODE` Ilustrados pela Fiona (`v0.20.0` — sem zoom no rosto!):**
-  - **Cenas reais da Fiona integradas e publicadas:**
-    - **Luly:** `assets/lula-maromba-explode.webp` (Lula Maromba)
-    - **Mallipe:** `assets/mallipe-explode.webp` (Quarto de motel anos 80 ilustrado pela Fiona → firula de luz piscando + `*CLICK!*` na cordinha do abajur → blackout neon **`CENSURA NUNCA MAIS`**)
-    - **Pyx & Karamelo:** `assets/pyx-karamelo-explode.webp` (Pyx verde bravo + Karamelo triunfantes em cima da águia nocauteada com olhos X + o de terno caído atrás → firula de impacto + faíscas + balão **`AU AU PIX!!`**)
-  - **Pendentes para gerar na próxima janela da cota de imagem (reset ~21:57 UTC, já especificadas em `docs/PLANO-ELENCO.md` e com slots prontos em `src/roster-fx.js`):**
-    - `assets/megazord-dog.webp` (sprite recortado da Fiona pro Megazord / Mega Cachorro de Metal do Especial do Pyx & Karamelo)
-    - `assets/fatima-closeup.webp` (**REFAZER**: tirar a bandeira de Israel das meninas que abraçam a Fátima e colocar a **bandeira da Palestina** no lugar!)
-    - `assets/fatima-explode.webp` (cena de liberdade da Fatima — com bandeira do Brasil e **bandeira da Palestina**, **sem bandeira de Israel**!)
-    - `assets/gostoso-explode.webp` (cena do Gostoso da Paulista)
-    - `assets/janeral-explode.webp` (cena do Janeral / Janones)
-    - `assets/namastreze-explode.webp` (cena do Namastreze)
-    - **3 closes ilustrados pela Fiona para o Especial (`★`) do Mallipe** (não o `EXPLODE`):
-      1. `assets/mallipe-sp-close1-beijo.webp` — close romântico do beijo na boca;
-      2. `assets/mallipe-sp-close2-dorso.webp` — close artístico respeitoso se tocando com o dorso desnudo;
-      3. `assets/mallipe-sp-close3-costas.webp` — quadro artístico respeitoso dos dois de costas com emoji/adesivo de pêssego 🍑 cobrindo o bumbum.
+- **Mini Teatrinhos de `EXPLODE`, 3 Closes do Mallipe, Megazord da Fiona & Pacote de Novos Áudios (`v0.21.0` — 06/12/2026 — 100% FECHADO!):**
+  - **Todas as 9 artes pendentes da Fiona entregues, convertidas em WebP otimizado e integradas (`src/renderer.js`, `src/roster-fx.js`, `sw.js`):**
+    - `assets/fatima-closeup.webp` (**REFEITA**: bandeira de Israel substituída cirurgicamente pela **bandeira da Palestina**, mantendo todo o resto intacto!).
+    - `assets/megazord-dog.webp` (sprite recortado sem fundo do Super-Robô Megazord de Metal com reator `PIX` alinhado ao Rajadão Verde e Amarelo!).
+    - `assets/gostoso-explode.webp`, `assets/janeral-explode.webp`, `assets/namastreze-explode.webp`, `assets/fatima-explode.webp` (com bandeiras do Brasil e da Palestina, zero bandeira de Israel!), completando 100% dos `EXPLODE` de todo o elenco junto de `lula-maromba-explode.webp`, `mallipe-explode.webp` e `pyx-karamelo-explode.webp`.
+    - **3 closes do Especial (`★`) do Mallipe:** `assets/mallipe-sp-close1-beijo.webp`, `assets/mallipe-sp-close2-dorso.webp`, `assets/mallipe-sp-close3-costas.webp` (28 frames cada + clique de câmera nas transições).
+  - **11 novos áudios normalizados (`loudnorm` + `alimiter`) e integrados (`src/audio.js`, `src/main.js`, `index.html`):**
+    - **Especiais & `EXPLODE` (OGG Vorbis 44.1kHz Mono em `assets/sfx/` no pool protegido + BGM ducking):**
+      - `special_luly_anunciacao.ogg` (`EspecialdoLula.mp3` — *Luly 4* e `EXPLODE` Lula Maromba)
+      - `special_luly_trump.ogg` (`OutrosspecialdoLulaTrump.mp3` — *Lula nas Redes*)
+      - `special_dogs_theme.ogg` (`MusicadospecialDogs.mp3` — Especial Megazord Pyx & Karamelo)
+      - `special_dogs_orig.ogg` (`VideoOriginaldosdogs_coringa.mp3` — `EXPLODE` Pyx & Karamelo)
+      - `special_fatima_march.ogg` (`primeirosSegundosAntesdeComecarOInstrumental_especialFatima.mp3`, `0.00s–3.82s` exatos antes do piano — Especial Fátima)
+      - `special_fatima_speech.ogg` (`KamalaEspecialFatima.mp3` — *"This is not culture. It is not religion."* no `EXPLODE` da Fátima)
+      - `special_coringa_trabalhador.ogg` (`MusicaCoringaTrabalhador.mp3` — Especial e `EXPLODE` Janeral)
+      - `special_coringa_hino.ogg` (`MusicaCoringaHinoNacional.mp3` — `EXPLODE` Gostoso & Namastreze)
+      - `victory_crowd.ogg` (`QuandoORoundTerminaMusicadaVitoria.mp3` — ovação da multidão ao finalizar o round!)
+    - **BGMs em streaming leve (`assets/bgm/`) + seletor `🎵 TROCAR` em `⚙ OPÇÕES`:**
+      - Pool principal sorteado no boot: `Rage Against It All`, `Rage Against It All 2.0`, `Olha Lá` (`olha-la.mp3`) e `Free Free Palestine` (`free-free-palestine.mp3`), mais os 3 coringas selecionáveis no menu (`trabalhador-coringa.mp3`, `hino-nacional-coringa.mp3`, `dogs-original-coringa.mp3`).

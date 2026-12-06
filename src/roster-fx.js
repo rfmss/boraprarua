@@ -1504,8 +1504,9 @@ export function drawRosterSuperArena(ctx, rs, dummy, tick, assets) {
     if (beamOn) {
       const pulse = Math.sin(tick * 1.45) * 11;
       const bh = 112 + pulse;
-      const bx = 114;
-      const by = -182;
+      const usingFionaMegazord = Boolean(assets && assets.megazordDogImg && assets.megazordDogImg._ready);
+      const bx = usingFionaMegazord ? 118 : 114;
+      const by = usingFionaMegazord ? -170 : -182;
 
       // Halo externo translúcido verde
       ctx.fillStyle = 'rgba(22, 184, 72, 0.34)';
@@ -1706,11 +1707,11 @@ export function drawMallipeSpecialClosesOverlay(ctx, cw, ch, rs, tick, assets) {
     assets && assets.mallipeSpClose3Img
   ];
   const rel = rs.frame - 42;
-  const idx = rel < 22 ? 0 : rel < 44 ? 1 : 2;
+  const idx = rel < 28 ? 0 : rel < 56 ? 1 : 2;
   const img = imgs[idx];
   if (!img || !img._ready) return;
 
-  const localFrame = rel % 22;
+  const localFrame = idx === 0 ? rel : idx === 1 ? rel - 28 : rel - 56;
   ctx.save();
   const scale = Math.max(cw / img.width, ch / img.height);
   const dw = img.width * scale;
