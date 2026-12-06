@@ -1,11 +1,11 @@
-const CACHE_NAME = 'bora-pra-rua-v0.23.0';
+const CACHE_NAME = 'bora-pra-rua-v0.23.1';
 const CORE_ASSETS = [
   './',
   './index.html',
   './manifest.webmanifest',
   './assets/icon.svg',
-  './styles/main.css?v=0.23.0',
-  './src/main.js?v=0.23.0',
+  './styles/main.css?v=0.23.1',
+  './src/main.js?v=0.23.1',
   './src/constants.js',
   './src/audio.js',
   './src/hud-editor.js',
@@ -87,6 +87,7 @@ const MEDIA_ASSETS = [
   './assets/sfx/special_coringa_hino.ogg',
   './assets/sfx/special_mallipe_80s.ogg',
   './assets/sfx/special_namastreze_zen.ogg',
+  './assets/sfx/special_janeral_urgente.ogg',
   './assets/sfx/victory_crowd.ogg',
   './assets/sfx/voice_attack_light.ogg',
   './assets/sfx/voice_attack_light_02.ogg',

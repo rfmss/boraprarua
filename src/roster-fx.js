@@ -1591,19 +1591,19 @@ export function drawRosterSuperArena(ctx, rs, dummy, tick, assets) {
   const outline = '#22121f';
 
   if (rs.pid === 'JANERAL') {
-    // Avalanche REAL de corações, polegares 👍, balões de chat, botões compartilhar e hashtags soterrando o Biro!
-    const progress = Math.min(1, rs.frame / 68);
-    const pileH = 38 + progress * 124;
+    // Avalanche REAL de corações, likes 👍, balões, compartilhar e salvar soterrando o Biro até o grito "EXPLODE!!" (frame 314)!
+    const progress = Math.min(1, rs.frame / 314);
+    const pileH = 38 + progress * 136;
 
     ctx.save();
-    for (let i = 0; i < 22; i++) {
+    for (let i = 0; i < 36; i++) {
       const seed = i * 53 + 7;
-      const fallT = Math.min(1, Math.max(0, (rs.frame - i * 1.9) / 18));
+      const fallT = Math.min(1, Math.max(0, (rs.frame - i * 8.2) / 22));
       if (fallT <= 0.01) continue;
-      const spread = (1 - (i / 22) * 0.42) * 92;
+      const spread = (1 - (i / 36) * 0.42) * 96;
       const ix = rs.targetX + Math.sin(seed) * spread;
       const startY = -80 - (i % 4) * 65;
-      const endY = STAGE.floorY - 16 - (i / 22) * pileH;
+      const endY = STAGE.floorY - 16 - (i / 36) * pileH;
       const iy = startY + (endY - startY) * (fallT * fallT);
 
       // Linhas de velocidade enquanto o objeto cai
@@ -2053,8 +2053,8 @@ export function drawMallipeSpecialClosesOverlay(ctx, cw, ch, rs, tick, assets) {
 }
 
 export function drawJaneralSelfieOverlay(ctx, cw, ch, rs, tick, img) {
-  if (rs.pid !== 'JANERAL' || rs.frame < 58) return;
-  const enter = Math.min(1, (rs.frame - 58) / 10);
+  if (rs.pid !== 'JANERAL' || rs.frame < 312) return;
+  const enter = Math.min(1, (rs.frame - 312) / 12);
   const ease = 1 - (1 - enter) * (1 - enter);
   const bob = Math.sin(tick * 0.24) * 3.0;
 

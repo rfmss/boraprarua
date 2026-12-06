@@ -1749,14 +1749,15 @@ function stepSimulation() {
     };
 
     if (rs.pid === 'JANERAL') {
-      // PESSOAL, EXPLODE! Avalanche de likes soterrando o Biro -> Farda do Exército do Luly + Selfie com Luly!
-      if (rs.frame >= 14 && rs.frame <= 68 && rs.frame % 6 === 2) {
-        const isFinal = rs.frame >= 62;
-        dealSuperTick(isFinal ? 88 : 30, isFinal, rs.targetX + (Math.random() - 0.5) * 40, STAGE.floorY - 56);
-        if (isFinal && !rs.outfitSwapped) {
+      // PESSOAL, URGENTE! (sincronizado ao áudio real de 8.7s: "Pessoal! Urgente!" no close -> avalanche -> "EXPLODE!!" no frame 314 + farda + selfie com Luly!)
+      if (rs.frame >= 20 && rs.frame <= 308 && (rs.frame - 20) % 24 === 0) {
+        dealSuperTick(22, false, rs.targetX + (Math.random() - 0.5) * 44, STAGE.floorY - 56);
+      } else if (rs.frame === 314) {
+        dealSuperTick(100, true, rs.targetX, STAGE.floorY - 64);
+        if (!rs.outfitSwapped) {
           rs.outfitSwapped = true;
           hero.outfit = 'farda';
-          rs.shutterFlash = 16;
+          rs.shutterFlash = 18;
           sound.playCameraShutter(hero.x);
         }
       }

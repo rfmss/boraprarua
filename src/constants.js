@@ -1093,11 +1093,11 @@ export const MOVES = {
     name: 'PESSOAL, EXPLODE!',
     tag: 'PESSOAL, EXPLODE!!',
     rosterSuper: 'JANERAL',
-    banner: 'PESSOAL, EXPLODE!!',
-    finishBanner: 'EXÉRCITO DO LULY!!',
-    startup: 14, active: 104, recovery: 20,
-    damage: 360, chip: 45, hitstun: 36, blockstun: 16, hitstop: 12, pushback: 14, launchY: -16.0, knockdown: true,
-    meterCost: 100, meterGain: 0, superFreeze: 32, hyperBgDuration: 170,
+    banner: 'PESSOAL, URGENTE!!',
+    finishBanner: 'EXPLODE!!',
+    startup: 14, active: 392, recovery: 20,
+    damage: 364, chip: 45, hitstun: 36, blockstun: 16, hitstop: 12, pushback: 14, launchY: -16.0, knockdown: true,
+    meterCost: 100, meterGain: 0, superFreeze: 96, hyperBgDuration: 524,
     hitHeight: 'mid', pose: 'hadouken', hitbox: null, cancelInto: []
   },
   SUPER_NAMASTREZE: {

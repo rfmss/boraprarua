@@ -79,6 +79,7 @@ export const SFX_MANIFEST = {
   special_coringa_hino: './assets/sfx/special_coringa_hino.ogg',
   special_mallipe_80s: './assets/sfx/special_mallipe_80s.ogg',
   special_namastreze_zen: './assets/sfx/special_namastreze_zen.ogg',
+  special_janeral_urgente: './assets/sfx/special_janeral_urgente.ogg',
   victory_crowd: './assets/sfx/victory_crowd.ogg',
 
   // Interface
@@ -191,6 +192,7 @@ export class AudioManager {
     this._prefetchRaw('special_coringa_hino', SFX_MANIFEST.special_coringa_hino);
     this._prefetchRaw('special_mallipe_80s', SFX_MANIFEST.special_mallipe_80s);
     this._prefetchRaw('special_namastreze_zen', SFX_MANIFEST.special_namastreze_zen);
+    this._prefetchRaw('special_janeral_urgente', SFX_MANIFEST.special_janeral_urgente);
     this._prefetchRaw('victory_crowd', SFX_MANIFEST.victory_crowd);
   }
 
@@ -989,7 +991,7 @@ export class AudioManager {
     } else if (pid === 'FATIMA') {
       this._playProtectedTheme('special_fatima_march', 4.1, 1.10, 0.03, 'special');
     } else if (pid === 'JANERAL') {
-      this._playProtectedTheme('special_coringa_trabalhador', 6.4, 1.02, 0.05, 'special');
+      this._playProtectedTheme('special_janeral_urgente', 8.9, 1.12, 0.02, 'special');
     } else if (pid === 'NAMASTREZE') {
       this._playProtectedTheme('special_namastreze_zen', 4.3, 1.08, 0.04, 'special');
     } else if (pid === 'MALLIPE') {
