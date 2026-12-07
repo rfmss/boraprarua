@@ -1284,7 +1284,7 @@ export function drawBiroBurningFx(ctx, dummy, burnTimer, tick) {
 // =========================================================================
 // 7. CINEMÁTICAS DOS ESPECIAIS DOS 5 NOVOS LUTADORES (BACKDROP + ARENA + OVERLAY!)
 // =========================================================================
-function drawHeartShape(ctx, cx, cy, size) {
+export function drawHeartShape(ctx, cx, cy, size) {
   ctx.beginPath();
   ctx.moveTo(cx, cy + size * 0.72);
   ctx.bezierCurveTo(cx - size * 1.15, cy + size * 0.05, cx - size * 0.95, cy - size * 0.85, cx, cy - size * 0.25);

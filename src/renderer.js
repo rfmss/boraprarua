@@ -10,6 +10,7 @@ import {
   drawBiroBurningFx,
   drawBurkaTrapOnBiro,
   drawExplodeFinisher,
+  drawHeartShape,
   drawJaneralSelfieOverlay,
   drawMallipeSpecialClosesOverlay,
   drawNamastrezeFighter,
@@ -2938,6 +2939,15 @@ export class GameRenderer {
       ctx.lineTo(0, wid);
       ctx.closePath();
       ctx.fill();
+    } else if (pt.kind === 'heart') {
+      const sz = pt.size * (0.75 + Math.sin((1 - alpha) * Math.PI) * 0.35);
+      ctx.rotate(-pt.rot);
+      ctx.fillStyle = pt.color;
+      drawHeartShape(ctx, 0, 0, sz);
+      ctx.fill();
+      ctx.lineWidth = Math.max(1.4, 2.2 * alpha);
+      ctx.strokeStyle = '#22121f';
+      ctx.stroke();
     } else {
       ctx.fillStyle = pt.color;
       ctx.beginPath();

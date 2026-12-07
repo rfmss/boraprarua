@@ -342,7 +342,6 @@ input.onAction = (action) => {
         hero.y = STAGE.floorY;
         hero.vx = 0;
         hero.vy = 0;
-        hero.grounded = true;
         hero.state = 'IDLE';
         hero.stateFrame = 0;
         hero.facing = 1;
@@ -519,6 +518,13 @@ function startRoundIntro() {
   state.intro.phase = 'title';
   state.intro.frame = 0;
   state.intro.controlsLocked = true;
+  if (hero.profile && hero.profile.id === 'MALLIPE') {
+    hero.x = 64;
+    hero.y = STAGE.floorY - 12;
+    hero.state = 'JUMP';
+    hero.stateFrame = 4;
+    hero.facing = 1;
+  }
 }
 
 function resetRound() {
@@ -1117,7 +1123,7 @@ function stepSimulation() {
       if (state.intro.frame === 2) {
         sound.playIntroSlash();
       }
-      // Entrada acrobática do Mallipe: entra pulando em bolinha giratória 360° -> aterrissa -> giro elegante de salão -> guarda!
+      // Entrada acrobática do Mallipe: entra pulando em bolinha giratória 360° -> aterrissa -> beijo com corações -> guarda!
       if (hero.profile && hero.profile.id === 'MALLIPE') {
         const f = state.intro.frame;
         if (f <= 34) {
@@ -1126,7 +1132,6 @@ function stepSimulation() {
           hero.y = STAGE.floorY - Math.sin(p * Math.PI) * 148;
           hero.vx = 0;
           hero.vy = 0;
-          hero.grounded = false;
           hero.state = 'JUMP';
           hero.stateFrame = f + 4; // >= 2 para disparar JUMP_SPIN_BALL girando 360°!
           hero.facing = 1;
@@ -1136,28 +1141,29 @@ function stepSimulation() {
           hero.y = STAGE.floorY;
           hero.vx = 0;
           hero.vy = 0;
-          hero.grounded = true;
           hero.state = 'CROUCH';
           hero.stateFrame = f - 34;
           hero.facing = 1;
-        } else if (f <= 56) {
+        } else if (f <= 122) {
           hero.x = 280;
           hero.y = STAGE.floorY;
           hero.vx = 0;
           hero.vy = 0;
-          hero.grounded = true;
-          hero.state = 'DASH';
-          hero.dashForward = true;
+          hero.state = 'VICTORY';
           hero.stateFrame = f - 43;
-          hero.facing = f < 50 ? -1 : 1;
+          hero.facing = 1;
+          if (f === 46 || f === 58 || f === 70 || f === 84 || f === 98 || f === 110) {
+            const side = (f % 4 === 0 ? 1 : -1) * (8 + (f % 7) * 3);
+            const hColor = f % 4 === 0 ? '#ff48b0' : '#ff7be2';
+            spawnParticle('heart', hero.x + side, STAGE.floorY - 152, side * 0.08, -1.9, 10, 0, hColor, 26);
+          }
         } else {
           hero.x = 280;
           hero.y = STAGE.floorY;
           hero.vx = 0;
           hero.vy = 0;
-          hero.grounded = true;
           hero.state = 'IDLE';
-          hero.stateFrame = f - 56;
+          hero.stateFrame = f - 122;
           hero.facing = 1;
         }
       }
