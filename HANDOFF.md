@@ -3,7 +3,7 @@
 > **Palavra-chave de retomada:** quando o autor ligar o `agy` e disser **`bora pra rua`** (mesmo sem contexto extra), siga imediatamente o protocolo abaixo:
 > 1. Leia este arquivo (`HANDOFF.md`) + `docs/prompts/FILA-SPRITES-ELENCO.md`.
 > 2. Rode `git pull --ff-only origin main` para garantir que está na versão mais recente publicada.
-> 3. Mostre em 5–6 linhas o estado atual (`v0.35.1`), os 3 próximos passos naturais e pergunte por qual lutador/ajuste o autor quer começar — ou já execute direto se ele tiver enviado uma folha/imagem ou pedido específico.
+> 3. Mostre em 5–6 linhas o estado atual (`v0.35.2`), os 3 próximos passos naturais e pergunte por qual lutador/ajuste o autor quer começar — ou já execute direto se ele tiver enviado uma folha/imagem ou pedido específico.
 
 ---
 
@@ -11,7 +11,7 @@
 
 - **Repositório:** `rfmss/boraprarua` (branch `main`, trabalhar direto na `main`)
 - **Site ao vivo (GitHub Pages):** `https://rafa.pro.br/boraprarua/`
-- **Versão publicada:** **`v0.35.1`** (Mallipe 100% Completo: 128 poses Salão → Patins 80s + Entrada pulando 360° corrigida + SP Livros/Rosas + Especial Beijo na Pista 3 frames + EXPLODE 3 quadros na cama → Blackout "CENSURA NUNCA MAIS" → Luz acende no Beijão + áudio `special_mallipe_explode.ogg`!)
+- **Versão publicada:** **`v0.35.2`** (Mallipe 100% Completo: 128 poses Salão → Patins 80s + entrada pulando 360° + beijo com corações + início da luta sem trava + SP Livros/Rosas + Especial Beijo na Pista 3 frames + EXPLODE 3 quadros na cama → Blackout "CENSURA NUNCA MAIS" → Luz acende no Beijão + áudio `special_mallipe_explode.ogg`!)
 - **Push dentro do Codespace `escrevaral`** (caso `GITHUB_TOKEN` seja do outro repo):
   ```bash
   GIT_TERMINAL_PROMPT=0 git -c credential.helper= -c credential.helper='!env -u GITHUB_TOKEN gh auth git-credential' push origin main
@@ -20,9 +20,9 @@
 
 ---
 
-## 2. O Que Já Está Publicado e Aprovado (v0.31.0 → v0.35.1)
+## 2. O Que Já Está Publicado e Aprovado (v0.31.0 → v0.35.2)
 
-1. **MALLIPE — Storytelling Completo em 128 Poses (`v0.34.0` → `v0.35.1`) — DUPLA COREOGRAFADA DE DANÇA DE SALÃO:**
+1. **MALLIPE — Storytelling Completo em 128 Poses (`v0.34.0` → `v0.35.2`) — DUPLA COREOGRAFADA DE DANÇA DE SALÃO:**
    - **Ato 1 (`MALLIPE`, `layout: 'ask64'`, 64 poses):** par de dança de salão de gala (`assets/sprites/mallipe-salao-sheet-1..4.webp`, `ref_h=260.5`) lutando como **UM SÓ lutador coreografado** com alternância exata sem repetir (`LP` Moreno → `MP` Loiro → `HP` Moreno impulsionado; `LK` Loiro → `MK` Moreno → `HK` Loiro em lift 4-frames!).
    - **Virada ao vivo no 1º Especial (`★ BEIJO NEON`):** flash neon + tremor e troca `hero.outfit = 'reveal'` no mesmo pixel (`ref_h=260.5`).
    - **Ato 2 (`MALLIPE_REVEAL`, `layout: 'ask64'`, 64 poses):** visual oficial **Anos 80 de Patins Quad Neon** (`assets/sprites/mallipe-80s-sheet-1..4.webp`), **Entrada acrobática pulando girando**, **`SP` sorteando Livros (Loiro) e Rosas (Moreno)** (`assets/sprites/mallipe-fx-sheet.webp`), **Especial `★ BEIJO NEON`** com 3 golpes + Globo Espelhado + Confetes + **cena do Beijo na Pista em 3 frames** (`assets/sprites/mallipe-kiss-strip.webp`) + explosão do Coração Neon, e **`EXPLODE` ("CENSURA NUNCA MAIS!")** em 3 quadros na cama (`assets/mallipe-explode-1..3.webp`) → `*CLICK!*` blackout → **a luz acende no Close do Beijão** (`assets/mallipe-sp-close1-beijo.webp`) com áudio `assets/sfx/special_mallipe_explode.ogg` (`4.80s`).
@@ -99,9 +99,12 @@ O autor gera as folhas `4×4` em geradores web (Gemini / ChatGPT / AI Studio) us
 
 ## 6. Próximos Passos Naturais ao Retomar
 
-1. **Escolher o próximo lutador no Padrão Ouro `ask64` + *Smear Frames* + Storytelling Reveal (1º Especial):**
-   - **Opção A — Gostoso da Paulista** (próximo na fila: upgrade `legacy32 → ask64`, definir arco de Storytelling no 1º Especial `★ FAZ O L`, criar kit `docs/prompts/GOSTOSO-ATO1-64.md`).
-   - **Opção B — Namastreze** (lótus flutuante + Stand Guerreiro Azul com *smears* + Reveal místico no `★ ABRE O SIGILO`).
-   - **Opção C — Pyx & Karamelo** (dupla caramelo com *smears* cartoon + Reveal no `★ MEGA DOG`).
-   - **Opção D — Upgrade `FATIMA_REVEAL` (`ask48 → ask64`)** para que a Fátima Livre pós-Reveal também tenha `LP ≠ MP ≠ HP` e `LK ≠ MK ≠ HK` separados (igual ao Ato 1 da Burca).
-2. **Deliberar antes de gerar prompts:** sempre alinhar com o autor o **estilo de luta, a etnia/identidade e a virada simbólica do 1º Especial** antes de escrever o kit de 4 folhas `ask64`.
+1. **Em andamento ao retomar no notebook — GOSTOSO DA PAULISTA (`ask64`, 64 poses sem Reveal):**
+   - **Decisão fechada com o autor (`07/12/2026`):** sem troca de roupa/Reveal; manter identidade visual clássica (`assets/sprites/gostoso-sheet.webp` + `assets/fazol-closeup.webp`), som e timing do Especial `★ FAZ O L` intactos, evoluindo apenas a qualidade visual das folhas para **`ask64`** (Muay Thai de rua + *Smear Frames*).
+   - **Kit oficial pronto:** [`docs/prompts/GOSTOSO-SPRITES-64.md`](docs/prompts/GOSTOSO-SPRITES-64.md) (Folha 1 `ask1` + Folha 2 `ask2p` + Folha 3 `ask3k` + Folha 4 `ask4` com `--protect-white`).
+   - **Próximo passo no notebook:** gerar as 4 folhas `4×4` (cota do `image-generator` do celular bateu `429` por ~95h26m em `07/12/2026`), recortar com `tools/slice_clean_sheet.py` travando o mesmo `--ref-h`, revisar os previews `#123c42` e atualizar `GOSTOSO_DA_PAULISTA` em `src/sprite-sheet.js` (`legacy32` → `ask64`), `src/main.js`, `sw.js` e `index.html`.
+2. **Próximos lutadores da fila depois do Gostoso (`ask64` + *Smear Frames*):**
+   - **Opção A — Namastreze** (lótus flutuante + Stand Guerreiro Azul com *smears* + Reveal místico no `★ ABRE O SIGILO`).
+   - **Opção B — Pyx & Karamelo** (dupla caramelo com *smears* cartoon + Reveal no `★ MEGA DOG`).
+   - **Opção C — Upgrade `FATIMA_REVEAL` (`ask48 → ask64`)** para que a Fátima Livre pós-Reveal também tenha `LP ≠ MP ≠ HP` e `LK ≠ MK ≠ HK` separados (igual ao Ato 1 da Burca).
+3. **Deliberar antes de gerar prompts novos:** sempre alinhar com o autor o **estilo de luta, a etnia/identidade e a virada simbólica do 1º Especial** antes de escrever o kit de 4 folhas `ask64`.

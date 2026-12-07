@@ -15,7 +15,7 @@
 | 0 | **BIRO** | 3 Folhas `4×4` (48 poses) | `biro-sheet-1/2/3.webp` (`ref_h=224`) | **DONE (NO AR)** | `v0.25.0` |
 | 1 | **LULY** | 3 Folhas `4×4` (48 poses) | `luly-sheet-1/2/3.webp` (`ref_h=243`) | **DONE (NO AR)** | `v0.25.1` |
 | 2 | **JANERAL** | 3 Folhas `4×4` (48 poses) | `janeral-sheet-1/2/3.webp` (`ref_h=246`) | **DONE (NO AR)** | `v0.26.0` |
-| 3 | **GOSTOSO DA PAULISTA** | Upgrade 32 → 48 poses (3 Folhas `4×4`) | `assets/sprites/gostoso-sheet.webp` + `assets/fazol-closeup.webp` | **TODO (próximo após reset da cota de imagem)** | `v0.27.0` |
+| 3 | **GOSTOSO DA PAULISTA** | **Upgrade 32 → 64 poses (`ask64` único, sem Reveal, Muay Thai + Smears)** | `docs/prompts/GOSTOSO-SPRITES-64.md` + `gostoso-sheet.webp` + `fazol-closeup.webp` | **KIT PRONTO — GERAR 4 FOLHAS NO NOTEBOOK** | `v0.36.0` |
 | 4 | **FATIMA** (*My name is Fatima. I am not Bibi*) | **Ato 1 `ask64` (64 poses Burca Fechada)** → **1º Especial `★` REVEAL → Ato 2 (48 poses Livre + Vitória NY)** = **112 poses!** | `fatima-burca-sheet-1..4.webp` + `fatima-sheet-1..3.webp` (`ref_h=284`) | **DONE (STORYTELLING COMPLETO NO AR)** | `v0.33.0` |
 | 5 | **NAMASTREZE** | 2 Folhas `4×4` (1 Namastreze lótus + 1 Stand Azul) | `assets/namastreze-closeup.webp` | **TODO** | `v0.29.0` |
 | 6 | **PYX & KARAMELO** | 2 Folhas `4×4` (1 Pyx `PIX` + 1 Karamelo) | `assets/pyx-karamelo-closeup.webp` | **TODO** | `v0.30.0` |
@@ -32,9 +32,10 @@
    - 3 folhas 4×4 (48 poses) recortadas, limpas de legendas e bolsões brancos, validadas no preview `#123c42` e publicadas em `assets/sprites/janeral-sheet-1/2/3.webp` (`ref_h=246`, 326 KB total).
    - **Cota de geração de imagem atingida após Janeral F3 (`06/12/2026 18:19 UTC`):** `429 RESOURCE_EXHAUSTED`, reset informado em `122h8m20s` (~`11/12/2026 20:28 UTC`). Próxima retomada começa pelo item 3 (**Gostoso da Paulista 48 poses**).
 
-3. **GOSTOSO DA PAULISTA (próximo passo ao retomar — Upgrade 32 → 48 poses):**
-   - Manter identidade exata de `assets/sprites/gostoso-sheet.webp` (balaclava vermelha com fitas esvoaçantes, óculos escuros, sem camisa musculoso, bandagens vermelhas nas mãos, calça moletom cinza com faixa vermelha, tênis branco/vermelho).
-   - Gerar 3 folhas `4×4` no layout `ask48` (Folha 1 com 3-state idle + caminhada 4 fases + bolinha + Vitória fazendo "L"; Folha 2 golpes de chão em 3 estados; Folha 3 aéreos + pose do Especial `FAZ O L` com bandeira da Palestina + dor/juggle/quique/levantar). Atualizar `GOSTOSO_DA_PAULISTA` em `src/sprite-sheet.js` de `legacy32` para `ask48`.
+3. **GOSTOSO DA PAULISTA (em andamento — continuar pelo notebook):**
+   - **Decisão fechada com o autor (`07/12/2026`):** upgrade `legacy32 → ask64` (64 poses sem Reveal), mantendo visual clássico (`gostoso-sheet.webp` + `fazol-closeup.webp`), som e timing atuais do Especial `★ FAZ O L`.
+   - **Kit pronto:** `docs/prompts/GOSTOSO-SPRITES-64.md` (Folhas 1–4 `ask1`/`ask2p`/`ask3k`/`ask4` com Muay Thai de rua + *Smear Frames* + `--protect-white`).
+   - **Motivo da pausa no celular:** `image-generator` bateu cota `429 RESOURCE_EXHAUSTED` (reset ~`95h26m` a partir de `07/12/2026 21:01 UTC`). No notebook: gerar as 4 folhas `4×4`, recortar com `tools/slice_clean_sheet.py` (`--ref-h` único da Folha 1), validar previews `#123c42` e atualizar `GOSTOSO_DA_PAULISTA` em `src/sprite-sheet.js` para `ask64`.
 
 4. **FATIMA:**
    - Ler `assets/fatima-closeup.webp` e `CHARACTER_SKINS.FATIMA` em `src/character-rig.js`.
