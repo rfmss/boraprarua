@@ -159,7 +159,7 @@
     const ctx2d = canvas2d.getContext('2d');
     if (!captureMode) stage.appendChild(canvas2d);
 
-    const sheetSets = {
+    const sheetSets = captureMode ? { burka: [], afghan: [] } : {
       burka: [
         '../../assets/sprites/fatima-sheet-1.webp',
         '../../assets/sprites/fatima-sheet-2.webp',
@@ -334,6 +334,9 @@
     }
 
     updateBadge();
+    if (fatima && fatima.ready) {
+      await fatima.ready;
+    }
     renderNow();
     window.__STUDIO_READY__ = true;
   </script>

@@ -247,46 +247,72 @@ export function buildFatimaCharacter() {
   characterGroup.name = 'FatimaRoot';
   characterGroup.add(byName.root);
 
-  // ── Materiais Cel-Shaded HQ (cores ricas, sombras coloridas, zero cinza sujo!) ──
+  // ── Materiais Cel-Shaded HQ alimentados pela arte REAL de assets/fatima-explode.webp! ──
+  const loader = new THREE.TextureLoader();
+  const pendingTextures = [];
+  function loadTex(url, { wrapS = THREE.ClampToEdgeWrapping } = {}) {
+    let resolveFn;
+    pendingTextures.push(new Promise((r) => { resolveFn = r; }));
+    const tex = loader.load(
+      url,
+      (loaded) => {
+        loaded.colorSpace = THREE.SRGBColorSpace;
+        loaded.anisotropy = 4;
+        loaded.wrapS = wrapS;
+        loaded.wrapT = THREE.ClampToEdgeWrapping;
+        loaded.needsUpdate = true;
+        resolveFn(loaded);
+      },
+      undefined,
+      () => resolveFn(null)
+    );
+    tex.colorSpace = THREE.SRGBColorSpace;
+    tex.wrapS = wrapS;
+    tex.wrapT = THREE.ClampToEdgeWrapping;
+    return tex;
+  }
+
   const faceTextures = {
-    determined: createFatimaFaceTexture('determined'),
-    fierce: createFatimaFaceTexture('fierce'),
-    shout: createFatimaFaceTexture('shout'),
-    hurt_wince: createFatimaFaceTexture('hurt_wince'),
-    hurt_scream: createFatimaFaceTexture('hurt_scream'),
-    victory: createFatimaFaceTexture('victory')
+    determined: loadTex('./textures/fatima/face_determined.png'),
+    fierce: loadTex('./textures/fatima/face_fierce.png'),
+    shout: loadTex('./textures/fatima/face_shout.png'),
+    hurt_wince: loadTex('./textures/fatima/face_hurt_wince.png'),
+    hurt_scream: loadTex('./textures/fatima/face_hurt_scream.png'),
+    victory: loadTex('./textures/fatima/face_victory.png')
   };
 
-  const burkaTex = createBurkaClothTexture();
-  const afghanTex = createAfghanDressTexture();
+  const burkaTex = loadTex('./textures/fatima/veil_skyblue.png', { wrapS: THREE.RepeatWrapping });
+  const bodiceTex = loadTex('./textures/fatima/bodice_afghan.png', { wrapS: THREE.RepeatWrapping });
+  const skirtTex = loadTex('./textures/fatima/skirt_afghan.png', { wrapS: THREE.RepeatWrapping });
+  const sleeveTex = loadTex('./textures/fatima/sleeve_afghan.png', { wrapS: THREE.RepeatWrapping });
   const trenchTex = createTrenchCoatTexture();
 
   const matFace = createCelMaterial({
     base: '#ffffff',
-    shadow: '#d6977a',
-    rim: '#ffe4cf',
-    shadowThreshold: -0.05,
-    rimStrength: 0.14,
+    shadow: '#db9c78',
+    rim: '#ffe8d4',
+    shadowThreshold: -0.10,
+    rimStrength: 0.12,
     flatFace: true,
     map: faceTextures.determined
   });
 
   const matSkin = createCelMaterial({
-    base: '#e7b48b',
-    shadow: '#b87454',
-    rim: '#ffe1c7',
+    base: '#e59c6c',
+    shadow: '#ba724c',
+    rim: '#ffe4cc',
     shadowThreshold: 0.06,
-    rimStrength: 0.16
+    rimStrength: 0.14
   });
 
   const matHair = createCelMaterial({
-    base: '#3b2119',
-    shadow: '#1b0d11',
-    rim: '#82523d',
-    spec: '#946249',
-    specStrength: 0.42,
-    specCutoff: 0.86,
-    rimStrength: 0.22
+    base: '#2e1915',
+    shadow: '#14090c',
+    rim: '#734535',
+    spec: '#8a5540',
+    specStrength: 0.45,
+    specCutoff: 0.85,
+    rimStrength: 0.24
   });
 
   const matGold = createCelMaterial({
@@ -298,32 +324,53 @@ export function buildFatimaCharacter() {
     specCutoff: 0.82
   });
 
+  // Véu / Burca azul-celeste luminoso idêntico a assets/fatima-explode.webp!
   const matBurka = createCelMaterial({
     base: '#ffffff',
-    shadow: '#7c93d4',
-    rim: '#9ac6ff',
-    shadowThreshold: 0.08,
-    rimStrength: 0.22,
+    shadow: '#7ebee3',
+    rim: '#dcf6ff',
+    shadowThreshold: 0.06,
+    rimStrength: 0.24,
     map: burkaTex,
     side: THREE.DoubleSide
   });
 
   const matBurkaInner = createCelMaterial({
-    base: '#223e87',
-    shadow: '#142454',
-    rim: '#5c8ce0',
-    shadowThreshold: 0.12,
-    rimStrength: 0.12,
+    base: '#5cb5e3',
+    shadow: '#317fb3',
+    rim: '#b8ecff',
+    shadowThreshold: 0.10,
+    rimStrength: 0.14,
     side: THREE.DoubleSide
   });
 
-  const matAfghan = createCelMaterial({
+  const matBodice = createCelMaterial({
     base: '#ffffff',
-    shadow: '#853c48',
-    rim: '#ff948a',
-    shadowThreshold: 0.08,
-    rimStrength: 0.18,
-    map: afghanTex,
+    shadow: '#9e535e',
+    rim: '#ffa89c',
+    shadowThreshold: 0.06,
+    rimStrength: 0.16,
+    map: bodiceTex,
+    side: THREE.DoubleSide
+  });
+
+  const matSkirt = createCelMaterial({
+    base: '#ffffff',
+    shadow: '#964c58',
+    rim: '#ff9e92',
+    shadowThreshold: 0.06,
+    rimStrength: 0.16,
+    map: skirtTex,
+    side: THREE.DoubleSide
+  });
+
+  const matSleeve = createCelMaterial({
+    base: '#ffffff',
+    shadow: '#964c58',
+    rim: '#ff9e92',
+    shadowThreshold: 0.06,
+    rimStrength: 0.16,
+    map: sleeveTex,
     side: THREE.DoubleSide
   });
 
@@ -541,20 +588,20 @@ export function buildFatimaCharacter() {
   }
 
   // ═══════════════════════════════════════════════════════════════════════
-  // 3. TORSO CONTÍNUO & VESTIDO AFEGÃO BORDADO (visível em 'burka' e 'afghan')
+  // 3. TORSO CONTÍNUO & VESTIDO AFEGÃO BORDADO REAL (extraído de fatima-explode.webp!)
   // ═══════════════════════════════════════════════════════════════════════
   const torsoRings = [
-    { y: 0.85, rx: 0.138, rz: 0.102, v: 0.42, bones: [B.hips], weights: [1] },
-    { y: 0.96, rx: 0.114, rz: 0.086, v: 0.56, bones: [B.hips, B.spine], weights: [0.45, 0.55] },
-    { y: 1.07, rx: 0.104, rz: 0.082, v: 0.68, bones: [B.spine], weights: [1] },
-    { y: 1.18, rx: 0.132, rz: 0.104, cz: 0.012, v: 0.80, bones: [B.spine, B.chest], weights: [0.3, 0.7] },
-    { y: 1.28, rx: 0.146, rz: 0.102, cz: 0.008, v: 0.91, bones: [B.chest], weights: [1] },
-    { y: 1.36, rx: 0.132, rz: 0.082, v: 0.99, bones: [B.chest], weights: [1] }
+    { y: 0.85, rx: 0.138, rz: 0.102, v: 0.02, bones: [B.hips], weights: [1] },
+    { y: 0.96, rx: 0.114, rz: 0.086, v: 0.22, bones: [B.hips, B.spine], weights: [0.45, 0.55] },
+    { y: 1.07, rx: 0.104, rz: 0.082, v: 0.44, bones: [B.spine], weights: [1] },
+    { y: 1.18, rx: 0.132, rz: 0.104, cz: 0.012, v: 0.66, bones: [B.spine, B.chest], weights: [0.3, 0.7] },
+    { y: 1.28, rx: 0.146, rz: 0.102, cz: 0.008, v: 0.84, bones: [B.chest], weights: [1] },
+    { y: 1.36, rx: 0.132, rz: 0.082, v: 0.98, bones: [B.chest], weights: [1] }
   ];
   const torsoGeo = buildLoftedGeometry(torsoRings, 24, { capBottom: true, capTop: true });
-  addSkinned(outfitGroups.afghanShared, torsoGeo, matAfghan, 'afghanTorso', 0.005);
+  addSkinned(outfitGroups.afghanShared, torsoGeo, matBodice, 'afghanTorso', 0.005);
 
-  // Saia evasê bordada afegã (acompanha coxas + ossos secundários skirtFront/skirtBack!)
+  // Saia evasê bordada afegã (barra bordada real + dobras nanquim de fatima-explode.webp!)
   const skirtBoneFn = (th, u, x, y, z) => {
     const t = THREE.MathUtils.clamp((0.88 - y) / 0.42, 0, 1);
     if (t < 0.15) return { bones: [B.hips], weights: [1] };
@@ -568,15 +615,15 @@ export function buildFatimaCharacter() {
     };
   };
   const skirtRings = [
-    { y: 0.46, rx: 0.275, rz: 0.230, v: 0.02, boneFn: skirtBoneFn,
+    { y: 0.46, rx: 0.275, rz: 0.230, v: 0.01, boneFn: skirtBoneFn,
       shape: (th) => 1.0 + 0.050 * Math.cos(th * 8) },
-    { y: 0.60, rx: 0.238, rz: 0.195, v: 0.22, boneFn: skirtBoneFn,
+    { y: 0.60, rx: 0.238, rz: 0.195, v: 0.34, boneFn: skirtBoneFn,
       shape: (th) => 1.0 + 0.035 * Math.cos(th * 8) },
-    { y: 0.74, rx: 0.198, rz: 0.162, v: 0.36, boneFn: skirtBoneFn,
+    { y: 0.74, rx: 0.198, rz: 0.162, v: 0.68, boneFn: skirtBoneFn,
       shape: (th) => 1.0 + 0.02 * Math.cos(th * 8) },
-    { y: 0.87, rx: 0.155, rz: 0.125, v: 0.48, bones: [B.hips], weights: [1] }
+    { y: 0.87, rx: 0.155, rz: 0.125, v: 0.98, bones: [B.hips], weights: [1] }
   ];
-  addSkinned(outfitGroups.afghanShared, buildLoftedGeometry(skirtRings, 28), matAfghan, 'afghanSkirt', 0.0045);
+  addSkinned(outfitGroups.afghanShared, buildLoftedGeometry(skirtRings, 28), matSkirt, 'afghanSkirt', 0.0045);
 
   // ═══════════════════════════════════════════════════════════════════════
   // 4. BRAÇOS CONTÍNUOS & MÃOS LEGÍVEIS DE ARCADE (esquerdo e direito)
@@ -598,7 +645,7 @@ export function buildFatimaCharacter() {
       { y: 1.33, rx: 0.062, rz: 0.060, cx: sign * 0.155, v: 0.95, bones: [bSh, bUp], weights: [0.45, 0.55] }
     ];
     const sleeveGeo = buildLoftedGeometry(sleeveRings, 16, { capBottom: true, capTop: true });
-    addSkinned(outfitGroups.afghanShared, sleeveGeo, matAfghan, 'sleeveAfghan_' + side, 0.0045);
+    addSkinned(outfitGroups.afghanShared, sleeveGeo, matSleeve, 'sleeveAfghan_' + side, 0.0045);
     addSkinned(outfitGroups.ny, sleeveGeo, matTrench, 'sleeveNY_' + side, 0.0045);
 
     // Punho pele + Mão expressiva chunky de arcade (estilo Capcom/SfAlpha!)
@@ -685,29 +732,32 @@ export function buildFatimaCharacter() {
     { y: 1.72, rx: 0.165, rz: 0.180, cz: -0.016, v: 0.80, bones: [B.head], weights: [1] },
     { y: 1.80, rx: 0.105, rz: 0.125, cz: -0.016, v: 0.96, bones: [B.head], weights: [1] }
   ];
-  // Arco de +54° até +306° (deixa uma janela limpa de ±54° aberta na frente pro rosto!)
+  // Arco de +64° até +296° (abre lindamente ao redor do rosto, franja ondulada e brincos dourados — igual fatima-explode.webp!)
   const hoodGeo = buildLoftedGeometry(hoodRings, 26, {
-    arcStart: 0.30 * Math.PI,
-    arcEnd: 1.70 * Math.PI
+    arcStart: 0.36 * Math.PI,
+    arcEnd: 1.64 * Math.PI
   });
   addSkinned(outfitGroups.burka, hoodGeo, matBurka, 'burkaHood', 0.005);
 
   // Coroa superior do véu (fecha o topo da cabeça sem cobrir a testa)
-  const hoodCrown = new THREE.SphereGeometry(0.170, 20, 14, 0, Math.PI * 2, 0, Math.PI * 0.46);
+  const hoodCrown = new THREE.SphereGeometry(0.170, 20, 14, 0, Math.PI * 2, 0, Math.PI * 0.44);
   hoodCrown.scale(1.04, 0.98, 1.12);
-  hoodCrown.rotateX(-0.22);
-  hoodCrown.translate(0, 1.652, -0.022);
+  hoodCrown.rotateX(-0.24);
+  hoodCrown.translate(0, 1.656, -0.022);
   skinGeometryToBone(hoodCrown, B.head);
   addSkinned(outfitGroups.burka, hoodCrown, matBurka, 'burkaCrown', 0.0045);
 
-  // Gola/xale drapeado nos ombros (conecta o capuz à capa sem buracos)
+  // Gola/xale leve aberto na frente (deixa o decote bordado real 100% visível como no Explode!)
   const shawlRings = [
-    { y: 1.24, rx: 0.215, rz: 0.155, cz: -0.018, v: 0.06, bones: [B.chest], weights: [1],
+    { y: 1.24, rx: 0.215, rz: 0.155, cz: -0.022, v: 0.06, bones: [B.chest], weights: [1],
       shape: (th) => 1.0 + 0.03 * Math.cos(th * 6) },
-    { y: 1.34, rx: 0.195, rz: 0.145, cz: -0.018, v: 0.55, bones: [B.chest], weights: [1] },
-    { y: 1.41, rx: 0.150, rz: 0.130, cz: -0.015, v: 0.95, bones: [B.chest, B.neck], weights: [0.55, 0.45] }
+    { y: 1.34, rx: 0.195, rz: 0.145, cz: -0.020, v: 0.55, bones: [B.chest], weights: [1] },
+    { y: 1.41, rx: 0.155, rz: 0.132, cz: -0.018, v: 0.95, bones: [B.chest, B.neck], weights: [0.55, 0.45] }
   ];
-  addSkinned(outfitGroups.burka, buildLoftedGeometry(shawlRings, 24), matBurka, 'burkaShawl', 0.0045);
+  addSkinned(outfitGroups.burka, buildLoftedGeometry(shawlRings, 24, {
+    arcStart: 0.30 * Math.PI,
+    arcEnd: 1.70 * Math.PI
+  }), matBurka, 'burkaShawl', 0.0045);
 
   // 6B. Manto/Burca Plissada Escoando pelas Costas (caimento gracioso sem virar "tapete voador"!)
   const cloakBoneFn = (th, u, x, y) => {
@@ -789,7 +839,8 @@ export function buildFatimaCharacter() {
     outfitGroups.afghan.visible = (mode === 'afghan');
     outfitGroups.afghanShared.visible = (mode === 'burka' || mode === 'afghan');
     outfitGroups.ny.visible = (mode === 'ny');
-    freeHairGroup.visible = (mode === 'afghan' || mode === 'ny');
+    // Mantém o cabelo longo ondulado em TODOS os looks (aparecendo sob o véu azul-celeste como no Explode!)
+    freeHairGroup.visible = true;
   }
 
   function setExpression(expr = 'determined') {
@@ -814,6 +865,7 @@ export function buildFatimaCharacter() {
     rootGroup: characterGroup,
     skeleton,
     bones: byName,
+    ready: Promise.all(pendingTextures),
     setOutfit,
     setExpression,
     resetPose
