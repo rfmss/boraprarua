@@ -2,6 +2,13 @@
 
 Guia rápido de retomada para qualquer nova sessão de trabalho no repositório **`rfmss/boraprarua`** (`/workspaces/boraprarua`).
 
+## Palavra-chave `bora pra rua` (retomada imediata em qualquer máquina/chat)
+
+Quando o autor disser **`bora pra rua`** (mesmo sozinho, sem contexto extra, em outra máquina ou chat novo):
+1. Leia imediatamente **`HANDOFF.md`** na raiz do repositório e `docs/prompts/FILA-SPRITES-ELENCO.md`.
+2. Rode `git pull --ff-only origin main` para sincronizar a versão mais recente.
+3. Mostre um resumo curto (5–6 linhas) do ponto em que paramos (`v0.33.1`, Fátima 112 poses + Vitória SF2 limpa no ar) e pergunte qual próximo lutador/ajuste vamos puxar — ou execute direto se o autor já trouxe uma folha/pedido.
+
 - **Site publicado (GitHub Pages):** `https://rafa.pro.br/boraprarua/`
 - **Laboratório do Personagem:** `https://rafa.pro.br/boraprarua/teste-anatomia.html`
 - **Push para `rfmss/boraprarua` dentro deste Codespace:** o `GITHUB_TOKEN` padrão do container pertence ao repo `escrevaral`; usar a credencial OAuth do `gh` via:
