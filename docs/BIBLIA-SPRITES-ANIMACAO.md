@@ -281,16 +281,16 @@ Quando o personagem usa o padrão oficial **3 folhas (48 poses)**, o motor selec
 
 ---
 
-## 6. [EM VALIDAÇÃO — Piloto 07/12/2026] Método Killer Instinct × Guilty Gear: Estúdio Diorama 3D→2D Cel-Shaded
+## 6. [EM VALIDAÇÃO — Piloto V3 07/12/2026] Método Cutout 2D (Vanillaware / Spine 2D / Rayman Legends) sobre a Arte Real do Jogo
 
-> **Motivação:** unificar **100% do elenco sob uma mesma arquitetura coesa**, sem remendos entre técnicas, sem depender de cotas de IA geradora de imagem (`429`), com consistência matemática absoluta entre as 48 poses e troca instantânea de roupas/skins (Burca ↔ Vestido Afegão ↔ Nova York; 4 looks do Luly; Farda do Janeral).
+> **Lição aprendida na prática:** modelar boneco 3D primitivo por código (tubos/esferas no Three.js) fica com cara de boneco duro de PS1/Roblox e quebra a identidade visual do *Explode*. Já **fatiar a própria ilustração oficial de cada personagem (`assets/*-explode.webp` / `*-closeup.webp`) em peças 2D de alta resolução** e animar com **deformação de malha 2D** preserva **100% do traço, rosto e beleza da arte original**, sem depender de cotas de IA (`429`) nem de WebGL!
 
-### Princípio da Arquitetura (`tools/studio/`)
-1. **Modelagem / Diorama 3D único por personagem (`SkinnedMesh` + esqueleto universal de luta):**
-   - Corpo orgânico contínuo (sem juntas de "boneco de bola"), proporções estilizadas de arcade HQ (~5,5–6 cabeças, mãos e botas legíveis), tecidos secundários com ossos próprios de arrasto (*overlapping action* real do *Animator's Survival Kit* em burca, capa, saia, gravata, cabelo e jaqueta).
-   - **Rosto 2D HQ pintado em alta resolução** (textura facial de quadrinho aplicada sobre rosto com normais suaves estilo *Guilty Gear Xrd*, trocando expressões por pose: `determined`, `fierce`, `shout`, `hurt_wince`, `hurt_scream`, `victory`).
-2. **Biblioteca Universal das 48 Poses (`tools/studio/poses-48.js`):**
-   - Uma única biblioteca compartilha os 48 quadros oficiais de `SPRITE_CELLS_48` (3 estados `Startup → Extreme → Follow-through`, caminhada 4 fases, pulo 3 estados, golpes de chão/ar, dor, juggle, quique e levantar) em **câmera ortográfica arcade 3/4**, com overrides específicos por lutador (`SP`, `SUPER_POSE`, `VICTORY`).
-3. **Acabamento HQ 2D Indistinguível (`tools/studio/render_sheet.mjs` + `pack_hq.py`):**
-   - Renderização automática em **supersampling 2× (`640×640` → `320×320`)** com fundo transparente nativo (`RGBA` — zero recorte de fundo branco!), **Cel-Shading 2 tons com sombras coloridas** (nunca cinza sujo!) e **Contorno Preto Grosso HQ uniforme** ao redor da silhueta (**Lei Permanente do Contorno**).
-4. **Piloto de Validação:** **Fatima** (*My name is Fatima. I am not Bibi*), testando o fluxo completo (Burca Azul-Celeste + Vestido Afegão Bordado + Vitória em Nova York) antes de fechar o método e migrar todo o elenco para o mesmo padrão.
+### Arquitetura do Estúdio Cutout 2D (`tools/studio/`)
+1. **Fatiador Cirúrgico (`slice_<char>_2d.py`):** recorta diretamente da arte oficial (`assets/*-explode.webp`) as peças limpas em 2× com máscara poligonal + maior componente conexo: **cabeça real + cabelo + acessórios** (com 6 trocas limpas de expressão facial), **torso/corpete real**, **saia/roupa real**, **punho/mão real**.
+2. **Motor Cutout 2D com Deformação de Malha (`cutout-engine.js` + `poses-2d-48.js`):**
+   - **100% Canvas 2D puro** (roda ao vivo em qualquer celular, tablet ou navegador sem WebGL!).
+   - Biblioteca universal das **48 poses oficiais (`SPRITE_CELLS_48`)** — 3 estados (*Antecipação → Extremo → Follow-through*), caminhada 4 fases, bolinha giratória 360°, combos aéreos, dor, juggle, quique e levantar.
+   - **Deformação 2D em tiras** na saia/vestimenta + **tecidos secundários fluidos** (véu azul-celeste, cabelo solto, capa, gravata) para *overlapping action* real do *Animator's Survival Kit*.
+3. **Empacotamento HQ (`render_sheet.mjs` + `pack_hq.py`):**
+   - Captura automática das 48 poses em `640×640` RGBA puro (`~45s` para 2 figurinos / 96 poses!), escala travada nas 3 folhas, ancoragem matemática nos pés e **Contorno Preto Grosso HQ** ao redor da silhueta (**Lei Permanente do Contorno**).
+4. **Piloto Atual (`v0.30.0`):** **Fatima** fatiada diretamente de `assets/fatima-explode.webp` — 48 poses com Véu Azul-Celeste + 48 poses no Vestido Afegão pós-`SP` + Vitória NY em Trench Coat caramelo. Aprovado este padrão, o mesmo fluxo unifica 100% do elenco sem remendos.
