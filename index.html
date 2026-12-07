@@ -10,7 +10,7 @@
   <title>Bora Pra Rua</title>
   <link rel="manifest" href="./manifest.webmanifest" />
   <link rel="icon" type="image/svg+xml" href="./assets/icon.svg" />
-  <link rel="stylesheet" href="./styles/main.css?v=0.33.0" />
+  <link rel="stylesheet" href="./styles/main.css?v=0.33.1" />
   <style>
     /* Tela de Carregando inline — Identidade Marvel Tokon / HQ (frame 0 sem FOUC!) */
     #boot-loader {
@@ -154,7 +154,7 @@
       <span class="boot-issue-tag">EDIÇÃO Nº 28 • ARCADE HQ</span>
       <img class="boot-logo" src="./assets/logo-bone.webp" alt="Bora Pra Rua" />
       <h1 class="boot-title">BORA PRA RUA</h1>
-      <p class="boot-sub">AV. PAULISTA • v0.33.0</p>
+      <p class="boot-sub">AV. PAULISTA • v0.33.1</p>
       <div class="boot-bar-wrap" aria-hidden="true">
         <div id="boot-bar-fill" class="boot-bar-fill"></div>
       </div>
@@ -202,6 +202,11 @@
                 <span class="explode-cta-sub">TOQUE AQUI OU APERTE ★</span>
               </button>
             </div>
+            <!-- Ações minimalistas pós-contagem SF2 (sem fundo, sem modal — 100% foco na pose de vitória!) -->
+            <div id="victory-actions-bar" class="victory-actions-bar" hidden aria-label="Opções pós-round">
+              <button id="btn-victory-rematch" class="victory-arcade-btn primary" type="button">↻ REVANCHE</button>
+              <button id="btn-victory-roster" class="victory-arcade-btn secondary" type="button">★ ELENCO</button>
+            </div>
           </div>
         </div>
       </div>
@@ -210,7 +215,7 @@
     <!-- Controles físicos de borracha/silicone estilo SELECT/START (só o básico útil!) -->
     <header class="top-utility-bar" aria-label="Opções">
       <div class="utility-group utility-left">
-        <span class="brand-pill">BORA PRA RUA <small>v0.33.0</small></span>
+        <span class="brand-pill">BORA PRA RUA <small>v0.33.1</small></span>
         <button id="btn-roster" class="util-btn" type="button" title="Escolher lutador do elenco">
           ★ <strong>ELENCO</strong>
         </button>
@@ -492,52 +497,6 @@
       </div>
     </div>
 
-    <!-- Tela de Vitória Garantida (Pôster HQ 13ORA: Halftone + Duotone Azul + Moldura Nanquim!) -->
-    <div id="victory-modal" class="victory-modal" hidden role="dialog" aria-modal="true" aria-labelledby="victory-title">
-      <div class="victory-card">
-        <div class="victory-comic-top">
-          <span class="v-star" aria-hidden="true">★</span>
-          <div class="victory-wordmark" aria-hidden="true">
-            <span class="vw-13">13</span><span class="vw-ora">ORA</span>
-          </div>
-          <span class="v-star" aria-hidden="true">★</span>
-        </div>
-        <h2 id="victory-title" class="victory-sub">VITÓRIA GARANTIDA • K.O.!</h2>
-
-        <div class="victory-hero-row">
-          <div class="victory-portrait-wrap">
-            <img id="victory-portrait-img" class="victory-portrait-img" src="./assets/fazol-closeup.webp" alt="Vencedor" />
-            <span id="victory-portrait-badge" class="victory-portrait-badge" hidden>✊</span>
-          </div>
-          <div class="victory-hero-info">
-            <span class="victory-winner-kicker">VENCEDOR NA RUA</span>
-            <strong id="victory-winner-name" class="victory-winner-name">GOSTOSO DA PAULISTA</strong>
-            <span id="victory-winner-line" class="victory-winner-line">FAZ O L!!</span>
-          </div>
-        </div>
-
-        <div class="victory-stats">
-          <div class="v-stat">
-            <span>MAIOR COMBO</span>
-            <strong id="victory-stat-combo">0 HITS</strong>
-          </div>
-          <div class="v-stat">
-            <span>DANO NO BIRO</span>
-            <strong id="victory-stat-dmg">0</strong>
-          </div>
-          <div class="v-stat">
-            <span>TEMPO</span>
-            <strong id="victory-stat-time">90s</strong>
-          </div>
-        </div>
-
-        <div class="victory-actions">
-          <button id="btn-victory-rematch" class="victory-btn primary" type="button">↻ REVANCHE</button>
-          <button id="btn-victory-roster" class="victory-btn secondary" type="button">★ TROCAR LUTADOR</button>
-        </div>
-      </div>
-    </div>
-
     <!-- Guia Ilustrado de Golpes, Combos & Aviso Legal (estilo encarte físico de Game Boy!) -->
     <div id="guide-modal" class="guide-modal" hidden role="dialog" aria-modal="true" aria-labelledby="guide-title">
       <div class="guide-card">
@@ -673,6 +632,6 @@
     </div>
   </div>
 
-  <script type="module" src="./src/main.js?v=0.33.0"></script>
+  <script type="module" src="./src/main.js?v=0.33.1"></script>
 </body>
 </html>

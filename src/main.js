@@ -50,14 +50,7 @@ const rosterSelSuper = document.getElementById('roster-sel-super');
 const rosterSelVictory = document.getElementById('roster-sel-victory');
 const btnRosterStart = document.getElementById('btn-roster-start');
 
-const victoryModal = document.getElementById('victory-modal');
-const victoryPortraitImg = document.getElementById('victory-portrait-img');
-const victoryPortraitBadge = document.getElementById('victory-portrait-badge');
-const victoryWinnerName = document.getElementById('victory-winner-name');
-const victoryWinnerLine = document.getElementById('victory-winner-line');
-const victoryStatCombo = document.getElementById('victory-stat-combo');
-const victoryStatDmg = document.getElementById('victory-stat-dmg');
-const victoryStatTime = document.getElementById('victory-stat-time');
+const victoryActionsBar = document.getElementById('victory-actions-bar');
 const btnVictoryRematch = document.getElementById('btn-victory-rematch');
 const btnVictoryRoster = document.getElementById('btn-victory-roster');
 const explodePrompt = document.getElementById('explode-prompt');
@@ -265,8 +258,16 @@ const state = {
   victory: {
     active: false,
     timer: 0,
-    modalShown: false,
+    phase: 'pose', // 'pose' | 'time' | 'timePause' | 'vital' | 'done'
+    phaseFrame: 0,
+    actionsShown: false,
     banner: 'VITÓRIA!!',
+    timeTarget: 0,
+    timeShown: 0,
+    vitalTarget: 0,
+    vitalShown: 0,
+    totalShown: 0,
+    perfect: false,
     maxCombo: 0,
     totalDamage: 0,
     pendingKo: false
@@ -309,11 +310,27 @@ input = new InputController({
   twoFingerBadge,
   sound,
   isEditing: () => hudEditor.editing,
-  isUiBlocked: () => state.paused || state.victory.modalShown
+  isUiBlocked: () => state.paused
 });
 input.setPreset(hudEditor.preset);
 
 input.onAction = (action) => {
+  if (state.victory.active && !rosterOpen) {
+    // Arcade SF2: durante a contagem de pontos, qualquer botão pula para o total; após concluída, inicia revanche!
+    const v = state.victory;
+    if (v.phase === 'time' || v.phase === 'timePause' || v.phase === 'vital') {
+      v.timeShown = v.timeTarget;
+      v.vitalShown = v.vitalTarget;
+      v.totalShown = v.timeTarget + v.vitalTarget;
+      v.phase = 'done';
+      v.phaseFrame = 0;
+      sound.playScoreChime(true);
+    } else if (v.phase === 'done' && v.phaseFrame >= 24) {
+      sound.playUiConfirm();
+      resetRound();
+    }
+    return;
+  }
   if (state.timer.timeOver || state.victory.active || state.explode.active || rosterOpen) return;
   // Permite pular a abertura "BORA pra RUA" após 0.6s apertando qualquer golpe (fluidez de arcade!)
   if (state.intro.phase !== 'done' && state.intro.controlsLocked) {
@@ -367,33 +384,14 @@ if (btnExplodeNow) {
   });
 }
 
-function hideVictoryModal() {
-  if (victoryModal) victoryModal.hidden = true;
-  state.victory.modalShown = false;
+function hideVictoryActions() {
+  if (victoryActionsBar) victoryActionsBar.hidden = true;
+  state.victory.actionsShown = false;
 }
 
-function showVictoryModal() {
-  state.victory.modalShown = true;
-  if (!victoryModal) return;
-  const prof = hero.profile || CHARACTERS.GOSTOSO_DA_PAULISTA;
-  const rosterEntry = ROSTER.find((r) => r.id === prof.id) || ROSTER[0];
-  if (victoryWinnerName) victoryWinnerName.textContent = prof.name;
-  if (victoryWinnerLine) victoryWinnerLine.textContent = prof.victoryLine || prof.rageBanner || 'VITÓRIA!';
-  if (victoryStatCombo) victoryStatCombo.textContent = `${state.victory.maxCombo} HITS`;
-  if (victoryStatDmg) victoryStatDmg.textContent = String(state.victory.totalDamage);
-  if (victoryStatTime) victoryStatTime.textContent = `${state.timer.seconds}s`;
-  if (victoryPortraitImg && victoryPortraitBadge) {
-    if (prof.portrait) {
-      victoryPortraitImg.src = prof.portrait;
-      victoryPortraitImg.hidden = false;
-      victoryPortraitBadge.hidden = true;
-    } else {
-      victoryPortraitImg.hidden = true;
-      victoryPortraitBadge.textContent = rosterEntry ? rosterEntry.badge : '★';
-      victoryPortraitBadge.hidden = false;
-    }
-  }
-  victoryModal.hidden = false;
+function showVictoryActions() {
+  state.victory.actionsShown = true;
+  if (victoryActionsBar) victoryActionsBar.hidden = false;
 }
 
 function syncSuperButtonLabel() {
@@ -442,9 +440,24 @@ function triggerVictory(bannerText = 'K.O.!!') {
   if (state.victory.active) return;
   state.victory.active = true;
   state.victory.timer = 0;
-  state.victory.modalShown = false;
+  state.victory.phase = 'pose';
+  state.victory.phaseFrame = 0;
+  state.victory.actionsShown = false;
   state.victory.banner = bannerText;
+  state.victory.timeTarget = Math.max(0, state.timer.seconds) * 100;
+  state.victory.timeShown = 0;
+  state.victory.vitalTarget = Math.max(0, Math.round((hero.hp / Math.max(1, hero.maxHp)) * 100)) * 100;
+  state.victory.vitalShown = 0;
+  state.victory.totalShown = 0;
+  state.victory.perfect = hero.hp >= hero.maxHp;
   state.victory.pendingKo = false;
+  hideVictoryActions();
+
+  // Limpa poluição visual de combo na tela assim que o round termina
+  state.combo.hits = 0;
+  state.combo.displayHits = 0;
+  state.combo.displayTimer = 0;
+  state.combo.callout = '';
 
   dummy.hp = 0;
   dummy.koLocked = true;
@@ -575,12 +588,20 @@ function resetRound() {
 
   state.victory.active = false;
   state.victory.timer = 0;
-  state.victory.modalShown = false;
+  state.victory.phase = 'pose';
+  state.victory.phaseFrame = 0;
+  state.victory.actionsShown = false;
   state.victory.banner = 'VITÓRIA!!';
+  state.victory.timeTarget = 0;
+  state.victory.timeShown = 0;
+  state.victory.vitalTarget = 0;
+  state.victory.vitalShown = 0;
+  state.victory.totalShown = 0;
+  state.victory.perfect = false;
   state.victory.maxCombo = 0;
   state.victory.totalDamage = 0;
   state.victory.pendingKo = false;
-  hideVictoryModal();
+  hideVictoryActions();
 
   startRoundIntro();
 
@@ -1131,13 +1152,59 @@ function stepSimulation() {
     return;
   }
 
-  // Vitória Garantida em andamento: anima Pose de Vitória + Biro no chão e exibe tela 13ORA!
+  // Vitória estilo Street Fighter II: Pose de Vitória 100% visível + contagem de pontos (TIME / VITAL / BONUS) sem fundo!
   if (state.victory.active) {
-    state.victory.timer++;
+    const v = state.victory;
+    v.timer++;
+    v.phaseFrame++;
     hero.updateHero(input, dummy, state.tick, fighterCallbacks);
     dummy.updateDummy(hero, fighterCallbacks);
-    if (state.victory.timer === 70 && !state.victory.modalShown) {
-      showVictoryModal();
+
+    if (v.phase === 'pose') {
+      if (v.phaseFrame >= 34) {
+        v.phase = 'time';
+        v.phaseFrame = 0;
+      }
+    } else if (v.phase === 'time') {
+      if (v.timeTarget <= 0) {
+        v.phase = 'vital';
+        v.phaseFrame = 0;
+      } else if (v.phaseFrame % 3 === 1) {
+        const step = Math.max(200, Math.ceil(v.timeTarget / 14 / 100) * 100);
+        v.timeShown = Math.min(v.timeTarget, v.timeShown + step);
+        v.totalShown = v.timeShown + v.vitalShown;
+        sound.playScoreTick(0);
+        if (v.timeShown >= v.timeTarget) {
+          sound.playScoreChime(false);
+          v.phase = 'timePause';
+          v.phaseFrame = 0;
+        }
+      }
+    } else if (v.phase === 'timePause') {
+      if (v.phaseFrame >= 12) {
+        v.phase = 'vital';
+        v.phaseFrame = 0;
+      }
+    } else if (v.phase === 'vital') {
+      if (v.vitalTarget <= 0) {
+        sound.playScoreChime(true);
+        v.phase = 'done';
+        v.phaseFrame = 0;
+      } else if (v.phaseFrame % 3 === 1) {
+        const step = Math.max(200, Math.ceil(v.vitalTarget / 14 / 100) * 100);
+        v.vitalShown = Math.min(v.vitalTarget, v.vitalShown + step);
+        v.totalShown = v.timeShown + v.vitalShown;
+        sound.playScoreTick(1);
+        if (v.vitalShown >= v.vitalTarget) {
+          sound.playScoreChime(true);
+          v.phase = 'done';
+          v.phaseFrame = 0;
+        }
+      }
+    } else if (v.phase === 'done') {
+      if (v.phaseFrame === 18 && !v.actionsShown) {
+        showVictoryActions();
+      }
     }
     return;
   }
@@ -2229,7 +2296,7 @@ function setTitleOpen(open) {
   titleOpen = Boolean(open);
   if (titleModal) titleModal.hidden = !titleOpen;
   if (titleOpen) {
-    hideVictoryModal();
+    hideVictoryActions();
     if (rosterOpen) {
       rosterOpen = false;
       if (rosterModal) rosterModal.hidden = true;
@@ -2247,7 +2314,7 @@ function setRosterOpen(open) {
       titleOpen = false;
       if (titleModal) titleModal.hidden = true;
     }
-    hideVictoryModal();
+    hideVictoryActions();
     if (guideOpen) setGuideOpen(false);
     if (hudEditor.editing) hudEditor.cancel();
     renderRosterGrid();
@@ -2336,8 +2403,7 @@ if (btnVictoryRoster) {
     sound.unlock();
     sound.stopVictoryAudio(0.10, true);
     sound.playUiCursor();
-    renderRosterGrid();
-setTitleOpen(true);
+    setRosterOpen(true);
   });
 }
 

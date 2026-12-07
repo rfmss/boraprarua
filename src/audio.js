@@ -1146,6 +1146,58 @@ export class AudioManager {
     });
   }
 
+  // Barulhinho clássico de contagem de pontos Street Fighter II (chip CPS-1: bip seco e cristalino)
+  playScoreTick(rowIdx = 0) {
+    if (!this.enabled || !this.ctx || !this.sfxBus) return;
+    if (this.ctx.state === 'suspended') {
+      this.ctx.resume().catch(() => {});
+    }
+    const now = this.ctx.currentTime;
+    const osc = this.ctx.createOscillator();
+    const gain = this.ctx.createGain();
+    const baseFreq = rowIdx === 0 ? 1046.5 : 1318.5; // C6 (TIME) / E6 (VITAL)
+    osc.type = 'square';
+    osc.frequency.setValueAtTime(baseFreq, now);
+    osc.frequency.setValueAtTime(baseFreq * 1.12, now + 0.012);
+
+    gain.gain.setValueAtTime(0.0001, now);
+    gain.gain.linearRampToValueAtTime(0.095, now + 0.004);
+    gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.032);
+
+    osc.connect(gain);
+    gain.connect(this.sfxBus);
+    osc.start(now);
+    osc.stop(now + 0.036);
+  }
+
+  // Chime arcade ao encerrar cada linha (TIME/VITAL) e fanfarra curta no BONUS final
+  playScoreChime(isFinal = false) {
+    if (!this.enabled || !this.ctx || !this.sfxBus) return;
+    if (this.ctx.state === 'suspended') {
+      this.ctx.resume().catch(() => {});
+    }
+    const now = this.ctx.currentTime;
+    const notes = isFinal
+      ? [1046.5, 1318.5, 1567.98, 2093.0] // C6 -> E6 -> G6 -> C7
+      : [1318.5, 1760.0]; // E6 -> A6
+    const step = isFinal ? 0.052 : 0.045;
+    for (let i = 0; i < notes.length; i++) {
+      const t0 = now + i * step;
+      const dur = i === notes.length - 1 ? (isFinal ? 0.22 : 0.11) : 0.06;
+      const osc = this.ctx.createOscillator();
+      const gain = this.ctx.createGain();
+      osc.type = i === notes.length - 1 ? 'triangle' : 'square';
+      osc.frequency.setValueAtTime(notes[i], t0);
+      gain.gain.setValueAtTime(0.0001, t0);
+      gain.gain.linearRampToValueAtTime(isFinal ? 0.13 : 0.095, t0 + 0.006);
+      gain.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+      osc.connect(gain);
+      gain.connect(this.sfxBus);
+      osc.start(t0);
+      osc.stop(t0 + dur + 0.01);
+    }
+  }
+
   playTimeOver() {
     this._playSample('ui_time_over', {
       volume: 0.88,

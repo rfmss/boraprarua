@@ -1660,8 +1660,7 @@ body {
    Halftone Ben-Day + blueprint técnico + moldura nanquim + sombra seca!
    ========================================================= */
 .title-modal,
-.roster-modal,
-.victory-modal {
+.roster-modal {
   position: fixed;
   inset: 0;
   z-index: 90;
@@ -1682,8 +1681,7 @@ body {
 }
 
 .title-modal[hidden],
-.roster-modal[hidden],
-.victory-modal[hidden] {
+.roster-modal[hidden] {
   display: none;
 }
 
@@ -2326,225 +2324,64 @@ body {
   cursor: not-allowed;
 }
 
-/* --- 3. TELA DE VITÓRIA GARANTIDA (PÔSTER HQ 13ORA UNIFICADO!) --- */
-.victory-card {
-  position: relative;
-  width: min(490px, 95vw);
-  max-height: calc(100dvh - 18px);
-  background-color: var(--comic-green);
-  background-image:
-    radial-gradient(rgba(21, 24, 36, 0.2) 1.25px, transparent 1.25px),
-    repeating-linear-gradient(-16deg, rgba(245, 193, 56, 0.09) 0 22px, transparent 22px 54px);
-  background-size: 10px 10px, 100% 100%;
-  border: 4px solid var(--comic-ink);
-  border-radius: 4px;
-  box-shadow: 8px 8px 0 var(--comic-yellow), 12px 12px 0 var(--comic-ink);
-  padding: 14px 16px 16px;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 10px;
-  overflow-y: auto;
-  color: var(--comic-paper);
-  text-align: center;
-}
-
-.victory-comic-top {
-  width: 100%;
+/* --- 3. AÇÕES DISCRETAS PÓS-VITÓRIA ESTILO STREET FIGHTER II (SEM FUNDO / SEM MODAL!) --- */
+.victory-actions-bar {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 7px;
+  z-index: 24;
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 16px;
-}
-
-.v-star {
-  color: var(--comic-red);
-  font-size: 26px;
-  line-height: 1;
+  gap: 10px;
   pointer-events: none;
-  text-shadow: 2.5px 2.5px 0 var(--comic-ink);
-  transform: rotate(-10deg);
+  animation: victoryBarFadeIn 0.22s ease-out both;
 }
 
-.victory-comic-top .v-star:last-child {
-  transform: rotate(12deg);
+.victory-actions-bar[hidden] {
+  display: none;
 }
 
-.victory-wordmark {
-  font-size: clamp(40px, 9.5vw, 58px);
-  font-weight: 900;
-  font-style: italic;
-  line-height: 0.88;
-  letter-spacing: -0.04em;
-  text-shadow: 4px 4px 0 var(--comic-ink);
-  transform: skewX(-6deg);
+@keyframes victoryBarFadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 
-.vw-13 {
-  color: var(--comic-red);
-}
-
-.vw-ora {
-  color: var(--comic-paper);
-}
-
-.victory-sub {
-  font-size: 11px;
-  font-weight: 900;
-  font-style: italic;
-  letter-spacing: 0.14em;
-  background: var(--comic-ink);
-  color: var(--comic-yellow);
-  padding: 4px 14px;
-  border: 2px solid var(--comic-paper);
-  transform: skewX(-8deg);
-}
-
-.victory-hero-row {
-  width: 100%;
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  background: var(--comic-paper);
-  color: var(--comic-ink);
-  border: 3px solid var(--comic-ink);
+.victory-arcade-btn {
+  pointer-events: auto;
+  padding: 5px 12px;
   border-radius: 3px;
-  box-shadow: 4px 4px 0 var(--comic-ink);
-  padding: 9px 10px;
-  text-align: left;
-}
-
-.victory-portrait-wrap {
-  width: 82px;
-  height: 82px;
-  border-radius: 3px;
-  background: var(--comic-blue);
-  border: 3px solid var(--comic-ink);
-  box-shadow: 3px 3px 0 var(--comic-red);
-  overflow: hidden;
-  flex-shrink: 0;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.victory-portrait-img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  object-position: center 20%;
-  /* Duotone azul estilo pôster 13ORA! */
-  filter: grayscale(1) sepia(1) hue-rotate(192deg) saturate(4.2) brightness(0.94) contrast(1.18);
-  display: block;
-}
-
-.victory-portrait-badge {
-  font-size: 38px;
-  line-height: 1;
-}
-
-.victory-hero-info {
-  min-width: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 3px;
-}
-
-.victory-winner-kicker {
-  font-size: 8.5px;
-  font-weight: 900;
-  letter-spacing: 0.14em;
-  color: var(--comic-blue);
-}
-
-.victory-winner-name {
-  font-size: 15px;
-  font-weight: 900;
-  font-style: italic;
-  line-height: 1.05;
-  color: var(--comic-ink);
-}
-
-.victory-winner-line {
-  display: inline-block;
-  align-self: flex-start;
-  margin-top: 2px;
-  padding: 2px 9px;
-  border-radius: 2px;
-  background: var(--comic-red);
-  color: var(--comic-paper);
-  font-size: 10.5px;
-  font-weight: 900;
-  font-style: italic;
   border: 2px solid var(--comic-ink);
-  transform: skewX(-8deg);
-}
-
-.victory-stats {
-  width: 100%;
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 8px;
-}
-
-.v-stat {
-  background: var(--comic-paper);
-  color: var(--comic-ink);
-  border: 2.5px solid var(--comic-ink);
-  border-radius: 3px;
-  box-shadow: 3px 3px 0 var(--comic-ink);
-  padding: 6px 5px;
-}
-
-.v-stat span {
-  display: block;
-  font-size: 7.5px;
-  font-weight: 900;
-  letter-spacing: 0.08em;
-  color: var(--comic-sheet-muted);
-}
-
-.v-stat strong {
-  display: block;
-  font-size: 14px;
   font-weight: 900;
   font-style: italic;
-  color: var(--comic-blue);
-}
-
-.victory-actions {
-  width: 100%;
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 10px;
-  margin-top: 2px;
-}
-
-.victory-btn {
-  padding: 10px 10px;
-  border-radius: 3px;
-  border: 3px solid var(--comic-ink);
-  font-weight: 900;
-  font-style: italic;
-  font-size: 12px;
-  letter-spacing: 0.04em;
+  font-size: clamp(10px, 1.35vw, 12px);
+  letter-spacing: 0.06em;
   cursor: pointer;
   transform: skewX(-6deg);
-  box-shadow: 4px 4px 0 var(--comic-ink);
+  box-shadow: 2.5px 2.5px 0 var(--comic-ink);
+  transition: transform 0.08s ease;
 }
 
-.victory-btn.primary {
-  background: var(--comic-yellow);
+.victory-arcade-btn.primary {
+  background: rgba(245, 193, 56, 0.92);
   color: var(--comic-ink);
 }
 
-.victory-btn.secondary {
-  background: var(--comic-ink);
+.victory-arcade-btn.secondary {
+  background: rgba(21, 24, 36, 0.78);
   color: var(--comic-paper);
+  border-color: rgba(242, 237, 226, 0.75);
 }
 
-.victory-btn:active {
-  transform: skewX(-6deg) translate(2px, 2px);
+.victory-arcade-btn:active {
+  transform: skewX(-6deg) translate(1.5px, 1.5px);
   box-shadow: 1px 1px 0 var(--comic-ink);
 }
 
@@ -2736,24 +2573,6 @@ body {
   .roster-start-btn {
     padding: 8px 16px;
     font-size: 12.5px;
-  }
-
-  .victory-card {
-    padding: 10px 14px;
-    gap: 7px;
-  }
-
-  .victory-wordmark {
-    font-size: 36px;
-  }
-
-  .victory-portrait-wrap {
-    width: 64px;
-    height: 64px;
-  }
-
-  .victory-btn {
-    padding: 8px;
   }
 }
 

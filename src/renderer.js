@@ -3166,143 +3166,148 @@ export class GameRenderer {
     ctx.fillText(secStr, -0.5, 1.5);
     ctx.restore();
 
-    // Barra de Especial (RAJADÃO) em paralelogramo HQ + selo de status próprio (nunca briga com a placa BAR!)
-    const superY = topY + barH + 6;
-    const superH = Math.max(8, Math.round(barH * 0.50));
-    const superW = barW * 0.78;
-    const superPct = Math.max(0, Math.min(1, state.hero.superMeter / 100));
-    const isFull = superPct >= 1;
-    const skew = 5;
-
-    // Sombra seca + fundo nanquim
-    ctx.fillStyle = '#151824';
-    this._drawSkewRect(ctx, padX + 2.5, superY + 2.5, superW, superH, skew);
-    ctx.fill();
-    ctx.fillStyle = '#151824';
-    this._drawSkewRect(ctx, padX - 2, superY - 2, superW + 4, superH + 4, skew);
-    ctx.fill();
-    ctx.fillStyle = '#23293d';
-    this._drawSkewRect(ctx, padX, superY, superW, superH, skew);
-    ctx.fill();
-
-    if (superPct > 0.01) {
-      const fw = Math.max(4, superW * superPct);
-      ctx.fillStyle = isFull ? (state.tick % 14 < 7 ? '#f5c138' : '#d62234') : '#48b8e0';
-      this._drawSkewRect(ctx, padX, superY, fw, superH, skew);
-      ctx.fill();
-      // Filete superior de brilho HQ
-      ctx.fillStyle = 'rgba(242, 237, 226, 0.36)';
-      this._drawSkewRect(ctx, padX + 2, superY + 1, Math.max(2, fw - 3), Math.max(2, superH * 0.34), skew * 0.34);
-      ctx.fill();
-    }
-
+    const victoryActive = Boolean(state.victory && state.victory.active);
     const prof = state.hero.profile || {
+      name: 'LUTADOR',
+      shortName: 'LUTADOR',
       rageReady: '★ RAJADÃO PRONTO!',
       rageBanner: 'RAJADÃO!!',
       rageFinish: 'EXPLODE!!'
     };
 
-    // Etiqueta HQ inclinada abaixo da barra de Rajadão (contraste 100% blindado sobre o cenário!)
-    const superLabel = isFull ? prof.rageReady : `RAJADÃO ${Math.floor(state.hero.superMeter)}%`;
-    const tagFont = Math.max(8.5, Math.round(superH * 0.92));
-    ctx.font = `900 italic ${tagFont}px system-ui, sans-serif`;
-    const tagW = Math.min(barW, ctx.measureText(superLabel).width + 14);
-    const tagH = Math.max(14, Math.round(tagFont * 1.48));
-    const tagY = superY + superH + 4;
+    // Barra de Especial (RAJADÃO) e Contador de Combo somem ao vencer para deixar a pose de vitória 100% limpa!
+    if (!victoryActive) {
+      const superY = topY + barH + 6;
+      const superH = Math.max(8, Math.round(barH * 0.50));
+      const superW = barW * 0.78;
+      const superPct = Math.max(0, Math.min(1, state.hero.superMeter / 100));
+      const isFull = superPct >= 1;
+      const skew = 5;
 
-    ctx.fillStyle = '#151824';
-    this._drawSkewRect(ctx, padX + 2, tagY + 2, tagW, tagH, 4);
-    ctx.fill();
-    ctx.fillStyle = isFull ? (state.tick % 16 < 8 ? '#f5c138' : '#d62234') : '#151824';
-    this._drawSkewRect(ctx, padX, tagY, tagW, tagH, 4);
-    ctx.fill();
-    ctx.lineWidth = 2;
-    ctx.strokeStyle = '#151824';
-    ctx.stroke();
+      // Sombra seca + fundo nanquim
+      ctx.fillStyle = '#151824';
+      this._drawSkewRect(ctx, padX + 2.5, superY + 2.5, superW, superH, skew);
+      ctx.fill();
+      ctx.fillStyle = '#151824';
+      this._drawSkewRect(ctx, padX - 2, superY - 2, superW + 4, superH + 4, skew);
+      ctx.fill();
+      ctx.fillStyle = '#23293d';
+      this._drawSkewRect(ctx, padX, superY, superW, superH, skew);
+      ctx.fill();
 
-    ctx.textAlign = 'left';
-    ctx.textBaseline = 'middle';
-    ctx.fillStyle = isFull ? (state.tick % 16 < 8 ? '#151824' : '#f2ede2') : '#f2ede2';
-    ctx.fillText(superLabel, padX + 8, tagY + tagH * 0.54, tagW - 10);
-
-    // Contador de Combo estilo Marvel Tōkon / HQ (placa inclinada + número gigante 3D + tarja de título!)
-    const shownHits = state.combo.hits > 0 ? state.combo.hits : (state.combo.displayHits || 0);
-    const shownDamage = state.combo.hits > 0 ? state.combo.damage : (state.combo.displayDamage || 0);
-    if (state.combo.displayTimer > 0 && shownHits > 0) {
-      const pop = Math.min(1, state.combo.popScale);
-      const comboX = padX + 2;
-      const comboY = tagY + tagH + 10;
-
-      ctx.save();
-      ctx.translate(comboX, comboY);
-      ctx.scale(1 + pop * 0.16, 1 + pop * 0.16);
-
-      ctx.textAlign = 'left';
-      ctx.textBaseline = 'top';
-      const numSize = Math.max(26, Math.round(ch * 0.092));
-      const labelSize = Math.max(11, Math.round(ch * 0.032));
-      const numStr = `${shownHits}`;
-      const unitStr = shownHits === 1 ? 'HIT' : 'HITS';
-
-      // Número gigante com sombra sólida vermelha/nanquim
-      ctx.font = `900 italic ${numSize}px system-ui, sans-serif`;
-      ctx.lineJoin = 'round';
-      const numW = ctx.measureText(numStr).width;
-      ctx.fillStyle = '#d62234';
-      ctx.fillText(numStr, 4, 4);
-      ctx.lineWidth = Math.max(5, Math.round(numSize * 0.16));
-      ctx.strokeStyle = '#151824';
-      ctx.strokeText(numStr, 0, 0);
-      ctx.fillStyle = shownHits >= 20 ? '#f5c138' : shownHits >= 5 ? '#f5c138' : '#f2ede2';
-      ctx.fillText(numStr, 0, 0);
-
-      // Etiqueta "HITS" encaixada ao lado do número
-      ctx.font = `900 italic ${labelSize}px system-ui, sans-serif`;
-      ctx.lineWidth = 3.5;
-      ctx.strokeStyle = '#151824';
-      ctx.strokeText(unitStr, numW + 5, numSize * 0.44);
-      ctx.fillStyle = '#48b8e0';
-      ctx.fillText(unitStr, numW + 5, numSize * 0.44);
-
-      let nextY = numSize + 2;
-
-      // Tarja HQ do título do combo (TOMA / AMASSOU / CPF CANCELADO / SENTE O RAJADÃO!)
-      if (state.combo.callout) {
-        const subSize = Math.max(10, Math.round(ch * 0.032));
-        ctx.font = `900 italic ${subSize}px system-ui, sans-serif`;
-        const callW = Math.min(cw * 0.44, ctx.measureText(state.combo.callout).width + 16);
-        const callH = Math.max(16, Math.round(subSize * 1.52));
-
-        ctx.fillStyle = '#151824';
-        this._drawSkewRect(ctx, 2.5, nextY + 2.5, callW, callH, 5);
+      if (superPct > 0.01) {
+        const fw = Math.max(4, superW * superPct);
+        ctx.fillStyle = isFull ? (state.tick % 14 < 7 ? '#f5c138' : '#d62234') : '#48b8e0';
+        this._drawSkewRect(ctx, padX, superY, fw, superH, skew);
         ctx.fill();
-        ctx.fillStyle = shownHits >= 15 ? '#d62234' : '#f5c138';
-        this._drawSkewRect(ctx, 0, nextY, callW, callH, 5);
+        // Filete superior de brilho HQ
+        ctx.fillStyle = 'rgba(242, 237, 226, 0.36)';
+        this._drawSkewRect(ctx, padX + 2, superY + 1, Math.max(2, fw - 3), Math.max(2, superH * 0.34), skew * 0.34);
         ctx.fill();
-        ctx.lineWidth = 2;
-        ctx.strokeStyle = '#151824';
-        ctx.stroke();
-
-        ctx.textBaseline = 'middle';
-        ctx.fillStyle = shownHits >= 15 ? '#f2ede2' : '#151824';
-        ctx.fillText(state.combo.callout, 8, nextY + callH * 0.54, callW - 12);
-        nextY += callH + 4;
       }
 
-      // Etiqueta compacta de dano acumulado
-      const dmgSize = Math.max(8.5, Math.round(ch * 0.025));
-      const dmgText = `${shownDamage} DANO`;
-      ctx.font = `900 ${dmgSize}px system-ui, sans-serif`;
-      const dmgW = ctx.measureText(dmgText).width + 12;
-      const dmgH = Math.max(13, Math.round(dmgSize * 1.48));
-      ctx.fillStyle = '#151824';
-      this._drawSkewRect(ctx, 0, nextY, dmgW, dmgH, 4);
-      ctx.fill();
-      ctx.textBaseline = 'middle';
-      ctx.fillStyle = '#f2ede2';
-      ctx.fillText(dmgText, 7, nextY + dmgH * 0.54);
+      // Etiqueta HQ inclinada abaixo da barra de Rajadão (contraste 100% blindado sobre o cenário!)
+      const superLabel = isFull ? prof.rageReady : `RAJADÃO ${Math.floor(state.hero.superMeter)}%`;
+      const tagFont = Math.max(8.5, Math.round(superH * 0.92));
+      ctx.font = `900 italic ${tagFont}px system-ui, sans-serif`;
+      const tagW = Math.min(barW, ctx.measureText(superLabel).width + 14);
+      const tagH = Math.max(14, Math.round(tagFont * 1.48));
+      const tagY = superY + superH + 4;
 
-      ctx.restore();
+      ctx.fillStyle = '#151824';
+      this._drawSkewRect(ctx, padX + 2, tagY + 2, tagW, tagH, 4);
+      ctx.fill();
+      ctx.fillStyle = isFull ? (state.tick % 16 < 8 ? '#f5c138' : '#d62234') : '#151824';
+      this._drawSkewRect(ctx, padX, tagY, tagW, tagH, 4);
+      ctx.fill();
+      ctx.lineWidth = 2;
+      ctx.strokeStyle = '#151824';
+      ctx.stroke();
+
+      ctx.textAlign = 'left';
+      ctx.textBaseline = 'middle';
+      ctx.fillStyle = isFull ? (state.tick % 16 < 8 ? '#151824' : '#f2ede2') : '#f2ede2';
+      ctx.fillText(superLabel, padX + 8, tagY + tagH * 0.54, tagW - 10);
+
+      // Contador de Combo estilo Marvel Tōkon / HQ (placa inclinada + número gigante 3D + tarja de título!)
+      const shownHits = state.combo.hits > 0 ? state.combo.hits : (state.combo.displayHits || 0);
+      const shownDamage = state.combo.hits > 0 ? state.combo.damage : (state.combo.displayDamage || 0);
+      if (state.combo.displayTimer > 0 && shownHits > 0) {
+        const pop = Math.min(1, state.combo.popScale);
+        const comboX = padX + 2;
+        const comboY = tagY + tagH + 10;
+
+        ctx.save();
+        ctx.translate(comboX, comboY);
+        ctx.scale(1 + pop * 0.16, 1 + pop * 0.16);
+
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'top';
+        const numSize = Math.max(26, Math.round(ch * 0.092));
+        const labelSize = Math.max(11, Math.round(ch * 0.032));
+        const numStr = `${shownHits}`;
+        const unitStr = shownHits === 1 ? 'HIT' : 'HITS';
+
+        // Número gigante com sombra sólida vermelha/nanquim
+        ctx.font = `900 italic ${numSize}px system-ui, sans-serif`;
+        ctx.lineJoin = 'round';
+        const numW = ctx.measureText(numStr).width;
+        ctx.fillStyle = '#d62234';
+        ctx.fillText(numStr, 4, 4);
+        ctx.lineWidth = Math.max(5, Math.round(numSize * 0.16));
+        ctx.strokeStyle = '#151824';
+        ctx.strokeText(numStr, 0, 0);
+        ctx.fillStyle = shownHits >= 20 ? '#f5c138' : shownHits >= 5 ? '#f5c138' : '#f2ede2';
+        ctx.fillText(numStr, 0, 0);
+
+        // Etiqueta "HITS" encaixada ao lado do número
+        ctx.font = `900 italic ${labelSize}px system-ui, sans-serif`;
+        ctx.lineWidth = 3.5;
+        ctx.strokeStyle = '#151824';
+        ctx.strokeText(unitStr, numW + 5, numSize * 0.44);
+        ctx.fillStyle = '#48b8e0';
+        ctx.fillText(unitStr, numW + 5, numSize * 0.44);
+
+        let nextY = numSize + 2;
+
+        // Tarja HQ do título do combo (TOMA / AMASSOU / CPF CANCELADO / SENTE O RAJADÃO!)
+        if (state.combo.callout) {
+          const subSize = Math.max(10, Math.round(ch * 0.032));
+          ctx.font = `900 italic ${subSize}px system-ui, sans-serif`;
+          const callW = Math.min(cw * 0.44, ctx.measureText(state.combo.callout).width + 16);
+          const callH = Math.max(16, Math.round(subSize * 1.52));
+
+          ctx.fillStyle = '#151824';
+          this._drawSkewRect(ctx, 2.5, nextY + 2.5, callW, callH, 5);
+          ctx.fill();
+          ctx.fillStyle = shownHits >= 15 ? '#d62234' : '#f5c138';
+          this._drawSkewRect(ctx, 0, nextY, callW, callH, 5);
+          ctx.fill();
+          ctx.lineWidth = 2;
+          ctx.strokeStyle = '#151824';
+          ctx.stroke();
+
+          ctx.textBaseline = 'middle';
+          ctx.fillStyle = shownHits >= 15 ? '#f2ede2' : '#151824';
+          ctx.fillText(state.combo.callout, 8, nextY + callH * 0.54, callW - 12);
+          nextY += callH + 4;
+        }
+
+        // Etiqueta compacta de dano acumulado
+        const dmgSize = Math.max(8.5, Math.round(ch * 0.025));
+        const dmgText = `${shownDamage} DANO`;
+        ctx.font = `900 ${dmgSize}px system-ui, sans-serif`;
+        const dmgW = ctx.measureText(dmgText).width + 12;
+        const dmgH = Math.max(13, Math.round(dmgSize * 1.48));
+        ctx.fillStyle = '#151824';
+        this._drawSkewRect(ctx, 0, nextY, dmgW, dmgH, 4);
+        ctx.fill();
+        ctx.textBaseline = 'middle';
+        ctx.fillStyle = '#f2ede2';
+        ctx.fillText(dmgText, 7, nextY + dmgH * 0.54);
+
+        ctx.restore();
+      }
     }
 
     // Banner Monumental de Especial / Finalização (unificado no sistema Marvel Tōkon HQ!)
@@ -3329,24 +3334,9 @@ export class GameRenderer {
       });
     }
 
-    // Banner K.O.! / VITÓRIA! na arena durante a pose triunfante antes do pôster 13ORA
-    if (state.victory && state.victory.active && !state.victory.modalShown) {
-      const pop = Math.min(1, state.victory.timer / 14);
-      const scalePop = 1 + (1 - pop) * 0.22;
-      this._drawComicBanner(ctx, cw, ch, state.tick, {
-        yRatio: 0.30,
-        kicker: '★ K.O. • VITÓRIA NA RUA ★',
-        title: state.victory.banner || 'VITÓRIA!!',
-        subtitle: prof.victoryLine || prof.name,
-        bandBg: '#148a3b',
-        trimTop: '#f5c138',
-        trimBot: '#f2ede2',
-        titleColor: '#f2ede2',
-        titleShadow: '#151824',
-        subBg: '#d62234',
-        subColor: '#f2ede2',
-        scalePop
-      });
+    // Placar transparente estilo Street Fighter II (ZERO fundo/caixa, pose de vitória 100% visível!)
+    if (victoryActive) {
+      this._drawSf2VictoryOverlay(ctx, cw, ch, state, prof);
     }
 
     // Banner Monumental TIME OVER! (quando a minutagem de 90s zera)
@@ -3380,7 +3370,7 @@ export class GameRenderer {
     }
 
     // Aviso de Combo Aéreo em selo HQ inclinado (contraste total sobre o cenário!)
-    if (state.launcherHintTimer > 0) {
+    if (!victoryActive && state.launcherHintTimer > 0) {
       const hintText = '▲ APERTE CIMA PARA COMBO AÉREO!';
       const hSize = Math.max(10.5, Math.round(ch * 0.032));
       ctx.font = `900 italic ${hSize}px system-ui, sans-serif`;
@@ -3414,6 +3404,94 @@ export class GameRenderer {
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
       ctx.fillText(info, cw * 0.5, ch - 17);
+    }
+
+    ctx.restore();
+  }
+
+  // =========================================================
+  // VITÓRIA TRANSPARENTE ESTILO STREET FIGHTER II (SEM FUNDO!)
+  // =========================================================
+  _drawSf2VictoryOverlay(ctx, cw, ch, state, prof) {
+    const v = state.victory;
+    if (!v || !v.active) return;
+
+    const winnerLabel = `${(prof.shortName || prof.name || 'VITÓRIA').toUpperCase()} WINS`;
+    const pop = Math.min(1, v.timer / 10);
+    const scalePop = 1 + (1 - pop) * 0.14;
+
+    ctx.save();
+    ctx.lineJoin = 'round';
+    ctx.lineCap = 'round';
+
+    const drawArcadeText = (text, x, y, size, fill, align = 'center', strokeMult = 0.22) => {
+      ctx.font = `900 italic ${size}px "Trebuchet MS", system-ui, sans-serif`;
+      ctx.textAlign = align;
+      ctx.textBaseline = 'middle';
+      // Sombra seca para contraste total sobre céu claro/escuro sem precisar de caixa!
+      ctx.fillStyle = 'rgba(12, 15, 24, 0.85)';
+      ctx.fillText(text, x + 2.5, y + 2.5);
+      ctx.lineWidth = Math.max(3.5, Math.round(size * strokeMult));
+      ctx.strokeStyle = '#111420';
+      ctx.strokeText(text, x, y);
+      ctx.fillStyle = fill;
+      ctx.fillText(text, x, y);
+    };
+
+    // 1. Título "FÁTIMA WINS" flutuando limpo no alto (sem caixa!)
+    const titleSize = Math.max(20, Math.round(ch * 0.072));
+    const titleY = ch * 0.195;
+    ctx.save();
+    ctx.translate(cw * 0.5, titleY);
+    ctx.scale(scalePop, scalePop);
+    const titleGrad = ctx.createLinearGradient(0, -titleSize * 0.5, 0, titleSize * 0.5);
+    titleGrad.addColorStop(0, '#fff7c2');
+    titleGrad.addColorStop(0.55, '#ffd43b');
+    titleGrad.addColorStop(1, '#f08c00');
+    drawArcadeText(winnerLabel, 0, 0, titleSize, titleGrad, 'center', 0.22);
+    ctx.restore();
+
+    // Selo "PERFECT!" super limpo se fechou com 100% de vida
+    if (v.perfect && v.timer >= 14) {
+      const perfSize = Math.max(12, Math.round(ch * 0.036));
+      const perfColor = state.tick % 14 < 7 ? '#ffffff' : '#ffe066';
+      drawArcadeText('PERFECT!', cw * 0.5, titleY + titleSize * 0.68, perfSize, perfColor, 'center', 0.24);
+    }
+
+    // 2. Contagem clássica SF2 (TIME / VITAL / BONUS) sem nenhum fundo nem caixa!
+    if (v.phase !== 'pose') {
+      const rowSize = Math.max(13, Math.round(ch * 0.042));
+      const rowGap = Math.max(18, Math.round(rowSize * 1.28));
+      const startY = v.perfect ? ch * 0.305 : ch * 0.285;
+      const colHalfW = Math.min(cw * 0.22, 138);
+      const leftX = cw * 0.5 - colHalfW;
+      const rightX = cw * 0.5 + colHalfW;
+
+      const fmtPts = (n) => String(Math.max(0, Math.round(n))).padStart(5, '0');
+
+      // Linha 1: TIME
+      drawArcadeText('TIME', leftX, startY, rowSize, '#f8f9fa', 'left', 0.24);
+      drawArcadeText(fmtPts(v.timeShown), rightX, startY, rowSize, '#ffe066', 'right', 0.24);
+
+      // Linha 2: VITAL (entra após TIME terminar)
+      if (v.phase === 'vital' || v.phase === 'done') {
+        drawArcadeText('VITAL', leftX, startY + rowGap, rowSize, '#f8f9fa', 'left', 0.24);
+        drawArcadeText(fmtPts(v.vitalShown), rightX, startY + rowGap, rowSize, '#74c0fc', 'right', 0.24);
+      }
+
+      // Linha 3: BONUS (total acumulado em dourado, igual SF2)
+      const bonusY = startY + rowGap * 2.15;
+      const bonusFlash = v.phase === 'done' && v.phaseFrame < 24 && state.tick % 8 < 4;
+      drawArcadeText('BONUS', leftX, bonusY, rowSize, '#ffd43b', 'left', 0.24);
+      drawArcadeText(
+        fmtPts(v.totalShown),
+        rightX,
+        bonusY,
+        rowSize,
+        bonusFlash ? '#ffffff' : '#ffd43b',
+        'right',
+        0.24
+      );
     }
 
     ctx.restore();
