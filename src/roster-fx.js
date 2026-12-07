@@ -873,9 +873,85 @@ export function drawPyxKarameloDuo(ctx, fighter, tick) {
 }
 
 // =========================================================================
-// 5. PROJÉTEIS EXCLUSIVOS DO ELENCO (JANERAL, NAMASTREZE, PYX, MALLIPE, FATIMA!)
+// 5. PROJÉTEIS EXCLUSIVOS DO ELENCO (FOLHA 4x4 OFICIAL FIONA + FALLBACK VETOR)
 // =========================================================================
+let _projSheetImg = null;
+function getProjectilesSheet() {
+  if (_projSheetImg) return _projSheetImg;
+  if (typeof Image === 'undefined') return null;
+  _projSheetImg = new Image();
+  _projSheetImg._ready = false;
+  _projSheetImg.onload = () => { _projSheetImg._ready = true; };
+  _projSheetImg.src = './assets/sprites/projectiles-sheet.webp';
+  return _projSheetImg;
+}
+
+export function drawProjectileSpriteCell(ctx, cellIndex, x, y, drawW, drawH, rot = 0, flipX = 1) {
+  const img = getProjectilesSheet();
+  if (!img || !img._ready || !img.naturalWidth) return false;
+  const col = cellIndex % 4;
+  const row = Math.floor(cellIndex / 4);
+  const cw = img.naturalWidth / 4;
+  const ch = img.naturalHeight / 4;
+  ctx.save();
+  ctx.translate(x, y);
+  if (flipX !== 1) ctx.scale(flipX, 1);
+  if (rot !== 0) ctx.rotate(rot);
+  ctx.drawImage(img, col * cw, row * ch, cw, ch, -drawW * 0.5, -drawH * 0.5, drawW, drawH);
+  ctx.restore();
+  return true;
+}
+
 export function drawSpecialProjectile(ctx, proj, tick) {
+  const sheet = getProjectilesSheet();
+  const hasArt = Boolean(sheet && sheet._ready && sheet.naturalWidth > 0);
+
+  if (hasArt) {
+    const f = proj.facing || 1;
+    if (proj.kind === 'burkaCloak') {
+      const cell = Math.floor(tick / 4) % 3; // Células 0, 1, 2: véu/burca azul-celeste viva voando em espiral!
+      const bob = Math.sin(tick * 0.45) * 4;
+      const tilt = Math.sin(tick * 0.35) * 0.08;
+      drawProjectileSpriteCell(ctx, cell, proj.x, proj.y + bob, 118, 118, tilt, f);
+      return true;
+    }
+    if (proj.kind === 'panamaHat') {
+      const cell = 4 + (Math.floor(tick / 4) % 2); // Células 4, 5: Chapéu Panamá girando!
+      const tilt = Math.sin(tick * 0.55) * 0.14;
+      drawProjectileSpriteCell(ctx, cell, proj.x, proj.y, 92, 92, tilt, f);
+      return true;
+    }
+    if (proj.kind === 'janeralBubble') {
+      const bob = Math.sin(tick * 0.45) * 3;
+      const tilt = Math.sin(tick * 0.35) * 0.12;
+      drawProjectileSpriteCell(ctx, 7, proj.x, proj.y + bob, 102, 102, tilt, f); // Célula 7: cluster redes sociais HQ!
+      return true;
+    }
+    if (proj.kind === 'incense' || proj.kind === 'ateTeuPai') {
+      const cell = 8 + (Math.floor(tick / 5) % 2); // Células 8, 9: 3 incensos acesos com fumaça mística!
+      const bob = Math.sin(tick * 0.5) * 2.5;
+      drawProjectileSpriteCell(ctx, cell, proj.x, proj.y + bob, 108, 108, 0, f);
+      return true;
+    }
+    if (proj.kind === 'deadEagle') {
+      const cell = 10 + (Math.floor(tick / 5) % 2); // Células 10, 11: Águia Morta cômica girando!
+      const bob = Math.sin(tick * 0.45) * 4;
+      drawProjectileSpriteCell(ctx, cell, proj.x, proj.y + bob, 112, 112, 0, f);
+      return true;
+    }
+    if (proj.kind === 'discoBall') {
+      const cell = 12 + (Math.floor(tick / 5) % 2); // Células 12, 13: Globo Espelhado anos 80 brilhando!
+      const spin = (tick * 0.08) % (Math.PI * 2);
+      drawProjectileSpriteCell(ctx, cell, proj.x, proj.y, 88, 88, spin, 1);
+      return true;
+    }
+    if (!proj.kind || proj.kind === 'hadouken' || proj.kind === 'fireball') {
+      const bob = Math.sin(tick * 0.65) * 2.5;
+      drawProjectileSpriteCell(ctx, 14, proj.x, proj.y + bob, 124, 124, 0, f); // Célula 14: Hadouken Estrela de Fogo!
+      return true;
+    }
+  }
+
   const outline = '#22121f';
   ctx.save();
   ctx.translate(proj.x, proj.y);
@@ -1010,7 +1086,18 @@ export function drawBurkaTrapOnBiro(ctx, dummy, trap, tick) {
   if (!trap || !trap.active) return;
   const squeeze = Math.sin(tick * 0.85) * 4.5;
   const flutter = Math.sin(tick * 0.55) * 9;
-  const shakeX = Math.sin(tick * 1.6) * 2.5;
+  const shakeX = Math.sin(tick * 1.6) * 2.8;
+
+  // Arte oficial Fiona da Burca enrolada sufocando o Biro (Célula 3 da projectiles-sheet.webp!)
+  const sheet = getProjectilesSheet();
+  if (sheet && sheet._ready && sheet.naturalWidth > 0) {
+    const pulseW = 114 - squeeze * 1.4;
+    const pulseH = 128 + squeeze * 1.2;
+    const tilt = Math.sin(tick * 0.7) * 0.06;
+    drawProjectileSpriteCell(ctx, 3, dummy.x + shakeX, dummy.y - 84, pulseW, pulseH, tilt, 1);
+    return;
+  }
+
   const outline = '#1d1424';
 
   const drawCloakWrap = (pad) => {

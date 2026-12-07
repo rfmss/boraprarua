@@ -2731,7 +2731,8 @@ rafId = requestAnimationFrame(loop);
     './assets/sprites/janeral-sheet-3.webp',
     './assets/sprites/fatima-sheet-1.webp',
     './assets/sprites/fatima-sheet-2.webp',
-    './assets/sprites/fatima-sheet-3.webp'
+    './assets/sprites/fatima-sheet-3.webp',
+    './assets/sprites/projectiles-sheet.webp'
   ];
 
   const startedAt = performance.now();
