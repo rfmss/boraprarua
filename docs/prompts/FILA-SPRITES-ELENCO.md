@@ -16,7 +16,7 @@
 | 1 | **LULY** | 3 Folhas `4×4` (48 poses) | `luly-sheet-1/2/3.webp` (`ref_h=243`) | **DONE (NO AR)** | `v0.25.1` |
 | 2 | **JANERAL** | 3 Folhas `4×4` (48 poses) | `janeral-sheet-1/2/3.webp` (`ref_h=246`) | **DONE (NO AR)** | `v0.26.0` |
 | 3 | **GOSTOSO DA PAULISTA** | Upgrade 32 → 48 poses (3 Folhas `4×4`) | `assets/sprites/gostoso-sheet.webp` + `assets/fazol-closeup.webp` | **TODO (próximo após reset da cota de imagem)** | `v0.27.0` |
-| 4 | **FATIMA** (*My name is Fatima. I am not Bibi*) | 3 Folhas `4×4` (48 poses) | `assets/fatima-closeup.webp` (burca azul-celeste fluida, Vitória NY) | **TODO** | `v0.28.0` |
+| 4 | **FATIMA** (*My name is Fatima. I am not Bibi*) | 3 Folhas `4×4` (48 poses com *Smear Frames* & Plasticidade Elástica) | `fatima-sheet-1/2/3.webp` (`ref_h=284`, estilo acrobático Chun-Li/Rose + Vitória NY) | **DONE (NO AR)** | `v0.31.0` |
 | 5 | **NAMASTREZE** | 2 Folhas `4×4` (1 Namastreze lótus + 1 Stand Azul) | `assets/namastreze-closeup.webp` | **TODO** | `v0.29.0` |
 | 6 | **PYX & KARAMELO** | 2 Folhas `4×4` (1 Pyx `PIX` + 1 Karamelo) | `assets/pyx-karamelo-closeup.webp` | **TODO** | `v0.30.0` |
 | 7 | **MALLIPE** | Dupla anos 80 patins (Jaqueta Vermelha + Polo Branca) | `assets/mallipe-closeup.webp` | **TODO** | `v0.31.0` |

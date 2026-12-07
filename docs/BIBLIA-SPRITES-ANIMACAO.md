@@ -31,6 +31,12 @@ Por que os sprites de **Marvel vs. Capcom / Street Fighter Alpha / Darkstalkers*
 5. **Leitura de Silhueta Instantânea (*Silhouette Readability*) & Lei do Contorno:**
    - Se pintarmos qualquer célula inteira de preto chapado, o jogador precisa reconhecer em 1/60s se é soco, chute, rasteira, defesa ou pulo em bolinha. Braços e pernas nunca ficam "colados" escondidos na frente do tronco durante ataques.
    - **Lei Permanente do Contorno (DNA do Jogo):** **TODOS os personagens principais** (lutadores jogáveis + Biro) têm **contorno preto/escuro grosso e limpo em volta de todo o personagem** (estilo HQ cel-shaded Capcom × Fiona Staples). Já **golpes especiais, NPCs que aparecem neles, projéteis cinematográficos, cenários e tudo que NÃO é nossos chars** seguem a estética Fiona Staples **SEM esse contorno grosso**, mantendo separação instantânea entre lutador e fundo/efeitos!
+6. **Plasticidade, *Smear Frames* (Vultos de Movimento) & Exagero Elástico (*O Máskara* × *Darkstalkers* × *Skullgirls* — 07/12/2026):**
+   - **Proibido animação engessada/fotográfica!** Em golpes rápidos e impactos, o corpo **deforma plasticamente com elegância** (squash & stretch cartoon bonito, nunca grotesco):
+     - **Antecipação comprimida (*Squash*):** o lutador encolhe como uma mola prestes a disparar.
+     - **Vulto intermediário / Impacto elástico (*Hand-Drawn Smear Frame*):** o braço ou a perna em alta velocidade se estica em um **vulto curvo desenhado à mão** (arco de movimento em nanquim limpo com rastro do membro ou eco de múltiplas posições varrendo o trajeto — estilo *Darkstalkers*, *Skullgirls*, *Street Fighter III* e *O Máskara*!), com a mão ou bota **1,4×–1,8× maior em perspectiva exagerada** no extremo do impacto, enquanto roupa/véu/cabelo chicoteiam em arcos largos.
+     - **Reações cômicas elásticas:** em `HIT_HEAD`, `HIT_GUT` e `KNOCKDOWN_BOUNCE`, o corpo dobra como bumerangue/mola com expressões cartunescas exageradas.
+   - **Regra de recorte limpa:** todo *smear* deve ser **desenhado em tinta/cel-shading sólido contornado** e conectado ao membro (nunca fumaça solta, nunca *motion blur* fotográfico embaçado que suja o recorte branco).
 
 ---
 
