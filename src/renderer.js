@@ -2107,11 +2107,22 @@ export class GameRenderer {
     ctx.fill();
 
     if (this.fazolBusStopImg && this.fazolBusStopImg._ready) {
-      const drawW = 296;
-      const drawH = 228;
+      const drawW = 336;
+      const drawH = 240;
       ctx.translate(bx, baseY);
       if (cr.facing === -1) ctx.scale(-1, 1);
-      ctx.drawImage(this.fazolBusStopImg, -drawW * 0.5, -drawH, drawW, drawH);
+      ctx.drawImage(this.fazolBusStopImg, -drawW * 0.5 + 34, -drawH, drawW, drawH);
+      // Sombra de contato dos tênis e do mastro em cima da marquise metálica
+      if (rise > 0.85 && cr.phase === 'rush') {
+        ctx.save();
+        ctx.translate(-4, (STAGE.floorY + cr.roofOffsetY) - baseY - 1);
+        ctx.rotate(0.11);
+        ctx.fillStyle = 'rgba(14, 10, 20, 0.42)';
+        ctx.beginPath();
+        ctx.ellipse(0, 0, 50, 7, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
     } else {
       const roofY = baseY + cr.roofOffsetY;
       ctx.fillStyle = '#22121f';

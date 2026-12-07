@@ -1124,12 +1124,19 @@ export class SpriteSheetManager {
       snapY = -18;
     }
 
-    // Bandeira da Palestina animada extra apenas no Gostoso (Vitória ou fallback do FAZ O L sem folha de especial)
+    // Bandeira da Palestina animada plantada na calçada ao lado do Gostoso na Vitória (ou fallback do FAZ O L sem folha de especial)
     if (cfg.victoryPalestineFlag) {
       const isFazOL = fighter.state === 'ATTACK' && fighter.currentMove && (fighter.currentMove.pose === 'fazOL' || fighter.currentMove.crowdRush);
       const hasSpecialSheet = isAsk64 ? hasSheet4 : (isAsk48 ? hasSheet3 : hasSheet2);
       if (fighter.state === 'VICTORY' || (isFazOL && !hasSpecialSheet)) {
-        drawPalestineFlag(ctx, -26, -78, 88, 66, 40, tick, -1, '#1c1018');
+        const flagX = 44;
+        ctx.save();
+        ctx.fillStyle = 'rgba(18, 12, 26, 0.36)';
+        ctx.beginPath();
+        ctx.ellipse(flagX, 1, 10, 3.2, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+        drawPalestineFlag(ctx, flagX, -12, 174, 74, 44, tick, 1, '#1c1018');
       }
     }
 

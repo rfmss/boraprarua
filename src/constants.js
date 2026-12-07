@@ -817,7 +817,7 @@ export const MOVES = {
       pushback: 0.6,
       finalPushback: 15,
       launchY: -15.5,
-      roofOffsetY: -168,
+      roofOffsetY: -180,
       stripWidth: 520
     },
     hitbox: null,

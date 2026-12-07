@@ -998,7 +998,7 @@ const fighterCallbacks = {
       state.crowdRush.progress = 0;
       state.crowdRush.busRise = 0.08;
       state.crowdRush.busX = fighter ? fighter.x : STAGE.width * 0.35;
-      state.crowdRush.roofOffsetY = move.crowdRush.roofOffsetY || -168;
+      state.crowdRush.roofOffsetY = move.crowdRush.roofOffsetY || -180;
       state.crowdRush.stripWidth = move.crowdRush.stripWidth || 520;
       state.crowdRush.facing = fighter ? fighter.facing : 1;
       state.crowdRush.crowdX = state.crowdRush.facing === 1 ? -640 : STAGE.width + 640;
