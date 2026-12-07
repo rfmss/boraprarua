@@ -1852,7 +1852,14 @@ function stepSimulation() {
         dealSuperTick(isFinal ? 68 : 13, isFinal, dummy.x, STAGE.floorY - 82 + (Math.random() - 0.5) * 30);
       }
     } else if (rs.pid === 'MALLIPE') {
-      // GLOBO ESPELHADO + PATINAÇÃO EM CÍRCULO + 3 CLOSES NEON DA FIONA!
+      // GLOBO ESPELHADO + PATINAÇÃO + REVEAL AO VIVO (Salão -> Anos 80 de Patins!) + CLOSES NEON!
+      if (!rs.outfitSwapped && rs.frame >= 42) {
+        rs.outfitSwapped = true;
+        hero.outfit = 'reveal';
+        rs.shutterFlash = 16;
+        state.shakeFrames = Math.max(state.shakeFrames, 10);
+        state.shakeStrength = Math.max(state.shakeStrength, 7);
+      }
       if (rs.frame === 42 || rs.frame === 70 || rs.frame === 98) {
         sound.playCameraShutter(hero.x);
       }
@@ -2804,6 +2811,14 @@ rafId = requestAnimationFrame(loop);
     './assets/sprites/fatima-sheet-1.webp',
     './assets/sprites/fatima-sheet-2.webp',
     './assets/sprites/fatima-sheet-3.webp',
+    './assets/sprites/mallipe-salao-sheet-1.webp',
+    './assets/sprites/mallipe-salao-sheet-2.webp',
+    './assets/sprites/mallipe-salao-sheet-3.webp',
+    './assets/sprites/mallipe-salao-sheet-4.webp',
+    './assets/sprites/mallipe-80s-sheet-1.webp',
+    './assets/sprites/mallipe-80s-sheet-2.webp',
+    './assets/sprites/mallipe-80s-sheet-3.webp',
+    './assets/sprites/mallipe-80s-sheet-4.webp',
     './assets/sprites/projectiles-sheet.webp'
   ];
 

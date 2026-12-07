@@ -299,6 +299,34 @@ export const SPRITE_SHEET_REGISTRY = {
     drawHeight: 192,
     footRatio: 0.945,
     offsetX: 0
+  },
+  MALLIPE: {
+    layout: 'ask64',
+    sheets: [
+      './assets/sprites/mallipe-salao-sheet-1.webp',
+      './assets/sprites/mallipe-salao-sheet-2.webp',
+      './assets/sprites/mallipe-salao-sheet-3.webp',
+      './assets/sprites/mallipe-salao-sheet-4.webp'
+    ],
+    cols: 4,
+    rows: 4,
+    drawHeight: 204,
+    footRatio: 0.945,
+    offsetX: 0
+  },
+  MALLIPE_REVEAL: {
+    layout: 'ask64',
+    sheets: [
+      './assets/sprites/mallipe-80s-sheet-1.webp',
+      './assets/sprites/mallipe-80s-sheet-2.webp',
+      './assets/sprites/mallipe-80s-sheet-3.webp',
+      './assets/sprites/mallipe-80s-sheet-4.webp'
+    ],
+    cols: 4,
+    rows: 4,
+    drawHeight: 204,
+    footRatio: 0.945,
+    offsetX: 0
   }
 };
 

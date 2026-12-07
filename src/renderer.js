@@ -940,6 +940,7 @@ export class GameRenderer {
         ctx.scale(state.hero.facing, 1);
         const p = this._duoProxy;
         p.profile = state.hero.profile;
+        p.outfit = state.hero.outfit;
         p.state = 'VICTORY';
         p.stateFrame = state.tick;
         p.currentMove = null;
@@ -948,7 +949,11 @@ export class GameRenderer {
         p.facing = state.hero.facing;
         p.grounded = true;
         p.hitFlash = 0;
-        this._drawMallipeArticulatedDuo(ctx, p, state.tick, 0);
+        if (this.spriteSheets && this.spriteSheets.hasReadySheet('MALLIPE', p)) {
+          this.spriteSheets.draw(ctx, p, state.tick);
+        } else {
+          this._drawMallipeArticulatedDuo(ctx, p, state.tick, 0);
+        }
         ctx.restore();
       } else if (state.rosterSuper.pid !== 'PYX_KARAMELO') {
         this._drawFighter(ctx, state.hero, state.tick, state.combo.hits);

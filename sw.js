@@ -1,4 +1,4 @@
-const CACHE_NAME = 'bora-pra-rua-v0.33.1';
+const CACHE_NAME = 'bora-pra-rua-v0.34.0';
 const CORE_ASSETS = [
   './',
   './index.html',
@@ -69,6 +69,14 @@ const MEDIA_ASSETS = [
   './assets/sprites/fatima-sheet-1.webp',
   './assets/sprites/fatima-sheet-2.webp',
   './assets/sprites/fatima-sheet-3.webp',
+  './assets/sprites/mallipe-salao-sheet-1.webp',
+  './assets/sprites/mallipe-salao-sheet-2.webp',
+  './assets/sprites/mallipe-salao-sheet-3.webp',
+  './assets/sprites/mallipe-salao-sheet-4.webp',
+  './assets/sprites/mallipe-80s-sheet-1.webp',
+  './assets/sprites/mallipe-80s-sheet-2.webp',
+  './assets/sprites/mallipe-80s-sheet-3.webp',
+  './assets/sprites/mallipe-80s-sheet-4.webp',
   './assets/sprites/projectiles-sheet.webp',
   './assets/sfx/announcer_round1.ogg',
   './assets/sfx/guard_crush.ogg',
@@ -109,6 +117,7 @@ const MEDIA_ASSETS = [
   './assets/sfx/special_coringa_trabalhador.ogg',
   './assets/sfx/special_coringa_hino.ogg',
   './assets/sfx/special_mallipe_80s.ogg',
+  './assets/sfx/special_mallipe_explode.ogg',
   './assets/sfx/special_namastreze_zen.ogg',
   './assets/sfx/special_janeral_urgente.ogg',
   './assets/sfx/janeral_boom.ogg',

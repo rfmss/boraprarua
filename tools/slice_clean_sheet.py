@@ -62,25 +62,48 @@ def remove_white_bg(src: Image.Image, tol=36, protect_white=True) -> Image.Image
                 vis[ny][nx] = True
                 q.append((nx, ny))
 
-    # Limpa bolsões brancos fechados entre pernas/braços/smears (mantendo olhos/dentes pequenos!)
-    pocket_min = 42 if protect_white else 16
+    # Limpa bolsões brancos fechados entre pernas/braços/smears (mantendo roupas brancas, olhos e dentes!)
+    pocket_min = 55 if protect_white else 16
+    pocket_tol = 10 if protect_white else 26
     vis2 = [[False] * w for _ in range(h)]
     for y in range(h):
         for x in range(w):
-            if not vis2[y][x] and opx[x, y][3] > 0 and is_white(*opx[x, y][:3], tol=26):
+            if not vis2[y][x] and opx[x, y][3] > 0 and is_white(*opx[x, y][:3], tol=pocket_tol):
                 q2 = deque([(x, y)])
                 vis2[y][x] = True
                 pts = []
+                border_dark = 0
+                border_other = 0
                 while q2:
                     cx, cy = q2.popleft()
                     pts.append((cx, cy))
                     for nx, ny in ((cx + 1, cy), (cx - 1, cy), (cx, cy + 1), (cx, cy - 1)):
-                        if 0 <= nx < w and 0 <= ny < h and not vis2[ny][nx] and opx[nx, ny][3] > 0 and is_white(*opx[nx, ny][:3], tol=26):
-                            vis2[ny][nx] = True
-                            q2.append((nx, ny))
+                        if 0 <= nx < w and 0 <= ny < h:
+                            npix = opx[nx, ny]
+                            if npix[3] > 0 and is_white(*npix[:3], tol=pocket_tol):
+                                if not vis2[ny][nx]:
+                                    vis2[ny][nx] = True
+                                    q2.append((nx, ny))
+                            elif npix[3] > 0 and protect_white:
+                                # Checa até 3px pra fora para pular anti-alias da linha preta
+                                dx, dy = nx - cx, ny - cy
+                                min_luma = 255.0
+                                for step in (1, 2, 3):
+                                    rx = max(0, min(w - 1, cx + dx * step))
+                                    ry = max(0, min(h - 1, cy + dy * step))
+                                    rr, gg, bb, aa = opx[rx, ry]
+                                    if aa > 0:
+                                        ll = 0.299 * rr + 0.587 * gg + 0.114 * bb
+                                        if ll < min_luma:
+                                            min_luma = ll
+                                if min_luma < 120:
+                                    border_dark += 1
+                                else:
+                                    border_other += 1
                 if len(pts) > pocket_min:
-                    for cx, cy in pts:
-                        opx[cx, cy] = (0, 0, 0, 0)
+                    if not protect_white or (border_dark + border_other > 0 and border_dark / (border_dark + border_other) >= 0.62):
+                        for cx, cy in pts:
+                            opx[cx, cy] = (0, 0, 0, 0)
 
     # Remove halo branco de 1px na borda externa
     apx = out.split()[3].load()
