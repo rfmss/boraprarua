@@ -336,6 +336,17 @@ input.onAction = (action) => {
   if (state.intro.phase !== 'done' && state.intro.controlsLocked) {
     if (state.intro.phase === 'title' && state.intro.frame >= 18) {
       sound.clearPendingRoundIntro();
+      // Garante que o herói (ex.: entrada pulando do Mallipe) aterrissa limpo no chão ao pular a intro!
+      if (hero.profile && hero.profile.id === 'MALLIPE') {
+        hero.x = 280;
+        hero.y = STAGE.floorY;
+        hero.vx = 0;
+        hero.vy = 0;
+        hero.grounded = true;
+        hero.state = 'IDLE';
+        hero.stateFrame = 0;
+        hero.facing = 1;
+      }
       state.intro.phase = 'fight';
       state.intro.frame = INTRO_FIGHT_LOCK_FRAMES;
       state.intro.controlsLocked = false;
@@ -508,14 +519,6 @@ function startRoundIntro() {
   state.intro.phase = 'title';
   state.intro.frame = 0;
   state.intro.controlsLocked = true;
-  if (hero.profile && hero.profile.id === 'MALLIPE') {
-    // Mallipe entra pulando em bolinha giratória da esquerda e dá um giro pra se posicionar em cena!
-    hero.x = 64;
-    hero.y = STAGE.floorY - 96;
-    hero.grounded = false;
-    hero.state = 'JUMP';
-    hero.facing = 1;
-  }
 }
 
 function resetRound() {
@@ -1114,35 +1117,47 @@ function stepSimulation() {
       if (state.intro.frame === 2) {
         sound.playIntroSlash();
       }
-      // Entrada acrobática do Mallipe: entra pulando girando -> aterrissa -> giro elegante de salão -> guarda!
+      // Entrada acrobática do Mallipe: entra pulando em bolinha giratória 360° -> aterrissa -> giro elegante de salão -> guarda!
       if (hero.profile && hero.profile.id === 'MALLIPE') {
         const f = state.intro.frame;
         if (f <= 34) {
           const p = f / 34;
           hero.x = 64 + (280 - 64) * p;
           hero.y = STAGE.floorY - Math.sin(p * Math.PI) * 148;
+          hero.vx = 0;
+          hero.vy = 0;
           hero.grounded = false;
           hero.state = 'JUMP';
+          hero.stateFrame = f + 4; // >= 2 para disparar JUMP_SPIN_BALL girando 360°!
           hero.facing = 1;
         } else if (f <= 43) {
           if (f === 35) sound.playLand(hero.x);
           hero.x = 280;
           hero.y = STAGE.floorY;
+          hero.vx = 0;
+          hero.vy = 0;
           hero.grounded = true;
           hero.state = 'CROUCH';
+          hero.stateFrame = f - 34;
           hero.facing = 1;
         } else if (f <= 56) {
           hero.x = 280;
           hero.y = STAGE.floorY;
+          hero.vx = 0;
+          hero.vy = 0;
           hero.grounded = true;
           hero.state = 'DASH';
           hero.dashForward = true;
+          hero.stateFrame = f - 43;
           hero.facing = f < 50 ? -1 : 1;
         } else {
           hero.x = 280;
           hero.y = STAGE.floorY;
+          hero.vx = 0;
+          hero.vy = 0;
           hero.grounded = true;
           hero.state = 'IDLE';
+          hero.stateFrame = f - 56;
           hero.facing = 1;
         }
       }
