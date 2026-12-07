@@ -19,19 +19,28 @@
       position: fixed; inset: 0;
       display: flex; align-items: center; justify-content: center;
     }
-    canvas { display: block; }
+    canvas { display: block; image-rendering: auto; }
     #ui {
       position: fixed; top: 12px; left: 12px; z-index: 10;
-      background: rgba(16, 14, 24, 0.88);
+      background: rgba(16, 14, 24, 0.92);
       border: 2px solid #f2c14e; border-radius: 6px;
-      padding: 10px 12px; width: 290px; font-size: 13px;
+      padding: 10px 12px; width: 310px; max-width: calc(100vw - 24px);
+      font-size: 13px;
       box-shadow: 4px 4px 0 #09070d;
     }
-    #ui h1 { font-size: 14px; color: #f7cf63; margin-bottom: 8px; letter-spacing: 0.4px; }
+    #ui h1 { font-size: 14px; color: #f7cf63; margin-bottom: 6px; letter-spacing: 0.4px; }
+    #modeBadge {
+      display: inline-block; font-size: 11px; font-weight: 700;
+      padding: 2px 7px; border-radius: 4px; margin-bottom: 8px;
+      background: #1e4b52; color: #8ff0e5; border: 1px solid #48b8b0;
+    }
+    #modeBadge.fallback {
+      background: #4a2a16; color: #ffd089; border-color: #f2c14e;
+    }
     .row { display: flex; gap: 6px; margin-bottom: 8px; flex-wrap: wrap; align-items: center; }
     select, button {
       background: #232030; color: #f6f2e8; border: 1.5px solid #595070;
-      padding: 4px 8px; border-radius: 4px; font-size: 12px; cursor: pointer;
+      padding: 5px 8px; border-radius: 4px; font-size: 12px; cursor: pointer;
     }
     button:hover { border-color: #f2c14e; }
     button.active { background: #c42733; border-color: #f2c14e; font-weight: 700; }
@@ -42,6 +51,7 @@
   <div id="stage"></div>
   <div id="ui">
     <h1>DIORAMA 3D→2D • FATIMA (PILOTO)</h1>
+    <div id="modeBadge">Carregando...</div>
     <div class="row">
       <select id="poseSelect" style="flex:1"></select>
     </div>
@@ -54,9 +64,11 @@
     <div class="row">
       <button id="btnPrev">◀ Anterior</button>
       <button id="btnNext">Próxima ▶</button>
-      <button id="btnResetRot">↻ Frente 3/4</button>
+      <button id="btnPlay">▶ Animar</button>
+      <button id="btnViewMode" style="display:none">2D Sheet</button>
+      <button id="btnResetRot">↻ 3/4</button>
     </div>
-    <div class="hint">Arraste horizontalmente na tela para girar o Diorama 360°. Modo headless captura automaticamente as 48 poses em RGBA puro.</div>
+    <div class="hint" id="hintText">Arraste na tela para girar o Diorama 360° ou clique em ▶ Animar para ver o ciclo das 48 poses.</div>
   </div>
 
   <script type="module">
@@ -68,46 +80,162 @@
     const captureMode = params.get('capture') === '1';
     if (captureMode) document.body.classList.add('capture-mode');
 
-    const W = captureMode ? Number(params.get('size') || 640) : window.innerWidth;
-    const H = captureMode ? Number(params.get('size') || 640) : window.innerHeight;
+    const stage = document.getElementById('stage');
+    const badge = document.getElementById('modeBadge');
+    const hintText = document.getElementById('hintText');
+    const sel = document.getElementById('poseSelect');
+    const btnPlay = document.getElementById('btnPlay');
+    const btnViewMode = document.getElementById('btnViewMode');
+    const btnResetRot = document.getElementById('btnResetRot');
 
-    const renderer = new THREE.WebGLRenderer({
-      antialias: true,
-      alpha: true,
-      preserveDrawingBuffer: true
+    // Popula as 48 poses imediatamente (nunca deixa o dropdown vazio!)
+    POSE_NAMES_48.forEach((n, i) => {
+      const opt = document.createElement('option');
+      opt.value = i;
+      opt.textContent = n;
+      sel.appendChild(opt);
     });
-    renderer.setPixelRatio(1);
-    renderer.setSize(W, H);
-    renderer.setClearColor(0x000000, 0);
-    renderer.outputColorSpace = THREE.SRGBColorSpace;
-    document.getElementById('stage').appendChild(renderer.domElement);
-
-    const scene = new THREE.Scene();
-
-    // Câmera ortográfica arcade (zero distorção de perspectiva entre células!)
-    const halfH = 1.28;
-    const aspect = W / H;
-    const camera = new THREE.OrthographicCamera(
-      -halfH * aspect, halfH * aspect, halfH, -halfH, 0.1, 20
-    );
-    camera.position.set(0, 0.90, 6.0);
-    camera.lookAt(0, 0.90, 0);
-
-    // Chão de referência só no modo interativo (invisível na captura!)
-    if (!captureMode) {
-      const grid = new THREE.GridHelper(3.0, 12, 0xf2c14e, 0x2c666e);
-      grid.position.y = 0;
-      scene.add(grid);
-    }
-
-    const fatima = buildFatimaCharacter();
-    scene.add(fatima.rootGroup);
 
     let currentPose = 0;
     let outfitMode = 'auto';
     let orbitYaw = 0;
+    let playing = false;
+    let playTimer = null;
+    let use2DMode = false;
+
+    // ── Tentativa 1: Motor 3D WebGL (Diorama 360° + Captura Headless) ──
+    let renderer = null;
+    let scene = null;
+    let camera = null;
+    let fatima = null;
+    let webglAvailable = false;
+
+    const W = captureMode ? Number(params.get('size') || 640) : window.innerWidth;
+    const H = captureMode ? Number(params.get('size') || 640) : window.innerHeight;
+
+    try {
+      renderer = new THREE.WebGLRenderer({
+        antialias: true,
+        alpha: true,
+        preserveDrawingBuffer: true
+      });
+      renderer.setPixelRatio(captureMode ? 1 : Math.min(window.devicePixelRatio || 1, 2));
+      renderer.setSize(W, H);
+      renderer.setClearColor(0x000000, 0);
+      renderer.outputColorSpace = THREE.SRGBColorSpace;
+
+      scene = new THREE.Scene();
+      const halfH = 1.28;
+      const aspect = W / H;
+      camera = new THREE.OrthographicCamera(
+        -halfH * aspect, halfH * aspect, halfH, -halfH, 0.1, 20
+      );
+      camera.position.set(0, 0.90, 6.0);
+      camera.lookAt(0, 0.90, 0);
+
+      if (!captureMode) {
+        const grid = new THREE.GridHelper(3.0, 12, 0xf2c14e, 0x2c666e);
+        grid.position.y = 0;
+        scene.add(grid);
+      }
+
+      fatima = buildFatimaCharacter();
+      scene.add(fatima.rootGroup);
+      stage.appendChild(renderer.domElement);
+      webglAvailable = true;
+    } catch (err) {
+      console.warn('[Estúdio 3D→2D] WebGL indisponível neste navegador, ativando visualizador 2D HQ:', err);
+      webglAvailable = false;
+      use2DMode = true;
+    }
+
+    // ── Modo 2D HQ (Canvas 2D puro lendo os WebPs oficiais — funciona até sem WebGL!) ──
+    const canvas2d = document.createElement('canvas');
+    canvas2d.width = 480;
+    canvas2d.height = 480;
+    canvas2d.style.maxWidth = '86vmin';
+    canvas2d.style.maxHeight = '86vmin';
+    canvas2d.style.display = use2DMode ? 'block' : 'none';
+    const ctx2d = canvas2d.getContext('2d');
+    if (!captureMode) stage.appendChild(canvas2d);
+
+    const sheetSets = {
+      burka: [
+        '../../assets/sprites/fatima-sheet-1.webp',
+        '../../assets/sprites/fatima-sheet-2.webp',
+        '../../assets/sprites/fatima-sheet-3.webp'
+      ].map((src) => { const im = new Image(); im.src = src; im.onload = () => { if (use2DMode) renderNow(); }; return im; }),
+      afghan: [
+        '../../assets/sprites/fatima-afghan-sheet-1.webp',
+        '../../assets/sprites/fatima-afghan-sheet-2.webp',
+        '../../assets/sprites/fatima-afghan-sheet-3.webp'
+      ].map((src) => { const im = new Image(); im.src = src; im.onload = () => { if (use2DMode) renderNow(); }; return im; })
+    };
+
+    function updateBadge() {
+      if (webglAvailable && !use2DMode) {
+        badge.textContent = '3D DIORAMA WEBGL (arraste pra girar 360°)';
+        badge.classList.remove('fallback');
+        btnViewMode.style.display = 'inline-block';
+        btnViewMode.textContent = 'Ver 2D HQ';
+        btnResetRot.style.display = 'inline-block';
+        hintText.textContent = 'Arraste horizontalmente na tela para girar o Diorama 360°. Clique em "Ver 2D HQ" para comparar com o sprite final contornado.';
+      } else if (webglAvailable && use2DMode) {
+        badge.textContent = 'SPRITE 2D HQ FINAL (48 poses WebP)';
+        badge.classList.remove('fallback');
+        btnViewMode.style.display = 'inline-block';
+        btnViewMode.textContent = 'Ver 3D';
+        btnResetRot.style.display = 'none';
+        hintText.textContent = 'Exibindo exatamente o sprite 2D final com Contorno Preto Grosso HQ que roda no jogo.';
+      } else {
+        badge.textContent = 'MODO 2D HQ (WebGL bloqueado neste navegador)';
+        badge.classList.add('fallback');
+        btnViewMode.style.display = 'none';
+        btnResetRot.style.display = 'none';
+        hintText.textContent = 'Seu navegador bloqueou WebGL, então abrimos o visualizador 2D HQ dos sprites oficiais da Fatima (Burca + Afegão + Vitória NY).';
+      }
+    }
+
+    function render2D() {
+      ctx2d.clearRect(0, 0, canvas2d.width, canvas2d.height);
+      // Linha de calçada sutil
+      ctx2d.strokeStyle = 'rgba(242, 193, 78, 0.45)';
+      ctx2d.lineWidth = 2;
+      ctx2d.beginPath();
+      ctx2d.moveTo(40, 442);
+      ctx2d.lineTo(440, 442);
+      ctx2d.stroke();
+
+      const setKey = outfitMode === 'afghan' ? 'afghan' : 'burka';
+      const poseIdx = outfitMode === 'ny' ? 15 : currentPose;
+      const sheetIdx = Math.floor(poseIdx / 16);
+      const localIdx = poseIdx % 16;
+      const img = sheetSets[setKey][sheetIdx];
+      if (img && img.complete && img.naturalWidth > 0) {
+        const sx = (localIdx % 4) * 320;
+        const sy = Math.floor(localIdx / 4) * 320;
+        ctx2d.drawImage(img, sx, sy, 320, 320, 30, 30, 420, 420);
+      } else {
+        ctx2d.fillStyle = '#f6f2e8';
+        ctx2d.font = 'bold 16px system-ui';
+        ctx2d.textAlign = 'center';
+        ctx2d.fillText('Carregando sprite sheet HQ...', 240, 240);
+      }
+    }
 
     function renderNow() {
+      if (webglAvailable && renderer) {
+        renderer.domElement.style.display = use2DMode ? 'none' : 'block';
+      }
+      if (!captureMode) {
+        canvas2d.style.display = use2DMode ? 'block' : 'none';
+      }
+
+      if (use2DMode || !webglAvailable) {
+        render2D();
+        return POSES_48[currentPose];
+      }
+
       const pose = applyPose48(fatima, currentPose, {
         outfitOverride: outfitMode === 'auto' ? null : outfitMode
       });
@@ -134,14 +262,7 @@
       }
     };
 
-    // Controles interativos do Diorama (quando aberto no navegador)
-    const sel = document.getElementById('poseSelect');
-    POSE_NAMES_48.forEach((n, i) => {
-      const opt = document.createElement('option');
-      opt.value = i;
-      opt.textContent = n;
-      sel.appendChild(opt);
-    });
+    // Controles interativos
     sel.addEventListener('change', () => {
       currentPose = Number(sel.value);
       renderNow();
@@ -156,7 +277,26 @@
       sel.value = currentPose;
       renderNow();
     });
-    document.getElementById('btnResetRot').addEventListener('click', () => {
+    btnPlay.addEventListener('click', () => {
+      playing = !playing;
+      btnPlay.classList.toggle('active', playing);
+      btnPlay.textContent = playing ? '⏸ Pausar' : '▶ Animar';
+      if (playing) {
+        playTimer = setInterval(() => {
+          currentPose = (currentPose + 1) % POSES_48.length;
+          sel.value = currentPose;
+          renderNow();
+        }, 260);
+      } else {
+        clearInterval(playTimer);
+      }
+    });
+    btnViewMode.addEventListener('click', () => {
+      use2DMode = !use2DMode;
+      updateBadge();
+      renderNow();
+    });
+    btnResetRot.addEventListener('click', () => {
       orbitYaw = 0;
       renderNow();
     });
@@ -169,17 +309,31 @@
       });
     });
 
-    // Arrastar pra girar o Diorama 360°!
-    let dragging = false, lastX = 0;
-    renderer.domElement.addEventListener('pointerdown', (e) => { dragging = true; lastX = e.clientX; });
-    window.addEventListener('pointerup', () => { dragging = false; });
-    window.addEventListener('pointermove', (e) => {
-      if (!dragging) return;
-      orbitYaw += (e.clientX - lastX) * 0.012;
-      lastX = e.clientX;
-      renderNow();
-    });
+    if (webglAvailable && renderer) {
+      let dragging = false, lastX = 0;
+      renderer.domElement.addEventListener('pointerdown', (e) => { dragging = true; lastX = e.clientX; });
+      window.addEventListener('pointerup', () => { dragging = false; });
+      window.addEventListener('pointermove', (e) => {
+        if (!dragging || use2DMode) return;
+        orbitYaw += (e.clientX - lastX) * 0.012;
+        lastX = e.clientX;
+        renderNow();
+      });
+      if (!captureMode) {
+        window.addEventListener('resize', () => {
+          const nw = window.innerWidth, nh = window.innerHeight;
+          renderer.setSize(nw, nh);
+          const halfH = 1.28;
+          const asp = nw / nh;
+          camera.left = -halfH * asp;
+          camera.right = halfH * asp;
+          camera.updateProjectionMatrix();
+          renderNow();
+        });
+      }
+    }
 
+    updateBadge();
     renderNow();
     window.__STUDIO_READY__ = true;
   </script>
