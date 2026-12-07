@@ -3,7 +3,7 @@
 > **Palavra-chave de retomada:** quando o autor ligar o `agy` e disser **`bora pra rua`** (mesmo sem contexto extra), siga imediatamente o protocolo abaixo:
 > 1. Leia este arquivo (`HANDOFF.md`) + `docs/prompts/FILA-SPRITES-ELENCO.md`.
 > 2. Rode `git pull --ff-only origin main` para garantir que está na versão mais recente publicada.
-> 3. Mostre em 5–6 linhas o estado atual (`v0.35.2`), os 3 próximos passos naturais e pergunte por qual lutador/ajuste o autor quer começar — ou já execute direto se ele tiver enviado uma folha/imagem ou pedido específico.
+> 3. Mostre em 5–6 linhas o estado atual (`v0.36.0`), os 3 próximos passos naturais e pergunte por qual lutador/ajuste o autor quer começar — ou já execute direto se ele tiver enviado uma folha/imagem ou pedido específico.
 
 ---
 
@@ -11,7 +11,7 @@
 
 - **Repositório:** `rfmss/boraprarua` (branch `main`, trabalhar direto na `main`)
 - **Site ao vivo (GitHub Pages):** `https://rafa.pro.br/boraprarua/`
-- **Versão publicada:** **`v0.35.2`** (Mallipe 100% Completo: 128 poses Salão → Patins 80s + entrada pulando 360° + beijo com corações + início da luta sem trava + SP Livros/Rosas + Especial Beijo na Pista 3 frames + EXPLODE 3 quadros na cama → Blackout "CENSURA NUNCA MAIS" → Luz acende no Beijão + áudio `special_mallipe_explode.ogg`!)
+- **Versão publicada:** **`v0.36.0`** (Gostoso da Paulista refeito do zero no Padrão Ouro `ask64`: 64 poses Muay Thai de rua + *Smear Frames* `gostoso-sheet-1..4.webp`, `ref_h=287.5`, mantendo som e Especial `★ FAZ O L` intactos!)
 - **Push dentro do Codespace `escrevaral`** (caso `GITHUB_TOKEN` seja do outro repo):
   ```bash
   GIT_TERMINAL_PROMPT=0 git -c credential.helper= -c credential.helper='!env -u GITHUB_TOKEN gh auth git-credential' push origin main
@@ -20,7 +20,10 @@
 
 ---
 
-## 2. O Que Já Está Publicado e Aprovado (v0.31.0 → v0.35.2)
+## 2. O Que Já Está Publicado e Aprovado (v0.31.0 → v0.36.0)
+
+0. **GOSTOSO DA PAULISTA — Padrão Ouro `ask64` (64 Poses Muay Thai + *Smear Frames*, `v0.36.0`):**
+   - Refeito do zero em 4 folhas `4×4` (`assets/sprites/gostoso-sheet-1..4.webp`, `ref_h=287.5`, `--protect-white` + limpeza cirúrgica de bolsões): `LP ≠ MP ≠ HP` (com punho elástico Darkstalkers 1.6× no `HP`), `LK ≠ MK ≠ HK` (4 quadros com vulto ascendente + tênis gigante + Joelhada Voadora), combos aéreos completos e pose épica `★ FAZ O L!` com bandeira da Palestina. Som e cinemática do Especial preservados.
 
 1. **MALLIPE — Storytelling Completo em 128 Poses (`v0.34.0` → `v0.35.2`) — DUPLA COREOGRAFADA DE DANÇA DE SALÃO:**
    - **Ato 1 (`MALLIPE`, `layout: 'ask64'`, 64 poses):** par de dança de salão de gala (`assets/sprites/mallipe-salao-sheet-1..4.webp`, `ref_h=260.5`) lutando como **UM SÓ lutador coreografado** com alternância exata sem repetir (`LP` Moreno → `MP` Loiro → `HP` Moreno impulsionado; `LK` Loiro → `MK` Moreno → `HK` Loiro em lift 4-frames!).
@@ -43,7 +46,6 @@
    - **BIRO:** 48 poses (`ask48`, `biro-sheet-1..3.webp`, `ref_h=224`, `v0.25.0`)
    - **LULY:** 48 poses (`ask48`, `luly-sheet-1..3.webp`, `ref_h=243`, `v0.25.1`)
    - **JANERAL:** 48 poses (`ask48`, `janeral-sheet-1..3.webp`, `ref_h=246`, `v0.26.0`)
-   - **GOSTOSO DA PAULISTA:** 32 poses legadas (`legacy32`, `gostoso-sheet.webp` + `gostoso-sheet-2.webp`) — aguardando upgrade.
 
 ---
 
@@ -99,12 +101,8 @@ O autor gera as folhas `4×4` em geradores web (Gemini / ChatGPT / AI Studio) us
 
 ## 6. Próximos Passos Naturais ao Retomar
 
-1. **Em andamento ao retomar no notebook — GOSTOSO DA PAULISTA (`ask64`, 64 poses sem Reveal):**
-   - **Decisão fechada com o autor (`07/12/2026`):** sem troca de roupa/Reveal; manter identidade visual clássica (`assets/sprites/gostoso-sheet.webp` + `assets/fazol-closeup.webp`), som e timing do Especial `★ FAZ O L` intactos, evoluindo apenas a qualidade visual das folhas para **`ask64`** (Muay Thai de rua + *Smear Frames*).
-   - **Kit oficial pronto:** [`docs/prompts/GOSTOSO-SPRITES-64.md`](docs/prompts/GOSTOSO-SPRITES-64.md) (Folha 1 `ask1` + Folha 2 `ask2p` + Folha 3 `ask3k` + Folha 4 `ask4` com `--protect-white`).
-   - **Próximo passo no notebook:** gerar as 4 folhas `4×4` (cota do `image-generator` do celular bateu `429` por ~95h26m em `07/12/2026`), recortar com `tools/slice_clean_sheet.py` travando o mesmo `--ref-h`, revisar os previews `#123c42` e atualizar `GOSTOSO_DA_PAULISTA` em `src/sprite-sheet.js` (`legacy32` → `ask64`), `src/main.js`, `sw.js` e `index.html`.
-2. **Próximos lutadores da fila depois do Gostoso (`ask64` + *Smear Frames*):**
+1. **Escolher o próximo lutador da fila no Padrão Ouro `ask64` + *Smear Frames* + Storytelling Reveal (1º Especial):**
    - **Opção A — Namastreze** (lótus flutuante + Stand Guerreiro Azul com *smears* + Reveal místico no `★ ABRE O SIGILO`).
    - **Opção B — Pyx & Karamelo** (dupla caramelo com *smears* cartoon + Reveal no `★ MEGA DOG`).
    - **Opção C — Upgrade `FATIMA_REVEAL` (`ask48 → ask64`)** para que a Fátima Livre pós-Reveal também tenha `LP ≠ MP ≠ HP` e `LK ≠ MK ≠ HK` separados (igual ao Ato 1 da Burca).
-3. **Deliberar antes de gerar prompts novos:** sempre alinhar com o autor o **estilo de luta, a etnia/identidade e a virada simbólica do 1º Especial** antes de escrever o kit de 4 folhas `ask64`.
+2. **Deliberar antes de gerar prompts novos:** sempre alinhar com o autor o **estilo de luta, a etnia/identidade e a virada simbólica do 1º Especial** antes de escrever o kit de 4 folhas `ask64`.

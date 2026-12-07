@@ -1,4 +1,4 @@
-const CACHE_NAME = 'bora-pra-rua-v0.35.2';
+const CACHE_NAME = 'bora-pra-rua-v0.36.0';
 const CORE_ASSETS = [
   './',
   './index.html',
@@ -6,7 +6,7 @@ const CORE_ASSETS = [
   './assets/icon.svg',
   './assets/logo-bone.webp',
   './styles/main.css?v=0.33.1',
-  './src/main.js?v=0.35.2',
+  './src/main.js?v=0.36.0',
   './src/constants.js',
   './src/audio.js',
   './src/hud-editor.js',
@@ -51,8 +51,10 @@ const MEDIA_ASSETS = [
   './assets/mallipe-sp-close2-dorso.webp',
   './assets/mallipe-sp-close3-costas.webp',
   './assets/janeral-explode-sheet.webp',
-  './assets/sprites/gostoso-sheet.webp',
+  './assets/sprites/gostoso-sheet-1.webp',
   './assets/sprites/gostoso-sheet-2.webp',
+  './assets/sprites/gostoso-sheet-3.webp',
+  './assets/sprites/gostoso-sheet-4.webp',
   './assets/sprites/biro-sheet-1.webp',
   './assets/sprites/biro-sheet-2.webp',
   './assets/sprites/biro-sheet-3.webp',

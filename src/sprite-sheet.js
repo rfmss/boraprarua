@@ -222,15 +222,17 @@ const ASK48_WALK_CYCLE = [
 // - sheets: array de 1 a 3 URLs WebP (também aceita src / src2 / src3 por retrocompatibilidade)
 export const SPRITE_SHEET_REGISTRY = {
   GOSTOSO_DA_PAULISTA: {
-    layout: 'legacy32',
+    layout: 'ask64',
     sheets: [
-      './assets/sprites/gostoso-sheet.webp',
-      './assets/sprites/gostoso-sheet-2.webp'
+      './assets/sprites/gostoso-sheet-1.webp',
+      './assets/sprites/gostoso-sheet-2.webp',
+      './assets/sprites/gostoso-sheet-3.webp',
+      './assets/sprites/gostoso-sheet-4.webp'
     ],
     cols: 4,
     rows: 4,
     drawHeight: 192,
-    footRatio: 0.935,
+    footRatio: 0.945,
     offsetX: 0,
     victoryPalestineFlag: true
   },
