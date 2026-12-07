@@ -902,6 +902,33 @@ export function drawProjectileSpriteCell(ctx, cellIndex, x, y, drawW, drawH, rot
   return true;
 }
 
+let _mallipeFxSheetImg = null;
+function getMallipeFxSheet() {
+  if (_mallipeFxSheetImg) return _mallipeFxSheetImg;
+  if (typeof Image === 'undefined') return null;
+  _mallipeFxSheetImg = new Image();
+  _mallipeFxSheetImg._ready = false;
+  _mallipeFxSheetImg.onload = () => { _mallipeFxSheetImg._ready = true; };
+  _mallipeFxSheetImg.src = './assets/sprites/mallipe-fx-sheet.webp';
+  return _mallipeFxSheetImg;
+}
+
+export function drawMallipeFxCell(ctx, cellIndex, x, y, drawW, drawH, rot = 0, flipX = 1) {
+  const img = getMallipeFxSheet();
+  if (!img || !img._ready || !img.naturalWidth) return false;
+  const col = cellIndex % 4;
+  const row = Math.floor(cellIndex / 4);
+  const cw = img.naturalWidth / 4;
+  const ch = img.naturalHeight / 2;
+  ctx.save();
+  ctx.translate(x, y);
+  if (flipX !== 1) ctx.scale(flipX, 1);
+  if (rot !== 0) ctx.rotate(rot);
+  ctx.drawImage(img, col * cw, row * ch, cw, ch, -drawW * 0.5, -drawH * 0.5, drawW, drawH);
+  ctx.restore();
+  return true;
+}
+
 export function drawSpecialProjectile(ctx, proj, tick) {
   const sheet = getProjectilesSheet();
   const hasArt = Boolean(sheet && sheet._ready && sheet.naturalWidth > 0);
@@ -940,7 +967,18 @@ export function drawSpecialProjectile(ctx, proj, tick) {
       return true;
     }
     if (proj.kind === 'discoBall') {
-      const cell = 12 + (Math.floor(tick / 5) % 2); // Células 12, 13: Globo Espelhado anos 80 brilhando!
+      // Mallipe SP: sorteia Livros voando (Loiro: células 0,1) e Rosas vermelhas (Moreno: células 2,3)!
+      const mfx = getMallipeFxSheet();
+      if (mfx && mfx._ready && mfx.naturalWidth > 0) {
+        const isRose = proj.mallipeKind === 1;
+        const baseCell = isRose ? 2 : 0;
+        const cell = baseCell + (Math.floor(tick / 5) % 2);
+        const bob = Math.sin(tick * 0.45) * 4;
+        const tilt = Math.sin(tick * 0.35) * 0.16 * f;
+        drawMallipeFxCell(ctx, cell, proj.x, proj.y + bob, 98, 98, tilt, f);
+        return true;
+      }
+      const cell = 12 + (Math.floor(tick / 5) % 2); // Fallback: Globo Espelhado anos 80
       const spin = (tick * 0.08) % (Math.PI * 2);
       drawProjectileSpriteCell(ctx, cell, proj.x, proj.y, 88, 88, spin, 1);
       return true;
@@ -1963,7 +2001,7 @@ export function drawRosterSuperArena(ctx, rs, dummy, tick, assets) {
   }
 
   if (rs.pid === 'MALLIPE') {
-    // GLOBO ESPELHADO FACETADO REAL + EXPLOSÃO DE CORAÇÕES NEON NO CLÍMAX DO BEIJO!
+    // GLOBO ESPELHADO FIONA + CHUVA DE CONFETES + EXPLOSÃO DO CORAÇÃO NEON NO CLÍMAX DO BEIJO NA PISTA!
     const cx = rs.targetX;
     const ballY = Math.min(STAGE.floorY - 238, -80 + rs.frame * 16);
 
@@ -1971,35 +2009,54 @@ export function drawRosterSuperArena(ctx, rs, dummy, tick, assets) {
     // Cabo cromado descendo do teto
     ctx.strokeStyle = '#dce8f7';
     ctx.lineWidth = 4;
-    ctx.beginPath(); ctx.moveTo(cx, -280); ctx.lineTo(cx, ballY - 34); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(cx, -280); ctx.lineTo(cx, ballY - 40); ctx.stroke();
 
-    // Globo espelhado real com dezenas de facetas cintilantes!
-    drawFacetedDiscoBall(ctx, cx, ballY, 36, tick, outline);
+    // Globo espelhado Fiona Staples (células 4 e 5) com fallback vetorial!
+    if (!drawMallipeFxCell(ctx, 4 + (Math.floor(tick / 6) % 2), cx, ballY, 108, 108, Math.sin(tick * 0.08) * 0.06, 1)) {
+      drawFacetedDiscoBall(ctx, cx, ballY, 36, tick, outline);
+    }
 
-    // Clímax do BEIJO NEON (frames 58+): corações cel-shaded estourando + brilho estrelado!
-    if (rs.frame >= 58) {
-      const k = Math.min(1, (rs.frame - 58) / 16);
-      const heartCenterY = STAGE.floorY - 122;
+    // Chuva de confetes & estrelas disco descendo pela pista (célula 7)!
+    const mfx = getMallipeFxSheet();
+    if (mfx && mfx._ready) {
+      ctx.save();
+      ctx.globalAlpha = 0.85;
+      for (let i = 0; i < 3; i++) {
+        const fx = cx - 190 + i * 190 + Math.sin(tick * 0.05 + i * 2) * 24;
+        const fy = ((rs.frame * 3.4 + i * 95) % 270) + (STAGE.floorY - 265);
+        drawMallipeFxCell(ctx, 7, fx, fy, 138, 138, Math.sin(tick * 0.04 + i) * 0.25, i % 2 === 0 ? 1 : -1);
+      }
+      ctx.restore();
+    }
 
-      // 8 corações cel-shaded rosa/ciano flutuando e explodindo ao redor da dupla!
-      for (let i = 0; i < 8; i++) {
-        const a = (i * Math.PI * 2) / 8 + tick * 0.04;
-        const dist = 38 + k * 96 + Math.sin(tick * 0.25 + i) * 10;
-        const hx = (cx + rs.heroX) * 0.5 + Math.cos(a) * dist;
-        const hy = heartCenterY + Math.sin(a) * (dist * 0.65) - k * 24;
-        const hsz = 13 + (i % 3) * 4;
-        ctx.fillStyle = outline;
-        drawHeartShape(ctx, hx, hy, hsz + 3); ctx.fill();
-        ctx.fillStyle = i % 2 === 0 ? '#ff48b0' : '#38e4ff';
-        drawHeartShape(ctx, hx, hy, hsz); ctx.fill();
-        ctx.fillStyle = '#ffffff';
-        fillEllipse(ctx, hx - hsz * 0.28, hy - hsz * 0.25, hsz * 0.22, hsz * 0.14, -0.5);
+    // Clímax do BEIJO NEON NA PISTA (frames 76+): Explosão do Coração Neon Fiona (célula 6) + letreiro!
+    if (rs.frame >= 74) {
+      const k = Math.min(1, (rs.frame - 74) / 14);
+      const kissX = rs.heroX;
+      const heartCenterY = STAGE.floorY - 128;
+
+      if (mfx && mfx._ready) {
+        ctx.save();
+        ctx.globalAlpha = Math.min(1, k * 1.4) * (rs.frame > 114 ? Math.max(0.25, 1 - (rs.frame - 114) / 16) : 1);
+        const hSize = 110 + k * 78 + Math.sin(tick * 0.35) * 8;
+        drawMallipeFxCell(ctx, 6, kissX, heartCenterY - 22, hSize, hSize, Math.sin(tick * 0.14) * 0.08, 1);
+        ctx.restore();
+      } else {
+        for (let i = 0; i < 8; i++) {
+          const a = (i * Math.PI * 2) / 8 + tick * 0.04;
+          const dist = 38 + k * 96;
+          const hx = kissX + Math.cos(a) * dist;
+          const hy = heartCenterY + Math.sin(a) * (dist * 0.65) - k * 24;
+          const hsz = 13 + (i % 3) * 4;
+          ctx.fillStyle = i % 2 === 0 ? '#ff48b0' : '#38e4ff';
+          drawHeartShape(ctx, hx, hy, hsz); ctx.fill();
+        }
       }
 
       // Letreiro retrô neon pulsante
       ctx.save();
-      ctx.translate((cx + rs.heroX) * 0.5, STAGE.floorY - 196);
-      const sc = 0.85 + k * 0.22 + Math.sin(tick * 0.35) * 0.04;
+      ctx.translate(kissX, STAGE.floorY - 216);
+      const sc = 0.85 + k * 0.20 + Math.sin(tick * 0.35) * 0.04;
       ctx.scale(sc, sc);
       ctx.textAlign = 'center';
       ctx.font = '900 italic 28px system-ui, sans-serif';
@@ -2298,15 +2355,24 @@ export function drawExplodeFinisher(ctx, cw, ch, ex, tick, assets) {
   ctx.save();
 
   // =========================================================================
-  // MINI TEATRINHO 1: MALLIPE — QUARTO DE MOTEL DA FIONA -> *CLICK!* -> BLACKOUT "CENSURA NUNCA MAIS"!
+  // MINI TEATRINHO 1: MALLIPE — 3 QUADROS NA CAMA (Deitando -> Abraçando -> Puxando Abajur *CLICK!*)
+  // -> BLACKOUT "CENSURA NUNCA MAIS" -> A LUZ ACENDE NO CLOSE DO BEIJÃO!!
   // =========================================================================
   if (ex.pid === 'MALLIPE') {
-    const blackout = t >= 48;
-    ctx.fillStyle = blackout ? '#100d18' : '#180d14';
+    const phase = t < 135 ? 'bed' : (t < 199 ? 'blackout' : 'kissReveal');
+    ctx.fillStyle = phase === 'blackout' ? '#0d0914' : '#180c14';
     ctx.fillRect(0, 0, cw, ch);
 
-    if (!blackout) {
-      const img = assets && assets.mallipeExplodeImg;
+    if (phase === 'bed') {
+      // 3 quadros sequenciais na paleta vermelho/ciano/preto!
+      let img = assets && assets.mallipeExplodeImg;
+      if (t < 45 && assets && assets.mallipeExplode1Img && assets.mallipeExplode1Img._ready) {
+        img = assets.mallipeExplode1Img;
+      } else if (t >= 45 && t < 90 && assets && assets.mallipeExplode2Img && assets.mallipeExplode2Img._ready) {
+        img = assets.mallipeExplode2Img;
+      } else if (t >= 90 && assets && assets.mallipeExplode3Img && assets.mallipeExplode3Img._ready) {
+        img = assets.mallipeExplode3Img;
+      }
       if (img && img._ready) {
         const scale = Math.max(cw / img.width, ch / img.height);
         const dw = img.width * scale;
@@ -2314,32 +2380,24 @@ export function drawExplodeFinisher(ctx, cw, ch, ex, tick, assets) {
         ctx.drawImage(img, (cw - dw) * 0.5, (ch - dh) * 0.5, dw, dh);
       }
 
-      // Firula da luz do abajur piscando e desligando (*CLICK!* bem na cordinha do abajur à esquerda!)
-      const lampFlicker = t >= 30 && t % 4 < 2;
+      // Piscada da luz do abajur no frame 118+ quando ele puxa a cordinha (*CLICK!*)
+      const lampFlicker = t >= 118 && t % 4 < 2;
       if (lampFlicker) {
         ctx.fillStyle = 'rgba(12, 8, 20, 0.58)';
         ctx.fillRect(0, 0, cw, ch);
-      } else if (t < 30) {
-        // Suave brilho quente pulsando na cúpula do abajur esquerdo
-        ctx.fillStyle = `rgba(255, 232, 148, ${0.12 + Math.sin(tick * 0.35) * 0.05})`;
-        fillCircle(ctx, cw * 0.13, ch * 0.34, ch * 0.24);
+      } else if (t < 118) {
+        ctx.fillStyle = `rgba(255, 232, 148, ${0.10 + Math.sin(tick * 0.35) * 0.04})`;
+        fillCircle(ctx, cw * 0.14, ch * 0.34, ch * 0.24);
       }
 
-      // Coraçãozinho flutuando suave acima do casal na cama
-      const heartY = ch * 0.22 - Math.sin(tick * 0.22) * 6;
-      ctx.fillStyle = '#100e18';
-      drawHeartShape(ctx, cw * 0.49, heartY, 15); ctx.fill();
-      ctx.fillStyle = '#ff54c8';
-      drawHeartShape(ctx, cw * 0.49, heartY, 12); ctx.fill();
-
-      // Estalo de quadrinho "*CLICK!*" bem na cordinha do abajur antes de apagar tudo!
-      if (t >= 30) {
+      // Estalo de quadrinho "*CLICK!*" bem na cordinha do abajur!
+      if (t >= 116) {
         ctx.save();
-        ctx.translate(cw * 0.17, ch * 0.47);
+        ctx.translate(cw * 0.19, ch * 0.46);
         ctx.rotate(-0.10);
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
-        ctx.font = `900 italic ${Math.max(18, Math.round(ch * 0.068))}px system-ui, sans-serif`;
+        ctx.font = `900 italic ${Math.max(18, Math.round(ch * 0.072))}px system-ui, sans-serif`;
         ctx.lineWidth = 6;
         ctx.strokeStyle = '#100e18';
         ctx.strokeText('*CLICK!*', 0, 0);
@@ -2347,9 +2405,9 @@ export function drawExplodeFinisher(ctx, cw, ch, ex, tick, assets) {
         ctx.fillText('*CLICK!*', 0, 0);
         ctx.restore();
       }
-    } else {
+    } else if (phase === 'blackout') {
       // BLACKOUT TOTAL: letreiro neon anos 80 vibrante "CENSURA NUNCA MAIS" + corações pulsando!
-      const pop = Math.min(1, (t - 48) / 10);
+      const pop = Math.min(1, (t - 135) / 10);
       const pulse = Math.sin(tick * 0.28) * 0.025;
 
       for (let i = 0; i < 6; i++) {
@@ -2378,10 +2436,41 @@ export function drawExplodeFinisher(ctx, cw, ch, ex, tick, assets) {
       ctx.fillStyle = '#56c4e8';
       ctx.fillText('★ EXPLODE!! — MALLIPE ★', 0, sz * 0.88);
       ctx.restore();
+    } else {
+      // A LUZ ACENDE!! CLOSE DO BEIJÃO EM TELA CHEIA!
+      const img = assets && assets.mallipeSpClose1Img;
+      const zoom = 1.0 + Math.min(0.06, (t - 199) * 0.0008);
+      if (img && img._ready) {
+        const scale = Math.max(cw / img.width, ch / img.height) * zoom;
+        const dw = img.width * scale;
+        const dh = img.height * scale;
+        ctx.drawImage(img, (cw - dw) * 0.5, (ch - dh) * 0.5, dw, dh);
+      }
+
+      // Flash da luz acendendo (t === 199..208)
+      if (t < 208) {
+        const fa = Math.max(0, 1 - (t - 199) / 9);
+        ctx.fillStyle = `rgba(255, 248, 236, ${fa * 0.85})`;
+        ctx.fillRect(0, 0, cw, ch);
+      }
+
+      // Selo discreto no rodapé sem tampar o beijão!
+      ctx.save();
+      ctx.translate(cw * 0.5, ch * 0.90);
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      const sz = Math.max(18, Math.round(ch * 0.064));
+      ctx.font = `900 italic ${sz}px system-ui, sans-serif`;
+      ctx.lineWidth = 6;
+      ctx.strokeStyle = '#12081a';
+      ctx.strokeText('CENSURA NUNCA MAIS! ♥', 0, 0);
+      ctx.fillStyle = '#fff3fb';
+      ctx.fillText('CENSURA NUNCA MAIS! ♥', 0, 0);
+      ctx.restore();
     }
 
-    // Flash rapidinho na entrada do blackout (t === 48..51)
-    if (t >= 48 && t < 51) {
+    // Flash rapidinho na entrada do blackout (t === 135..138)
+    if (t >= 135 && t < 138) {
       ctx.fillStyle = 'rgba(255, 240, 250, 0.25)';
       ctx.fillRect(0, 0, cw, ch);
     }

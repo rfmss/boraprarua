@@ -427,8 +427,8 @@ function triggerExplodeFinisher() {
   state.explode.active = true;
   state.explode.pid = prof.id;
   state.explode.timer = 0;
-  // Duração sincronizada ao grito universal "EXPLODE!!" + torcida (2.3s)!
-  state.explode.maxTimer = 142;
+  // Duração sincronizada ao tema do EXPLODE (Mallipe tem teatrinho completo de 3 quadros + blackout + beijão de 4.6s!)
+  state.explode.maxTimer = prof.id === 'MALLIPE' ? 276 : 142;
   state.explode.quote = prof.explodeQuote || 'EXPLODE!!';
   state.shakeFrames = 16;
   state.shakeStrength = 10;
@@ -508,6 +508,14 @@ function startRoundIntro() {
   state.intro.phase = 'title';
   state.intro.frame = 0;
   state.intro.controlsLocked = true;
+  if (hero.profile && hero.profile.id === 'MALLIPE') {
+    // Mallipe entra pulando em bolinha giratória da esquerda e dá um giro pra se posicionar em cena!
+    hero.x = 64;
+    hero.y = STAGE.floorY - 96;
+    hero.grounded = false;
+    hero.state = 'JUMP';
+    hero.facing = 1;
+  }
 }
 
 function resetRound() {
@@ -689,6 +697,12 @@ function spawnProjectileFromPool(fighter, move) {
     slot.socialSeed = Math.floor(Math.random() * 999);
     const words = ['VAGABUNDO!', 'FAKE NEWS!', 'BANDIDO!'];
     slot.label = slot.socialKind === 2 ? words[Math.floor(Math.random() * words.length)] : '';
+  } else if (slot.kind === 'discoBall') {
+    // Mallipe SP: sorteia Livros (0 = Loiro) e Rosas vermelhas (1 = Moreno)!
+    slot.mallipeKind = Math.random() < 0.5 ? 0 : 1;
+    slot.socialKind = 0;
+    slot.socialSeed = 0;
+    slot.label = '';
   } else {
     slot.socialKind = 0;
     slot.socialSeed = 0;
@@ -1100,6 +1114,38 @@ function stepSimulation() {
       if (state.intro.frame === 2) {
         sound.playIntroSlash();
       }
+      // Entrada acrobática do Mallipe: entra pulando girando -> aterrissa -> giro elegante de salão -> guarda!
+      if (hero.profile && hero.profile.id === 'MALLIPE') {
+        const f = state.intro.frame;
+        if (f <= 34) {
+          const p = f / 34;
+          hero.x = 64 + (280 - 64) * p;
+          hero.y = STAGE.floorY - Math.sin(p * Math.PI) * 148;
+          hero.grounded = false;
+          hero.state = 'JUMP';
+          hero.facing = 1;
+        } else if (f <= 43) {
+          if (f === 35) sound.playLand(hero.x);
+          hero.x = 280;
+          hero.y = STAGE.floorY;
+          hero.grounded = true;
+          hero.state = 'CROUCH';
+          hero.facing = 1;
+        } else if (f <= 56) {
+          hero.x = 280;
+          hero.y = STAGE.floorY;
+          hero.grounded = true;
+          hero.state = 'DASH';
+          hero.dashForward = true;
+          hero.facing = f < 50 ? -1 : 1;
+        } else {
+          hero.x = 280;
+          hero.y = STAGE.floorY;
+          hero.grounded = true;
+          hero.state = 'IDLE';
+          hero.facing = 1;
+        }
+      }
       if (state.intro.frame >= INTRO_TITLE_FRAMES) {
         sound.clearPendingRoundIntro();
         state.intro.phase = 'fight';
@@ -1132,9 +1178,10 @@ function stepSimulation() {
   if (state.explode.active) {
     state.explode.timer++;
     if (state.explode.pid === 'MALLIPE') {
-      // *CLICK!* do abajur no blackout "CENSURA NUNCA MAIS" sem cortar o grito "EXPLODE!!"
-      if (state.explode.timer === 31) sound.playUiCursor();
-      if (state.explode.timer === 48) sound.playUiConfirm();
+      // 3 quadros na cama -> *CLICK!* do abajur (120) -> Blackout (135) -> Luz acende no Beijão (199)!
+      if (state.explode.timer === 120) sound.playUiCursor();
+      if (state.explode.timer === 135) sound.playUiConfirm();
+      if (state.explode.timer === 199) sound.playCameraShutter(hero.x);
     }
     if (state.explode.timer >= state.explode.maxTimer) {
       state.explode.active = false;
@@ -1852,22 +1899,27 @@ function stepSimulation() {
         dealSuperTick(isFinal ? 68 : 13, isFinal, dummy.x, STAGE.floorY - 82 + (Math.random() - 0.5) * 30);
       }
     } else if (rs.pid === 'MALLIPE') {
-      // GLOBO ESPELHADO + PATINAÇÃO + REVEAL AO VIVO (Salão -> Anos 80 de Patins!) + CLOSES NEON!
-      if (!rs.outfitSwapped && rs.frame >= 42) {
+      // GLOBO ESPELHADO + 3 GOLPES COREOGRAFADOS + REVEAL AO VIVO (Salão -> Patins 80s!) + BEIJO NA PISTA EM 3 FRAMES!
+      if (rs.frame === 16 || rs.frame === 28 || rs.frame === 40) {
+        hero.x = Math.max(STAGE.leftWall + 24, Math.min(STAGE.rightWall - 24, rs.targetX - rs.facing * (76 - (rs.frame - 16) * 0.6)));
+        rs.heroX = hero.x;
+        dealSuperTick(32, false, rs.targetX, STAGE.floorY - 76);
+      }
+      if (!rs.outfitSwapped && rs.frame >= 44) {
         rs.outfitSwapped = true;
         hero.outfit = 'reveal';
         rs.shutterFlash = 16;
         state.shakeFrames = Math.max(state.shakeFrames, 10);
         state.shakeStrength = Math.max(state.shakeStrength, 7);
-      }
-      if (rs.frame === 42 || rs.frame === 70 || rs.frame === 98) {
         sound.playCameraShutter(hero.x);
       }
-      if (rs.frame >= 16 && rs.frame <= 60 && rs.frame % 6 === 4) {
-        hero.x = Math.max(STAGE.leftWall + 20, Math.min(STAGE.rightWall - 20, rs.targetX + Math.cos(rs.frame * 0.25) * 86));
-        dealSuperTick(28, false, rs.targetX, STAGE.floorY - 72);
-      } else if (rs.frame === 66) {
-        dealSuperTick(112, true, rs.targetX, STAGE.floorY - 84);
+      if (rs.frame >= 46) {
+        // Posiciona no centro da pista para o Beijo em 3 frames (Início -> Intermediário -> Tango-Dip Clímax)!
+        hero.x = Math.max(STAGE.leftWall + 64, Math.min(STAGE.rightWall - 64, (rs.heroX + rs.targetX) * 0.5 - rs.facing * 26));
+        rs.heroX = hero.x;
+      }
+      if (rs.frame === 78) {
+        dealSuperTick(116, true, rs.targetX, STAGE.floorY - 84);
       }
     } else if (rs.pid === 'FATIMA') {
       // NÃO NOS CALARÃO!! Mostra 12 frames abrindo a burca -> FLASH -> REVEAL simbólico para FATIMA_REVEAL (rosto/cabelo/vestido afegão livres)!
@@ -2819,6 +2871,11 @@ rafId = requestAnimationFrame(loop);
     './assets/sprites/mallipe-80s-sheet-2.webp',
     './assets/sprites/mallipe-80s-sheet-3.webp',
     './assets/sprites/mallipe-80s-sheet-4.webp',
+    './assets/sprites/mallipe-kiss-strip.webp',
+    './assets/sprites/mallipe-fx-sheet.webp',
+    './assets/mallipe-explode-1.webp',
+    './assets/mallipe-explode-2.webp',
+    './assets/mallipe-explode-3.webp',
     './assets/sprites/projectiles-sheet.webp'
   ];
 

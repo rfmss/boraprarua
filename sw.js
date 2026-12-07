@@ -1,4 +1,4 @@
-const CACHE_NAME = 'bora-pra-rua-v0.34.0';
+const CACHE_NAME = 'bora-pra-rua-v0.35.0';
 const CORE_ASSETS = [
   './',
   './index.html',
@@ -77,6 +77,11 @@ const MEDIA_ASSETS = [
   './assets/sprites/mallipe-80s-sheet-2.webp',
   './assets/sprites/mallipe-80s-sheet-3.webp',
   './assets/sprites/mallipe-80s-sheet-4.webp',
+  './assets/sprites/mallipe-kiss-strip.webp',
+  './assets/sprites/mallipe-fx-sheet.webp',
+  './assets/mallipe-explode-1.webp',
+  './assets/mallipe-explode-2.webp',
+  './assets/mallipe-explode-3.webp',
   './assets/sprites/projectiles-sheet.webp',
   './assets/sfx/announcer_round1.ogg',
   './assets/sfx/guard_crush.ogg',

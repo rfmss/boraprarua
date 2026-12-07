@@ -811,6 +811,10 @@ export class GameRenderer {
     this.fatimaCloseupImg = this._loadImage('./assets/fatima-closeup.webp');
     this.lulaMarombaExplodeImg = this._loadImage('./assets/lula-maromba-explode.webp');
     this.mallipeExplodeImg = this._loadImage('./assets/mallipe-explode.webp');
+    this.mallipeExplode1Img = this._loadImage('./assets/mallipe-explode-1.webp');
+    this.mallipeExplode2Img = this._loadImage('./assets/mallipe-explode-2.webp');
+    this.mallipeExplode3Img = this._loadImage('./assets/mallipe-explode-3.webp');
+    this.mallipeKissStripImg = this._loadImage('./assets/sprites/mallipe-kiss-strip.webp');
     this.pyxKarameloExplodeImg = this._loadImage('./assets/pyx-karamelo-explode.webp');
     this.megazordDogImg = this._loadImage('./assets/megazord-dog.webp');
     this.gostosoExplodeImg = this._loadImage('./assets/gostoso-explode.webp');
@@ -933,26 +937,37 @@ export class GameRenderer {
     } else if (state.rosterSuper && state.rosterSuper.active) {
       drawRosterSuperBackdrop(ctx, state.rosterSuper, state.dummy, state.hero, state.tick);
       this._drawFighter(ctx, state.dummy, state.tick, 0);
-      if (state.rosterSuper.pid === 'MALLIPE' && state.rosterSuper.frame >= 58) {
-        // Clímax do BEIJO NEON: os dois patinadores se encontram frente a frente sob o globo espelhado!
+      if (state.rosterSuper.pid === 'MALLIPE' && state.rosterSuper.frame >= 46) {
+        // Clímax do BEIJO NEON NA PISTA: tira 1×3 (Início -> Intermediário -> Tango-Dip Clímax) sobre os patins!
         ctx.save();
         ctx.translate(state.hero.x, state.hero.y);
         ctx.scale(state.hero.facing, 1);
-        const p = this._duoProxy;
-        p.profile = state.hero.profile;
-        p.outfit = state.hero.outfit;
-        p.state = 'VICTORY';
-        p.stateFrame = state.tick;
-        p.currentMove = null;
-        p.vx = 0;
-        p.vy = 0;
-        p.facing = state.hero.facing;
-        p.grounded = true;
-        p.hitFlash = 0;
-        if (this.spriteSheets && this.spriteSheets.hasReadySheet('MALLIPE', p)) {
-          this.spriteSheets.draw(ctx, p, state.tick);
+        if (this.mallipeKissStripImg && this.mallipeKissStripImg._ready && this.mallipeKissStripImg.naturalWidth > 0) {
+          const rf = state.rosterSuper.frame;
+          const kIdx = rf < 62 ? 0 : (rf < 78 ? 1 : 2);
+          const sw = this.mallipeKissStripImg.naturalWidth / 3;
+          const sh = this.mallipeKissStripImg.naturalHeight;
+          const dh = 204;
+          const dw = dh * (sw / sh);
+          const dy = -dh * 0.945;
+          ctx.drawImage(this.mallipeKissStripImg, kIdx * sw, 0, sw, sh, -dw * 0.5, dy, dw, dh);
         } else {
-          this._drawMallipeArticulatedDuo(ctx, p, state.tick, 0);
+          const p = this._duoProxy;
+          p.profile = state.hero.profile;
+          p.outfit = state.hero.outfit;
+          p.state = 'VICTORY';
+          p.stateFrame = state.tick;
+          p.currentMove = null;
+          p.vx = 0;
+          p.vy = 0;
+          p.facing = state.hero.facing;
+          p.grounded = true;
+          p.hitFlash = 0;
+          if (this.spriteSheets && this.spriteSheets.hasReadySheet('MALLIPE', p)) {
+            this.spriteSheets.draw(ctx, p, state.tick);
+          } else {
+            this._drawMallipeArticulatedDuo(ctx, p, state.tick, 0);
+          }
         }
         ctx.restore();
       } else if (state.rosterSuper.pid !== 'PYX_KARAMELO') {
@@ -1026,8 +1041,6 @@ export class GameRenderer {
       drawRosterCloseup(ctx, cw, ch, state.rosterSuper, imgMap[state.rosterSuper.pid]);
     } else if (state.rosterSuper && state.rosterSuper.active && state.rosterSuper.pid === 'JANERAL') {
       drawJaneralSelfieOverlay(ctx, cw, ch, state.rosterSuper, state.tick, this.janeralSelfieFgImg, this.janeralExplodeSheetImg);
-    } else if (state.rosterSuper && state.rosterSuper.active && state.rosterSuper.pid === 'MALLIPE') {
-      drawMallipeSpecialClosesOverlay(ctx, cw, ch, state.rosterSuper, state.tick, this);
     }
 
     // Finalização EXPLODE (Fatality alto contraste vermelho/preto/ciano — tela cheia!)

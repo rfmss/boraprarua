@@ -11,7 +11,7 @@
 
 - **Repositório:** `rfmss/boraprarua` (branch `main`, trabalhar direto na `main`)
 - **Site ao vivo (GitHub Pages):** `https://rafa.pro.br/boraprarua/`
-- **Versão publicada:** **`v0.34.0`** (Mallipe 128 poses + Reveal Salão → Anos 80 + áudio Explode no ar!)
+- **Versão publicada:** **`v0.35.0`** (Mallipe 100% Completo: 128 poses + Entrada pulando + SP Livros/Rosas + Especial Beijo na Pista 3 frames + EXPLODE 3 quadros na cama → Blackout "CENSURA NUNCA MAIS" → Luz acende no Beijão!)
 - **Push dentro do Codespace `escrevaral`** (caso `GITHUB_TOKEN` seja do outro repo):
   ```bash
   GIT_TERMINAL_PROMPT=0 git -c credential.helper= -c credential.helper='!env -u GITHUB_TOKEN gh auth git-credential' push origin main
@@ -25,7 +25,7 @@
 1. **MALLIPE — Storytelling Completo em 128 Poses (`v0.34.0`) — DUPLA COREOGRAFADA DE DANÇA DE SALÃO:**
    - **Ato 1 (`MALLIPE`, `layout: 'ask64'`, 64 poses):** par de dança de salão de gala (`assets/sprites/mallipe-salao-sheet-1..4.webp`, `ref_h=260.5`) lutando como **UM SÓ lutador coreografado** com alternância exata sem repetir (`LP` Moreno → `MP` Loiro → `HP` Moreno impulsionado; `LK` Loiro → `MK` Moreno → `HK` Loiro em lift 4-frames!).
    - **Virada ao vivo no 1º Especial (`★ BEIJO NEON`):** flash neon + tremor e troca `hero.outfit = 'reveal'` no mesmo pixel (`ref_h=260.5`).
-   - **Ato 2 (`MALLIPE_REVEAL`, `layout: 'ask64'`, 64 poses):** visual oficial **Anos 80 de Patins Quad Neon** (`assets/sprites/mallipe-80s-sheet-1..4.webp`) + áudio `assets/sfx/special_mallipe_explode.ogg` (`4.80s` normalizado) pronto pro `EXPLODE`. *(Próximo polish do Mallipe: tira 1×3 do Beijo na Pista, folha de projéteis Livros/Flores + disco FX e tira 1×3 do EXPLODE na cama em `docs/prompts/MALLIPE-ESPECIAL-EXPLODE.md`.)*
+   - **Ato 2 (`MALLIPE_REVEAL`, `layout: 'ask64'`, 64 poses):** visual oficial **Anos 80 de Patins Quad Neon** (`assets/sprites/mallipe-80s-sheet-1..4.webp`), **Entrada acrobática pulando girando**, **`SP` sorteando Livros (Loiro) e Rosas (Moreno)** (`assets/sprites/mallipe-fx-sheet.webp`), **Especial `★ BEIJO NEON`** com 3 golpes + Globo Espelhado + Confetes + **cena do Beijo na Pista em 3 frames** (`assets/sprites/mallipe-kiss-strip.webp`) + explosão do Coração Neon, e **`EXPLODE` ("CENSURA NUNCA MAIS!")** em 3 quadros na cama (`assets/mallipe-explode-1..3.webp`) → `*CLICK!*` blackout → **a luz acende no Close do Beijão** (`assets/mallipe-sp-close1-beijo.webp`) com áudio `assets/sfx/special_mallipe_explode.ogg` (`4.80s`).
 2. **FATIMA — Storytelling Completo em 112 Poses (`v0.33.0`) — MODELO DE REFERÊNCIA DO JOGO:**
    - **Ato 1 (`FATIMA`, `layout: 'ask64'`, 64 poses):** começa todo round de **burca azul-celeste plissada fechada** (`assets/sprites/fatima-burca-sheet-1..4.webp`, `ref_h=284.0`) com `LP ≠ MP ≠ HP`, `LK ≠ MK ≠ HK`, chute forte `HK` em 4 frames + vulto ascendente, agachados e aéreos próprios e *Smear Frames*.
    - **Virada ao vivo no 1º Especial (`★ NÃO NOS CALARÃO!!`):** segura 12 frames na pose rasgando/abrindo a burca, dispara flash + tremor (`src/main.js`) e troca `hero.outfit = 'reveal'` no mesmo pixel (`ref_h=284.0`).
