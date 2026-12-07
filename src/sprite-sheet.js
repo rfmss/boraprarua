@@ -197,6 +197,32 @@ export const SPRITE_SHEET_REGISTRY = {
     drawHeight: 192,
     footRatio: 0.935,
     offsetX: 0
+  },
+  FATIMA: {
+    layout: 'ask48',
+    sheets: [
+      './assets/sprites/fatima-sheet-1.webp',
+      './assets/sprites/fatima-sheet-2.webp',
+      './assets/sprites/fatima-sheet-3.webp'
+    ],
+    cols: 4,
+    rows: 4,
+    drawHeight: 192,
+    footRatio: 0.945,
+    offsetX: 0
+  },
+  FATIMA_AFGHAN: {
+    layout: 'ask48',
+    sheets: [
+      './assets/sprites/fatima-afghan-sheet-1.webp',
+      './assets/sprites/fatima-afghan-sheet-2.webp',
+      './assets/sprites/fatima-afghan-sheet-3.webp'
+    ],
+    cols: 4,
+    rows: 4,
+    drawHeight: 192,
+    footRatio: 0.945,
+    offsetX: 0
   }
 };
 
@@ -307,6 +333,9 @@ export class SpriteSheetManager {
 
   _resolveRegistryId(profileId, fighter) {
     if (!profileId) return '';
+    if (profileId === 'FATIMA' && fighter && fighter.burkaThrown && this.sheets.FATIMA_AFGHAN) {
+      return 'FATIMA_AFGHAN';
+    }
     if (fighter && fighter.outfit && fighter.outfit !== 'base') {
       const outfitKey = `${profileId}_${String(fighter.outfit).toUpperCase()}`;
       if (this.sheets[outfitKey]) return outfitKey;

@@ -2723,7 +2723,13 @@ rafId = requestAnimationFrame(loop);
     './assets/sprites/luly-sheet-3.webp',
     './assets/sprites/janeral-sheet-1.webp',
     './assets/sprites/janeral-sheet-2.webp',
-    './assets/sprites/janeral-sheet-3.webp'
+    './assets/sprites/janeral-sheet-3.webp',
+    './assets/sprites/fatima-sheet-1.webp',
+    './assets/sprites/fatima-sheet-2.webp',
+    './assets/sprites/fatima-sheet-3.webp',
+    './assets/sprites/fatima-afghan-sheet-1.webp',
+    './assets/sprites/fatima-afghan-sheet-2.webp',
+    './assets/sprites/fatima-afghan-sheet-3.webp'
   ];
 
   const startedAt = performance.now();

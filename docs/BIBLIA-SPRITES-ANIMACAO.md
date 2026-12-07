@@ -278,3 +278,19 @@ Quando o personagem usa o padrão oficial **3 folhas (48 poses)**, o motor selec
   5. **My name is Fatima. I am not Bibi** — atenção especial ao *overlapping action* das dobras da burca azul-celeste plissada (e traje tradicional afegão no `SP` + traje novaiorquino na `VICTORY`).
   6. **Namastreze** — exceção econômica! Ele **não precisa de 48 poses de perna**: basta **1 única folha `4×4`** com 4 estados de meditação/lótus flutuando + teleporte + Vitória `LULYSTÊ` + **1 folha `4×4` só do Stand Guerreiro Azul** (socos, chutes, uppercut e dor).
   7. **Pyx & Karamelo** e **Mallipe** — duplas simultâneas: cada integrante da dupla usa sua própria folha (ou 2 folhas enxutas por integrante, mantendo cada dupla leve e legível).
+
+---
+
+## 6. [EM VALIDAÇÃO — Piloto 07/12/2026] Método Killer Instinct × Guilty Gear: Estúdio Diorama 3D→2D Cel-Shaded
+
+> **Motivação:** unificar **100% do elenco sob uma mesma arquitetura coesa**, sem remendos entre técnicas, sem depender de cotas de IA geradora de imagem (`429`), com consistência matemática absoluta entre as 48 poses e troca instantânea de roupas/skins (Burca ↔ Vestido Afegão ↔ Nova York; 4 looks do Luly; Farda do Janeral).
+
+### Princípio da Arquitetura (`tools/studio/`)
+1. **Modelagem / Diorama 3D único por personagem (`SkinnedMesh` + esqueleto universal de luta):**
+   - Corpo orgânico contínuo (sem juntas de "boneco de bola"), proporções estilizadas de arcade HQ (~5,5–6 cabeças, mãos e botas legíveis), tecidos secundários com ossos próprios de arrasto (*overlapping action* real do *Animator's Survival Kit* em burca, capa, saia, gravata, cabelo e jaqueta).
+   - **Rosto 2D HQ pintado em alta resolução** (textura facial de quadrinho aplicada sobre rosto com normais suaves estilo *Guilty Gear Xrd*, trocando expressões por pose: `determined`, `fierce`, `shout`, `hurt_wince`, `hurt_scream`, `victory`).
+2. **Biblioteca Universal das 48 Poses (`tools/studio/poses-48.js`):**
+   - Uma única biblioteca compartilha os 48 quadros oficiais de `SPRITE_CELLS_48` (3 estados `Startup → Extreme → Follow-through`, caminhada 4 fases, pulo 3 estados, golpes de chão/ar, dor, juggle, quique e levantar) em **câmera ortográfica arcade 3/4**, com overrides específicos por lutador (`SP`, `SUPER_POSE`, `VICTORY`).
+3. **Acabamento HQ 2D Indistinguível (`tools/studio/render_sheet.mjs` + `pack_hq.py`):**
+   - Renderização automática em **supersampling 2× (`640×640` → `320×320`)** com fundo transparente nativo (`RGBA` — zero recorte de fundo branco!), **Cel-Shading 2 tons com sombras coloridas** (nunca cinza sujo!) e **Contorno Preto Grosso HQ uniforme** ao redor da silhueta (**Lei Permanente do Contorno**).
+4. **Piloto de Validação:** **Fatima** (*My name is Fatima. I am not Bibi*), testando o fluxo completo (Burca Azul-Celeste + Vestido Afegão Bordado + Vitória em Nova York) antes de fechar o método e migrar todo o elenco para o mesmo padrão.
