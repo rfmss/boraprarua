@@ -3,7 +3,7 @@
 > **Palavra-chave de retomada:** quando o autor ligar o `agy` e disser **`bora pra rua`** (mesmo sem contexto extra), siga imediatamente o protocolo abaixo:
 > 1. Leia este arquivo (`HANDOFF.md`) + `docs/prompts/FILA-SPRITES-ELENCO.md`.
 > 2. Rode `git pull --ff-only origin main` para garantir que está na versão mais recente publicada.
-> 3. Mostre em 5–6 linhas o estado atual (`v0.33.1`), os 3 próximos passos naturais e pergunte por qual lutador/ajuste o autor quer começar — ou já execute direto se ele tiver enviado uma folha/imagem ou pedido específico.
+> 3. Mostre em 5–6 linhas o estado atual (`v0.35.1`), os 3 próximos passos naturais e pergunte por qual lutador/ajuste o autor quer começar — ou já execute direto se ele tiver enviado uma folha/imagem ou pedido específico.
 
 ---
 
@@ -11,7 +11,7 @@
 
 - **Repositório:** `rfmss/boraprarua` (branch `main`, trabalhar direto na `main`)
 - **Site ao vivo (GitHub Pages):** `https://rafa.pro.br/boraprarua/`
-- **Versão publicada:** **`v0.35.0`** (Mallipe 100% Completo: 128 poses + Entrada pulando + SP Livros/Rosas + Especial Beijo na Pista 3 frames + EXPLODE 3 quadros na cama → Blackout "CENSURA NUNCA MAIS" → Luz acende no Beijão!)
+- **Versão publicada:** **`v0.35.1`** (Mallipe 100% Completo: 128 poses Salão → Patins 80s + Entrada pulando 360° corrigida + SP Livros/Rosas + Especial Beijo na Pista 3 frames + EXPLODE 3 quadros na cama → Blackout "CENSURA NUNCA MAIS" → Luz acende no Beijão + áudio `special_mallipe_explode.ogg`!)
 - **Push dentro do Codespace `escrevaral`** (caso `GITHUB_TOKEN` seja do outro repo):
   ```bash
   GIT_TERMINAL_PROMPT=0 git -c credential.helper= -c credential.helper='!env -u GITHUB_TOKEN gh auth git-credential' push origin main
@@ -20,9 +20,9 @@
 
 ---
 
-## 2. O Que Já Está Publicado e Aprovado (v0.31.0 → v0.33.1)
+## 2. O Que Já Está Publicado e Aprovado (v0.31.0 → v0.35.1)
 
-1. **MALLIPE — Storytelling Completo em 128 Poses (`v0.34.0`) — DUPLA COREOGRAFADA DE DANÇA DE SALÃO:**
+1. **MALLIPE — Storytelling Completo em 128 Poses (`v0.34.0` → `v0.35.1`) — DUPLA COREOGRAFADA DE DANÇA DE SALÃO:**
    - **Ato 1 (`MALLIPE`, `layout: 'ask64'`, 64 poses):** par de dança de salão de gala (`assets/sprites/mallipe-salao-sheet-1..4.webp`, `ref_h=260.5`) lutando como **UM SÓ lutador coreografado** com alternância exata sem repetir (`LP` Moreno → `MP` Loiro → `HP` Moreno impulsionado; `LK` Loiro → `MK` Moreno → `HK` Loiro em lift 4-frames!).
    - **Virada ao vivo no 1º Especial (`★ BEIJO NEON`):** flash neon + tremor e troca `hero.outfit = 'reveal'` no mesmo pixel (`ref_h=260.5`).
    - **Ato 2 (`MALLIPE_REVEAL`, `layout: 'ask64'`, 64 poses):** visual oficial **Anos 80 de Patins Quad Neon** (`assets/sprites/mallipe-80s-sheet-1..4.webp`), **Entrada acrobática pulando girando**, **`SP` sorteando Livros (Loiro) e Rosas (Moreno)** (`assets/sprites/mallipe-fx-sheet.webp`), **Especial `★ BEIJO NEON`** com 3 golpes + Globo Espelhado + Confetes + **cena do Beijo na Pista em 3 frames** (`assets/sprites/mallipe-kiss-strip.webp`) + explosão do Coração Neon, e **`EXPLODE` ("CENSURA NUNCA MAIS!")** em 3 quadros na cama (`assets/mallipe-explode-1..3.webp`) → `*CLICK!*` blackout → **a luz acende no Close do Beijão** (`assets/mallipe-sp-close1-beijo.webp`) com áudio `assets/sfx/special_mallipe_explode.ogg` (`4.80s`).
@@ -103,6 +103,5 @@ O autor gera as folhas `4×4` em geradores web (Gemini / ChatGPT / AI Studio) us
    - **Opção A — Gostoso da Paulista** (próximo na fila: upgrade `legacy32 → ask64`, definir arco de Storytelling no 1º Especial `★ FAZ O L`, criar kit `docs/prompts/GOSTOSO-ATO1-64.md`).
    - **Opção B — Namastreze** (lótus flutuante + Stand Guerreiro Azul com *smears* + Reveal místico no `★ ABRE O SIGILO`).
    - **Opção C — Pyx & Karamelo** (dupla caramelo com *smears* cartoon + Reveal no `★ MEGA DOG`).
-   - **Opção D — Mallipe** (dupla anos 80 patins neon com *smears* + Reveal no `★ BEIJO NEON`).
-   - **Opção E — Upgrade `FATIMA_REVEAL` (`ask48 → ask64`)** para que a Fátima Livre pós-Reveal também tenha `LP ≠ MP ≠ HP` e `LK ≠ MK ≠ HK` separados (igual ao Ato 1 da Burca).
+   - **Opção D — Upgrade `FATIMA_REVEAL` (`ask48 → ask64`)** para que a Fátima Livre pós-Reveal também tenha `LP ≠ MP ≠ HP` e `LK ≠ MK ≠ HK` separados (igual ao Ato 1 da Burca).
 2. **Deliberar antes de gerar prompts:** sempre alinhar com o autor o **estilo de luta, a etnia/identidade e a virada simbólica do 1º Especial** antes de escrever o kit de 4 folhas `ask64`.
