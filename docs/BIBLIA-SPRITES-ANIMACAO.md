@@ -287,16 +287,30 @@ Quando o personagem usa o padrão oficial **3 folhas (48 poses)**, o motor selec
 
 ---
 
-## 6. [EM VALIDAÇÃO — Piloto V3 07/12/2026] Método Cutout 2D (Vanillaware / Spine 2D / Rayman Legends) sobre a Arte Real do Jogo
+## 6. Padrão Ouro Oficial (`ask64` — 4 Folhas `4×4` = 64 Poses) & Folha de Objetos/Projéteis (07/12/2026)
 
-> **Lição aprendida na prática:** modelar boneco 3D primitivo por código (tubos/esferas no Three.js) fica com cara de boneco duro de PS1/Roblox e quebra a identidade visual do *Explode*. Já **fatiar a própria ilustração oficial de cada personagem (`assets/*-explode.webp` / `*-closeup.webp`) em peças 2D de alta resolução** e animar com **deformação de malha 2D** preserva **100% do traço, rosto e beleza da arte original**, sem depender de cotas de IA (`429`) nem de WebGL!
+> **Decisão fechada com o autor:** o padrão de 3 folhas (`ask48`) deixava Soco Médio/Forte e Chute Fraco/Médio repetidos. A partir de **`v0.32.0`**, o motor [sprite-sheet.js](../src/sprite-sheet.js) suporta nativamente o **Padrão Ouro `ask64` (4 Folhas `4×4` = 64 Poses)** com **Fraco ≠ Médio ≠ Forte** reais, preservando 100% os 3 estados + *Smear Frames* (*O Máskara × Darkstalkers × Skullgirls*) e a retrocompatibilidade com `ask48`.
 
-### Arquitetura do Estúdio Cutout 2D (`tools/studio/`)
-1. **Fatiador Cirúrgico (`slice_<char>_2d.py`):** recorta diretamente da arte oficial (`assets/*-explode.webp`) as peças limpas em 2× com máscara poligonal + maior componente conexo: **cabeça real + cabelo + acessórios** (com 6 trocas limpas de expressão facial), **torso/corpete real**, **saia/roupa real**, **punho/mão real**.
-2. **Motor Cutout 2D com Deformação de Malha (`cutout-engine.js` + `poses-2d-48.js`):**
-   - **100% Canvas 2D puro** (roda ao vivo em qualquer celular, tablet ou navegador sem WebGL!).
-   - Biblioteca universal das **48 poses oficiais (`SPRITE_CELLS_48`)** — 3 estados (*Antecipação → Extremo → Follow-through*), caminhada 4 fases, bolinha giratória 360°, combos aéreos, dor, juggle, quique e levantar.
-   - **Deformação 2D em tiras** na saia/vestimenta + **tecidos secundários fluidos** (véu azul-celeste, cabelo solto, capa, gravata) para *overlapping action* real do *Animator's Survival Kit*.
-3. **Empacotamento HQ (`render_sheet.mjs` + `pack_hq.py`):**
-   - Captura automática das 48 poses em `640×640` RGBA puro (`~45s` para 2 figurinos / 96 poses!), escala travada nas 3 folhas, ancoragem matemática nos pés e **Contorno Preto Grosso HQ** ao redor da silhueta (**Lei Permanente do Contorno**).
-4. **Piloto Atual (`v0.30.0`):** **Fatima** fatiada diretamente de `assets/fatima-explode.webp` — 48 poses com Véu Azul-Celeste + 48 poses no Vestido Afegão pós-`SP` + Vitória NY em Trench Coat caramelo. Aprovado este padrão, o mesmo fluxo unifica 100% do elenco sem remendos.
+### Mapa das 64 Células (`SPRITE_CELLS_64`)
+- **Folha 1 (`00..15` — Base, Caminhada 4 Fases, Defesas, Dashes, Pulo 3 Estados & Vitória):** *100% idêntica à Folha 1 do `ask48` (reaproveitável sem refazer!).*
+- **Folha 2 (`16..31` — SOCOS Completos: `LP ≠ MP ≠ HP` + Agachados + Launcher + `SP` + Aéreo Médio):**
+  - **L1 (`LP`):** `16 LP_ANTICIP` | `17 LP_SMEAR` (golpe rápido curto) | `18 LP_FOLLOW` | `19 CROUCH_LP`
+  - **L2 (`MP`):** `20 MP_ANTICIP` | `21 MP_SMEAR` (golpe médio distinto com vulto curvo) | `22 MP_FOLLOW` | `23 CROUCH_HP`
+  - **L3 (`HP`):** `24 HP_ANTICIP` (squash mola) | `25 HP_EXTREME` (mão/punho gigante 1,6× + vulto) | `26 HP_FOLLOW` | `27 LAUNCHER_ANTICIP`
+  - **L4 (`Launcher/SP`):** `28 LAUNCHER_EXTREME` | `29 SP_CHARGE` | `30 SP_RELEASE` (ar vazio à frente!) | `31 AIR_MP_SMEAR`
+- **Folha 3 (`32..47` — CHUTES Completos: `LK ≠ MK ≠ HK` + Rasteira 3 Estados + Aéreo Médio):**
+  - **L1 (`LK`):** `32 LK_CHAMBER` | `33 LK_SMEAR` (chute baixo rápido na canela) | `34 LK_FOLLOW` | `35 CROUCH_LK`
+  - **L2 (`MK`):** `36 MK_CHAMBER` | `37 MK_SMEAR` (chute médio no peito com vulto curvo) | `38 MK_FOLLOW` | `39 AIR_MK_SMEAR`
+  - **L3 (`HK` — 4 quadros!):** `40 HK_ANTICIP` | `41 HK_SMEAR` (perna subindo em vulto!) | `42 HK_EXTREME` (chutão alto/giratório com bota gigante!) | `43 HK_FOLLOW`
+  - **L4 (`Rasteira`):** `44 SWEEP_ANTICIP` | `45 SWEEP_EXTREME` (vulto rasgando o chão) | `46 SWEEP_FOLLOW` | `47 SPECIAL_KICK_ALT`
+- **Folha 4 (`48..63` — Combos Aéreos, Especial `★`, Dor & Queda/Levantar):** *100% idêntica à Folha 3 do `ask48` (reaproveitável sem refazer!).*
+
+### Regra de Etnia & Estilo de Luta Próprio
+Todo novo kit de prompts em `docs/prompts/` deve declarar explicitamente:
+1. **Etnia & traços autênticos do personagem** (zero rosto genérico ocidentalizado).
+2. **Estilo de luta próprio** (ex.: Fatima = acrobático fluido *Chun-Li/Rose × Silat*; Gostoso = briga de rua/muay thai pesado; Namastreze = meditação/teleporte + Stand espiritual; Mallipe = patinação acrobática anos 80; Pyx & Karamelo = dupla canina cartunesca).
+3. **Recorte oficial:** `python3 tools/slice_clean_sheet.py <entrada> <saida.webp> --layout ask1|ask2p|ask3k|ask4 --ref-h <altura_F1> --protect-white` (preserva 100% os traços de *smear*).
+
+### Regra dos Objetos & Projéteis (`assets/sprites/projectiles-sheet.webp`)
+- Nenhum projétil principal (burca da Fatima, chapéu do Luly, águia morta, incensos, globo espelhado, ícones do Janeral, estrela/granada do Gostoso) deve permanecer em polígono vetorial tosco.
+- Produzir em **Folha `4×4` oficial de Objetos & Projéteis** no estilo **Fiona Staples SEM contorno preto grosso** (**Lei Permanente do Contorno**), recortada com `--layout projectiles`.

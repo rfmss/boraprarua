@@ -19,11 +19,16 @@ SHEET_SIZE = CELL * GRID
 
 AERIAL_BY_LAYOUT = {
     "ask1": {11, 13, 14},
-    "ask2": {13},  # 29 LAUNCHER_EXTREME (pulando pro alto)
+    "ask2": {13},        # 29 LAUNCHER_EXTREME (ask48)
+    "ask2p": {12, 15},   # 28 LAUNCHER_EXTREME, 31 AIR_MP_SMEAR (ask64 Folha 2 Socos)
+    "ask3k": {7},        # 39 AIR_MK_SMEAR (ask64 Folha 3 Chutes)
     "ask3": {0, 1, 2, 3, 4, 5, 6, 7, 8, 12},
+    "ask4": {0, 1, 2, 3, 4, 5, 6, 7, 8, 12},
+    "projectiles": set(range(16)),  # centralizado em cada célula 320x320
 }
 KNOCKDOWN_BY_LAYOUT = {
-    "ask3": {13, 14},  # 45 KNOCKDOWN_FLAT, 46 KNOCKDOWN_BOUNCE
+    "ask3": {13, 14},
+    "ask4": {13, 14},
 }
 
 
@@ -187,7 +192,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("src")
     ap.add_argument("out")
-    ap.add_argument("--layout", default="ask1", choices=["ask1", "ask2", "ask3"])
+    ap.add_argument("--layout", default="ask1", choices=["ask1", "ask2", "ask2p", "ask3k", "ask3", "ask4", "projectiles"])
     ap.add_argument("--ref-h", type=float, default=None)
     ap.add_argument("--target-h", type=float, default=248.0)
     ap.add_argument("--tol", type=int, default=36)
