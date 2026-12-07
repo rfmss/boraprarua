@@ -314,3 +314,11 @@ Todo novo kit de prompts em `docs/prompts/` deve declarar explicitamente:
 ### Regra dos Objetos & Projéteis (`assets/sprites/projectiles-sheet.webp`)
 - Nenhum projétil principal (burca da Fatima, chapéu do Luly, águia morta, incensos, globo espelhado, ícones do Janeral, estrela/granada do Gostoso) deve permanecer em polígono vetorial tosco.
 - Produzir em **Folha `4×4` oficial de Objetos & Projéteis** no estilo **Fiona Staples SEM contorno preto grosso** (**Lei Permanente do Contorno**), recortada com `--layout projectiles`.
+
+### Lei do Storytelling — Transformação Simbólica no 1º Especial (`★`) (07/12/2026)
+> *"É assim que se conta história com jogo de luta."* — Todo personagem tem um arco visual dentro do próprio round: **começa no visual inicial (`outfit: 'base'`) e, ao disparar o 1º Especial (`★`), realiza o *REVEAL* simbólico mudando definitivamente de roupa até o fim do round!**
+- **FATIMA (piloto oficial do storytelling):**
+  1. **Ato 1 (`FATIMA` — início do round):** luta de **Burca Azul-Celeste Plissada Fechada** (cobrindo cabeça e corpo inteiro, gradezinha tradicional nos olhos, botas de combate e silhueta acrobática elástica!).
+  2. **Ato 2 (`FATIMA_REVEAL` — após o 1º Especial `★ NÃO NOS CALARÃO!!`):** **REVEAL simbólico** — a burca cai/se abre e ela passa a lutar com o visual livre já aprovado (rosto/cabelo livres, vestido tradicional afegão carmim bordado e véu azul-celeste esvoaçante)!
+  3. **Ato 3 (`VICTORY`):** **Nova York** em trench coat caramelo e sorriso radiante!
+- **Demais personagens:** seguem a mesma filosofia (ex.: Janeral camisa genérica → Farda do Exército do Luly; Luly camisa vermelha → Terno/Chapéu/Óculos; e arcos próprios para Gostoso, Namastreze, Pyx & Karamelo e Mallipe).

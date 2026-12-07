@@ -1796,7 +1796,12 @@ function stepSimulation() {
         dealSuperTick(112, true, rs.targetX, STAGE.floorY - 84);
       }
     } else if (rs.pid === 'FATIMA') {
-      // NÃO NOS CALARÃO!! Marcha das mulheres de burca azul + onda de liberdade!
+      // NÃO NOS CALARÃO!! Marcha das mulheres de burca azul + REVEAL simbólico da Fatima no 1º Especial!
+      if (!rs.outfitSwapped && rs.frame >= m.startup) {
+        rs.outfitSwapped = true;
+        hero.outfit = 'reveal';
+        rs.shutterFlash = 14;
+      }
       const p = Math.min(1, Math.max(0, (rs.frame - m.startup) / Math.max(1, m.active)));
       const startX = rs.facing === 1 ? -520 : STAGE.width + 80;
       const endX = rs.facing === 1 ? STAGE.width + 140 : -520;
