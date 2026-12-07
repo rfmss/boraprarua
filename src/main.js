@@ -1796,11 +1796,13 @@ function stepSimulation() {
         dealSuperTick(112, true, rs.targetX, STAGE.floorY - 84);
       }
     } else if (rs.pid === 'FATIMA') {
-      // NÃO NOS CALARÃO!! Marcha das mulheres de burca azul + REVEAL simbólico da Fatima no 1º Especial!
-      if (!rs.outfitSwapped && rs.frame >= m.startup) {
+      // NÃO NOS CALARÃO!! Mostra 12 frames abrindo a burca -> FLASH -> REVEAL simbólico para FATIMA_REVEAL (rosto/cabelo/vestido afegão livres)!
+      if (!rs.outfitSwapped && rs.frame >= m.startup + 12) {
         rs.outfitSwapped = true;
         hero.outfit = 'reveal';
-        rs.shutterFlash = 14;
+        rs.shutterFlash = 16;
+        state.shakeFrames = Math.max(state.shakeFrames, 10);
+        state.shakeStrength = Math.max(state.shakeStrength, 7);
       }
       const p = Math.min(1, Math.max(0, (rs.frame - m.startup) / Math.max(1, m.active)));
       const startX = rs.facing === 1 ? -520 : STAGE.width + 80;
@@ -2729,6 +2731,10 @@ rafId = requestAnimationFrame(loop);
     './assets/sprites/janeral-sheet-1.webp',
     './assets/sprites/janeral-sheet-2.webp',
     './assets/sprites/janeral-sheet-3.webp',
+    './assets/sprites/fatima-burca-sheet-1.webp',
+    './assets/sprites/fatima-burca-sheet-2.webp',
+    './assets/sprites/fatima-burca-sheet-3.webp',
+    './assets/sprites/fatima-burca-sheet-4.webp',
     './assets/sprites/fatima-sheet-1.webp',
     './assets/sprites/fatima-sheet-2.webp',
     './assets/sprites/fatima-sheet-3.webp',
