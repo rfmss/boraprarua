@@ -799,6 +799,7 @@ export class GameRenderer {
 
     // 4. Artes Fiona Staples do Especial FAZ O L & LULY (carregamento único, super leves em RAM!)
     this.fazolCloseupImg = this._loadImage('./assets/fazol-closeup.webp');
+    this.panamaHatImg = this._loadImage('./assets/panama-hat.webp');
     this.fazolBusStopImg = this._loadImage('./assets/fazol-bus-stop.webp');
     this.fazolPasseataImg = this._loadImage('./assets/fazol-passeata.webp');
     this.fazolSlingBgImg = this._loadImage('./assets/fazol-sling-bg.webp');
@@ -3144,7 +3145,9 @@ export class GameRenderer {
 
   _drawComicBanner(ctx, cw, ch, tick, opts) {
     const {
+      xRatio = 0.50,
       yRatio = 0.30,
+      compact = false,
       kicker = '',
       title = '',
       subtitle = '',
@@ -3168,78 +3171,86 @@ export class GameRenderer {
       const elapsed = maxTimer - timer;
       if (elapsed < 8) {
         const e = 1 - Math.pow(1 - elapsed / 8, 3);
-        slideX = -(1 - e) * cw * 0.28;
-        dynScale = scalePop * (1 + (1 - e) * 0.08);
+        slideX = (compact ? 1 : -1) * (1 - e) * cw * 0.22;
+        dynScale = scalePop * (1 + (1 - e) * 0.06);
         animAlpha = Math.min(1, elapsed / 4);
       } else if (timer < 12) {
         animAlpha = Math.max(0, timer / 12);
-        slideX = (1 - animAlpha) * cw * 0.14;
+        slideX = (1 - animAlpha) * cw * 0.10;
       }
     }
 
     const fontStack = '"Barlow Condensed", "Impact", "Arial Narrow", sans-serif';
-    const bandW = Math.min(cw * 0.84, 540);
-    const bandH = subtitle ? Math.max(66, Math.round(ch * 0.20)) : Math.max(54, Math.round(ch * 0.165));
-    const maxW = bandW - 28;
-    const slope = -0.105;
+    const bandW = compact ? Math.min(cw * 0.44, 290) : Math.min(cw * 0.78, 480);
+    const bandH = compact
+      ? Math.max(32, Math.round(ch * 0.095))
+      : (subtitle ? Math.max(60, Math.round(ch * 0.18)) : Math.max(48, Math.round(ch * 0.145)));
+    const maxW = bandW - 22;
+    const slope = compact ? -0.075 : -0.10;
+    const extX = compact ? 6 : 10;
+    const extY = compact ? 5 : 8;
 
     ctx.save();
     ctx.globalAlpha *= animAlpha;
-    ctx.translate(cw * 0.5 + slideX, ch * yRatio);
+    ctx.translate(cw * xRatio + slideX, ch * yRatio);
     ctx.scale(dynScale, dynScale);
 
-    // 1. Bloco 3D principal (zero contorno preto, 3 faces chapadas)
+    // 1. Bloco 3D principal perfeitamente centrado em (0, 0)
     const bx = -bandW * 0.5;
     const by = -bandH * 0.5 - (bandW * 0.5) * slope;
-    this._drawBpr3D(ctx, bx, by, bandW, bandH, 10, 8, bandBg, bandRight, bandBot, slope);
+    this._drawBpr3D(ctx, bx, by, bandW, bandH, extX, extY, bandBg, bandRight, bandBot, slope);
 
-    // 2. Kicker superior verde 3D + cubinho estrela branco
+    // 2. Kicker superior verde 3D
     if (kicker) {
-      const kSize = Math.max(11, Math.round(ch * 0.032));
+      const kSize = compact ? Math.max(9.5, Math.round(ch * 0.025)) : Math.max(11, Math.round(ch * 0.030));
       ctx.font = `900 ${kSize}px ${fontStack}`;
-      const kw = Math.min(maxW * 0.72, ctx.measureText(kicker).width + 22);
-      const kh = Math.max(18, Math.round(kSize * 1.38));
-      const kx = bx + 12;
-      const ky = by - kh + 2;
-      this._drawBpr3D(ctx, kx, ky, kw, kh, 6, 5, '#01B51E', '#009A1F', '#007F16', slope);
+      const kw = Math.min(maxW * 0.78, ctx.measureText(kicker).width + 18);
+      const kh = Math.max(15, Math.round(kSize * 1.32));
+      const kx = bx + 10;
+      const ky = by - kh + 2 + 10 * slope;
+      this._drawBpr3D(ctx, kx, ky, kw, kh, 4, 3.5, '#01B51E', '#009A1F', '#007F16', slope);
       ctx.save();
       ctx.translate(kx + kw * 0.5, ky + kw * 0.5 * slope + kh * 0.5);
       ctx.transform(1, slope, 0, 1, 0, 0);
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
       ctx.fillStyle = '#FFFFFF';
-      ctx.fillText(kicker, 0, 1, kw - 12);
+      ctx.fillText(kicker, 0, 0, kw - 10);
       ctx.restore();
     }
 
-    // 3. Manchete principal vertical reta subindo com o bloco 3D
-    const titleSize = Math.max(24, Math.round(ch * (subtitle ? 0.090 : 0.098)));
+    // 3. Manchete principal vertical reta centrada exatamente na face frontal
+    const titleSize = compact
+      ? Math.max(15, Math.round(ch * 0.048))
+      : Math.max(22, Math.round(ch * (subtitle ? 0.080 : 0.086)));
     ctx.save();
-    ctx.translate(0, subtitle ? -Math.round(bandH * 0.12) : 2);
+    ctx.translate(0, subtitle ? -Math.round(bandH * 0.14) : 0);
     ctx.transform(1, slope, 0, 1, 0, 0);
     ctx.font = `900 ${titleSize}px ${fontStack}`;
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     ctx.fillStyle = titleColor;
-    ctx.fillText(title, 0, 0, maxW);
+    ctx.fillText(title, 0, 1, maxW);
     ctx.restore();
 
-    // 4. Subtítulo em bloco 3D encaixado abaixo
+    // 4. Subtítulo em bloco 3D centrado abaixo
     if (subtitle) {
-      const subSize = Math.max(13, Math.round(ch * 0.038));
+      const subSize = Math.max(12, Math.round(ch * 0.034));
       ctx.font = `900 ${subSize}px ${fontStack}`;
-      const sw = Math.min(maxW * 0.86, ctx.measureText(subtitle).width + 26);
-      const sh = Math.max(22, Math.round(subSize * 1.38));
-      const sx = -sw * 0.5 + 16;
-      const sy = bandH * 0.34 - (sx + sw * 0.5) * slope;
-      this._drawBpr3D(ctx, sx, sy, sw, sh, 6, 5, subBg, subRight, subBot, slope);
+      const sw = Math.min(maxW * 0.86, ctx.measureText(subtitle).width + 24);
+      const sh = Math.max(20, Math.round(subSize * 1.34));
+      const scx = 12;
+      const scy = bandH * 0.44;
+      const sx = scx - sw * 0.5;
+      const sy = scy - sh * 0.5 - (sw * 0.5) * slope;
+      this._drawBpr3D(ctx, sx, sy, sw, sh, 5, 4, subBg, subRight, subBot, slope);
       ctx.save();
-      ctx.translate(sx + sw * 0.5, sy + sw * 0.5 * slope + sh * 0.5);
+      ctx.translate(scx, scy);
       ctx.transform(1, slope, 0, 1, 0, 0);
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
       ctx.fillStyle = subColor;
-      ctx.fillText(subtitle, 0, 1, sw - 14);
+      ctx.fillText(subtitle, 0, 1, sw - 12);
       ctx.restore();
     }
 
@@ -3254,12 +3265,12 @@ export class GameRenderer {
       const t = tags[i];
       if (!t.active) continue;
       const alpha = t.timer < 10 ? t.timer / 10 : 1;
-      const pop = t.timer > t.maxTimer - 6 ? 1 + ((t.timer - (t.maxTimer - 6)) / 6) * 0.24 : 1;
+      const pop = t.timer > t.maxTimer - 6 ? 1 + ((t.timer - (t.maxTimer - 6)) / 6) * 0.22 : 1;
       ctx.save();
       ctx.globalAlpha = alpha;
-      ctx.font = `900 18px ${fontStack}`;
+      ctx.font = `900 16px ${fontStack}`;
       const w = ctx.measureText(t.text).width + 18;
-      const h = 24;
+      const h = 22;
       const clampedX = Math.max(STAGE.leftWall + w * 0.5, Math.min(STAGE.rightWall - w * 0.5, t.x));
       ctx.translate(clampedX, t.y);
       ctx.scale(pop, pop);
@@ -3270,13 +3281,14 @@ export class GameRenderer {
         : isCounter
           ? ['#FD0002', '#D70101', '#BE0000', '#FFFFFF']
           : ['#FED501', '#F1B600', '#DF9A00', '#FD0002'];
-      const slope = -0.11;
-      this._drawBpr3D(ctx, -w * 0.5, -h * 0.5 - (-w * 0.5) * slope, w, h, 4, 4, pal[0], pal[1], pal[2], slope);
+      const slope = -0.10;
+      // Centro exato do bloco em (0, 0): y = -h/2 - (w/2)*slope
+      this._drawBpr3D(ctx, -w * 0.5, -h * 0.5 - (w * 0.5) * slope, w, h, 4, 3.5, pal[0], pal[1], pal[2], slope);
       ctx.transform(1, slope, 0, 1, 0, 0);
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
       ctx.fillStyle = pal[3];
-      ctx.fillText(t.text, 0, 1);
+      ctx.fillText(t.text, 0, 0.5);
       ctx.restore();
     }
   }
@@ -3470,49 +3482,51 @@ export class GameRenderer {
       ctx.fillStyle = sPal[3];
       ctx.fillText(superLabel, leftBarX + 7, tagY + tagH * 0.54, tagW - 10);
 
-      // Callout legível do golpe SP ativo (bloco verde 3D)
-      let comboOffsetY = tagY + tagH + 10;
+      // Callout legível do golpe SP ativo (bloco verde 3D compacto, alinhado no pixel)
+      let comboOffsetY = tagY + tagH + 12;
       if (state.spCallout && state.spCallout.active) {
         const sp = state.spCallout;
         const elapsed = sp.maxTimer - sp.timer;
         const spAlpha = elapsed < 6 ? elapsed / 6 : (sp.timer < 10 ? sp.timer / 10 : 1);
-        const spSlide = elapsed < 6 ? -(1 - elapsed / 6) * 28 : 0;
+        const spSlide = elapsed < 6 ? -(1 - elapsed / 6) * 24 : 0;
         const spLabel = `★ ${sp.text.toUpperCase()}`;
-        const spSize = Math.max(12, Math.round(ch * 0.034));
+        const spSize = Math.max(10, Math.round(ch * 0.026));
+        const spSlope = -0.04;
         ctx.save();
         ctx.globalAlpha = Math.max(0, Math.min(1, spAlpha));
         ctx.font = `900 ${spSize}px ${fontStack}`;
-        const spW = Math.min(cw * 0.42, ctx.measureText(spLabel).width + 18);
-        const spH = Math.max(18, Math.round(spSize * 1.36));
-        const spY = tagY + tagH + 6;
-        this._drawBpr3D(ctx, leftBarX + spSlide, spY, spW, spH, 3.5, 3.5, '#01B51E', '#009A1F', '#007F16', -0.05);
+        const spW = Math.min(cw * 0.36, ctx.measureText(spLabel).width + 16);
+        const spH = Math.max(16, Math.round(spSize * 1.32));
+        const spX = leftBarX + spSlide;
+        const spY = tagY + tagH + 7;
+        this._drawBpr3D(ctx, spX, spY, spW, spH, 3, 3, '#01B51E', '#009A1F', '#007F16', spSlope);
         ctx.save();
-        ctx.translate(leftBarX + spSlide + 8, spY + spH * 0.54);
-        ctx.transform(1, -0.05, 0, 1, 0, 0);
+        ctx.translate(spX + 7, spY + 7 * spSlope + spH * 0.5);
+        ctx.transform(1, spSlope, 0, 1, 0, 0);
         ctx.textAlign = 'left';
         ctx.textBaseline = 'middle';
         ctx.fillStyle = '#FFFFFF';
-        ctx.fillText(spLabel, 0, 0, spW - 12);
+        ctx.fillText(spLabel, 0, 0.5, spW - 12);
         ctx.restore();
         ctx.restore();
-        comboOffsetY = spY + spH + 10;
+        comboOffsetY = spY + spH + 12;
       }
 
-      // Contador de Combo em blocos 3D da Bíblia (zero contorno preto!)
+      // Contador de Combo em blocos 3D da Bíblia (zero contorno preto, 100% alinhado!)
       const shownHits = state.combo.hits > 0 ? state.combo.hits : (state.combo.displayHits || 0);
       const shownDamage = state.combo.hits > 0 ? state.combo.damage : (state.combo.displayDamage || 0);
       if (state.combo.displayTimer > 0 && shownHits > 0) {
         const pop = Math.min(1, state.combo.popScale);
         const comboX = leftBarX + 2;
         const comboY = comboOffsetY;
-        const slope = -0.10;
+        const slope = -0.07;
 
         ctx.save();
         ctx.translate(comboX, comboY);
-        ctx.scale(1 + pop * 0.14, 1 + pop * 0.14);
+        ctx.scale(1 + pop * 0.12, 1 + pop * 0.12);
 
-        const numSize = Math.max(30, Math.round(ch * 0.098));
-        const labelSize = Math.max(13, Math.round(ch * 0.036));
+        const numSize = Math.max(26, Math.round(ch * 0.082));
+        const labelSize = Math.max(12, Math.round(ch * 0.032));
         const numStr = `${shownHits}`;
         const unitStr = shownHits === 1 ? 'HIT' : 'HITS';
 
@@ -3521,13 +3535,13 @@ export class GameRenderer {
         ctx.font = `900 ${labelSize}px ${fontStack}`;
         const unitW = ctx.measureText(unitStr).width;
 
-        const boxW = numW + unitW + 22;
-        const boxH = Math.round(numSize * 1.05);
+        const boxW = numW + unitW + 20;
+        const boxH = Math.round(numSize * 1.02);
         const isBig = shownHits >= 10;
         const cPal = isBig
           ? ['#FD0002', '#D70101', '#BE0000', '#FFFFFF', '#FED501']
           : ['#FED501', '#F1B600', '#DF9A00', '#FD0002', '#0034D0'];
-        this._drawBpr3D(ctx, 0, 0, boxW, boxH, 5, 4, cPal[0], cPal[1], cPal[2], slope);
+        this._drawBpr3D(ctx, 0, 0, boxW, boxH, 4.5, 4, cPal[0], cPal[1], cPal[2], slope);
 
         ctx.save();
         ctx.transform(1, slope, 0, 1, 0, 0);
@@ -3535,54 +3549,54 @@ export class GameRenderer {
         ctx.textBaseline = 'middle';
         ctx.font = `900 ${numSize}px ${fontStack}`;
         ctx.fillStyle = cPal[3];
-        ctx.fillText(numStr, 8, boxH * 0.54);
+        ctx.fillText(numStr, 8, boxH * 0.52);
         ctx.font = `900 ${labelSize}px ${fontStack}`;
         ctx.fillStyle = cPal[4];
-        ctx.fillText(unitStr, numW + 13, boxH * 0.62);
+        ctx.fillText(unitStr, numW + 12, boxH * 0.58);
         ctx.restore();
 
-        let nextY = boxH + 6;
+        let nextY = boxH + 7;
 
         if (state.combo.callout) {
-          const subSize = Math.max(13, Math.round(ch * 0.038));
+          const subSize = Math.max(12, Math.round(ch * 0.033));
           ctx.font = `900 ${subSize}px ${fontStack}`;
-          const callW = Math.min(cw * 0.44, ctx.measureText(state.combo.callout).width + 18);
-          const callH = Math.max(19, Math.round(subSize * 1.36));
+          const callW = Math.min(cw * 0.40, ctx.measureText(state.combo.callout).width + 16);
+          const callH = Math.max(18, Math.round(subSize * 1.34));
           const tPal2 = shownHits >= 15
             ? ['#FD0002', '#D70101', '#BE0000', '#FFFFFF']
             : ['#01B51E', '#009A1F', '#007F16', '#FFFFFF'];
-          this._drawBpr3D(ctx, 0, nextY, callW, callH, 4, 3, tPal2[0], tPal2[1], tPal2[2], slope);
+          this._drawBpr3D(ctx, 0, nextY, callW, callH, 3.5, 3, tPal2[0], tPal2[1], tPal2[2], slope);
           ctx.save();
-          ctx.translate(8, nextY + callH * 0.54);
+          ctx.translate(7, nextY + 7 * slope + callH * 0.5);
           ctx.transform(1, slope, 0, 1, 0, 0);
           ctx.textAlign = 'left';
           ctx.textBaseline = 'middle';
           ctx.fillStyle = tPal2[3];
-          ctx.fillText(state.combo.callout, 0, 0, callW - 12);
+          ctx.fillText(state.combo.callout, 0, 0.5, callW - 12);
           ctx.restore();
-          nextY += callH + 5;
+          nextY += callH + 6;
         }
 
-        const dmgSize = Math.max(11, Math.round(ch * 0.030));
+        const dmgSize = Math.max(10.5, Math.round(ch * 0.027));
         const dmgText = `${shownDamage} DANO`;
         ctx.font = `900 ${dmgSize}px ${fontStack}`;
         const dmgW = ctx.measureText(dmgText).width + 14;
-        const dmgH = Math.max(16, Math.round(dmgSize * 1.36));
-        this._drawBpr3D(ctx, 0, nextY, dmgW, dmgH, 3, 3, '#0034D0', '#002EB2', '#002497', slope);
+        const dmgH = Math.max(15, Math.round(dmgSize * 1.34));
+        this._drawBpr3D(ctx, 0, nextY, dmgW, dmgH, 3, 2.5, '#0034D0', '#002EB2', '#002497', slope);
         ctx.save();
-        ctx.translate(7, nextY + dmgH * 0.54);
+        ctx.translate(7, nextY + 7 * slope + dmgH * 0.5);
         ctx.transform(1, slope, 0, 1, 0, 0);
         ctx.textAlign = 'left';
         ctx.textBaseline = 'middle';
         ctx.fillStyle = '#FFFFFF';
-        ctx.fillText(dmgText, 0, 0);
+        ctx.fillText(dmgText, 0, 0.5);
         ctx.restore();
 
         ctx.restore();
       }
     }
 
-    // Banner Monumental de Especial / Finalização — Blocos 3D Extrudados
+    // Banner de Especial / Finalização compacto à direita — nunca colide com HITS à esquerda!
     const closeupActive =
       (state.crowdRush && state.crowdRush.closeupTimer > 0) ||
       (state.lulySuper && state.lulySuper.closeupTimer > 0) ||
@@ -3595,8 +3609,10 @@ export class GameRenderer {
           ? (isFinish ? state.rosterSuper.finishBanner : state.rosterSuper.banner)
           : (isFinish ? prof.rageFinish : prof.rageBanner);
       this._drawComicBanner(ctx, cw, ch, state.tick, {
-        yRatio: 0.29,
-        kicker: isFinish ? '★ CLÍMAX DO RAJADÃO ★' : '★ RAJADÃO ATIVADO ★',
+        xRatio: 0.67,
+        yRatio: 0.24,
+        compact: true,
+        kicker: isFinish ? '★ CLÍMAX ★' : '★ RAJADÃO ★',
         title: text,
         bandBg: isFinish ? '#FD0002' : '#0034D0',
         bandRight: isFinish ? '#D70101' : '#002EB2',
@@ -3906,15 +3922,18 @@ export class GameRenderer {
       const yx = redW + 14;
       const yy = ry + (redW + 14) * slope - 4;
       this._drawBpr3D(ctx, yx, yy, yelW, yelH, 11, 9, '#FED501', '#F1B600', '#DF9A00', slope);
-      ctx.save();
-      ctx.translate(yx + yelW * 0.5, yy + yelW * 0.5 * slope + yelH * 0.54);
-      ctx.transform(1, slope, 0, 1, 0, 0);
-      ctx.font = `900 ${Math.round(yelH * 0.80)}px ${fontStack}`;
-      ctx.textAlign = 'center';
-      ctx.textBaseline = 'middle';
-      ctx.fillStyle = '#FD0002';
-      ctx.fillText('13', 0, 0, yelW - 10);
-      ctx.restore();
+      if (this.panamaHatImg && this.panamaHatImg._ready && this.panamaHatImg.naturalWidth > 0) {
+        const hcx = yx + yelW * 0.5;
+        const hcy = yy + yelW * 0.5 * slope + yelH * 0.5;
+        const aspect = this.panamaHatImg.naturalWidth / this.panamaHatImg.naturalHeight;
+        let hw = yelW * 0.88;
+        let hh = hw / aspect;
+        if (hh > yelH * 0.82) {
+          hh = yelH * 0.82;
+          hw = hh * aspect;
+        }
+        ctx.drawImage(this.panamaHatImg, hcx - hw * 0.5, hcy - hh * 0.5, hw, hh);
+      }
       ctx.restore();
 
       // 3) Bloco Azul 3D "ROUND 1 • AV. PAULISTA"
@@ -3924,7 +3943,7 @@ export class GameRenderer {
       const by = ry + redH + bx * slope + 8;
       this._drawBpr3D(ctx, bx, by, bluW, bluH, 7, 6, '#0034D0', '#002EB2', '#002497', slope);
       ctx.save();
-      ctx.translate(bx + bluW * 0.5, by + bluW * 0.5 * slope + bluH * 0.54);
+      ctx.translate(bx + bluW * 0.5, by + bluW * 0.5 * slope + bluH * 0.52);
       ctx.transform(1, slope, 0, 1, 0, 0);
       ctx.font = `900 ${Math.round(bluH * 0.72)}px ${fontStack}`;
       ctx.textAlign = 'center';
@@ -3951,20 +3970,21 @@ export class GameRenderer {
       ctx.globalAlpha = alpha;
       ctx.scale(slamScale, slamScale);
 
-      const fW = Math.min(cw * 0.64, 310);
-      const fH = Math.max(56, Math.round(ch * 0.17));
+      const fW = Math.min(cw * 0.62, 300);
+      const fH = Math.max(54, Math.round(ch * 0.16));
       const fx = -fW * 0.5;
-      const fy = -fH * 0.5 - fx * slope;
-      this._drawBpr3D(ctx, fx, fy, fW, fH, 12, 10, '#FD0002', '#D70101', '#BE0000', slope);
+      // Centro exato em (0, 0): fy = -fH/2 - (fW/2)*slope
+      const fy = -fH * 0.5 - (fW * 0.5) * slope;
+      this._drawBpr3D(ctx, fx, fy, fW, fH, 11, 9, '#FD0002', '#D70101', '#BE0000', slope);
 
       ctx.save();
       ctx.transform(1, slope, 0, 1, 0, 0);
-      const fightSize = Math.max(40, Math.round(fH * 0.88));
+      const fightSize = Math.max(38, Math.round(fH * 0.84));
       ctx.font = `900 ${fightSize}px ${fontStack}`;
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
       ctx.fillStyle = '#FFFFFF';
-      ctx.fillText('LUTAR!', 0, 2, fW - 20);
+      ctx.fillText('LUTAR!', 0, 1, fW - 20);
       ctx.restore();
 
       ctx.restore();

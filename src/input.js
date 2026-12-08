@@ -517,6 +517,7 @@ export class InputController {
     const combatNavKeys = new Set(['Space', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight']);
 
     window.addEventListener('keydown', (e) => {
+      if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA')) return;
       if (this.isEditing()) return;
       if (this.isUiBlocked && this.isUiBlocked()) return;
       if (combatNavKeys.has(e.code)) {

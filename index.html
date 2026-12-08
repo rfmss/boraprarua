@@ -13,7 +13,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@300;700;900&display=swap" />
-  <link rel="stylesheet" href="./styles/main.css?v=0.48.0" />
+  <link rel="stylesheet" href="./styles/main.css?v=0.48.1" />
   <style>
     /* Pré-carregamento minimalista 3D extrudado (zero gradientes, zero borda preta) */
     #boot-loader {
@@ -21,8 +21,10 @@
       inset: 0;
       z-index: 9999;
       display: flex;
+      flex-direction: column;
       align-items: center;
       justify-content: center;
+      gap: 12px;
       background: rgba(4, 7, 20, 0.22);
       transition: opacity 240ms ease;
       padding: 24px;
@@ -47,6 +49,17 @@
       background: #FED501;
       transition: width 160ms ease-out;
     }
+    .boot-quip {
+      margin: 4px 0 0;
+      min-height: 1.4em;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      font-size: 11.5px;
+      font-weight: 500;
+      letter-spacing: 0.02em;
+      color: rgba(255, 255, 255, 0.80);
+      text-align: center;
+      transition: opacity 220ms ease;
+    }
   </style>
 </head>
 <body data-gb-theme="day">
@@ -55,6 +68,7 @@
     <div class="boot-bar-wrap" aria-hidden="true">
       <div id="boot-bar-fill" class="boot-bar-fill"></div>
     </div>
+    <p id="boot-quip" class="boot-quip"></p>
   </div>
 
   <div id="app" class="app-shell">
@@ -71,7 +85,12 @@
             <span class="gb-stripe-wine"></span>
             <span class="gb-stripe-navy"></span>
           </div>
-          <span class="gb-bezel-label">DOT MATRIX • BORA PRA RUA</span>
+          <span class="gb-bezel-label">
+            <span>Bora pra rua por @xrafamass</span>
+            <svg class="gb-twitter-bird" viewBox="0 0 24 24" width="11" height="11" aria-hidden="true">
+              <path fill="#1DA1F2" d="M23.953 4.57a10 10 0 01-2.825.775 4.958 4.958 0 002.163-2.723c-.951.555-2.005.959-3.127 1.184a4.92 4.92 0 00-8.384 4.482C7.69 8.095 4.067 6.13 1.64 3.162a4.822 4.822 0 00-.666 2.475c0 1.71.87 3.213 2.188 4.096a4.904 4.904 0 01-2.228-.616v.06a4.923 4.923 0 003.946 4.827 4.996 4.996 0 01-2.212.085 4.936 4.936 0 004.604 3.417 9.867 9.867 0 01-6.102 2.105c-.39 0-.779-.023-1.17-.067a13.995 13.995 0 007.557 2.209c9.053 0 13.998-7.496 13.998-13.985 0-.21 0-.42-.015-.63A9.935 9.935 0 0024 4.59z"/>
+            </svg>
+          </span>
           <div class="gb-stripes">
             <span class="gb-stripe-wine"></span>
             <span class="gb-stripe-navy"></span>
@@ -282,14 +301,7 @@
     <div id="splash-modal" class="splash-modal is-gate" role="dialog" aria-modal="true" aria-label="Bora Pra Rua — Abertura">
       <canvas id="splash-canvas" class="splash-canvas" aria-label="Abertura animada Bora Pra Rua"></canvas>
       <button id="btn-splash-gate" class="splash-gate-btn primary" type="button" hidden>
-        <span class="gate-top-row">
-          <span class="gate-top-strip">BORA PRA RUA</span>
-          <span class="gate-star-seal" aria-hidden="true">★</span>
-        </span>
-        <span class="gate-mid-row">
-          <span class="gate-main-block"><span id="splash-gate-label">CLIQUE</span></span>
-          <span class="gate-panama-block" aria-hidden="true"><img class="gate-panama-img" src="./assets/panama-hat.webp" alt="" /></span>
-        </span>
+        <span id="splash-gate-label">TOQUE</span>
       </button>
       <div id="splash-cta-wrap" class="splash-cta-wrap" hidden>
         <button id="btn-splash-start" class="splash-start-btn primary" type="button">
@@ -327,10 +339,10 @@
               <span class="cmb-text"><strong>ESCOLHER LUTADOR</strong><small>7 SLOTS + ALEATÓRIO</small></span>
               <span class="cmb-arrow">▶</span>
             </button>
-            <button id="btn-title-quick" class="comic-menu-btn secondary" type="button">
+            <button id="btn-title-suggest" class="comic-menu-btn secondary" type="button">
               <span class="cmb-tag">02</span>
-              <span class="cmb-text"><strong>LUTA RÁPIDA</strong><small>ENTRAR DIRETO NA PAULISTA</small></span>
-              <span class="cmb-arrow">⚡</span>
+              <span class="cmb-text"><strong>SUGERIR PERSONAGEM</strong><small>QUAL GOSTARIA DE VER NO JOGO?</small></span>
+              <span class="cmb-arrow">★</span>
             </button>
             <button id="btn-title-guide" class="comic-menu-btn neutral" type="button">
               <span class="cmb-tag">03</span>
@@ -359,6 +371,29 @@
           </aside>
         </div>
       </div>
+    </div>
+
+    <!-- Modal Sugerir Personagem (envia direto pro GoatCounter sem abrir email e já joga pra seleção!) -->
+    <div id="suggest-modal" class="suggest-modal" hidden role="dialog" aria-modal="true" aria-labelledby="suggest-title">
+      <form id="suggest-form" class="suggest-card" autocomplete="off">
+        <div class="suggest-header">
+          <span class="suggest-kicker">OPINIÃO DO POVO</span>
+          <h2 id="suggest-title">QUAL PERSONAGEM GOSTARIA DE VER NO JOGO?</h2>
+        </div>
+        <input
+          id="suggest-input"
+          class="suggest-input"
+          type="text"
+          maxlength="60"
+          placeholder="Digite o nome (ex.: Erika Hilton, Baiana, Fernanda Torres...)"
+          aria-label="Nome do personagem sugerido"
+          required
+        />
+        <div class="suggest-actions">
+          <button id="btn-suggest-cancel" class="suggest-btn cancel" type="button">← VOLTAR</button>
+          <button id="btn-suggest-send" class="suggest-btn primary" type="submit">ENVIAR ▶</button>
+        </div>
+      </form>
     </div>
 
     <!-- Tela de Seleção de Personagens — Bíblia 3D Extrudada -->
@@ -558,7 +593,7 @@
     </div>
   </div>
 
-  <script type="module" src="./src/main.js?v=0.48.0"></script>
+  <script type="module" src="./src/main.js?v=0.48.1"></script>
   <script data-goatcounter="https://boraprarua.goatcounter.com/count"
           async src="//gc.zgo.at/count.js"></script>
 </body>

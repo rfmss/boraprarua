@@ -45,6 +45,11 @@ const splashStartSub = document.getElementById('splash-start-sub');
 const splashFlash = document.getElementById('splash-flash');
 const titleModal = document.getElementById('title-modal');
 const btnTitleRoster = document.getElementById('btn-title-roster');
+const btnTitleSuggest = document.getElementById('btn-title-suggest');
+const suggestModal = document.getElementById('suggest-modal');
+const suggestForm = document.getElementById('suggest-form');
+const suggestInput = document.getElementById('suggest-input');
+const btnSuggestCancel = document.getElementById('btn-suggest-cancel');
 const btnTitleQuick = document.getElementById('btn-title-quick');
 const btnTitleGuide = document.getElementById('btn-title-guide');
 const btnTitleFullscreen = document.getElementById('btn-title-fullscreen');
@@ -309,9 +314,10 @@ let hasStartedFirstMatch = false;
 let selectedRosterId = 'GOSTOSO_DA_PAULISTA';
 let guideOpen = false;
 let pauseOpen = false;
+let suggestOpen = false;
 
 function syncPausedState() {
-  state.paused = Boolean(splashOpen || titleOpen || rosterOpen || guideOpen || pauseOpen || (hudEditor && hudEditor.editing));
+  state.paused = Boolean(splashOpen || titleOpen || rosterOpen || guideOpen || pauseOpen || suggestOpen || (hudEditor && hudEditor.editing));
 }
 
 function setPauseOpen(open) {
@@ -355,7 +361,7 @@ input = new InputController({
   isEditing: () => hudEditor.editing,
   isUiBlocked: () => state.paused,
   onPauseToggle: () => {
-    if (!titleOpen && !rosterOpen && !guideOpen && !hudEditor.editing) {
+    if (!titleOpen && !rosterOpen && !guideOpen && !suggestOpen && !hudEditor.editing) {
       setPauseOpen(!pauseOpen);
       sound.playUiCursor();
     }
@@ -2507,18 +2513,18 @@ function drawThorBolt(ctx, cx, cy, b) {
 
 function updateSplashPromptCopy() {
   const isTouch = window.matchMedia('(pointer: coarse)').matches || (navigator.maxTouchPoints || 0) > 0;
-  if (splashGateLabel) splashGateLabel.textContent = isTouch ? 'TOQUE' : 'CLIQUE';
+  if (splashGateLabel) splashGateLabel.textContent = 'TOQUE';
   if (!splashStartLabel || !splashStartSub) return;
   const hasPad = document.documentElement.classList.contains('has-gamepad');
   if (hasPad) {
     splashStartLabel.textContent = 'APERTE START';
-    splashStartSub.textContent = '🎮 CONTROLE DETECTADO • OU APERTE A';
+    splashStartSub.textContent = 'CONTROLE DETECTADO • OU APERTE A';
   } else if (isTouch) {
     splashStartLabel.textContent = 'TOQUE NA TELA';
-    splashStartSub.textContent = 'BORA PRA RUA • EDIÇÃO Nº 13';
+    splashStartSub.textContent = 'PARA CONTINUAR';
   } else {
-    splashStartLabel.textContent = 'APERTE START / ENTER';
-    splashStartSub.textContent = 'OU CLIQUE NA TELA';
+    splashStartLabel.textContent = 'TOQUE NA TELA';
+    splashStartSub.textContent = 'OU APERTE ENTER';
   }
 }
 
@@ -3175,6 +3181,100 @@ if (btnTitleRoster) {
   });
 }
 
+function setSuggestOpen(open) {
+  suggestOpen = Boolean(open);
+  if (suggestModal) suggestModal.hidden = !suggestOpen;
+  if (suggestOpen && suggestInput) {
+    suggestInput.value = '';
+    window.setTimeout(() => {
+      try { suggestInput.focus(); } catch (_) {}
+    }, 30);
+  }
+  syncPausedState();
+}
+
+function submitCharacterSuggestion(rawText) {
+  const clean = String(rawText || '').trim().slice(0, 60);
+  if (!clean) return false;
+  const slug = clean
+    .toLowerCase()
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-|-$/g, '')
+    .slice(0, 48) || 'outro';
+  const eventPath = `sugestao/${slug}`;
+  const eventTitle = `Sugestão: ${clean}`;
+  try {
+    if (window.goatcounter && typeof window.goatcounter.count === 'function') {
+      window.goatcounter.count({ path: eventPath, title: eventTitle, event: true });
+    } else {
+      const q = `p=${encodeURIComponent(eventPath)}&t=${encodeURIComponent(eventTitle)}&e=true&rnd=${Math.random()}`;
+      const url = `https://boraprarua.goatcounter.com/count?${q}`;
+      if (navigator.sendBeacon) {
+        navigator.sendBeacon(url);
+      } else {
+        const ping = new Image();
+        ping.src = url;
+      }
+    }
+  } catch (_) {}
+  try {
+    const prev = JSON.parse(localStorage.getItem('bpr_user_suggestions') || '[]');
+    if (Array.isArray(prev)) {
+      prev.push({ name: clean, at: new Date().toISOString() });
+      localStorage.setItem('bpr_user_suggestions', JSON.stringify(prev.slice(-30)));
+    }
+  } catch (_) {}
+  return true;
+}
+
+if (btnTitleSuggest) {
+  btnTitleSuggest.addEventListener('click', () => {
+    sound.unlock();
+    sound.playUiCursor();
+    setSuggestOpen(true);
+  });
+}
+
+if (btnSuggestCancel) {
+  btnSuggestCancel.addEventListener('click', () => {
+    sound.playUiCursor();
+    setSuggestOpen(false);
+  });
+}
+
+if (suggestModal) {
+  suggestModal.addEventListener('click', (e) => {
+    if (e.target === suggestModal) {
+      sound.playUiCursor();
+      setSuggestOpen(false);
+    }
+  });
+}
+
+if (suggestForm) {
+  suggestForm.addEventListener('submit', (e) => {
+    e.preventDefault();
+    if (!suggestInput) return;
+    if (!submitCharacterSuggestion(suggestInput.value)) {
+      suggestInput.focus();
+      return;
+    }
+    sound.unlock();
+    sound.playUiConfirm();
+    setSuggestOpen(false);
+    setRosterOpen(true);
+  });
+}
+
+window.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape' && suggestOpen) {
+    e.preventDefault();
+    setSuggestOpen(false);
+  }
+});
+
 if (btnTitleQuick) {
   btnTitleQuick.addEventListener('click', () => {
     confirmRosterSelection();
@@ -3716,6 +3816,33 @@ rafId = requestAnimationFrame(loop);
   const loaderEl = document.getElementById('boot-loader');
   if (!loaderEl) return;
   const fillEl = document.getElementById('boot-bar-fill');
+  const quipEl = document.getElementById('boot-quip');
+
+  // Frases discretas sem moldura abaixo da barra de progresso (ordem aleatória com tempo de leitura)
+  const BOOT_QUIPS = [
+    'É de graça, que que custa esperar.',
+    'Calma, já tá carregando.',
+    'Vai dar tudo certo.',
+    'Vale a pena esperar.'
+  ];
+  let lastQuipIdx = -1;
+  const pickNextQuip = () => {
+    if (!quipEl) return;
+    let idx = Math.floor(Math.random() * BOOT_QUIPS.length);
+    if (idx === lastQuipIdx) idx = (idx + 1) % BOOT_QUIPS.length;
+    lastQuipIdx = idx;
+    quipEl.style.opacity = '0';
+    window.setTimeout(() => {
+      if (!quipEl) return;
+      quipEl.textContent = BOOT_QUIPS[idx];
+      quipEl.style.opacity = '1';
+    }, 140);
+  };
+  if (quipEl) {
+    lastQuipIdx = Math.floor(Math.random() * BOOT_QUIPS.length);
+    quipEl.textContent = BOOT_QUIPS[lastQuipIdx];
+  }
+  const quipTimer = window.setInterval(pickNextQuip, 1750);
 
   // Inicia o fundo espacial (estrelas + bolinhas) imediatamente por trás da barrinha
   if (splashOpen && !splashRafId) {
@@ -3806,11 +3933,12 @@ rafId = requestAnimationFrame(loop);
   const finishBoot = () => {
     if (closed) return;
     closed = true;
+    window.clearInterval(quipTimer);
     preloadExplodeAssets();
     startSplashGate();
     setProgress(100);
     const elapsed = performance.now() - startedAt;
-    const waitMs = Math.max(120, 420 - elapsed);
+    const waitMs = Math.max(180, 1150 - elapsed);
     window.setTimeout(() => {
       loaderEl.classList.add('is-done');
       window.setTimeout(() => {

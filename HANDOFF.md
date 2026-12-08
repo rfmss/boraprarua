@@ -3,7 +3,7 @@
 > **Palavra-chave de retomada:** quando o autor ligar o `agy` e disser **`bora pra rua`** (mesmo sem contexto extra), siga imediatamente o protocolo abaixo:
 > 1. Leia este arquivo (`HANDOFF.md`) + `docs/prompts/FILA-SPRITES-ELENCO.md`.
 > 2. Rode `git pull --ff-only origin main` para garantir que está na versão mais recente publicada.
-> 3. Mostre em 5–6 linhas o estado atual (`v0.48.0`), os 3 próximos passos naturais e pergunte por qual lutador/ajuste o autor quer começar — ou já execute direto se ele tiver enviado uma folha/imagem ou pedido específico.
+> 3. Mostre em 5–6 linhas o estado atual (`v0.48.1`), os 3 próximos passos naturais e pergunte por qual lutador/ajuste o autor quer começar — ou já execute direto se ele tiver enviado uma folha/imagem ou pedido específico.
 
 ---
 
@@ -11,7 +11,7 @@
 
 - **Repositório:** `rfmss/boraprarua` (branch `main`, trabalhar direto na `main`)
 - **Site ao vivo (GitHub Pages):** `https://rafa.pro.br/boraprarua/`
-- **Versão publicada:** **`v0.48.0`** (**Nova Bíblia 3D Extrudada + Logo SVG com Chapéu Panamá + Layer VFX Aditiva 4×4!** Aposentado Marvel Tōkon: toda a comunicação — abertura SVG 100% estável com layer de raios/brilhos `logo-vfx-sheet.webp` em modo `screen`, portão 3D `CLIQUE`/`TOQUE` com Chapéu Panamá, capa aberta, seleção, pausa, manual, opções, floats, avisos e HUD de combate — reconstruída em blocos 3D extrudados chapados sem bordas pretas, sem gradientes e sem caixões; veja `docs/BIBLIA-IDENTIDADE-UI.md`.)
+- **Versão publicada:** **`v0.48.1`** (**Polimento da Bíblia 3D + Opção 02 "Sugerir Personagem" via GoatCounter!** Tela 1 minimalista só `TOQUE`, CTA da tela do logo pela metade, frases aleatórias discretas abaixo da barra de carregamento, Chapéu Panamá na abertura de round, correção de alinhamento em `LUTAR!`/`AIR LAUNCH!`/tags e banners compactos à direita sem colidir com `HITS`, topo da telinha `Bora pra rua por @xrafamass` + passarinho clássico do Twitter, e Opção 02 enviando sugestões direto ao painel GoatCounter e abrindo a seleção de elenco.)
 - **Pendentes na fila `ask64` + *Smears*:** apenas **`BIRO`** (`ask48`) e **`FATIMA_REVEAL`** (Ato 2, `ask48`) — todos os outros 10 conjuntos já estão no padrão `ask64`.
 - **Fila de Arte / Próxima Cota Agendada:**
   - 7 novos `EXPLODE`s Fiona Staples (`docs/prompts/EXPLODES-SPRITESHEETS.md`);
