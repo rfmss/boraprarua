@@ -112,26 +112,34 @@ body[data-gb-theme="day"] {
   --badge-ink: #eef1ea;
 
   /* =========================================================
-     DESIGN SYSTEM MARVEL TŌKON / QUADRINHOS HQ (UNIFICADO!)
-     Zero #000000 e zero #ffffff absolutos — papel quente + nanquim!
+     BÍBLIA VISUAL DE IDENTIDADE & COMUNICAÇÃO (100% CHAPADA!)
+     Zero gradientes, zero glows borrados — 5 cores exatas + off-white!
      ========================================================= */
-  --comic-ink: #151824;
-  --comic-ink-2: #22293e;
-  --comic-paper: #f2ede2;
-  --comic-paper-2: #e4ddd0;
-  --comic-red: #d62234;
-  --comic-red-deep: #961422;
-  --comic-yellow: #f5c138;
-  --comic-yellow-deep: #b88914;
-  --comic-blue: #2259b8;
-  --comic-blue-deep: #15397a;
-  --comic-cyan: #48b8e0;
-  --comic-green: #148a3b;
-  --comic-green-deep: #0b5924;
-  --comic-sheet-bg: #f2ede2;
-  --comic-sheet-card: #e7e0d2;
-  --comic-sheet-ink: #151824;
-  --comic-sheet-muted: #4b5266;
+  --bib-red: #FA0404;
+  --bib-yellow: #FBD401;
+  --bib-green: #02B824;
+  --bib-blue: #0034D0;
+  --bib-white: #FFFFFF;
+  --bib-offwhite: #F5F5F5;
+  --bib-dark: #0E111B;
+
+  --comic-ink: #0E111B;
+  --comic-ink-2: #0034D0;
+  --comic-paper: #FFFFFF;
+  --comic-paper-2: #F5F5F5;
+  --comic-red: #FA0404;
+  --comic-red-deep: #FA0404;
+  --comic-yellow: #FBD401;
+  --comic-yellow-deep: #FBD401;
+  --comic-blue: #0034D0;
+  --comic-blue-deep: #0034D0;
+  --comic-cyan: #FBD401;
+  --comic-green: #02B824;
+  --comic-green-deep: #02B824;
+  --comic-sheet-bg: #FFFFFF;
+  --comic-sheet-card: #F5F5F5;
+  --comic-sheet-ink: #0E111B;
+  --comic-sheet-muted: #0034D0;
 
   --hud-opacity: 0.96;
 }
@@ -1321,9 +1329,7 @@ body {
   position: fixed;
   inset: 0;
   z-index: 95;
-  background-color: rgba(18, 21, 33, 0.84);
-  background-image: radial-gradient(rgba(245, 193, 56, 0.1) 1px, transparent 1px);
-  background-size: 10px 10px;
+  background: rgba(14, 17, 27, 0.90);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -1664,12 +1670,7 @@ body {
   position: fixed;
   inset: 0;
   z-index: 90;
-  background-color: rgba(18, 21, 33, 0.88);
-  background-image:
-    radial-gradient(rgba(245, 193, 56, 0.14) 1.15px, transparent 1.15px),
-    linear-gradient(90deg, rgba(72, 184, 224, 0.07) 1px, transparent 1px),
-    linear-gradient(rgba(72, 184, 224, 0.07) 1px, transparent 1px);
-  background-size: 12px 12px, 28px 28px, 28px 28px;
+  background: rgba(14, 17, 27, 0.92);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -1716,48 +1717,101 @@ body {
   position: relative;
   z-index: 3;
   margin: auto;
-  min-width: min(64vw, 220px);
-  min-height: 54px;
-  padding: clamp(12px, 2.2vh, 18px) clamp(28px, 6vw, 44px);
-  border-radius: 999px;
-  border: 2px solid rgba(124, 232, 255, 0.72);
-  background: radial-gradient(circle at 50% 25%, rgba(28, 58, 140, 0.86), rgba(9, 16, 44, 0.92));
-  box-shadow:
-    0 0 26px rgba(92, 232, 255, 0.36),
-    inset 0 1px 0 rgba(255, 255, 255, 0.28),
-    0 6px 20px rgba(0, 0, 0, 0.55);
-  color: #f8f3dc;
-  font-size: clamp(18px, 4.2vw, 28px);
-  font-weight: 900;
-  letter-spacing: 0.24em;
-  text-indent: 0.24em;
-  text-shadow: 0 0 14px rgba(100, 210, 255, 0.78), 0 2px 0 #0a0e22;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0;
+  padding: 0;
+  border: none;
+  background: transparent;
   cursor: pointer;
+  transform: rotate(-6deg);
   animation: gatePulse 1.5s ease-in-out infinite;
-  transition: transform 140ms ease, border-color 140ms ease, box-shadow 140ms ease;
+  transition: transform 120ms ease;
 }
 
 .splash-gate-btn:hover,
 .splash-gate-btn:focus-visible {
-  border-color: #ffe259;
-  box-shadow:
-    0 0 32px rgba(255, 226, 89, 0.45),
-    inset 0 1px 0 rgba(255, 255, 255, 0.4),
-    0 8px 24px rgba(0, 0, 0, 0.65);
   outline: none;
+  filter: brightness(1.06);
 }
 
 .splash-gate-btn:active {
-  transform: scale(0.96);
+  transform: rotate(-6deg) scale(0.95);
 }
 
 .splash-gate-btn[hidden] {
   display: none !important;
 }
 
+.gate-top-row {
+  display: flex;
+  align-items: stretch;
+  gap: 3px;
+  margin-bottom: -2px;
+}
+
+.gate-top-strip {
+  background: var(--bib-green);
+  color: var(--bib-white);
+  font-size: clamp(10px, 2.2vw, 13px);
+  font-weight: 900;
+  font-style: italic;
+  letter-spacing: 0.10em;
+  padding: 4px 14px 4px 12px;
+  clip-path: polygon(8px 0, 100% 0, calc(100% - 6px) 100%, 0 100%);
+  line-height: 1;
+}
+
+.gate-star-seal {
+  background: var(--bib-offwhite);
+  color: var(--bib-red);
+  font-size: clamp(12px, 2.5vw, 15px);
+  font-weight: 900;
+  padding: 2px 9px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  clip-path: polygon(4px 0, 100% 0, calc(100% - 4px) 100%, 0 100%);
+  line-height: 1;
+}
+
+.gate-mid-row {
+  display: flex;
+  align-items: stretch;
+  gap: 0;
+}
+
+.gate-main-block {
+  background: var(--bib-red);
+  color: var(--bib-white);
+  font-size: clamp(26px, 6.2vw, 44px);
+  font-weight: 900;
+  font-style: italic;
+  letter-spacing: 0.06em;
+  line-height: 0.95;
+  padding: clamp(10px, 2.2vh, 16px) clamp(22px, 5vw, 38px);
+  clip-path: polygon(10px 0, 100% 0, calc(100% - 8px) 100%, 0 100%);
+}
+
+.gate-num-block {
+  background: var(--bib-yellow);
+  color: var(--bib-red);
+  font-size: clamp(22px, 5.2vw, 36px);
+  font-weight: 900;
+  font-style: italic;
+  line-height: 0.95;
+  padding: clamp(10px, 2.2vh, 16px) clamp(12px, 2.6vw, 18px);
+  margin-left: -6px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  clip-path: polygon(8px 0, 100% 0, calc(100% - 10px) 100%, 0 100%);
+}
+
 @keyframes gatePulse {
-  0%, 100% { opacity: 0.88; transform: scale(1); }
-  50%      { opacity: 1; transform: scale(1.045); }
+  0%, 100% { transform: rotate(-6deg) scale(1); }
+  50%      { transform: rotate(-6deg) scale(1.045); }
 }
 
 .splash-cta-wrap {
@@ -1785,34 +1839,38 @@ body {
 }
 
 .splash-start-btn {
-  background: linear-gradient(180deg, #ffe259 0%, #f5a623 100%);
-  color: #151824;
-  border: 3.5px solid #151824;
-  border-radius: 4px;
-  box-shadow: 5px 5px 0 #d62234, 8px 8px 0 #151824;
-  padding: 10px 26px;
+  background: var(--bib-red);
+  color: var(--bib-white);
+  border: none;
+  border-radius: 0;
+  box-shadow: 5px 5px 0 var(--bib-yellow);
+  padding: 11px 30px;
   font-size: clamp(16px, 3vw, 21px);
   font-weight: 900;
   font-style: italic;
   letter-spacing: 0.08em;
-  transform: skewX(-8deg);
+  transform: rotate(-4deg);
+  clip-path: polygon(10px 0, 100% 0, calc(100% - 10px) 100%, 0 100%);
   cursor: pointer;
   animation: splashBlink 1.15s ease-in-out infinite;
 }
 
 .splash-start-sub {
   margin: 0;
-  font-size: 11px;
+  background: var(--bib-blue);
+  color: var(--bib-white);
+  padding: 3px 12px;
+  font-size: 10.5px;
   font-weight: 900;
-  letter-spacing: 0.14em;
-  color: #8ee6ff;
-  text-shadow: 0 2px 4px rgba(0, 0, 0, 0.85);
+  letter-spacing: 0.12em;
+  transform: rotate(-4deg);
+  clip-path: polygon(6px 0, 100% 0, calc(100% - 6px) 100%, 0 100%);
   text-align: center;
 }
 
 @keyframes splashBlink {
-  0%, 100% { filter: brightness(1); transform: skewX(-8deg) scale(1); }
-  50%      { filter: brightness(1.16); transform: skewX(-8deg) scale(1.04); }
+  0%, 100% { transform: rotate(-4deg) scale(1); }
+  50%      { transform: rotate(-4deg) scale(1.04); }
 }
 
 .splash-flash {
@@ -1834,18 +1892,14 @@ body {
 .title-comic-board {
   width: min(760px, 96vw);
   max-height: calc(100dvh - 16px);
-  background-color: var(--comic-paper);
-  background-image:
-    radial-gradient(rgba(21, 24, 36, 0.07) 1px, transparent 1px),
-    repeating-linear-gradient(-16deg, rgba(214, 34, 52, 0.06) 0 26px, transparent 26px 64px);
-  background-size: 9px 9px, 100% 100%;
-  border: 4px solid var(--comic-ink);
-  border-radius: 4px;
-  box-shadow: 8px 8px 0 var(--comic-red), 12px 12px 0 var(--comic-ink);
+  background: var(--bib-white);
+  border: 4px solid var(--bib-dark);
+  border-radius: 0;
+  box-shadow: 8px 8px 0 var(--bib-red), 12px 12px 0 var(--bib-yellow);
   display: flex;
   flex-direction: column;
   overflow: hidden;
-  color: var(--comic-ink);
+  color: var(--bib-dark);
 }
 
 .comic-issue-bar {
@@ -1861,22 +1915,22 @@ body {
 }
 
 .issue-stamp {
-  background: var(--comic-yellow);
-  color: var(--comic-ink);
-  padding: 2px 8px;
+  background: var(--bib-green);
+  color: var(--bib-white);
+  padding: 3px 10px;
   font-size: 9.5px;
   font-weight: 900;
   letter-spacing: 0.08em;
   white-space: nowrap;
   flex-shrink: 0;
-  transform: skewX(-10deg);
+  clip-path: polygon(6px 0, 100% 0, calc(100% - 6px) 100%, 0 100%);
 }
 
 .issue-meta {
   font-size: 9px;
   font-weight: 900;
   letter-spacing: 0.1em;
-  color: var(--comic-cyan);
+  color: var(--bib-yellow);
   text-align: center;
   white-space: nowrap;
   overflow: hidden;
@@ -1884,13 +1938,15 @@ body {
 }
 
 .issue-price {
-  border: 2px solid var(--comic-paper);
-  padding: 1px 6px;
+  background: var(--bib-yellow);
+  color: var(--bib-red);
+  padding: 2px 8px;
   font-size: 8.5px;
   font-weight: 900;
   letter-spacing: 0.08em;
   white-space: nowrap;
   flex-shrink: 0;
+  clip-path: polygon(5px 0, 100% 0, calc(100% - 5px) 100%, 0 100%);
 }
 
 .title-comic-body {
@@ -2030,23 +2086,23 @@ body {
 }
 
 .comic-menu-btn.primary {
-  background: var(--comic-yellow);
-  color: var(--comic-ink);
+  background: var(--bib-red);
+  color: var(--bib-white);
 }
 
 .comic-menu-btn.secondary {
-  background: var(--comic-red);
-  color: var(--comic-paper);
+  background: var(--bib-yellow);
+  color: var(--bib-red);
 }
 
 .comic-menu-btn.neutral {
-  background: var(--comic-ink);
-  color: var(--comic-paper);
+  background: var(--bib-green);
+  color: var(--bib-white);
 }
 
 .comic-menu-btn.accent {
-  background: var(--comic-blue);
-  color: var(--comic-paper);
+  background: var(--bib-blue);
+  color: var(--bib-white);
 }
 
 .comic-menu-btn.accent .cmb-tag {
@@ -2107,18 +2163,14 @@ body {
 .roster-card {
   width: min(740px, 96vw);
   max-height: calc(100dvh - 16px);
-  background-color: var(--comic-red);
-  background-image:
-    radial-gradient(rgba(21, 24, 36, 0.22) 1.2px, transparent 1.2px),
-    repeating-linear-gradient(-20deg, rgba(255, 232, 138, 0.06) 0 24px, transparent 24px 56px);
-  background-size: 10px 10px, 100% 100%;
-  border: 4px solid var(--comic-ink);
-  border-radius: 4px;
-  box-shadow: 7px 7px 0 var(--comic-yellow), 11px 11px 0 var(--comic-ink);
+  background: var(--bib-red);
+  border: 4px solid var(--bib-dark);
+  border-radius: 0;
+  box-shadow: 7px 7px 0 var(--bib-yellow), 11px 11px 0 var(--bib-dark);
   display: flex;
   flex-direction: column;
   overflow: hidden;
-  color: var(--comic-paper);
+  color: var(--bib-white);
 }
 
 .roster-header {
@@ -2318,8 +2370,7 @@ body {
 }
 
 .slot-thumb-random {
-  background:
-    repeating-linear-gradient(-25deg, var(--comic-blue) 0 14px, var(--comic-ink-2) 14px 28px);
+  background: var(--bib-blue);
 }
 
 .slot-random-mark {
@@ -2542,9 +2593,7 @@ body {
   align-items: center;
   justify-content: center;
   gap: 10px;
-  background-color: rgba(16, 14, 24, 0.62);
-  background-image: radial-gradient(rgba(214, 34, 52, 0.2) 1.2px, transparent 1.2px);
-  background-size: 10px 10px;
+  background: rgba(14, 17, 27, 0.72);
   pointer-events: auto;
 }
 

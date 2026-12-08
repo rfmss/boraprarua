@@ -10,9 +10,9 @@
   <title>Bora Pra Rua</title>
   <link rel="manifest" href="./manifest.webmanifest" />
   <link rel="icon" type="image/svg+xml" href="./assets/icon.svg" />
-  <link rel="stylesheet" href="./styles/main.css?v=0.46.2" />
+  <link rel="stylesheet" href="./styles/main.css?v=0.47.0" />
   <style>
-    /* Pré-carregamento minimalista sobre o espaço (frame 0 sem FOUC!) */
+    /* Pré-carregamento minimalista na Bíblia Visual (zero gradientes, bloco chanfrado inclinado) */
     #boot-loader {
       position: fixed;
       inset: 0;
@@ -20,8 +20,8 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      background: rgba(4, 7, 20, 0.18);
-      transition: opacity 260ms ease;
+      background: rgba(4, 7, 20, 0.22);
+      transition: opacity 240ms ease;
       padding: 24px;
     }
     #boot-loader.is-done {
@@ -29,22 +29,19 @@
       pointer-events: none;
     }
     .boot-bar-wrap {
-      width: min(72vw, 280px);
-      height: 8px;
-      border-radius: 999px;
-      background: rgba(16, 28, 72, 0.72);
-      border: 1.5px solid rgba(124, 232, 255, 0.42);
-      padding: 1.5px;
+      width: min(74vw, 290px);
+      height: 12px;
+      background: #0034D0;
+      padding: 2px;
       overflow: hidden;
       box-sizing: border-box;
-      box-shadow: 0 0 18px rgba(92, 232, 255, 0.24);
+      transform: rotate(-5deg);
+      clip-path: polygon(8px 0, 100% 0, calc(100% - 8px) 100%, 0 100%);
     }
     .boot-bar-fill {
       height: 100%;
       width: 14%;
-      border-radius: 999px;
-      background: linear-gradient(90deg, #5ce8ff 0%, #ffe259 100%);
-      box-shadow: 0 0 10px rgba(92, 232, 255, 0.75);
+      background: #FBD401;
       transition: width 160ms ease-out;
     }
   </style>
@@ -282,7 +279,14 @@
     <div id="splash-modal" class="splash-modal is-gate" role="dialog" aria-modal="true" aria-label="Bora Pra Rua — Abertura">
       <canvas id="splash-canvas" class="splash-canvas" aria-label="Abertura animada Bora Pra Rua"></canvas>
       <button id="btn-splash-gate" class="splash-gate-btn primary" type="button" hidden>
-        <span id="splash-gate-label">CLIQUE</span>
+        <span class="gate-top-row">
+          <span class="gate-top-strip">BORA PRA RUA</span>
+          <span class="gate-star-seal" aria-hidden="true">★</span>
+        </span>
+        <span class="gate-mid-row">
+          <span class="gate-main-block"><span id="splash-gate-label">CLIQUE</span></span>
+          <span class="gate-num-block" aria-hidden="true">13</span>
+        </span>
       </button>
       <div id="splash-cta-wrap" class="splash-cta-wrap" hidden>
         <button id="btn-splash-start" class="splash-start-btn primary" type="button">
@@ -299,7 +303,7 @@
         <div class="comic-issue-bar">
           <span class="issue-stamp">EDIÇÃO Nº 13</span>
           <span class="issue-meta">ARCADE 2D • AV. PAULISTA</span>
-          <span class="issue-price">v0.46.2</span>
+          <span class="issue-price">v0.47.0</span>
         </div>
 
         <div class="title-comic-body">
@@ -564,6 +568,6 @@
     </div>
   </div>
 
-  <script type="module" src="./src/main.js?v=0.46.2"></script>
+  <script type="module" src="./src/main.js?v=0.47.0"></script>
 </body>
 </html>

@@ -3087,21 +3087,35 @@ export class GameRenderer {
     ctx.closePath();
   }
 
+  _drawChamferRect(ctx, x, y, w, h, cut) {
+    const c = Math.max(0, Math.min(cut, w * 0.45, h * 0.45));
+    ctx.beginPath();
+    ctx.moveTo(x + c, y);
+    ctx.lineTo(x + w - c, y);
+    ctx.lineTo(x + w, y + c);
+    ctx.lineTo(x + w, y + h - c);
+    ctx.lineTo(x + w - c, y + h);
+    ctx.lineTo(x + c, y + h);
+    ctx.lineTo(x, y + h - c);
+    ctx.lineTo(x, y + c);
+    ctx.closePath();
+  }
+
   _drawComicBanner(ctx, cw, ch, tick, opts) {
     const {
       yRatio = 0.30,
       kicker = '',
       title = '',
       subtitle = '',
-      bandBg = '#151824',
-      trimTop = '#d62234',
-      trimBot = '#f5c138',
-      titleColor = '#f5c138',
-      titleShadow = '#d62234',
-      subBg = '#d62234',
-      subColor = '#f2ede2',
+      bandBg = '#FA0404',
+      trimTop = '#FBD401',
+      trimBot = '#0034D0',
+      titleColor = '#FFFFFF',
+      titleShadow = '#0E111B',
+      subBg = '#0034D0',
+      subColor = '#FFFFFF',
       scalePop = 1,
-      tilt = -0.032,
+      tilt = -0.055,
       timer = 0,
       maxTimer = 0
     } = opts;
@@ -3177,20 +3191,17 @@ export class GameRenderer {
       const ky = -bandH * 0.5 - kh * 0.62;
       const kx = -kw * 0.5;
 
-      ctx.fillStyle = '#151824';
-      this._drawSkewRect(ctx, kx + 3, ky + 3, kw, kh, 6);
+      ctx.fillStyle = '#0E111B';
+      this._drawChamferRect(ctx, kx + 3, ky + 3, kw, kh, 5);
       ctx.fill();
-      ctx.fillStyle = trimBot;
-      this._drawSkewRect(ctx, kx, ky, kw, kh, 6);
+      ctx.fillStyle = '#02B824';
+      this._drawChamferRect(ctx, kx, ky, kw, kh, 5);
       ctx.fill();
-      ctx.lineWidth = 2.5;
-      ctx.strokeStyle = '#151824';
-      ctx.stroke();
 
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
-      ctx.fillStyle = '#151824';
-      ctx.fillText(kicker, 3, ky + kh * 0.54, kw - 10);
+      ctx.fillStyle = '#FFFFFF';
+      ctx.fillText(kicker, 0, ky + kh * 0.54, kw - 10);
     }
 
     // 5. Manchete principal inclinada com sombra sólida deslocada (zero corte lateral!)
@@ -3413,37 +3424,29 @@ export class GameRenderer {
 
     const urgentBlink = (isUrgent && state.tick % 16 < 8) || isTimeOver;
 
-    // 1. Sombra seca HQ deslocada
-    ctx.fillStyle = '#151824';
+    // 1. Sombra seca + moldura amarela/vermelha chanfrada
+    ctx.fillStyle = '#0E111B';
     drawOct(3, 3.5, tw + 4, th + 4, cut + 1);
     ctx.fill();
 
-    // 2. Moldura amarela/vermelha HQ + contorno nanquim
-    ctx.fillStyle = urgentBlink ? '#d62234' : isFrozen ? '#48b8e0' : '#f5c138';
+    // 2. Bloco amarelo/vermelho/azul chapado da Bíblia
+    ctx.fillStyle = urgentBlink ? '#FA0404' : isFrozen ? '#0034D0' : '#FBD401';
     drawOct(0, 0, tw, th, cut);
     ctx.fill();
     ctx.lineWidth = 3;
-    ctx.strokeStyle = '#151824';
+    ctx.strokeStyle = '#0E111B';
     ctx.stroke();
 
-    // 3. Miolo nanquim escuro
-    ctx.fillStyle = urgentBlink ? '#3c101b' : '#151824';
-    drawOct(0, 0, tw - 7, th - 7, Math.max(3, cut - 2));
-    ctx.fill();
-
-    // 4. Dígitos grandes inclinados de placar HQ
-    const timerFontSize = Math.max(16, Math.round(th * 0.62));
+    // 3. Dígitos grandes inclinados de placar (vermelho sobre amarelo / branco sobre vermelho)
+    const timerFontSize = Math.max(17, Math.round(th * 0.64));
     ctx.font = `900 italic ${timerFontSize}px system-ui, sans-serif`;
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
-    ctx.lineWidth = 3.5;
-    ctx.strokeStyle = '#151824';
-    ctx.strokeText(secStr, -0.5, 1.5);
-    ctx.fillStyle = isTimeOver ? '#ff525e' : isUrgent ? (state.tick % 16 < 8 ? '#f2ede2' : '#ff6b78') : '#f5c138';
+    ctx.fillStyle = (urgentBlink || isFrozen) ? '#FFFFFF' : '#FA0404';
     ctx.fillText(secStr, -0.5, 1.5);
     ctx.restore();
 
-    // Pips de vitórias seguidas na sessão (estrelas douradas abaixo do relógio)
+    // Pips de vitórias seguidas na sessão (selo off-white com estrela vermelha)
     if (state.sessionWins > 0) {
       const pipY = topY + timerH + 3;
       const winsText = state.sessionWins <= 3 ? '★'.repeat(state.sessionWins) : `★×${state.sessionWins}`;
@@ -3451,9 +3454,9 @@ export class GameRenderer {
       ctx.textAlign = 'center';
       ctx.textBaseline = 'top';
       ctx.lineWidth = 3;
-      ctx.strokeStyle = '#151824';
+      ctx.strokeStyle = '#F5F5F5';
       ctx.strokeText(winsText, tx, pipY);
-      ctx.fillStyle = '#f5c138';
+      ctx.fillStyle = '#FA0404';
       ctx.fillText(winsText, tx, pipY);
     }
 
@@ -3475,29 +3478,25 @@ export class GameRenderer {
       const isFull = superPct >= 1;
       const skew = 5;
 
-      // Sombra seca + fundo nanquim
-      ctx.fillStyle = '#151824';
+      // Sombra seca + fundo azul cobalto chapado
+      ctx.fillStyle = '#0E111B';
       this._drawSkewRect(ctx, leftBarX + 2.5, superY + 2.5, superW, superH, skew);
       ctx.fill();
-      ctx.fillStyle = '#151824';
+      ctx.fillStyle = '#0E111B';
       this._drawSkewRect(ctx, leftBarX - 2, superY - 2, superW + 4, superH + 4, skew);
       ctx.fill();
-      ctx.fillStyle = '#23293d';
+      ctx.fillStyle = '#0E111B';
       this._drawSkewRect(ctx, leftBarX, superY, superW, superH, skew);
       ctx.fill();
 
       if (superPct > 0.01) {
         const fw = Math.max(4, superW * superPct);
-        ctx.fillStyle = isFull ? (state.tick % 14 < 7 ? '#f5c138' : '#d62234') : '#48b8e0';
+        ctx.fillStyle = isFull ? (state.tick % 14 < 7 ? '#FBD401' : '#FA0404') : '#0034D0';
         this._drawSkewRect(ctx, leftBarX, superY, fw, superH, skew);
-        ctx.fill();
-        // Filete superior de brilho HQ
-        ctx.fillStyle = 'rgba(242, 237, 226, 0.36)';
-        this._drawSkewRect(ctx, leftBarX + 2, superY + 1, Math.max(2, fw - 3), Math.max(2, superH * 0.34), skew * 0.34);
         ctx.fill();
       }
 
-      // Etiqueta HQ inclinada abaixo da barra de Rajadão (contraste 100% blindado sobre o cenário!)
+      // Etiqueta chapada abaixo da barra de Rajadão
       const superLabel = isFull ? prof.rageReady : `RAJADÃO ${Math.floor(state.hero.superMeter)}%`;
       const tagFont = Math.max(8.5, Math.round(superH * 0.92));
       ctx.font = `900 italic ${tagFont}px system-ui, sans-serif`;
@@ -3505,22 +3504,19 @@ export class GameRenderer {
       const tagH = Math.max(14, Math.round(tagFont * 1.48));
       const tagY = superY + superH + 4;
 
-      ctx.fillStyle = '#151824';
+      ctx.fillStyle = '#0E111B';
       this._drawSkewRect(ctx, leftBarX + 2, tagY + 2, tagW, tagH, 4);
       ctx.fill();
-      ctx.fillStyle = isFull ? (state.tick % 16 < 8 ? '#f5c138' : '#d62234') : '#151824';
+      ctx.fillStyle = isFull ? (state.tick % 16 < 8 ? '#FBD401' : '#FA0404') : '#0034D0';
       this._drawSkewRect(ctx, leftBarX, tagY, tagW, tagH, 4);
       ctx.fill();
-      ctx.lineWidth = 2;
-      ctx.strokeStyle = '#151824';
-      ctx.stroke();
 
       ctx.textAlign = 'left';
       ctx.textBaseline = 'middle';
-      ctx.fillStyle = isFull ? (state.tick % 16 < 8 ? '#151824' : '#f2ede2') : '#f2ede2';
+      ctx.fillStyle = isFull ? (state.tick % 16 < 8 ? '#FA0404' : '#FFFFFF') : '#FFFFFF';
       ctx.fillText(superLabel, leftBarX + 8, tagY + tagH * 0.54, tagW - 10);
 
-      // Callout legível do golpe SP ativo (Lei da Leitura: entra rápido, segura firme, sai suave!)
+      // Callout legível do golpe SP ativo
       let comboOffsetY = tagY + tagH + 10;
       if (state.spCallout && state.spCallout.active) {
         const sp = state.spCallout;
@@ -3535,24 +3531,21 @@ export class GameRenderer {
         const spW = Math.min(cw * 0.42, ctx.measureText(spLabel).width + 18);
         const spH = Math.max(16, Math.round(spSize * 1.52));
         const spY = tagY + tagH + 5;
-        ctx.fillStyle = '#151824';
+        ctx.fillStyle = '#0E111B';
         this._drawSkewRect(ctx, leftBarX + spSlide + 2.5, spY + 2.5, spW, spH, 5);
         ctx.fill();
-        ctx.fillStyle = '#2259b8';
+        ctx.fillStyle = '#02B824';
         this._drawSkewRect(ctx, leftBarX + spSlide, spY, spW, spH, 5);
         ctx.fill();
-        ctx.lineWidth = 2;
-        ctx.strokeStyle = '#f5c138';
-        ctx.stroke();
         ctx.textAlign = 'left';
         ctx.textBaseline = 'middle';
-        ctx.fillStyle = '#f2ede2';
+        ctx.fillStyle = '#FFFFFF';
         ctx.fillText(spLabel, leftBarX + spSlide + 8, spY + spH * 0.54, spW - 12);
         ctx.restore();
         comboOffsetY = spY + spH + 8;
       }
 
-      // Contador de Combo estilo Marvel Tōkon / HQ (placa inclinada + número gigante 3D + tarja de título!)
+      // Contador de Combo na Bíblia Visual
       const shownHits = state.combo.hits > 0 ? state.combo.hits : (state.combo.displayHits || 0);
       const shownDamage = state.combo.hits > 0 ? state.combo.damage : (state.combo.displayDamage || 0);
       if (state.combo.displayTimer > 0 && shownHits > 0) {
@@ -3571,62 +3564,55 @@ export class GameRenderer {
         const numStr = `${shownHits}`;
         const unitStr = shownHits === 1 ? 'HIT' : 'HITS';
 
-        // Número gigante com sombra sólida vermelha/nanquim
         ctx.font = `900 italic ${numSize}px system-ui, sans-serif`;
         ctx.lineJoin = 'round';
         const numW = ctx.measureText(numStr).width;
-        ctx.fillStyle = '#d62234';
+        ctx.fillStyle = '#FA0404';
         ctx.fillText(numStr, 4, 4);
         ctx.lineWidth = Math.max(5, Math.round(numSize * 0.16));
-        ctx.strokeStyle = '#151824';
+        ctx.strokeStyle = '#0E111B';
         ctx.strokeText(numStr, 0, 0);
-        ctx.fillStyle = shownHits >= 20 ? '#f5c138' : shownHits >= 5 ? '#f5c138' : '#f2ede2';
+        ctx.fillStyle = shownHits >= 5 ? '#FBD401' : '#FFFFFF';
         ctx.fillText(numStr, 0, 0);
 
-        // Etiqueta "HITS" encaixada ao lado do número
         ctx.font = `900 italic ${labelSize}px system-ui, sans-serif`;
         ctx.lineWidth = 3.5;
-        ctx.strokeStyle = '#151824';
+        ctx.strokeStyle = '#0E111B';
         ctx.strokeText(unitStr, numW + 5, numSize * 0.44);
-        ctx.fillStyle = '#48b8e0';
+        ctx.fillStyle = '#FFFFFF';
         ctx.fillText(unitStr, numW + 5, numSize * 0.44);
 
         let nextY = numSize + 2;
 
-        // Tarja HQ do título do combo (TOMA / AMASSOU / CPF CANCELADO / SENTE O RAJADÃO!)
         if (state.combo.callout) {
           const subSize = Math.max(10, Math.round(ch * 0.032));
           ctx.font = `900 italic ${subSize}px system-ui, sans-serif`;
           const callW = Math.min(cw * 0.44, ctx.measureText(state.combo.callout).width + 16);
           const callH = Math.max(16, Math.round(subSize * 1.52));
 
-          ctx.fillStyle = '#151824';
+          ctx.fillStyle = '#0E111B';
           this._drawSkewRect(ctx, 2.5, nextY + 2.5, callW, callH, 5);
           ctx.fill();
-          ctx.fillStyle = shownHits >= 15 ? '#d62234' : '#f5c138';
+          ctx.fillStyle = shownHits >= 15 ? '#FA0404' : '#FBD401';
           this._drawSkewRect(ctx, 0, nextY, callW, callH, 5);
           ctx.fill();
-          ctx.lineWidth = 2;
-          ctx.strokeStyle = '#151824';
-          ctx.stroke();
 
           ctx.textBaseline = 'middle';
-          ctx.fillStyle = shownHits >= 15 ? '#f2ede2' : '#151824';
+          ctx.fillStyle = shownHits >= 15 ? '#FFFFFF' : '#FA0404';
           ctx.fillText(state.combo.callout, 8, nextY + callH * 0.54, callW - 12);
           nextY += callH + 4;
         }
 
-        // Etiqueta compacta de dano acumulado
         const dmgSize = Math.max(8.5, Math.round(ch * 0.025));
         const dmgText = `${shownDamage} DANO`;
         ctx.font = `900 ${dmgSize}px system-ui, sans-serif`;
         const dmgW = ctx.measureText(dmgText).width + 12;
         const dmgH = Math.max(13, Math.round(dmgSize * 1.48));
-        ctx.fillStyle = '#151824';
+        ctx.fillStyle = '#0034D0';
         this._drawSkewRect(ctx, 0, nextY, dmgW, dmgH, 4);
         ctx.fill();
         ctx.textBaseline = 'middle';
-        ctx.fillStyle = '#f2ede2';
+        ctx.fillStyle = '#FFFFFF';
         ctx.fillText(dmgText, 7, nextY + dmgH * 0.54);
 
         ctx.restore();
@@ -3649,11 +3635,11 @@ export class GameRenderer {
         yRatio: 0.29,
         kicker: isFinish ? '★ CLÍMAX DO RAJADÃO ★' : '★ RAJADÃO ATIVADO ★',
         title: text,
-        bandBg: isFinish ? '#d62234' : '#151824',
-        trimTop: isFinish ? '#f5c138' : '#d62234',
-        trimBot: '#f5c138',
-        titleColor: isFinish ? '#f2ede2' : '#f5c138',
-        titleShadow: isFinish ? '#151824' : '#d62234',
+        bandBg: isFinish ? '#FA0404' : '#0034D0',
+        trimTop: '#FBD401',
+        trimBot: '#02B824',
+        titleColor: '#FFFFFF',
+        titleShadow: '#0E111B',
         timer: isFinish ? state.hyperFinishTimer : state.superBannerTimer,
         maxTimer: isFinish ? (state.hyperFinishMax || 96) : (state.superBannerMax || 110)
       });
@@ -3671,14 +3657,14 @@ export class GameRenderer {
         kicker: 'TEMPO ESGOTADO • 90s',
         title: 'TIME OVER!',
         subtitle: state.timer.winnerText || 'VITÓRIA GARANTIDA!',
-        bandBg: '#151824',
-        trimTop: '#d62234',
-        trimBot: '#f5c138',
-        titleColor: '#f5c138',
-        titleShadow: '#d62234',
-        subBg: '#2259b8',
-        subColor: '#f2ede2',
-        tilt: -0.025
+        bandBg: '#FA0404',
+        trimTop: '#FBD401',
+        trimBot: '#02B824',
+        titleColor: '#FFFFFF',
+        titleShadow: '#0E111B',
+        subBg: '#FBD401',
+        subColor: '#FA0404',
+        tilt: -0.045
       });
     }
 
@@ -3694,30 +3680,27 @@ export class GameRenderer {
       this._drawRoundIntro(ctx, cw, ch, state);
     }
 
-    // Aviso de Combo Aéreo em selo HQ inclinado (contraste total sobre o cenário!)
+    // Aviso de Combo Aéreo em selo chanfrado da Bíblia
     if (!victoryActive && state.launcherHintTimer > 0) {
       const hintText = '▲ APERTE CIMA PARA COMBO AÉREO!';
       const hSize = Math.max(10.5, Math.round(ch * 0.032));
       ctx.font = `900 italic ${hSize}px system-ui, sans-serif`;
-      const hw = Math.min(cw * 0.78, ctx.measureText(hintText).width + 22);
+      const hw = Math.min(cw * 0.78, ctx.measureText(hintText).width + 24);
       const hh = Math.max(20, Math.round(hSize * 1.65));
       const hx = cw * 0.5 - hw * 0.5;
       const hy = ch * 0.22 - hh * 0.5;
 
-      ctx.fillStyle = '#d62234';
-      this._drawSkewRect(ctx, hx + 3, hy + 3, hw, hh, 6);
+      ctx.fillStyle = '#0E111B';
+      this._drawChamferRect(ctx, hx + 3, hy + 3, hw, hh, 6);
       ctx.fill();
-      ctx.fillStyle = '#151824';
-      this._drawSkewRect(ctx, hx, hy, hw, hh, 6);
+      ctx.fillStyle = '#0034D0';
+      this._drawChamferRect(ctx, hx, hy, hw, hh, 6);
       ctx.fill();
-      ctx.lineWidth = 2.5;
-      ctx.strokeStyle = '#f5c138';
-      ctx.stroke();
 
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
-      ctx.fillStyle = '#f5c138';
-      ctx.fillText(hintText, cw * 0.5 + 3, hy + hh * 0.54, hw - 14);
+      ctx.fillStyle = '#FFFFFF';
+      ctx.fillText(hintText, cw * 0.5, hy + hh * 0.54, hw - 14);
     }
 
     if (state.showHitboxes) {
@@ -3763,23 +3746,19 @@ export class GameRenderer {
       ctx.fillText(text, x, y);
     };
 
-    // 1. Título "FÁTIMA WINS" flutuando limpo no alto (sem caixa!)
+    // 1. Título "FÁTIMA WINS" flutuando limpo no alto (cor chapada da Bíblia, zero gradiente!)
     const titleSize = Math.max(20, Math.round(ch * 0.072));
     const titleY = ch * 0.195;
     ctx.save();
     ctx.translate(cw * 0.5, titleY);
     ctx.scale(scalePop, scalePop);
-    const titleGrad = ctx.createLinearGradient(0, -titleSize * 0.5, 0, titleSize * 0.5);
-    titleGrad.addColorStop(0, '#fff7c2');
-    titleGrad.addColorStop(0.55, '#ffd43b');
-    titleGrad.addColorStop(1, '#f08c00');
-    drawArcadeText(winnerLabel, 0, 0, titleSize, titleGrad, 'center', 0.22);
+    drawArcadeText(winnerLabel, 0, 0, titleSize, '#FBD401', 'center', 0.22);
     ctx.restore();
 
     // Selo "PERFECT!" super limpo se fechou com 100% de vida
     if (v.perfect && v.timer >= 14) {
       const perfSize = Math.max(12, Math.round(ch * 0.036));
-      const perfColor = state.tick % 14 < 7 ? '#ffffff' : '#ffe066';
+      const perfColor = state.tick % 14 < 7 ? '#FFFFFF' : '#FA0404';
       drawArcadeText('PERFECT!', cw * 0.5, titleY + titleSize * 0.68, perfSize, perfColor, 'center', 0.24);
     }
 
@@ -3795,25 +3774,25 @@ export class GameRenderer {
       const fmtPts = (n) => String(Math.max(0, Math.round(n))).padStart(5, '0');
 
       // Linha 1: TIME
-      drawArcadeText('TIME', leftX, startY, rowSize, '#f8f9fa', 'left', 0.24);
-      drawArcadeText(fmtPts(v.timeShown), rightX, startY, rowSize, '#ffe066', 'right', 0.24);
+      drawArcadeText('TIME', leftX, startY, rowSize, '#FFFFFF', 'left', 0.24);
+      drawArcadeText(fmtPts(v.timeShown), rightX, startY, rowSize, '#FBD401', 'right', 0.24);
 
       // Linha 2: VITAL (entra após TIME terminar)
       if (v.phase === 'vital' || v.phase === 'done') {
-        drawArcadeText('VITAL', leftX, startY + rowGap, rowSize, '#f8f9fa', 'left', 0.24);
-        drawArcadeText(fmtPts(v.vitalShown), rightX, startY + rowGap, rowSize, '#74c0fc', 'right', 0.24);
+        drawArcadeText('VITAL', leftX, startY + rowGap, rowSize, '#FFFFFF', 'left', 0.24);
+        drawArcadeText(fmtPts(v.vitalShown), rightX, startY + rowGap, rowSize, '#02B824', 'right', 0.24);
       }
 
-      // Linha 3: BONUS (total acumulado em dourado, igual SF2)
+      // Linha 3: BONUS (total acumulado em amarelo ouro, igual SF2)
       const bonusY = startY + rowGap * 2.15;
       const bonusFlash = v.phase === 'done' && v.phaseFrame < 24 && state.tick % 8 < 4;
-      drawArcadeText('BONUS', leftX, bonusY, rowSize, '#ffd43b', 'left', 0.24);
+      drawArcadeText('BONUS', leftX, bonusY, rowSize, '#FBD401', 'left', 0.24);
       drawArcadeText(
         fmtPts(v.totalShown),
         rightX,
         bonusY,
         rowSize,
-        bonusFlash ? '#ffffff' : '#ffd43b',
+        bonusFlash ? '#FFFFFF' : '#FBD401',
         'right',
         0.24
       );
@@ -3836,14 +3815,12 @@ export class GameRenderer {
     const tagW = Math.min(w * 0.92, ctx.measureText(labelText).width + 14);
     const tagX = flipRight ? (x + w - tagW - 2) : (x + 4);
 
-    ctx.fillStyle = '#151824';
+    ctx.fillStyle = flipRight ? '#0034D0' : '#02B824';
     this._drawSkewRect(ctx, tagX, tagY, tagW, tagH, flipRight ? -4 : 4);
     ctx.fill();
-    ctx.fillStyle = flipRight ? '#2259b8' : '#d62234';
-    ctx.fillRect(flipRight ? (tagX + tagW - 4) : (tagX + 2), tagY, 3, tagH);
 
     ctx.textBaseline = 'middle';
-    ctx.fillStyle = '#f2ede2';
+    ctx.fillStyle = '#FFFFFF';
     if (flipRight) {
       ctx.textAlign = 'right';
       ctx.fillText(labelText, tagX + tagW - 8, tagY + tagH * 0.54, tagW - 14);
@@ -3852,16 +3829,15 @@ export class GameRenderer {
       ctx.fillText(labelText, tagX + 9, tagY + tagH * 0.54, tagW - 14);
     }
 
-    // 2. Sombra seca + moldura nanquim em paralelogramo HQ
-    ctx.fillStyle = '#151824';
+    // 2. Sombra seca + moldura amarela/azul da Bíblia
+    ctx.fillStyle = '#0E111B';
     this._drawSkewRect(ctx, x + 3, y + 3, w, h, skew);
     ctx.fill();
-    ctx.fillStyle = '#151824';
+    ctx.fillStyle = '#0E111B';
     this._drawSkewRect(ctx, x - 2.5, y - 2.5, w + 5, h + 5, skew);
     ctx.fill();
 
-    // Moldura amarela/azul de destaque + miolo escuro
-    ctx.fillStyle = flipRight ? '#48b8e0' : '#f5c138';
+    ctx.fillStyle = flipRight ? '#0034D0' : '#FBD401';
     this._drawSkewRect(ctx, x, y, w, h, skew);
     ctx.fill();
 
@@ -3869,11 +3845,11 @@ export class GameRenderer {
     const innerY = y + 2;
     const innerW = w - 4;
     const innerH = h - 4;
-    ctx.fillStyle = '#1c2030';
+    ctx.fillStyle = '#0E111B';
     this._drawSkewRect(ctx, innerX, innerY, innerW, innerH, skew);
     ctx.fill();
 
-    // 3. Recorte interno para trilha de dano + preenchimento da vida + divisórias sutis de quadrinho
+    // 3. Trilha de dano amarela + vida chapada vermelha/azul
     ctx.save();
     this._drawSkewRect(ctx, innerX, innerY, innerW, innerH, skew);
     ctx.clip();
@@ -3881,7 +3857,7 @@ export class GameRenderer {
     if (trailPct > 0.005) {
       const tw = innerW * trailPct;
       const tx = flipRight ? innerX : innerX + (innerW - tw);
-      ctx.fillStyle = '#f5c138';
+      ctx.fillStyle = '#FBD401';
       this._drawSkewRect(ctx, tx, innerY, tw, innerH, skew);
       ctx.fill();
     }
@@ -3889,13 +3865,8 @@ export class GameRenderer {
     if (pct > 0.005) {
       const fw = innerW * pct;
       const fx = flipRight ? innerX : innerX + (innerW - fw);
-      ctx.fillStyle = fighter.isDummy ? '#2e68c4' : '#d62234';
+      ctx.fillStyle = fighter.isDummy ? '#0034D0' : '#FA0404';
       this._drawSkewRect(ctx, fx, innerY, fw, innerH, skew);
-      ctx.fill();
-
-      // Faixa superior chapada de destaque HQ
-      ctx.fillStyle = fighter.isDummy ? 'rgba(130, 198, 255, 0.42)' : 'rgba(255, 190, 140, 0.36)';
-      this._drawSkewRect(ctx, fx + skew * 0.36, innerY, fw, innerH * 0.36, skew * 0.36);
       ctx.fill();
     }
 
@@ -3935,118 +3906,79 @@ export class GameRenderer {
       const easeOut = outT * outT;
 
       const bandAlpha = outT > 0 ? Math.max(0, 1 - easeOut) : Math.min(1, frame / 10);
-      const bandH = Math.max(108, ch * 0.34);
+      const bigSize = Math.max(28, Math.round(ch * 0.11));
+      const midSize = Math.max(14, Math.round(ch * 0.048));
+      const topSize = Math.max(11, Math.round(ch * 0.034));
+
+      const blockW = Math.min(cw * 0.72, 420);
+      const redH = Math.max(46, Math.round(bigSize * 1.38));
+      const greenH = Math.max(20, Math.round(topSize * 1.55));
+      const blueH = Math.max(36, Math.round(bigSize * 1.08));
+
+      const slideLeft = (1 - easeIn) * (-cw * 0.45) + easeOut * (cw * 0.48);
+      const slideRight = (1 - easeIn) * (cw * 0.45) - easeOut * (cw * 0.48);
 
       ctx.save();
       ctx.translate(cx, cy);
-      ctx.rotate(-0.052);
-      ctx.globalAlpha = bandAlpha * 0.94;
-
-      // Borda nanquim pesada + miolo escuro HQ
-      ctx.fillStyle = '#151824';
-      ctx.fillRect(-cw * 0.7, -bandH * 0.5 - 4, cw * 1.4, bandH + 10);
-
-      // Listras diagonais sutis + linhas cinéticas
-      ctx.save();
-      ctx.beginPath();
-      ctx.rect(-cw * 0.7, -bandH * 0.5, cw * 1.4, bandH);
-      ctx.clip();
-      ctx.fillStyle = 'rgba(72, 184, 224, 0.08)';
-      for (let sx = -cw * 0.7; sx < cw * 0.7; sx += 30) {
-        ctx.beginPath();
-        ctx.moveTo(sx + 14, -bandH * 0.5);
-        ctx.lineTo(sx + 24, -bandH * 0.5);
-        ctx.lineTo(sx + 4, bandH * 0.5);
-        ctx.lineTo(sx - 6, bandH * 0.5);
-        ctx.closePath();
-        ctx.fill();
-      }
-      ctx.fillStyle = 'rgba(245, 193, 56, 0.26)';
-      for (let i = 0; i < 6; i++) {
-        const ly = -bandH * 0.36 + i * (bandH * 0.14);
-        const lw = cw * (0.18 + (i % 3) * 0.10);
-        const lx = ((frame * (24 + i * 5) + i * 180) % (cw * 1.3)) - cw * 0.65;
-        ctx.fillRect(lx, ly, lw, 3);
-      }
-      ctx.restore();
-
-      // Frisos HQ (vermelho em cima + amarelo embaixo)
-      ctx.fillStyle = '#d62234';
-      ctx.fillRect(-cw * 0.7, -bandH * 0.5, cw * 1.4, 7);
-      ctx.fillStyle = '#f5c138';
-      ctx.fillRect(-cw * 0.7, bandH * 0.5 - 7, cw * 1.4, 7);
-
-      // Flash rápido no encaixe central (frames 17..23)
-      if (frame >= 17 && frame <= 23) {
-        ctx.fillStyle = `rgba(242, 237, 226, ${(24 - frame) * 0.08})`;
-        ctx.fillRect(-cw * 0.7, -bandH * 0.5, cw * 1.4, bandH);
-      }
-
-      const boraOffsetX = (1 - easeIn) * (-cw * 0.55) + easeOut * (cw * 0.58);
-      const ruaOffsetX = (1 - easeIn) * (cw * 0.55) - easeOut * (cw * 0.58);
-
-      const praIn = Math.min(1, Math.max(0, (frame - 5) / 14));
-      const praScale = (1 - Math.pow(1 - praIn, 3)) * (1 - easeOut * 0.85);
-
-      const bigSize = Math.max(30, Math.round(ch * 0.118));
-      const midSize = Math.max(15, Math.round(ch * 0.052));
-      const rowGap = Math.max(24, Math.round(bigSize * 0.72));
-
+      ctx.rotate(-0.105);
       ctx.globalAlpha = bandAlpha;
+
+      // 1) Faixa superior Verde #02B824 + Selo Off-White #F5F5F5 com Estrela #FA0404
+      ctx.save();
+      ctx.translate(slideLeft, -redH * 0.5 - greenH * 0.65);
+      const greenW = blockW * 0.54;
+      const starW = greenH * 1.25;
+      ctx.fillStyle = '#02B824';
+      this._drawChamferRect(ctx, -blockW * 0.42, -greenH * 0.5, greenW, greenH, 5);
+      ctx.fill();
+      ctx.font = `900 italic ${topSize}px system-ui, sans-serif`;
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
+      ctx.fillStyle = '#FFFFFF';
+      ctx.fillText('ROUND 1 • AV. PAULISTA', -blockW * 0.42 + greenW * 0.5, 1, greenW - 12);
 
-      // 1) "BORA" (grande, topo)
-      ctx.save();
-      ctx.translate(boraOffsetX, -rowGap);
-      ctx.font = `900 italic ${bigSize}px system-ui, sans-serif`;
-      ctx.fillStyle = '#d62234';
-      ctx.fillText('BORA', 5, 5);
-      ctx.lineWidth = Math.max(5, Math.round(bigSize * 0.14));
-      ctx.lineJoin = 'round';
-      ctx.strokeStyle = '#151824';
-      ctx.strokeText('BORA', 0, 0);
-      ctx.fillStyle = '#f2ede2';
-      ctx.fillText('BORA', 0, 0);
+      ctx.fillStyle = '#F5F5F5';
+      this._drawChamferRect(ctx, -blockW * 0.42 + greenW + 4, -greenH * 0.5, starW, greenH, 5);
+      ctx.fill();
+      ctx.fillStyle = '#FA0404';
+      ctx.fillText('★', -blockW * 0.42 + greenW + 4 + starW * 0.5, 1);
       ctx.restore();
 
-      // 2) "pra" (MENOR, NO MEIO — selo chanfrado de HQ!)
-      if (praScale > 0.02) {
-        ctx.save();
-        ctx.scale(praScale, praScale);
-        const pillW = Math.max(66, Math.round(midSize * 3.1));
-        const pillH = Math.max(22, Math.round(midSize * 1.25));
-        ctx.fillStyle = '#151824';
-        this._drawSkewRect(ctx, -pillW * 0.5 + 3, -pillH * 0.5 + 3, pillW, pillH, 7);
-        ctx.fill();
-        ctx.fillStyle = '#d62234';
-        this._drawSkewRect(ctx, -pillW * 0.5, -pillH * 0.5, pillW, pillH, 7);
-        ctx.fill();
-        ctx.lineWidth = 3;
-        ctx.strokeStyle = '#151824';
-        ctx.stroke();
-
-        ctx.font = `900 italic ${midSize}px system-ui, sans-serif`;
-        ctx.lineWidth = 3.5;
-        ctx.strokeStyle = '#151824';
-        ctx.strokeText('pra', 3.5, 1);
-        ctx.fillStyle = '#f5c138';
-        ctx.fillText('pra', 3.5, 1);
-        ctx.restore();
-      }
-
-      // 3) "RUA" (grande, embaixo)
+      // 2) Bloco central Vermelho #FA0404 ("BORA") + Bloco Amarelo #FBD401 ("PRA")
       ctx.save();
-      ctx.translate(ruaOffsetX, rowGap);
-      ctx.font = `900 italic ${Math.round(bigSize * 1.08)}px system-ui, sans-serif`;
-      ctx.fillStyle = '#d62234';
-      ctx.fillText('RUA', 5, 5);
-      ctx.lineWidth = Math.max(5, Math.round(bigSize * 0.15));
-      ctx.lineJoin = 'round';
-      ctx.strokeStyle = '#151824';
-      ctx.strokeText('RUA', 0, 0);
-      ctx.fillStyle = '#f5c138';
-      ctx.fillText('RUA', 0, 0);
+      ctx.translate(slideLeft * 0.6, 0);
+      const mainW = blockW * 0.66;
+      const yelW = blockW * 0.28;
+      const yelH = redH * 1.06;
+      ctx.fillStyle = '#FA0404';
+      this._drawChamferRect(ctx, -blockW * 0.48, -redH * 0.5, mainW, redH, 8);
+      ctx.fill();
+      ctx.font = `900 italic ${bigSize}px system-ui, sans-serif`;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillStyle = '#FFFFFF';
+      ctx.fillText('BORA', -blockW * 0.48 + mainW * 0.5, 2, mainW - 18);
+
+      ctx.fillStyle = '#FBD401';
+      this._drawChamferRect(ctx, -blockW * 0.48 + mainW - 4, -yelH * 0.5, yelW, yelH, 8);
+      ctx.fill();
+      ctx.font = `900 italic ${Math.round(midSize * 1.25)}px system-ui, sans-serif`;
+      ctx.fillStyle = '#FA0404';
+      ctx.fillText('PRA', -blockW * 0.48 + mainW - 4 + yelW * 0.5, 2, yelW - 10);
+      ctx.restore();
+
+      // 3) Faixa inferior Azul Cobalto #0034D0 ("RUA")
+      ctx.save();
+      ctx.translate(slideRight, redH * 0.5 + blueH * 0.42);
+      const blueW = blockW * 0.58;
+      ctx.fillStyle = '#0034D0';
+      this._drawChamferRect(ctx, -blueW * 0.42, -blueH * 0.5, blueW, blueH, 7);
+      ctx.fill();
+      ctx.font = `900 italic ${Math.round(bigSize * 0.86)}px system-ui, sans-serif`;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillStyle = '#FFFFFF';
+      ctx.fillText('RUA', -blueW * 0.42 + blueW * 0.5, 2, blueW - 16);
       ctx.restore();
 
       ctx.restore();
@@ -4064,53 +3996,28 @@ export class GameRenderer {
 
       ctx.save();
       ctx.translate(cx + jitterX, cy + jitterY);
-      ctx.rotate(-0.045);
+      ctx.rotate(-0.085);
       ctx.globalAlpha = alpha;
 
-      // Raios angulosos de impacto de HQ nos primeiros frames (0..26)
-      if (frame < 26) {
-        const p = frame / 26;
-        ctx.strokeStyle = `rgba(245, 193, 56, ${(1 - p) * 0.9})`;
-        ctx.lineWidth = Math.max(2, (1 - p) * 9);
-        const rx = 56 + p * cw * 0.34;
-        const ry = 28 + p * ch * 0.16;
-        ctx.beginPath();
-        for (let i = 0; i < 12; i++) {
-          const a = (i / 12) * Math.PI * 2;
-          const mult = i % 2 === 0 ? 1.15 : 0.72;
-          const px = Math.cos(a) * rx * mult;
-          const py = Math.sin(a) * ry * mult;
-          if (i === 0) ctx.moveTo(px, py);
-          else ctx.lineTo(px, py);
-        }
-        ctx.closePath();
-        ctx.stroke();
-      }
-
-      // Faixa vermelha cortante HQ com borda nanquim + friso amarelo
-      const stripeH = Math.max(54, ch * 0.17);
-      ctx.fillStyle = '#151824';
-      ctx.fillRect(-cw * 0.65, -stripeH * 0.5 - 4, cw * 1.3, stripeH + 10);
-      ctx.fillStyle = '#d62234';
-      ctx.fillRect(-cw * 0.65, -stripeH * 0.5, cw * 1.3, stripeH);
-      ctx.fillStyle = '#f5c138';
-      ctx.fillRect(-cw * 0.65, -stripeH * 0.5, cw * 1.3, 5);
-      ctx.fillRect(-cw * 0.65, stripeH * 0.5 - 5, cw * 1.3, 5);
-
+      // Bloco chanfrado Vermelho #FA0404 + Bloco Amarelo #FBD401 + "LUTAR!" Branco #FFFFFF
+      const fW = Math.min(cw * 0.72, 340);
+      const fH = Math.max(52, Math.round(ch * 0.165));
       ctx.scale(slamScale, slamScale);
-      const fightSize = Math.max(38, Math.round(ch * 0.155));
+
+      ctx.fillStyle = '#FBD401';
+      this._drawChamferRect(ctx, -fW * 0.5 + 8, -fH * 0.5 + 8, fW, fH, 10);
+      ctx.fill();
+
+      ctx.fillStyle = '#FA0404';
+      this._drawChamferRect(ctx, -fW * 0.5, -fH * 0.5, fW, fH, 10);
+      ctx.fill();
+
+      const fightSize = Math.max(36, Math.round(ch * 0.145));
       ctx.font = `900 italic ${fightSize}px system-ui, sans-serif`;
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
-
-      ctx.fillStyle = '#151824';
-      ctx.fillText('LUTAR!', 6, 6);
-      ctx.lineWidth = Math.max(6, Math.round(fightSize * 0.14));
-      ctx.lineJoin = 'round';
-      ctx.strokeStyle = '#151824';
-      ctx.strokeText('LUTAR!', 0, 0);
-      ctx.fillStyle = frame < 5 ? '#f2ede2' : '#f5c138';
-      ctx.fillText('LUTAR!', 0, 0);
+      ctx.fillStyle = '#FFFFFF';
+      ctx.fillText('LUTAR!', 0, 2, fW - 20);
 
       ctx.restore();
     }

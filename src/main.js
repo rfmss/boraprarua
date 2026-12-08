@@ -2370,8 +2370,6 @@ window.addEventListener('keydown', unlockOnFirstGesture, { passive: true });
 // =========================================================
 const SPLASH_AUDIO_OFFSET = 4.05;
 const SPLASH_SHEET_URLS = [
-  './assets/sprites/logo-anim-c1.webp',
-  './assets/sprites/logo-anim-c2.webp',
   './assets/sprites/logo-anim-g1.webp',
   './assets/sprites/logo-anim-g2.webp'
 ];
@@ -2383,24 +2381,16 @@ const splashLogoSheets = SPLASH_SHEET_URLS.map((url) => {
   return img;
 });
 
-// Sequência mista (0=c1, 1=c2, 2=g1, 3=g2) sincronizada com logo-intro.mp3 (clímax 2.42s)
+// Sequência Gemini-only (0=g1, 1=g2) estabilizada pelo letreiro e sincronizada com logo-intro.mp3 (clímax 2.42s)
 const SPLASH_INTRO_SEQ = [
-  [0.00, 2, 0], [0.07, 0, 0], [0.14, 2, 1], [0.21, 0, 1],
-  [0.28, 2, 2], [0.35, 0, 2], [0.42, 2, 3], [0.49, 0, 3],
-  [0.56, 0, 4], [0.63, 2, 4], [0.70, 0, 5], [0.77, 2, 5],
-  [0.84, 0, 6], [0.91, 2, 6], [0.98, 0, 7], [1.05, 2, 7],
-  [1.12, 2, 8], [1.19, 0, 8], [1.26, 2, 9], [1.33, 0, 9],
-  [1.41, 0, 10], [1.49, 2, 11], [1.56, 0, 11],
-  [1.64, 2, 12], [1.71, 0, 12], [1.78, 2, 13], [1.85, 0, 13],
-  [1.92, 2, 14], [1.99, 0, 14], [2.06, 2, 15], [2.13, 0, 15],
-  [2.22, 3, 0], [2.32, 1, 0],
-  [2.42, 1, 1], [2.52, 3, 1], [2.62, 1, 2], [2.71, 3, 2],
-  [2.80, 3, 3], [2.88, 1, 3]
+  [0.00, 0, 0], [0.13, 0, 1], [0.27, 0, 2], [0.41, 0, 3],
+  [0.55, 0, 4], [0.69, 0, 5], [0.83, 0, 6], [0.97, 0, 7],
+  [1.12, 0, 8], [1.26, 0, 9], [1.41, 0, 11],
+  [1.56, 0, 12], [1.72, 0, 13], [1.88, 0, 14], [2.04, 0, 15],
+  [2.22, 1, 0],
+  [2.42, 1, 1], [2.56, 1, 2], [2.72, 1, 3]
 ];
-const SPLASH_LOOP_SEQ = [];
-for (let c = 4; c < 16; c++) {
-  SPLASH_LOOP_SEQ.push([1, c], [3, c]);
-}
+const SPLASH_LOOP_SEQ = Array.from({ length: 12 }, (_, i) => [1, 4 + i]);
 
 // Pools Zero-GC de estrelas warp, bolinhas P&B, meteoros e raios estilo Thor
 const SPLASH_STAR_COLORS = ['#ffffff', '#7ce8ff', '#ffe89e', '#b9d6ff'];
@@ -2570,9 +2560,9 @@ function renderSplashFrame() {
   let isClimaxPeak = false;
   let isLoopPhase = false;
   if (isPlaying) {
-    if (elapsed >= 2.96) {
+    if (elapsed >= 2.88) {
       isLoopPhase = true;
-      const loopIdx = Math.floor((elapsed - 2.96) / 0.095) % SPLASH_LOOP_SEQ.length;
+      const loopIdx = Math.floor((elapsed - 2.88) / 0.105) % SPLASH_LOOP_SEQ.length;
       sheetIdx = SPLASH_LOOP_SEQ[loopIdx][0];
       cellIdx = SPLASH_LOOP_SEQ[loopIdx][1];
     } else {
@@ -2739,19 +2729,7 @@ function renderSplashFrame() {
         sctx.restore();
       }
 
-      // 4. Glow suave atrás do logo para fundir com o espaço
       const logoSize = Math.min(w * 0.86, h * 0.62, 560 * dpr);
-      const glowPulse = elapsed >= 2.42 ? 1 + Math.sin(elapsed * 5) * 0.06 : 0.92;
-      const glowR = logoSize * 0.60 * glowPulse;
-      const gGrad = sctx.createRadialGradient(cx, cy, glowR * 0.14, cx, cy, glowR);
-      gGrad.addColorStop(0, 'rgba(255, 198, 72, 0.34)');
-      gGrad.addColorStop(0.45, 'rgba(178, 76, 255, 0.20)');
-      gGrad.addColorStop(0.76, 'rgba(72, 200, 255, 0.08)');
-      gGrad.addColorStop(1, 'rgba(0, 0, 0, 0)');
-      sctx.fillStyle = gGrad;
-      sctx.beginPath();
-      sctx.arc(cx, cy, glowR, 0, Math.PI * 2);
-      sctx.fill();
 
       // Onda de choque no clímax
       if (splashShockRing > 0) {
@@ -2772,7 +2750,7 @@ function renderSplashFrame() {
       if (!state.reduceFlash) {
         if (elapsed > 0.3 && elapsed < 2.40 && splashBoltTick % 8 === 0) {
           spawnThorBolt(Math.random() * Math.PI * 2, logoSize * 0.62, splashBoltTick % 16 === 0 ? '#d678ff' : '#5ce8ff');
-        } else if (elapsed >= 2.96 && splashBoltTick % 26 === 0) {
+        } else if (elapsed >= 2.88 && splashBoltTick % 26 === 0) {
           spawnThorBolt(Math.random() * Math.PI * 2, logoSize * 0.58, splashBoltTick % 52 === 0 ? '#d678ff' : '#5ce8ff');
         }
       }
@@ -2784,7 +2762,7 @@ function renderSplashFrame() {
         }
       }
 
-      // 6. Sprite do Logo (64 frames mistos ChatGPT + Gemini) chegando na velocidade da luz!
+      // 6. Sprite do Logo (Gemini g1 + g2 estabilizado pelo letreiro!)
       const activeSheet = splashLogoSheets[sheetIdx];
       if (activeSheet && activeSheet._ready && activeSheet.naturalWidth > 0) {
         const col = cellIdx % 4;
@@ -2792,14 +2770,14 @@ function renderSplashFrame() {
         const cw = activeSheet.naturalWidth / 4;
         const ch = activeSheet.naturalHeight / 4;
 
-        let sc = 0.96;
+        let sc = 1.0;
         if (elapsed < 0.42) {
           const p = elapsed / 0.42;
-          sc = 0.45 + (1 - (1 - p) * (1 - p)) * 0.51;
+          sc = 0.45 + (1 - (1 - p) * (1 - p)) * 0.55;
         } else if (isClimaxPeak) {
           sc = 1.04;
         } else if (isLoopPhase) {
-          sc = 0.97 + Math.sin(elapsed * 4.0) * 0.016;
+          sc = 1.0;
         }
 
         let sx = 0;
@@ -3733,8 +3711,6 @@ rafId = requestAnimationFrame(loop);
   }
 
   const criticalUrls = [
-    './assets/sprites/logo-anim-c1.webp',
-    './assets/sprites/logo-anim-c2.webp',
     './assets/sprites/logo-anim-g1.webp',
     './assets/sprites/logo-anim-g2.webp',
     './assets/logo-bone.webp',

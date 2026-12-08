@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Slice and normalize the 4 mixed ChatGPT+Gemini 4x4 logo sheets into clean transparent WebPs."""
+"""Slice and stabilize the Gemini 4x4 logo sheets by lettering core (0px jitter)."""
 
 from collections import deque
 from pathlib import Path
@@ -7,38 +7,10 @@ from PIL import Image, ImageDraw
 
 OUT_SIZE = 1536
 CELL_SIZE = OUT_SIZE // 4  # 384
-TARGET_LOGO_SPAN = 316.0   # leaves comfortable margin for climax shockwaves
+TARGET_TEXT_H = 220.0
 
-SHEETS = [
-    {
-        "name": "c1",
-        "src": "/home/rafamass/.gemini/antigravity-cli/brain/6054b448-0a73-4fc1-99ee-55634e945770/.user_uploaded/uploaded_media_0_1796762313334.jpg",
-        "dst": "assets/sprites/logo-anim-c1.webp",
-        "preview": "/tmp/logo-preview-c1.png",
-        "ref_idx": 15,
-    },
-    {
-        "name": "c2",
-        "src": "/home/rafamass/.gemini/antigravity-cli/brain/6054b448-0a73-4fc1-99ee-55634e945770/.user_uploaded/uploaded_media_1_1796762313334.jpg",
-        "dst": "assets/sprites/logo-anim-c2.webp",
-        "preview": "/tmp/logo-preview-c2.png",
-        "ref_idx": 3,
-    },
-    {
-        "name": "g1",
-        "src": "/home/rafamass/.gemini/antigravity-cli/brain/6054b448-0a73-4fc1-99ee-55634e945770/.user_uploaded/uploaded_media_2_1796762313334.jpg",
-        "dst": "assets/sprites/logo-anim-g1.webp",
-        "preview": "/tmp/logo-preview-g1.png",
-        "ref_idx": 15,
-    },
-    {
-        "name": "g2",
-        "src": "/home/rafamass/.gemini/antigravity-cli/brain/6054b448-0a73-4fc1-99ee-55634e945770/.user_uploaded/uploaded_media_3_1796762313334.jpg",
-        "dst": "assets/sprites/logo-anim-g2.webp",
-        "preview": "/tmp/logo-preview-g2.png",
-        "ref_idx": 3,
-    },
-]
+G1_SRC = "/home/rafamass/.gemini/antigravity-cli/brain/6054b448-0a73-4fc1-99ee-55634e945770/.user_uploaded/uploaded_media_1_1796763602350.jpg"
+G2_SRC = "/home/rafamass/.gemini/antigravity-cli/brain/6054b448-0a73-4fc1-99ee-55634e945770/.user_uploaded/uploaded_media_0_1796763602350.jpg"
 
 
 def key_black_cell(cell_img: Image.Image, strip_bl_white: bool = False) -> Image.Image:
@@ -47,7 +19,6 @@ def key_black_cell(cell_img: Image.Image, strip_bl_white: bool = False) -> Image
     w, h = rgba.size
     px = rgba.load()
 
-    # 1. Flood-fill from 4 edges over dark pixels (max(R,G,B) <= 22)
     exterior = bytearray(w * h)
     q = deque()
 
@@ -78,7 +49,6 @@ def key_black_cell(cell_img: Image.Image, strip_bl_white: bool = False) -> Image
         if cy + 1 < h:
             try_push_dark(cx, cy + 1)
 
-    # 2. Optional cleanup for g1[10] bottom-left white triangle artifact
     if strip_bl_white:
         wq = deque()
 
@@ -107,7 +77,6 @@ def key_black_cell(cell_img: Image.Image, strip_bl_white: bool = False) -> Image
             if cy + 1 < h:
                 try_push_white(cx, cy + 1)
 
-    # 3. Compute BFS distance (up to 9 px) from exterior background for glow feathering
     dist = bytearray([255]) * (w * h)
     dq = deque()
     for y in range(h):
@@ -131,7 +100,6 @@ def key_black_cell(cell_img: Image.Image, strip_bl_white: bool = False) -> Image
                     dist[nidx] = nd
                     dq.append((nx, ny))
 
-    # 4. Apply transparency & colored-glow unpremultiply near exterior boundary
     for y in range(h):
         row_off = y * w
         for x in range(w):
@@ -150,7 +118,6 @@ def key_black_cell(cell_img: Image.Image, strip_bl_white: bool = False) -> Image
                     if a_i <= 4:
                         px[x, y] = (0, 0, 0, 0)
                     elif (mx - mn) > 12:
-                        # Colored fiery/cyan/violet glow: unpremultiply so dark doesn't muddy space
                         inv = 1.0 / max(a_f, 0.10)
                         px[x, y] = (
                             min(255, int(r * inv)),
@@ -159,36 +126,63 @@ def key_black_cell(cell_img: Image.Image, strip_bl_white: bool = False) -> Image
                             a_i,
                         )
                     else:
-                        # Neutral dark outline edge: fade alpha without turning gray
                         px[x, y] = (r, g, b, a_i)
 
     return rgba
 
 
-def alpha_bbox(im: Image.Image, alpha_thresh: int = 40):
-    """Return bounding box (left, top, right, bottom) of pixels with alpha > alpha_thresh."""
+def percentile_box(xs, ys, p_lo=0.03, p_hi=0.97):
+    xs_s = sorted(xs)
+    ys_s = sorted(ys)
+    n = len(xs_s)
+    i0 = min(n - 1, max(0, int(n * p_lo)))
+    i1 = min(n - 1, max(0, int(n * p_hi)))
+    x0, x1 = xs_s[i0], xs_s[i1]
+    y0, y1 = ys_s[i0], ys_s[i1]
+    return (x0, y0, x1, y1, (x0 + x1) * 0.5, (y0 + y1) * 0.5, max(1.0, float(y1 - y0)))
+
+
+def measure_lettering_core(im: Image.Image, mode: str = "full"):
+    """Measure trimmed bounding box of dense yellow BORA and/or cyan RUA pixels."""
     w, h = im.size
     px = im.load()
-    min_x, min_y = w, h
-    max_x, max_y = -1, -1
-    for y in range(h):
-        for x in range(w):
-            if px[x, y][3] > alpha_thresh:
-                if x < min_x:
-                    min_x = x
-                if x > max_x:
-                    max_x = x
-                if y < min_y:
-                    min_y = y
-                if y > max_y:
-                    max_y = y
-    if max_x < min_x:
-        return (0, 0, w, h)
-    return (min_x, min_y, max_x + 1, max_y + 1)
+    margin_x = int(w * 0.09)
+    margin_y = int(h * 0.09)
+    xs, ys = [], []
+    for y in range(margin_y, h - margin_y):
+        for x in range(margin_x, w - margin_x):
+            r, g, b, a = px[x, y]
+            if a < 200:
+                continue
+            is_yellow = r > 210 and g > 165 and b < 75
+            is_cyan = b > 175 and g > 155 and r < 115
+            if mode == "bora":
+                if is_yellow and y < int(h * 0.52):
+                    xs.append(x)
+                    ys.append(y)
+            else:
+                if is_yellow or is_cyan:
+                    xs.append(x)
+                    ys.append(y)
+    if len(xs) < 25:
+        return None
+    return percentile_box(xs, ys, 0.03, 0.97)
 
 
-def process_sheet(cfg: dict) -> None:
-    src = Image.open(cfg["src"]).convert("RGB")
+def place_cell(cell: Image.Image, scale: float, anchor_x: float, anchor_y: float, target_x: float, target_y: float) -> Image.Image:
+    cw, ch = cell.size
+    nw = max(1, int(round(cw * scale)))
+    nh = max(1, int(round(ch * scale)))
+    resized = cell.resize((nw, nh), Image.Resampling.LANCZOS)
+    dst = Image.new("RGBA", (CELL_SIZE, CELL_SIZE), (0, 0, 0, 0))
+    px = int(round(target_x - anchor_x * scale))
+    py = int(round(target_y - anchor_y * scale))
+    dst.paste(resized, (px, py), resized)
+    return dst
+
+
+def slice_raw_cells(src_path: str, is_g1: bool = False):
+    src = Image.open(src_path).convert("RGB")
     sw, sh = src.size
     cells = []
     for r in range(4):
@@ -198,40 +192,22 @@ def process_sheet(cfg: dict) -> None:
             x0 = round(c * sw / 4)
             x1 = round((c + 1) * sw / 4)
             idx = r * 4 + c
-            strip_bl = cfg["name"] == "g1" and idx == 10
-            cell = key_black_cell(src.crop((x0, y0, x1, y1)), strip_bl_white=strip_bl)
-            cells.append(cell)
+            strip_bl = is_g1 and idx == 10
+            cells.append(key_black_cell(src.crop((x0, y0, x1, y1)), strip_bl_white=strip_bl))
+    return cells
 
-    ref_cell = cells[cfg["ref_idx"]]
-    bx0, by0, bx1, by1 = alpha_bbox(ref_cell, alpha_thresh=40)
-    bw = max(1, bx1 - bx0)
-    bh = max(1, by1 - by0)
-    ref_cx = (bx0 + bx1) * 0.5
-    ref_cy = (by0 + by1) * 0.5
-    scale = TARGET_LOGO_SPAN / max(bw, bh)
 
+def save_sheet_and_preview(placed_cells, dst_path: str, preview_path: str, label: str):
     out_sheet = Image.new("RGBA", (OUT_SIZE, OUT_SIZE), (0, 0, 0, 0))
-    for idx, cell in enumerate(cells):
-        cw, ch = cell.size
-        nw = max(1, int(round(cw * scale)))
-        nh = max(1, int(round(ch * scale)))
-        resized = cell.resize((nw, nh), Image.Resampling.LANCZOS)
-
-        # Position resized cell so ref_cx/ref_cy maps to center of 384x384 cell
-        dst_cell = Image.new("RGBA", (CELL_SIZE, CELL_SIZE), (0, 0, 0, 0))
-        paste_x = int(round(CELL_SIZE * 0.5 - ref_cx * scale))
-        paste_y = int(round(CELL_SIZE * 0.5 - ref_cy * scale))
-        dst_cell.paste(resized, (paste_x, paste_y), resized)
-
+    for idx, cell in enumerate(placed_cells):
         r = idx // 4
         c = idx % 4
-        out_sheet.paste(dst_cell, (c * CELL_SIZE, r * CELL_SIZE), dst_cell)
+        out_sheet.paste(cell, (c * CELL_SIZE, r * CELL_SIZE), cell)
 
-    dst_path = Path(cfg["dst"])
-    dst_path.parent.mkdir(parents=True, exist_ok=True)
-    out_sheet.save(dst_path, format="WEBP", quality=86, method=6)
+    dp = Path(dst_path)
+    dp.parent.mkdir(parents=True, exist_ok=True)
+    out_sheet.save(dp, format="WEBP", quality=86, method=6)
 
-    # Preview on deep space blue #12235c with subtle cell dividers
     prev = Image.new("RGBA", (OUT_SIZE, OUT_SIZE), (18, 35, 92, 255))
     prev.alpha_composite(out_sheet)
     draw = ImageDraw.Draw(prev)
@@ -239,16 +215,72 @@ def process_sheet(cfg: dict) -> None:
         pos = k * CELL_SIZE
         draw.line([(pos, 0), (pos, OUT_SIZE)], fill=(70, 110, 180, 140), width=2)
         draw.line([(0, pos), (OUT_SIZE, pos)], fill=(70, 110, 180, 140), width=2)
-    prev.convert("RGB").save(cfg["preview"], format="PNG")
-    print(
-        f"[{cfg['name']}] src={sw}x{sh} ref_bbox=({bx0},{by0},{bx1},{by1}) "
-        f"scale={scale:.3f} -> {dst_path} ({dst_path.stat().st_size // 1024} KB)"
-    )
+    prev.convert("RGB").save(preview_path, format="PNG")
+    print(f"[{label}] -> {dp} ({dp.stat().st_size // 1024} KB)")
 
 
 def main() -> None:
-    for cfg in SHEETS:
-        process_sheet(cfg)
+    # --- G1 (Intro 16 frames) ---
+    g1_raw = slice_raw_cells(G1_SRC, is_g1=True)
+    ref15 = measure_lettering_core(g1_raw[15], mode="full")
+    assert ref15 is not None, "Failed to measure g1[15] lettering core"
+    _, _, _, _, r15_cx, r15_cy, r15_h = ref15
+    base_scale_g1 = TARGET_TEXT_H / r15_h
+    placed_15 = place_cell(g1_raw[15], base_scale_g1, r15_cx, r15_cy, CELL_SIZE * 0.5, CELL_SIZE * 0.5)
+
+    # Measure BORA-only yellow core in the placed g1[15] so frames 7,8,11,12 lock to exact same BORA position
+    bora_target = measure_lettering_core(placed_15, mode="bora")
+    assert bora_target is not None, "Failed to measure BORA core in placed g1[15]"
+    _, _, _, _, bt_cx, bt_cy, bt_h = bora_target
+
+    g1_placed = [None] * 16
+    g1_placed[15] = placed_15
+
+    for idx in (13, 14):
+        core = measure_lettering_core(g1_raw[idx], mode="full")
+        if core:
+            _, _, _, _, cx, cy, ch = core
+            sc = TARGET_TEXT_H / ch
+            g1_placed[idx] = place_cell(g1_raw[idx], sc, cx, cy, CELL_SIZE * 0.5, CELL_SIZE * 0.5)
+        else:
+            g1_placed[idx] = place_cell(g1_raw[idx], base_scale_g1, r15_cx, r15_cy, CELL_SIZE * 0.5, CELL_SIZE * 0.5)
+
+    for idx in (7, 8, 11, 12):
+        bcore = measure_lettering_core(g1_raw[idx], mode="bora")
+        if bcore:
+            _, _, _, _, bx, by, bh = bcore
+            sc = bt_h / bh
+            g1_placed[idx] = place_cell(g1_raw[idx], sc, bx, by, bt_cx, bt_cy)
+        else:
+            g1_placed[idx] = place_cell(g1_raw[idx], base_scale_g1, r15_cx, r15_cy, CELL_SIZE * 0.5, CELL_SIZE * 0.5)
+
+    for idx in (0, 1, 2, 3, 4, 5, 6, 9, 10):
+        g1_placed[idx] = place_cell(g1_raw[idx], base_scale_g1, r15_cx, r15_cy, CELL_SIZE * 0.5, CELL_SIZE * 0.5)
+
+    save_sheet_and_preview(g1_placed, "assets/sprites/logo-anim-g1.webp", "/tmp/logo-preview-g1.png", "g1")
+
+    # --- G2 (Climax + Loop 16 frames, per-frame lettering core lock) ---
+    g2_raw = slice_raw_cells(G2_SRC, is_g1=False)
+    g2_placed = []
+    for idx, raw_cell in enumerate(g2_raw):
+        core = measure_lettering_core(raw_cell, mode="full")
+        assert core is not None, f"Failed to measure g2[{idx}] lettering core"
+        _, _, _, _, cx, cy, ch = core
+        target_h = 228.0 if idx == 1 else TARGET_TEXT_H
+        sc = target_h / ch
+        g2_placed.append(place_cell(raw_cell, sc, cx, cy, CELL_SIZE * 0.5, CELL_SIZE * 0.5))
+
+    save_sheet_and_preview(g2_placed, "assets/sprites/logo-anim-g2.webp", "/tmp/logo-preview-g2.png", "g2")
+
+    # --- Onion-skin proof of g2 loop frames (4..15) ---
+    onion = Image.new("RGBA", (CELL_SIZE, CELL_SIZE), (18, 35, 92, 255))
+    for idx in range(4, 16):
+        r, g, b, a = g2_placed[idx].split()
+        a_soft = a.point(lambda v: int(v * 0.22))
+        layer = Image.merge("RGBA", (r, g, b, a_soft))
+        onion.alpha_composite(layer)
+    onion.convert("RGB").save("/tmp/logo-g2-onionskin.png", format="PNG")
+    print("[onionskin] -> /tmp/logo-g2-onionskin.png")
 
 
 if __name__ == "__main__":
