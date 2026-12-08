@@ -3,7 +3,7 @@
 > **Palavra-chave de retomada:** quando o autor ligar o `agy` e disser **`bora pra rua`** (mesmo sem contexto extra), siga imediatamente o protocolo abaixo:
 > 1. Leia este arquivo (`HANDOFF.md`) + `docs/prompts/FILA-SPRITES-ELENCO.md`.
 > 2. Rode `git pull --ff-only origin main` para garantir que está na versão mais recente publicada.
-> 3. Mostre em 5–6 linhas o estado atual (`v0.36.1`), os 3 próximos passos naturais e pergunte por qual lutador/ajuste o autor quer começar — ou já execute direto se ele tiver enviado uma folha/imagem ou pedido específico.
+> 3. Mostre em 5–6 linhas o estado atual (`v0.37.0`), os 3 próximos passos naturais e pergunte por qual lutador/ajuste o autor quer começar — ou já execute direto se ele tiver enviado uma folha/imagem ou pedido específico.
 
 ---
 
@@ -11,7 +11,7 @@
 
 - **Repositório:** `rfmss/boraprarua` (branch `main`, trabalhar direto na `main`)
 - **Site ao vivo (GitHub Pages):** `https://rafa.pro.br/boraprarua/`
-- **Versão publicada:** **`v0.36.1`** (Gostoso da Paulista 64 poses `ask64` + encaixe firme na marquise do ponto de ônibus com sombra de contato + bandeira da Palestina na Vitória fincada na calçada ao lado dele!)
+- **Versão publicada:** **`v0.37.0`** (Pyx & Karamelo no Padrão Ouro `ask64`: 64 poses de dupla canina cartoon coreografada `pyx-karamelo-sheet-1..4.webp`, `ref_h=220.5`, mordida gigante elástica, bolinha yin-yang, uivo de fusão Megazord Dog e vitória triunfante sobre a Águia Morta!)
 - **Push dentro do Codespace `escrevaral`** (caso `GITHUB_TOKEN` seja do outro repo):
   ```bash
   GIT_TERMINAL_PROMPT=0 git -c credential.helper= -c credential.helper='!env -u GITHUB_TOKEN gh auth git-credential' push origin main
@@ -20,9 +20,11 @@
 
 ---
 
-## 2. O Que Já Está Publicado e Aprovado (v0.31.0 → v0.36.0)
+## 2. O Que Já Está Publicado e Aprovado (v0.31.0 → v0.37.0)
 
-0. **GOSTOSO DA PAULISTA — Padrão Ouro `ask64` (64 Poses Muay Thai + *Smear Frames*, `v0.36.0`):**
+- **PYX & KARAMELO — Padrão Ouro `ask64` (64 Poses Dupla Canina Cartoon Coreografada, `v0.37.0`):**
+  - Dupla coreografada na mesma célula (`assets/sprites/pyx-karamelo-sheet-1..4.webp`, `ref_h=220.5`, sem Reveal): Pyx (verde-oliva, coleira amarela + plaquinha) & Karamelo (vira-lata caramelo) alternando golpes (`LP` Pyx → `MP` Karamelo → `HP` catapulta com mordida gigante elástica; `LK` Karamelo → `MK` coice Pyx → `HK` coice gigante 4 quadros), bolinha yin-yang giratória, uivo sincronizado no Especial `★ MEGA DOG` e Vitória sobre a Águia Morta!
+0. **GOSTOSO DA PAULISTA — Padrão Ouro `ask64` (64 Poses Muay Thai + *Smear Frames*, `v0.36.0` → `v0.36.1`):**
    - Refeito do zero em 4 folhas `4×4` (`assets/sprites/gostoso-sheet-1..4.webp`, `ref_h=287.5`, `--protect-white` + limpeza cirúrgica de bolsões): `LP ≠ MP ≠ HP` (com punho elástico Darkstalkers 1.6× no `HP`), `LK ≠ MK ≠ HK` (4 quadros com vulto ascendente + tênis gigante + Joelhada Voadora), combos aéreos completos e pose épica `★ FAZ O L!` com bandeira da Palestina. Som e cinemática do Especial preservados.
 
 1. **MALLIPE — Storytelling Completo em 128 Poses (`v0.34.0` → `v0.35.2`) — DUPLA COREOGRAFADA DE DANÇA DE SALÃO:**
@@ -103,6 +105,6 @@ O autor gera as folhas `4×4` em geradores web (Gemini / ChatGPT / AI Studio) us
 
 1. **Escolher o próximo lutador da fila no Padrão Ouro `ask64` + *Smear Frames* + Storytelling Reveal (1º Especial):**
    - **Opção A — Namastreze** (lótus flutuante + Stand Guerreiro Azul com *smears* + Reveal místico no `★ ABRE O SIGILO`).
-   - **Opção B — Pyx & Karamelo** (dupla caramelo com *smears* cartoon + Reveal no `★ MEGA DOG`).
-   - **Opção C — Upgrade `FATIMA_REVEAL` (`ask48 → ask64`)** para que a Fátima Livre pós-Reveal também tenha `LP ≠ MP ≠ HP` e `LK ≠ MK ≠ HK` separados (igual ao Ato 1 da Burca).
+   - **Opção B — Upgrade `FATIMA_REVEAL` (`ask48 → ask64`)** para que a Fátima Livre pós-Reveal também tenha `LP ≠ MP ≠ HP` e `LK ≠ MK ≠ HK` separados (igual ao Ato 1 da Burca).
+   - **Opção C — Upgrade Luly / Janeral / Biro (`ask48 → ask64`)** com *Smear Frames* e/ou Reveal simbólico.
 2. **Deliberar antes de gerar prompts novos:** sempre alinhar com o autor o **estilo de luta, a etnia/identidade e a virada simbólica do 1º Especial** antes de escrever o kit de 4 folhas `ask64`.

@@ -329,6 +329,20 @@ export const SPRITE_SHEET_REGISTRY = {
     drawHeight: 204,
     footRatio: 0.945,
     offsetX: 0
+  },
+  PYX_KARAMELO: {
+    layout: 'ask64',
+    sheets: [
+      './assets/sprites/pyx-karamelo-sheet-1.webp',
+      './assets/sprites/pyx-karamelo-sheet-2.webp',
+      './assets/sprites/pyx-karamelo-sheet-3.webp',
+      './assets/sprites/pyx-karamelo-sheet-4.webp'
+    ],
+    cols: 4,
+    rows: 4,
+    drawHeight: 178,
+    footRatio: 0.945,
+    offsetX: 0
   }
 };
 
