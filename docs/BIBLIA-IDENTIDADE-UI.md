@@ -1,32 +1,27 @@
-# Bíblia Visual de Identidade & Comunicação — Bora Pra Rua
+# Bíblia Visual 3D Extrudada — Bora Pra Rua (Identidade Definitiva)
 
-> **Regra Permanente e Obrigatória:** TODA comunicação visual dentro do jogo (botões, telas, menus, selos, títulos, barras de carregamento, avisos, HUD de combate, banners, callouts e contadores) deve seguir **100% esta combinação exata de cores chapadas, contrastes e geometria modular**, variando os encaixes por componente sem jamais sair desta paleta ou usar gradientes/brilhos borrados.
-> *(Arte dos lutadores/sprites, cenários e a carcaça física fosca do Game Boy permanecem preservados.)*
+> **Regra Permanente e Absoluta:** **Esqueça Marvel Tōkon, caixões retangulares, bordas pretas, sombras pretas, beges e gradientes.**
+> TODA comunicação do jogo (logo, telas, botões, menus, floats, avisos, HUD, relógio, combos e abertura) usa exclusivamente **blocos 3D extrudados em cor chapada pura** (3 faces sólidas: Frente + Direita 3D + Base 3D) com laterais verticais (`90°`), subida diagonal (`skewY(-11deg)` em emblemas/CTAs e `-4deg`/`0deg` em grids densos) e tipografia condensada **vertical reta** (`font-style: normal`).
+> *(Sprites dos lutadores, cenários, Vitória SF2 transparente e carcaça física fosca do Game Boy permanecem preservados.)*
 
 ---
 
-## 1. Paleta Exata (100% Chapada — Zero Gradientes)
+## 1. Paleta 3D de 3 Faces Chapadas (Medidas Exatas)
 
-| Token CSS | Hex | Papel |
-|---|---|---|
-| `--bib-red` | `#FA0404` | Vermelho Principal (CTAs, títulos principais, foco) |
-| `--bib-yellow` | `#FBD401` | Amarelo Ouro (números, `13`, badges de impacto, ações secundárias) |
-| `--bib-green` | `#02B824` | Verde Bandeira (faixas superiores, categorias, status/tags) |
-| `--bib-blue` | `#0034D0` | Azul Cobalto (faixas inferiores, instruções, controles, apoio) |
-| `--bib-white` | `#FFFFFF` | Branco Puro (texto sobre vermelho/verde/azul) |
-| `--bib-offwhite` | `#F5F5F5` | Off-White (selo da estrela vermelha, fundos claros) |
-| `--bib-dark` | `#0E111B` | Preto/Nanquim estrutural (apenas fundos de modal/sombra seca quando necessário) |
+| Bloco | Frente | Direita 3D | Base 3D | Texto / Símbolo | Papel |
+|---|---|---|---|---|---|
+| **Vermelho** | `#FD0002` | `#D70101` | `#BE0000` | `#FFFFFF` | Ação principal, CTAs, bloco dominante |
+| **Amarelo** | `#FED501` | `#F1B600` | `#DF9A00` | `#FD0002` | Destaque, números, `90`, cubo Chapéu Panamá |
+| **Verde** | `#01B51E` | `#009A1F` | `#007F16` | `#FFFFFF` | Topo, categorias, selos, bandeira |
+| **Azul** | `#0034D0` | `#002EB2` | `#002497` | `#FFFFFF` | Apoio, instruções, subtítulos, controles |
+| **Branco** | `#FFFFFF` | `#E5E7E6` | `#C7CBCA` | `#FD0002` | Cubo da estrela `★`, superfícies limpas |
 
-## 2. Pares de Contraste Obrigatórios
+## 2. Leis Inquebráveis
 
-- **Branco `#FFFFFF` sobre Vermelho `#FA0404`** → destaque principal / CTAs / títulos fortes (`CLIQUE`, `BORA PRA RUA`, `LUTAR!`, `EXPLODE!`).
-- **Vermelho `#FA0404` sobre Amarelo `#FBD401`** → números, `13`, relógio `90`, badges de impacto, ações secundárias fortes.
-- **Branco `#FFFFFF` sobre Verde `#02B824`** → faixas superiores, kickers e categorias (`EDIÇÃO 13`, `ARCADE`, status).
-- **Branco `#FFFFFF` sobre Azul `#0034D0`** → faixas inferiores, instruções, controles e informações de apoio.
-- **Estrela Vermelha `#FA0404` sobre Off-White `#F5F5F5`** → selo/assinatura gráfica e Especial `★`.
-
-## 3. Geometria, Inclinação & Tipografia
-
-- **Zero gradientes**, **zero glows neon borrados**, **zero botão pílula/arredondado** (`border-radius: 999px` proibido em elementos de comunicação).
-- **Blocos poligonais chanfrados** (`clip-path: polygon(...)` cortando cantos em diagonal) **inclinados subindo da esquerda para a direita** (`rotate(-4deg)` a `-8deg` / `skewX(-8deg)`), encaixados em mosaico modular.
-- **Tipografia:** caixa alta condensada ultra-pesada para palavras principais + caixa alta condensada leve/regular para prefixos de apoio (ex.: `VICE` fino antes de `ALCKMIN` grosso).
+1. **Zero preto estrutural na UI:** nenhuma `border: ... solid black`, nenhum `box-shadow` preto, nenhum contorno preto em texto de botão/menu/HUD. A profundidade vem **exclusivamente das faces 3D mais escuras da própria cor do bloco**.
+2. **Zero gradientes, zero glows borrados, zero botões pílula (`border-radius: 0`).**
+3. **Tipografia vertical condensada (`Barlow Condensed`, fallback `Impact` / `Arial Narrow`):**
+   - `font-style: normal` sempre (nunca `italic`);
+   - Pesos `300` (prefixo fino de apoio, ex.: `JOGO DE`) + `900` (palavra de impacto, ex.: `LUTA`, `PRA RUA`, `CLIQUE`).
+4. **Feedback tátil 3D:** ao pressionar qualquer botão 3D, ele **afunda fisicamente** na direção da extrusão (`translate(+dx, +dy)` reduzindo a profundidade 3D).
+5. **Logo Oficial Modular:** [assets/logo-bora-pra-rua.svg](../assets/logo-bora-pra-rua.svg) (6 blocos `<g>` independentes + Chapéu Panamá embutido no cubo amarelo) + camada de FX aditiva (`screen`/`lighter`) [assets/sprites/logo-vfx-sheet.webp](../assets/sprites/logo-vfx-sheet.webp) por cima.

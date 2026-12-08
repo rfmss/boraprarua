@@ -10,9 +10,12 @@
   <title>Bora Pra Rua</title>
   <link rel="manifest" href="./manifest.webmanifest" />
   <link rel="icon" type="image/svg+xml" href="./assets/icon.svg" />
-  <link rel="stylesheet" href="./styles/main.css?v=0.47.1" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@300;700;900&display=swap" />
+  <link rel="stylesheet" href="./styles/main.css?v=0.48.0" />
   <style>
-    /* Pré-carregamento minimalista na Bíblia Visual (zero gradientes, bloco chanfrado inclinado) */
+    /* Pré-carregamento minimalista 3D extrudado (zero gradientes, zero borda preta) */
     #boot-loader {
       position: fixed;
       inset: 0;
@@ -30,18 +33,18 @@
     }
     .boot-bar-wrap {
       width: min(74vw, 290px);
-      height: 12px;
+      height: 14px;
       background: #0034D0;
       padding: 2px;
       overflow: hidden;
       box-sizing: border-box;
-      transform: rotate(-5deg);
-      clip-path: polygon(8px 0, 100% 0, calc(100% - 8px) 100%, 0 100%);
+      transform: skewY(-6deg);
+      box-shadow: 1px 1px 0 #002EB2, 2px 2px 0 #002EB2, 3px 3px 0 #002497, 4px 4px 0 #002497, 5px 5px 0 #002497;
     }
     .boot-bar-fill {
       height: 100%;
       width: 14%;
-      background: #FBD401;
+      background: #FED501;
       transition: width 160ms ease-out;
     }
   </style>
@@ -285,7 +288,7 @@
         </span>
         <span class="gate-mid-row">
           <span class="gate-main-block"><span id="splash-gate-label">CLIQUE</span></span>
-          <span class="gate-num-block" aria-hidden="true">13</span>
+          <span class="gate-panama-block" aria-hidden="true"><img class="gate-panama-img" src="./assets/panama-hat.webp" alt="" /></span>
         </span>
       </button>
       <div id="splash-cta-wrap" class="splash-cta-wrap" hidden>
@@ -297,26 +300,14 @@
       <div id="splash-flash" class="splash-flash" aria-hidden="true"></div>
     </div>
 
-    <!-- Capa de Início estilo Marvel Tokon / Edição de Quadrinhos -->
+    <!-- Capa de Início — Bíblia Visual 3D Extrudada (limpa, aberta, zero caixão!) -->
     <div id="title-modal" class="title-modal" hidden role="dialog" aria-modal="true" aria-labelledby="title-comic-heading">
       <div class="title-comic-board">
-        <div class="comic-issue-bar">
-          <span class="issue-stamp">EDIÇÃO Nº 13</span>
-          <span class="issue-meta">ARCADE 2D • AV. PAULISTA</span>
-          <span class="issue-price">v0.47.1</span>
-        </div>
-
         <div class="title-comic-body">
           <div class="title-hero-col">
-            <div class="title-masthead">
-              <img class="title-cap-logo" src="./assets/logo-bone.webp" alt="Logo Bora Pra Rua" width="88" height="71" />
-              <div class="title-wordblock">
-                <span class="title-eyebrow">A LUTA CONTINUA, ENTÃO BORA PRA RUA LUTAR!</span>
-                <h1 id="title-comic-heading" class="title-comic-h1">
-                  <span class="t-red">BORA</span> <span class="t-yel">PRA RUA</span>
-                </h1>
-              </div>
-            </div>
+            <h1 id="title-comic-heading" class="title-svg-wrap">
+              <img class="title-svg-logo" src="./assets/logo-bora-pra-rua.svg" alt="Bora Pra Rua — Jogo de Luta" />
+            </h1>
 
             <div class="title-comic-strip" aria-hidden="true">
               <figure class="comic-panel-slice"><img src="./assets/fazol-closeup.webp" alt="" /></figure>
@@ -370,15 +361,14 @@
       </div>
     </div>
 
-    <!-- Tela de Seleção de Personagens (Cards Colecionáveis estilo Marvel Tokon!) -->
+    <!-- Tela de Seleção de Personagens — Bíblia 3D Extrudada -->
     <div id="roster-modal" class="roster-modal" hidden role="dialog" aria-modal="true" aria-labelledby="roster-title">
       <div class="roster-card">
         <header class="roster-header">
           <div class="roster-brand">
             <button id="btn-roster-back" class="roster-back-btn" type="button" title="Voltar para a capa inicial">← CAPA</button>
-            <img class="roster-cap-logo" src="./assets/logo-bone.webp" alt="Logo Bora Pra Rua" width="64" height="51" />
             <div class="roster-brand-text">
-              <span class="roster-kicker">EDIÇÃO OFICIAL • 7 SLOTS</span>
+              <span class="roster-kicker">ELENCO OFICIAL • 7 SLOTS</span>
               <h1 id="roster-title">ESCOLHA SEU LUTADOR</h1>
             </div>
           </div>
@@ -568,7 +558,7 @@
     </div>
   </div>
 
-  <script type="module" src="./src/main.js?v=0.47.1"></script>
+  <script type="module" src="./src/main.js?v=0.48.0"></script>
   <script data-goatcounter="https://boraprarua.goatcounter.com/count"
           async src="//gc.zgo.at/count.js"></script>
 </body>

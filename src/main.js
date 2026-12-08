@@ -2369,28 +2369,24 @@ window.addEventListener('keydown', unlockOnFirstGesture, { passive: true });
 // TELA INICIAL ARCADE: PORTÃO CLIQUE -> WARP + BOLINHAS + METEOROS + RAIOS THOR
 // =========================================================
 const SPLASH_AUDIO_OFFSET = 4.05;
-const SPLASH_SHEET_URLS = [
-  './assets/sprites/logo-anim-g1.webp',
-  './assets/sprites/logo-anim-g2.webp'
-];
-const splashLogoSheets = SPLASH_SHEET_URLS.map((url) => {
-  const img = new Image();
-  img._ready = false;
-  img.onload = () => { img._ready = true; };
-  img.src = url;
-  return img;
-});
+const splashLogoSvg = new Image();
+splashLogoSvg._ready = false;
+splashLogoSvg.onload = () => { splashLogoSvg._ready = true; };
+splashLogoSvg.src = './assets/logo-bora-pra-rua.svg';
 
-// Sequência Gemini-only (0=g1, 1=g2) estabilizada pelo letreiro e sincronizada com logo-intro.mp3 (clímax 2.42s)
-const SPLASH_INTRO_SEQ = [
-  [0.00, 0, 0], [0.13, 0, 1], [0.27, 0, 2], [0.41, 0, 3],
-  [0.55, 0, 4], [0.69, 0, 5], [0.83, 0, 6], [0.97, 0, 7],
-  [1.12, 0, 8], [1.26, 0, 9], [1.41, 0, 11],
-  [1.56, 0, 12], [1.72, 0, 13], [1.88, 0, 14], [2.04, 0, 15],
-  [2.22, 1, 0],
-  [2.42, 1, 1], [2.56, 1, 2], [2.72, 1, 3]
+const splashVfxImg = new Image();
+splashVfxImg._ready = false;
+splashVfxImg.onload = () => { splashVfxImg._ready = true; };
+splashVfxImg.src = './assets/sprites/logo-vfx-sheet.webp';
+
+// Sequência da camada de VFX aditivo (4x4) por cima do Logo SVG estático (clímax 2.42s)
+const SPLASH_VFX_INTRO_SEQ = [
+  [0.45, 5], [0.65, 6], [0.85, 7], [1.05, 8],
+  [1.30, 9], [1.55, 10], [1.80, 11], [2.05, 12],
+  [2.20, 0],
+  [2.42, 1], [2.56, 2], [2.72, 3]
 ];
-const SPLASH_LOOP_SEQ = Array.from({ length: 12 }, (_, i) => [1, 4 + i]);
+const SPLASH_VFX_LOOP_SEQ = [4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15];
 
 // Pools Zero-GC de estrelas warp, bolinhas P&B, meteoros e raios estilo Thor
 const SPLASH_STAR_COLORS = ['#ffffff', '#7ce8ff', '#ffe89e', '#b9d6ff'];
@@ -2555,21 +2551,18 @@ function renderSplashFrame() {
     }
   }
 
-  let sheetIdx = 0;
-  let cellIdx = 0;
+  let vfxCell = -1;
   let isClimaxPeak = false;
   let isLoopPhase = false;
   if (isPlaying) {
     if (elapsed >= 2.88) {
       isLoopPhase = true;
-      const loopIdx = Math.floor((elapsed - 2.88) / 0.105) % SPLASH_LOOP_SEQ.length;
-      sheetIdx = SPLASH_LOOP_SEQ[loopIdx][0];
-      cellIdx = SPLASH_LOOP_SEQ[loopIdx][1];
+      const loopIdx = Math.floor((elapsed - 2.88) / 0.105) % SPLASH_VFX_LOOP_SEQ.length;
+      vfxCell = SPLASH_VFX_LOOP_SEQ[loopIdx];
     } else {
-      for (let i = SPLASH_INTRO_SEQ.length - 1; i >= 0; i--) {
-        if (elapsed >= SPLASH_INTRO_SEQ[i][0]) {
-          sheetIdx = SPLASH_INTRO_SEQ[i][1];
-          cellIdx = SPLASH_INTRO_SEQ[i][2];
+      for (let i = SPLASH_VFX_INTRO_SEQ.length - 1; i >= 0; i--) {
+        if (elapsed >= SPLASH_VFX_INTRO_SEQ[i][0]) {
+          vfxCell = SPLASH_VFX_INTRO_SEQ[i][1];
           break;
         }
       }
@@ -2762,35 +2755,54 @@ function renderSplashFrame() {
         }
       }
 
-      // 6. Sprite do Logo (Gemini g1 + g2 estabilizado pelo letreiro!)
-      const activeSheet = splashLogoSheets[sheetIdx];
-      if (activeSheet && activeSheet._ready && activeSheet.naturalWidth > 0) {
-        const col = cellIdx % 4;
-        const row = (cellIdx / 4) | 0;
-        const cw = activeSheet.naturalWidth / 4;
-        const ch = activeSheet.naturalHeight / 4;
+      // 6. Logo Vetorial SVG 3D Estático (0px tremor!) + Camada VFX Aditiva 4x4 por cima!
+      const logoAspect = 2000 / 1058;
+      const logoW = Math.min(w * 0.88, h * 0.56 * logoAspect, 780 * dpr);
+      const logoH = logoW / logoAspect;
 
-        let sc = 1.0;
-        if (elapsed < 0.42) {
-          const p = elapsed / 0.42;
-          sc = 0.45 + (1 - (1 - p) * (1 - p)) * 0.55;
-        } else if (isClimaxPeak) {
-          sc = 1.04;
-        } else if (isLoopPhase) {
-          sc = 1.0;
-        }
+      let sc = 1.0;
+      if (elapsed < 0.62) {
+        const p = elapsed / 0.62;
+        const c1 = 1.70158;
+        const c3 = c1 + 1;
+        const easeBack = 1 + c3 * Math.pow(p - 1, 3) + c1 * Math.pow(p - 1, 2);
+        sc = 0.18 + easeBack * 0.82;
+      } else if (isClimaxPeak) {
+        sc = 1.045;
+      } else if (isLoopPhase) {
+        sc = 1.0;
+      }
 
-        let sx = 0;
-        let sy = 0;
-        if (now < splashShakeUntil && !state.reduceFlash) {
-          const mag = (splashShakeUntil - now) / 320;
-          sx = (Math.random() - 0.5) * 16 * mag * dpr;
-          sy = (Math.random() - 0.5) * 16 * mag * dpr;
-        }
+      let sx = 0;
+      let sy = 0;
+      if (now < splashShakeUntil && !state.reduceFlash) {
+        const mag = (splashShakeUntil - now) / 320;
+        sx = (Math.random() - 0.5) * 14 * mag * dpr;
+        sy = (Math.random() - 0.5) * 14 * mag * dpr;
+      }
 
-        const dw = logoSize * sc;
-        const dh = logoSize * sc;
-        sctx.drawImage(activeSheet, col * cw, row * ch, cw, ch, cx - dw * 0.5 + sx, cy - dh * 0.5 + sy, dw, dh);
+      const dw = logoW * sc;
+      const dh = logoH * sc;
+      const dx = cx - dw * 0.5 + sx;
+      const dy = cy - dh * 0.5 + sy;
+
+      if (splashLogoSvg._ready) {
+        sctx.drawImage(splashLogoSvg, dx, dy, dw, dh);
+      }
+
+      // Layer 2: Folha VFX 4x4 em modo aditivo (screen/lighter) por cima do Logo SVG!
+      if (vfxCell >= 0 && splashVfxImg._ready && splashVfxImg.naturalWidth > 0) {
+        const col = vfxCell % 4;
+        const row = (vfxCell / 4) | 0;
+        const cw = splashVfxImg.naturalWidth / 4;
+        const ch = splashVfxImg.naturalHeight / 4;
+        const vfxScale = vfxCell === 1 || vfxCell === 2 ? 1.18 : 1.06;
+        const vw = dw * vfxScale;
+        const vh = dh * vfxScale;
+        sctx.save();
+        sctx.globalCompositeOperation = vfxCell === 1 ? 'lighter' : 'screen';
+        sctx.drawImage(splashVfxImg, col * cw, row * ch, cw, ch, cx - vw * 0.5 + sx, cy - vh * 0.5 + sy, vw, vh);
+        sctx.restore();
       }
     }
   }
@@ -3711,8 +3723,9 @@ rafId = requestAnimationFrame(loop);
   }
 
   const criticalUrls = [
-    './assets/sprites/logo-anim-g1.webp',
-    './assets/sprites/logo-anim-g2.webp',
+    './assets/logo-bora-pra-rua.svg',
+    './assets/panama-hat.webp',
+    './assets/sprites/logo-vfx-sheet.webp',
     './assets/logo-bone.webp',
     './assets/fazol-closeup.webp',
     './assets/luly-closeup.webp',
