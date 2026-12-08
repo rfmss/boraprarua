@@ -3,7 +3,7 @@
 > **Palavra-chave de retomada:** quando o autor ligar o `agy` e disser **`bora pra rua`** (mesmo sem contexto extra), siga imediatamente o protocolo abaixo:
 > 1. Leia este arquivo (`HANDOFF.md`) + `docs/prompts/FILA-SPRITES-ELENCO.md`.
 > 2. Rode `git pull --ff-only origin main` para garantir que está na versão mais recente publicada.
-> 3. Mostre em 5–6 linhas o estado atual (`v0.45.0`), os 3 próximos passos naturais e pergunte por qual lutador/ajuste o autor quer começar — ou já execute direto se ele tiver enviado uma folha/imagem ou pedido específico.
+> 3. Mostre em 5–6 linhas o estado atual (`v0.45.1`), os 3 próximos passos naturais e pergunte por qual lutador/ajuste o autor quer começar — ou já execute direto se ele tiver enviado uma folha/imagem ou pedido específico.
 
 ---
 
@@ -11,7 +11,12 @@
 
 - **Repositório:** `rfmss/boraprarua` (branch `main`, trabalhar direto na `main`)
 - **Site ao vivo (GitHub Pages):** `https://rafa.pro.br/boraprarua/`
-- **Versão publicada:** **`v0.45.0`** (**Hotfix crítico de boot + 4 novas Sprite Sheets 4×4 animadas dos Especiais!** Corrigida duplicação de `_explodeFxImg` em `src/roster-fx.js` que travava o jogo no carregamento na `v0.44.1`, e integradas: `passeata-run-sheet.webp` com passos reais na Passeata do Gostoso `★ FAZ O L` e Luly 3 `★ LULA NAS REDES`; `luly-vovo-sheet.webp` com Vovó em 4 passos, cabine pintada, reações HQ e confetes em Luly 2 `★ ARMA SECRETA`; `fatima-march-sheet.webp` na Marcha das Mulheres `★ NÃO NOS CALARÃO!!`; e `namastreze-fx-sheet.webp` com chamas em U envolvendo o Biro e 8 fantasmas ciano-violeta em `★ ABRE O SIGILO`.)
+- **Versão publicada:** **`v0.45.1`** (**Fase 1 de polimento + Pacote de Prompts MSHvSF & EXPLODEs:** Fátima não revela mais no `SP` Hadouken (só no 1º Especial); Janeral com `recovery: 116` para exibir a selfie com Luly sem corte; Rajadão dos Cães alinhado na boca do Megazord (`by = -174`) + `special_dogs_orig.ogg` (*"Oh my god!"*); Passeata do Gostoso e Luly 3 adensada para 15/13 corredores em 3 fileiras sem frames extras.)
+- **Pendentes na fila `ask64` + *Smears*:** apenas **`BIRO`** (`ask48`) e **`FATIMA_REVEAL`** (Ato 2, `ask48`) — todos os outros 10 conjuntos já estão no padrão `ask64`.
+- **Fila de Arte / Próxima Cota Agendada:**
+  - 7 novos `EXPLODE`s Fiona Staples (`docs/prompts/EXPLODES-SPRITESHEETS.md`);
+  - Logo `BORA pra RUA` estilo *MSHvSF* + peças 2×2 de animação de entrada (`docs/prompts/LOGO-MSHVSF-ANIMACAO.md`);
+  - Pôster Promocional *MSHvSF* + futura tela pré-luta no mesmo estilo (`docs/prompts/POSTER-PROMO-MSHVSF.md`).
 - **Push dentro do Codespace `escrevaral`** (caso `GITHUB_TOKEN` seja do outro repo):
   ```bash
   GIT_TERMINAL_PROMPT=0 git -c credential.helper= -c credential.helper='!env -u GITHUB_TOKEN gh auth git-credential' push origin main

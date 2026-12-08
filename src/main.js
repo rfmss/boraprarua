@@ -2070,11 +2070,11 @@ function stepSimulation() {
     } else if (rs.pid === 'PYX_KARAMELO') {
       // MEGA CACHORRO DE METAL + RAJADÃO VERDE E AMARELO (multi-hit feixe!)
       if (rs.frame === 16) sound.playOpticBeam(hero.x);
-      if (rs.frame >= 18 && rs.frame <= 90 && rs.frame % 3 === 0) {
-        const isFinal = rs.frame === 90;
+      if (rs.frame >= 18 && rs.frame <= 117 && rs.frame % 3 === 0) {
+        const isFinal = rs.frame === 117;
         state.shakeFrames = Math.max(state.shakeFrames, 3);
         state.shakeStrength = Math.max(state.shakeStrength, 5.2);
-        dealSuperTick(isFinal ? 68 : 13, isFinal, dummy.x, STAGE.floorY - 82 + (Math.random() - 0.5) * 30);
+        dealSuperTick(isFinal ? 68 : 10, isFinal, dummy.x, STAGE.floorY - 96 + (Math.random() - 0.5) * 30);
       }
     } else if (rs.pid === 'MALLIPE') {
       // GLOBO ESPELHADO + 3 GOLPES COREOGRAFADOS + REVEAL AO VIVO (Salão -> Patins 80s!) + BEIJO NA PISTA EM 3 FRAMES!

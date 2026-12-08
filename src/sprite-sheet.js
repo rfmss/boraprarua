@@ -521,9 +521,6 @@ export class SpriteSheetManager {
 
   _resolveRegistryId(profileId, fighter) {
     if (!profileId) return '';
-    if (profileId === 'FATIMA' && fighter && fighter.burkaThrown && this.sheets.FATIMA_REVEAL) {
-      return 'FATIMA_REVEAL';
-    }
     if (fighter && fighter.outfit && fighter.outfit !== 'base') {
       const outfitKey = `${profileId}_${String(fighter.outfit).toUpperCase()}`;
       if (this.sheets[outfitKey]) return outfitKey;

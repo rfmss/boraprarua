@@ -1884,7 +1884,7 @@ export function drawRosterSuperArena(ctx, rs, dummy, tick, assets) {
     const mx = rs.heroX;
     const my = STAGE.floorY;
     const dir = rs.facing;
-    const beamOn = rs.frame >= 16 && rs.frame < 94;
+    const beamOn = rs.frame >= 16 && rs.frame < 124;
     const recoil = beamOn ? Math.sin(tick * 1.3) * 3.5 : 0;
     const jawOpen = beamOn ? 0.34 + Math.sin(tick * 0.9) * 0.05 : 0.06;
 
@@ -2046,8 +2046,8 @@ export function drawRosterSuperArena(ctx, rs, dummy, tick, assets) {
       const pulse = Math.sin(tick * 1.45) * 11;
       const bh = 112 + pulse;
       const usingFionaMegazord = Boolean(assets && assets.megazordDogImg && assets.megazordDogImg._ready);
-      const bx = usingFionaMegazord ? 118 : 114;
-      const by = usingFionaMegazord ? -118 : -130;
+      const bx = usingFionaMegazord ? 122 : 114;
+      const by = usingFionaMegazord ? -174 : -130;
 
       const drawWavyBeam = (halfH, col) => {
         ctx.fillStyle = col;

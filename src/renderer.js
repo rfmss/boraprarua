@@ -2239,24 +2239,23 @@ export class GameRenderer {
     drawPalestineFlag(ctx, drawX + stripW * 0.68, floorY - 134 - bounceY * 0.75, 88, 76, 44, tick + 13, -dir, '#22121f');
     drawBrazilFlag(ctx, drawX + stripW * 0.88, floorY - 124 - bounceY * 0.65, 82, 70, 42, tick + 19, -dir, '#22121f');
 
-    // 3. Manifestantes animados em 4 fases reais de corrida (2 fileiras de profundidade — zero deslize!)
+    // 3. Manifestantes animados em 4 fases reais de corrida (3 fileiras compactas — cara de multidão sem frames extras!)
     if (this.passeataRunSheetImg && this.passeataRunSheetImg._ready && this.passeataRunSheetImg.naturalWidth > 0) {
-      const runners = 9;
+      const runners = 15;
       for (let i = 0; i < runners; i++) {
-        const isFront = i >= 4;
-        const idxInRow = isFront ? i - 4 : i;
-        const countInRow = isFront ? 5 : 4;
-        const tSpan = (idxInRow + 0.5) / countInRow;
-        const rx = drawX + tSpan * stripW + (isFront ? 0 : 18);
-        const ry = floorY + (isFront ? 2 : -12);
-        const charRow = i % 4;
-        const phase = (i * 2 + (isFront ? 1 : 0)) % 4;
+        const rowLayer = i < 5 ? 0 : (i < 10 ? 1 : 2);
+        const idxInRow = i % 5;
+        const rowShift = rowLayer === 0 ? -14 : (rowLayer === 1 ? 10 : -4);
+        const rx = drawX + ((idxInRow + 0.5) / 5) * stripW + rowShift;
+        const ry = floorY + (rowLayer === 0 ? -18 : (rowLayer === 1 ? -8 : 4));
+        const charRow = (i + rowLayer) % 4;
+        const phase = (i * 2 + rowLayer) % 4;
         const runFrame = (Math.floor(tick / 4) + phase) % 4;
         const bob = Math.abs(Math.sin(tick * 0.45 + i * 1.1)) * 4;
-        const size = isFront ? 168 : 142;
+        const size = rowLayer === 0 ? 132 : (rowLayer === 1 ? 152 : 172);
 
-        if (runFrame === 0 || runFrame === 2) {
-          ctx.fillStyle = 'rgba(245, 232, 205, 0.42)';
+        if (rowLayer >= 1 && (runFrame === 0 || runFrame === 2)) {
+          ctx.fillStyle = 'rgba(245, 232, 205, 0.36)';
           ctx.beginPath();
           ctx.ellipse(rx - dir * 18, ry - 4, 11, 5, 0, 0, Math.PI * 2);
           ctx.fill();
@@ -2646,18 +2645,20 @@ export class GameRenderer {
       // ESPECIAL 3: JOVENS CORRENDO EM PASSOS REAIS E ATROPELANDO O BIRO LÁ ATRÁS ENQUANTO O LULY TIRA SELFIE!
       const drawW = 540;
       if (this.passeataRunSheetImg && this.passeataRunSheetImg._ready && this.passeataRunSheetImg.naturalWidth > 0) {
-        const runners = 8;
+        const runners = 13;
         for (let i = 0; i < runners; i++) {
-          const isFront = i >= 4;
-          const idxInRow = isFront ? i - 4 : i;
-          const rx = ls.crowdX + ((idxInRow + 0.5) / 4) * drawW + (isFront ? 0 : 18);
-          const ry = STAGE.floorY + (isFront ? 2 : -12);
-          const charRow = (i + 1) % 4;
+          const rowLayer = i < 4 ? 0 : (i < 8 ? 1 : 2);
+          const countInRow = rowLayer === 2 ? 5 : 4;
+          const idxInRow = rowLayer === 2 ? i - 8 : (i % 4);
+          const rowShift = rowLayer === 0 ? -12 : (rowLayer === 1 ? 14 : -2);
+          const rx = ls.crowdX + ((idxInRow + 0.5) / countInRow) * drawW + rowShift;
+          const ry = STAGE.floorY + (rowLayer === 0 ? -16 : (rowLayer === 1 ? -6 : 4));
+          const charRow = (i + rowLayer + 1) % 4;
           const runFrame = (Math.floor(tick / 4) + i * 2) % 4;
           const bob = Math.abs(Math.sin(tick * 0.48 + i)) * 4;
-          const size = isFront ? 164 : 138;
-          if (runFrame === 0 || runFrame === 2) {
-            ctx.fillStyle = 'rgba(245, 232, 205, 0.40)';
+          const size = rowLayer === 0 ? 128 : (rowLayer === 1 ? 148 : 168);
+          if (rowLayer >= 1 && (runFrame === 0 || runFrame === 2)) {
+            ctx.fillStyle = 'rgba(245, 232, 205, 0.36)';
             ctx.beginPath();
             ctx.ellipse(rx - ls.facing * 16, ry - 3, 10, 4.5, 0, 0, Math.PI * 2);
             ctx.fill();

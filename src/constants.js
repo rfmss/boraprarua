@@ -1095,9 +1095,9 @@ export const MOVES = {
     rosterSuper: 'JANERAL',
     banner: 'PESSOAL, URGENTE!!',
     finishBanner: 'EXPLODE!!',
-    startup: 14, active: 316, recovery: 20,
+    startup: 14, active: 316, recovery: 116,
     damage: 364, chip: 45, hitstun: 36, blockstun: 16, hitstop: 12, pushback: 14, launchY: -16.0, knockdown: true,
-    meterCost: 100, meterGain: 0, superFreeze: 96, hyperBgDuration: 524,
+    meterCost: 100, meterGain: 0, superFreeze: 96, hyperBgDuration: 560,
     hitHeight: 'mid', pose: 'hadouken', hitbox: null, cancelInto: []
   },
   SUPER_NAMASTREZE: {
@@ -1119,9 +1119,9 @@ export const MOVES = {
     rosterSuper: 'PYX_KARAMELO',
     banner: 'MEGA RAJADÃO!!',
     finishBanner: 'PIX RECEBIDO!!',
-    startup: 16, active: 96, recovery: 20,
+    startup: 16, active: 126, recovery: 20,
     damage: 380, chip: 48, hitstun: 36, blockstun: 16, hitstop: 12, pushback: 15, launchY: -16.0, knockdown: true,
-    meterCost: 100, meterGain: 0, superFreeze: 32, hyperBgDuration: 164,
+    meterCost: 100, meterGain: 0, superFreeze: 32, hyperBgDuration: 194,
     hitHeight: 'mid', pose: 'hadouken', hitbox: null, cancelInto: []
   },
   SUPER_MALLIPE: {

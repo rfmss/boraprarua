@@ -190,7 +190,7 @@ export class AudioManager {
       'special_super_flash', 'special_hyper_finish',
       'special_fazol_call', 'special_fazol_brasil',
       'special_urna_pililim', 'special_luly_ole', 'special_luly_olhala', 'special_luly_trump',
-      'special_dogs_theme', 'special_fatima_march',
+      'special_dogs_theme', 'special_dogs_orig', 'special_fatima_march',
       'special_mallipe_80s', 'special_mallipe_explode', 'special_namastreze_zen', 'special_janeral_urgente', 'janeral_boom',
       'explode_universal', 'victory_crowd'
     ];
@@ -444,6 +444,7 @@ export class AudioManager {
 
     const now = this.ctx.currentTime;
     const startAt = delay > 0 ? now + delay : now;
+    const offset = opts && opts.offset ? Math.max(0, opts.offset) : 0;
 
     const src = this.ctx.createBufferSource();
     src.buffer = buf;
@@ -483,7 +484,11 @@ export class AudioManager {
         }
       };
 
-      src.start(startAt);
+      if (offset > 0) {
+        src.start(startAt, offset);
+      } else {
+        src.start(startAt);
+      }
       return true;
     }
 
@@ -511,7 +516,11 @@ export class AudioManager {
       } catch (_) {}
     };
 
-    src.start(startAt);
+    if (offset > 0) {
+      src.start(startAt, offset);
+    } else {
+      src.start(startAt);
+    }
     return true;
   }
 
@@ -967,7 +976,7 @@ export class AudioManager {
     this.playAnnouncer('announcer_hyper_finish');
   }
 
-  _playProtectedTheme(key, duckSec = 4.6, volume = 1.04, delay = 0.05, trackAs = 'special') {
+  _playProtectedTheme(key, duckSec = 4.6, volume = 1.04, delay = 0.05, trackAs = 'special', offset = 0) {
     if (trackAs === 'victory') {
       this.stopSpecialAudio(0.10, false);
       this.stopVictoryAudio(0.06, false);
@@ -981,6 +990,7 @@ export class AudioManager {
       volMin: 1.0,
       volMax: 1.0,
       delay,
+      offset,
       priority: true,
       trackAs,
       x: STAGE.width * 0.5
@@ -1010,7 +1020,7 @@ export class AudioManager {
     this.stopSpecialAudio(0.06, false);
     this._playSample('special_super_flash', { volume: 0.86, pitchMin: 0.99, pitchMax: 1.01, x });
     if (pid === 'PYX_KARAMELO') {
-      this._playProtectedTheme('special_dogs_theme', 6.8, 1.08, 0.04, 'special');
+      this._playProtectedTheme('special_dogs_orig', 5.2, 1.12, 0.03, 'special', 0.45);
     } else if (pid === 'FATIMA') {
       this._playProtectedTheme('special_fatima_march', 4.1, 1.10, 0.03, 'special');
     } else if (pid === 'JANERAL') {
