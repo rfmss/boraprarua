@@ -858,7 +858,9 @@ export class GameRenderer {
     const targetZoom = state.superFreeze > 0 ? 1.10 : state.hyperBgTimer > 0 ? 1.03 : 1.0;
     this.camZoom += (targetZoom - this.camZoom) * 0.16;
 
-    const shakeMag = state.shakeFrames > 0 ? state.shakeStrength * (state.shakeFrames / 10) : 0;
+    this._reduceFlash = Boolean(state.reduceFlash);
+    const shakeScale = this._reduceFlash ? 0.35 : 1;
+    const shakeMag = state.shakeFrames > 0 ? state.shakeStrength * (state.shakeFrames / 10) * shakeScale : 0;
     this.shakeX = shakeMag ? (Math.random() - 0.5) * shakeMag * 2 : 0;
     this.shakeY = shakeMag ? (Math.random() - 0.5) * shakeMag * 2 : 0;
 
@@ -1015,6 +1017,8 @@ export class GameRenderer {
       if (pt.active) this._drawParticle(ctx, pt);
     }
 
+    this._drawCombatTags(ctx, state);
+
       if (state.showHitboxes) {
         this._drawHitboxes(ctx, state.hero, state.dummy, state.projectiles);
       }
@@ -1050,7 +1054,7 @@ export class GameRenderer {
 
     // Finalização EXPLODE (Fatality alto contraste vermelho/preto/ciano — tela cheia!)
     if (state.explode && state.explode.active) {
-      if (hasExplode(state.explode.pid)) drawExplodeScreen(ctx, cw, ch, state.explode);
+      if (hasExplode(state.explode.pid)) drawExplodeScreen(ctx, cw, ch, state.explode, this._reduceFlash);
       else drawExplodeFinisher(ctx, cw, ch, state.explode, state.tick, this);
     }
 
@@ -2158,7 +2162,8 @@ export class GameRenderer {
     }
 
     if (p < 0.20) {
-      ctx.fillStyle = `rgba(255, 255, 255, ${(1 - p / 0.20) * 0.72})`;
+      const fAlpha = (1 - p / 0.20) * (this._reduceFlash ? 0.18 : 0.72);
+      ctx.fillStyle = `rgba(255, 255, 255, ${fAlpha.toFixed(2)})`;
       ctx.fillRect(0, 0, cw, ch);
     }
     ctx.restore();
@@ -2673,7 +2678,8 @@ export class GameRenderer {
     }
 
     if (ls.shutterFlash > 0) {
-      ctx.fillStyle = `rgba(255, 253, 245, ${(ls.shutterFlash / 16) * 0.85})`;
+      const fAlpha = (ls.shutterFlash / 16) * (this._reduceFlash ? 0.22 : 0.85);
+      ctx.fillStyle = `rgba(255, 253, 245, ${fAlpha.toFixed(2)})`;
       ctx.fillRect(0, 0, cw, ch);
     }
 
@@ -3107,18 +3113,147 @@ export class GameRenderer {
     ctx.restore();
   }
 
+  _drawCombatTags(ctx, state) {
+    const tags = state.combatTags;
+    if (!tags) return;
+    for (let i = 0; i < tags.length; i++) {
+      const t = tags[i];
+      if (!t.active) continue;
+      const alpha = t.timer < 8 ? t.timer / 8 : 1;
+      const pop = t.timer > t.maxTimer - 6 ? 1 + ((t.timer - (t.maxTimer - 6)) / 6) * 0.24 : 1;
+      ctx.save();
+      ctx.globalAlpha = alpha;
+      ctx.translate(t.x, t.y);
+      ctx.scale(pop, pop);
+      ctx.font = '900 italic 15px system-ui, sans-serif';
+      const w = ctx.measureText(t.text).width + 16;
+      const h = 22;
+      ctx.fillStyle = '#151824';
+      this._drawSkewRect(ctx, -w * 0.5 + 2.5, -h * 0.5 + 2.5, w, h, 5);
+      ctx.fill();
+      ctx.fillStyle = t.bg;
+      this._drawSkewRect(ctx, -w * 0.5, -h * 0.5, w, h, 5);
+      ctx.fill();
+      ctx.lineWidth = 2;
+      ctx.strokeStyle = '#151824';
+      ctx.stroke();
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillStyle = t.fg;
+      ctx.fillText(t.text, 0, 1);
+      ctx.restore();
+    }
+  }
+
+  _drawHudPortrait(ctx, x, y, size, fighter, flipRight, tick) {
+    const pct = Math.max(0, Math.min(1, fighter.hp / Math.max(1, fighter.maxHp)));
+    const hurt = fighter.hitFlash > 0 || (fighter.isDummy && (fighter.state === 'HITSTUN' || fighter.state === 'KNOCKDOWN'));
+    const lowHp = pct < 0.30;
+    const jx = fighter.hitFlash > 0 ? Math.sin(tick * 2.7) * 2 : 0;
+    const jy = fighter.hitFlash > 0 ? Math.cos(tick * 3.3) * 2 : 0;
+    const cut = 5;
+
+    const octPath = (ox, oy, s, c) => {
+      ctx.beginPath();
+      ctx.moveTo(ox + c, oy);
+      ctx.lineTo(ox + s - c, oy);
+      ctx.lineTo(ox + s, oy + c);
+      ctx.lineTo(ox + s, oy + s - c);
+      ctx.lineTo(ox + s - c, oy + s);
+      ctx.lineTo(ox + c, oy + s);
+      ctx.lineTo(ox, oy + s - c);
+      ctx.lineTo(ox, oy + c);
+      ctx.closePath();
+    };
+
+    ctx.save();
+    ctx.translate(jx, jy);
+
+    // Sombra seca HQ + moldura
+    ctx.fillStyle = '#151824';
+    octPath(x + 2.5, y + 2.5, size, cut);
+    ctx.fill();
+
+    const rimBlink = fighter.hitFlash > 0 || (lowHp && tick % 16 < 8);
+    ctx.fillStyle = rimBlink ? '#d62234' : (flipRight ? '#48b8e0' : '#f5c138');
+    octPath(x - 2, y - 2, size + 4, cut + 1);
+    ctx.fill();
+    ctx.lineWidth = 2.5;
+    ctx.strokeStyle = '#151824';
+    ctx.stroke();
+
+    // Miolo recortado
+    ctx.save();
+    octPath(x + 1.5, y + 1.5, size - 3, Math.max(2, cut - 2));
+    ctx.clip();
+    ctx.fillStyle = '#1c2030';
+    ctx.fillRect(x, y, size, size);
+
+    if (!fighter.isDummy) {
+      const pid = fighter.profile ? fighter.profile.id : 'GOSTOSO_DA_PAULISTA';
+      const imgMap = {
+        GOSTOSO_DA_PAULISTA: this.fazolCloseupImg,
+        LULY: this.lulyCloseupImg,
+        JANERAL: this.janeralCloseupImg,
+        NAMASTREZE: this.namastrezeCloseupImg,
+        PYX_KARAMELO: this.pyxKarameloCloseupImg,
+        MALLIPE: this.mallipeCloseupImg,
+        FATIMA: this.fatimaCloseupImg
+      };
+      const img = imgMap[pid];
+      if (img && img._ready && img.naturalWidth > 0) {
+        const iw = img.naturalWidth;
+        const ih = img.naturalHeight;
+        const s = Math.max(size / iw, size / ih);
+        const dw = iw * s;
+        const dh = ih * s;
+        ctx.drawImage(img, x + (size - dw) * 0.5, y + (size - dh) * 0.25, dw, dh);
+      }
+    } else {
+      const biroEntry = this.spriteSheets && this.spriteSheets.sheets && this.spriteSheets.sheets.BIRO;
+      const imgs = biroEntry && biroEntry.imgs;
+      const painImg = imgs && imgs[2] && imgs[2]._ready ? imgs[2] : null;
+      const normImg = imgs && imgs[0] && imgs[0]._ready ? imgs[0] : null;
+      ctx.save();
+      ctx.translate(x + size * 0.5, y + size * 0.5);
+      ctx.scale(-1, 1);
+      if ((hurt || lowHp) && painImg && painImg.naturalWidth > 0) {
+        const sc = painImg.naturalWidth / 1280;
+        ctx.drawImage(painImg, (640 + 78) * sc, (640 + 30) * sc, 128 * sc, 128 * sc, -size * 0.5, -size * 0.5, size, size);
+      } else if (normImg && normImg.naturalWidth > 0) {
+        const sc = normImg.naturalWidth / 1280;
+        ctx.drawImage(normImg, 64 * sc, 8 * sc, 132 * sc, 132 * sc, -size * 0.5, -size * 0.5, size, size);
+      }
+      ctx.restore();
+    }
+
+    if (fighter.hitFlash > 0 || (lowHp && tick % 20 < 8)) {
+      ctx.fillStyle = 'rgba(214, 34, 52, 0.36)';
+      ctx.fillRect(x, y, size, size);
+    }
+
+    ctx.restore();
+    ctx.restore();
+  }
+
   _drawHUD(ctx, cw, ch, state) {
-    const padX = Math.max(14, cw * 0.032);
-    const topY = Math.max(18, ch * 0.058);
+    const padX = Math.max(12, cw * 0.026);
+    const topY = Math.max(18, ch * 0.056);
     const barH = Math.max(15, Math.round(ch * 0.040));
+    const portraitSize = Math.max(36, Math.round(barH * 2.25));
+    const portGap = 6;
     const timerW = Math.max(52, Math.round(barH * 3.1));
     const timerH = Math.max(32, Math.round(barH * 1.9));
-    const barW = (cw - padX * 2 - timerW - 14) * 0.5;
+    const barW = Math.max(80, (cw - padX * 2 - portraitSize * 2 - portGap * 2 - timerW - 14) * 0.5);
+    const leftBarX = padX + portraitSize + portGap;
+    const rightBarX = cw - padX - portraitSize - portGap - barW;
 
     ctx.save();
 
-    this._drawHealthBar(ctx, padX, topY, barW, barH, state.hero, false);
-    this._drawHealthBar(ctx, cw - padX - barW, topY, barW, barH, state.dummy, true);
+    this._drawHudPortrait(ctx, padX, topY - 4, portraitSize, state.hero, false, state.tick);
+    this._drawHudPortrait(ctx, cw - padX - portraitSize, topY - 4, portraitSize, state.dummy, true, state.tick);
+    this._drawHealthBar(ctx, leftBarX, topY, barW, barH, state.hero, false);
+    this._drawHealthBar(ctx, rightBarX, topY, barW, barH, state.dummy, true);
 
     // Cronômetro central de 90s — Placa HQ Chanfrada Marvel Tōkon (zero cápsula SaaS!)
     const timer = state.timer || { seconds: ROUND_TIME_SECONDS, timeOver: false, urgentPulse: 0 };
@@ -3186,6 +3321,20 @@ export class GameRenderer {
     ctx.fillText(secStr, -0.5, 1.5);
     ctx.restore();
 
+    // Pips de vitórias seguidas na sessão (estrelas douradas abaixo do relógio)
+    if (state.sessionWins > 0) {
+      const pipY = topY + timerH + 3;
+      const winsText = state.sessionWins <= 3 ? '★'.repeat(state.sessionWins) : `★×${state.sessionWins}`;
+      ctx.font = '900 11px system-ui, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'top';
+      ctx.lineWidth = 3;
+      ctx.strokeStyle = '#151824';
+      ctx.strokeText(winsText, tx, pipY);
+      ctx.fillStyle = '#f5c138';
+      ctx.fillText(winsText, tx, pipY);
+    }
+
     const victoryActive = Boolean(state.victory && state.victory.active);
     const prof = state.hero.profile || {
       name: 'LUTADOR',
@@ -3199,30 +3348,30 @@ export class GameRenderer {
     if (!victoryActive) {
       const superY = topY + barH + 6;
       const superH = Math.max(8, Math.round(barH * 0.50));
-      const superW = barW * 0.78;
+      const superW = barW * 0.88;
       const superPct = Math.max(0, Math.min(1, state.hero.superMeter / 100));
       const isFull = superPct >= 1;
       const skew = 5;
 
       // Sombra seca + fundo nanquim
       ctx.fillStyle = '#151824';
-      this._drawSkewRect(ctx, padX + 2.5, superY + 2.5, superW, superH, skew);
+      this._drawSkewRect(ctx, leftBarX + 2.5, superY + 2.5, superW, superH, skew);
       ctx.fill();
       ctx.fillStyle = '#151824';
-      this._drawSkewRect(ctx, padX - 2, superY - 2, superW + 4, superH + 4, skew);
+      this._drawSkewRect(ctx, leftBarX - 2, superY - 2, superW + 4, superH + 4, skew);
       ctx.fill();
       ctx.fillStyle = '#23293d';
-      this._drawSkewRect(ctx, padX, superY, superW, superH, skew);
+      this._drawSkewRect(ctx, leftBarX, superY, superW, superH, skew);
       ctx.fill();
 
       if (superPct > 0.01) {
         const fw = Math.max(4, superW * superPct);
         ctx.fillStyle = isFull ? (state.tick % 14 < 7 ? '#f5c138' : '#d62234') : '#48b8e0';
-        this._drawSkewRect(ctx, padX, superY, fw, superH, skew);
+        this._drawSkewRect(ctx, leftBarX, superY, fw, superH, skew);
         ctx.fill();
         // Filete superior de brilho HQ
         ctx.fillStyle = 'rgba(242, 237, 226, 0.36)';
-        this._drawSkewRect(ctx, padX + 2, superY + 1, Math.max(2, fw - 3), Math.max(2, superH * 0.34), skew * 0.34);
+        this._drawSkewRect(ctx, leftBarX + 2, superY + 1, Math.max(2, fw - 3), Math.max(2, superH * 0.34), skew * 0.34);
         ctx.fill();
       }
 
@@ -3235,10 +3384,10 @@ export class GameRenderer {
       const tagY = superY + superH + 4;
 
       ctx.fillStyle = '#151824';
-      this._drawSkewRect(ctx, padX + 2, tagY + 2, tagW, tagH, 4);
+      this._drawSkewRect(ctx, leftBarX + 2, tagY + 2, tagW, tagH, 4);
       ctx.fill();
       ctx.fillStyle = isFull ? (state.tick % 16 < 8 ? '#f5c138' : '#d62234') : '#151824';
-      this._drawSkewRect(ctx, padX, tagY, tagW, tagH, 4);
+      this._drawSkewRect(ctx, leftBarX, tagY, tagW, tagH, 4);
       ctx.fill();
       ctx.lineWidth = 2;
       ctx.strokeStyle = '#151824';
@@ -3247,14 +3396,14 @@ export class GameRenderer {
       ctx.textAlign = 'left';
       ctx.textBaseline = 'middle';
       ctx.fillStyle = isFull ? (state.tick % 16 < 8 ? '#151824' : '#f2ede2') : '#f2ede2';
-      ctx.fillText(superLabel, padX + 8, tagY + tagH * 0.54, tagW - 10);
+      ctx.fillText(superLabel, leftBarX + 8, tagY + tagH * 0.54, tagW - 10);
 
       // Contador de Combo estilo Marvel Tōkon / HQ (placa inclinada + número gigante 3D + tarja de título!)
       const shownHits = state.combo.hits > 0 ? state.combo.hits : (state.combo.displayHits || 0);
       const shownDamage = state.combo.hits > 0 ? state.combo.damage : (state.combo.displayDamage || 0);
       if (state.combo.displayTimer > 0 && shownHits > 0) {
         const pop = Math.min(1, state.combo.popScale);
-        const comboX = padX + 2;
+        const comboX = leftBarX + 2;
         const comboY = tagY + tagH + 10;
 
         ctx.save();

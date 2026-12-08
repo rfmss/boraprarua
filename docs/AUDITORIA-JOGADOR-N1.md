@@ -64,11 +64,10 @@ Checklist comparando com SF6, MvC, KOF, Brawlhalla, Smash, Mortal Kombat e mobil
 
 Toda legenda/botão responde **O QUÊ** + **PRA QUÊ**. Exemplos: `? GOLPES` → ok; "AQUECENDO A PAULISTA..." só vale se mostrar % real. Cortar textos que não digam ação ou estado.
 
-## 5. Próximo passo ao retomar
+## 5. Status de Execução (`v0.42.0` — 08/12/2026)
 
-1. Autor aprova este roteiro de visita (ou ajusta personas).
-2. Rodar a banca como **workflow** (uma persona por agente, mesmo conjunto de capturas) → relatório único priorizado.
-3. Executar **Lote 1 (`v0.41.0`)** do `IDEIAS-E-ROADMAP.md` + **retratos na barra de vida + medidor de Super** (P0 do HUD).
-4. Perguntas ainda abertas do chat anterior:
-   - Efeito vermelho + silhueta azul nos Especiais: **flash de impacto 0,4–0,8s** ou **fundo do Especial inteiro**?
-   - Ocultar código: aceitar repo **privado** + GitHub Action publicando só o bundle minificado em `rfmss/boraprarua`?
+1. **Lote A (`v0.41.2`) — Concluído:** estabilização técnica (zero 404 de áudio, Gamepad corrigido, `ExplodeDirector` otimizado, ~6,9 MB de assets mortos removidos) + Fase 1 do Roadmap (botões maiores, escalas unificadas, Gostoso atrás do ponto, especiais no chão sem linha).
+2. **Lote B (`v0.42.0`) — Concluído:** retratos na barra de vida (com dor no Biro), pips de vitórias seguidas, Pausa real (`II`) com barra superior enxuta (5 botões), limpeza de texto/capa/boot/opções, callouts `BLOCK!`/`COUNTER!`/`AIR LAUNCH!` e opção `REDUZIR FLASH`.
+3. **Próximo (Lote C — Vibração *Marvel vs. Capcom*):**
+   - Efeito vermelho + silhueta azul nos Especiais e splash *Dona Zeli Games™*.
+   - Golpe Secreto *Shun Goku Satsu* do Luly (13 Hits + Farda de Marechal).

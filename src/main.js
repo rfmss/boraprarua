@@ -62,6 +62,14 @@ const themeIcon = document.getElementById('theme-icon');
 const themeLabel = document.getElementById('theme-label');
 const metaThemeColor = document.getElementById('meta-theme-color');
 const btnEditHud = document.getElementById('btn-edit-hud');
+const btnPause = document.getElementById('btn-pause');
+const pauseModal = document.getElementById('pause-modal');
+const pauseFighterName = document.getElementById('pause-fighter-name');
+const btnPauseResume = document.getElementById('btn-pause-resume');
+const btnPauseRoster = document.getElementById('btn-pause-roster');
+const btnPauseGuide = document.getElementById('btn-pause-guide');
+const btnPauseTitle = document.getElementById('btn-pause-title');
+const btnReduceFlash = document.getElementById('btn-reduce-flash');
 const btnHitbox = document.getElementById('btn-hitbox');
 const btnVibrate = document.getElementById('btn-vibrate');
 const vibrateModeLabel = document.getElementById('vibrate-mode-label');
@@ -122,6 +130,11 @@ const projRect = { x: 0, y: 0, w: 0, h: 0 };
 const state = {
   tick: 0,
   paused: false,
+  sessionWins: 0,
+  reduceFlash: false,
+  combatTags: Array.from({ length: 4 }, () => ({
+    active: false, text: '', fg: '#f2ede2', bg: '#151824', x: 0, y: 0, timer: 0, maxTimer: 32
+  })),
   hero,
   dummy,
   projectiles,
@@ -281,9 +294,24 @@ let rosterOpen = false;
 let hasStartedFirstMatch = false;
 let selectedRosterId = 'GOSTOSO_DA_PAULISTA';
 let guideOpen = false;
+let pauseOpen = false;
 
 function syncPausedState() {
-  state.paused = Boolean(titleOpen || rosterOpen || guideOpen || (hudEditor && hudEditor.editing));
+  state.paused = Boolean(titleOpen || rosterOpen || guideOpen || pauseOpen || (hudEditor && hudEditor.editing));
+}
+
+function setPauseOpen(open) {
+  pauseOpen = Boolean(open);
+  if (pauseOpen) {
+    if (hudEditor && hudEditor.editing) hudEditor.cancel();
+    if (pauseFighterName) {
+      const name = hero.profile ? hero.profile.name : 'GOSTOSO DA PAULISTA';
+      pauseFighterName.textContent = `${name} VS BIRO`;
+    }
+  }
+  if (pauseModal) pauseModal.hidden = !pauseOpen;
+  if (btnPause) btnPause.classList.toggle('active', pauseOpen);
+  syncPausedState();
 }
 
 // Editor livre de posição, tamanho e 2 presets (Arcade MvC2 / KOF Allstar)
@@ -311,7 +339,13 @@ input = new InputController({
   twoFingerBadge,
   sound,
   isEditing: () => hudEditor.editing,
-  isUiBlocked: () => state.paused
+  isUiBlocked: () => state.paused,
+  onPauseToggle: () => {
+    if (!titleOpen && !rosterOpen && !guideOpen && !hudEditor.editing) {
+      setPauseOpen(!pauseOpen);
+      sound.playUiCursor();
+    }
+  }
 });
 input.setPreset(hudEditor.preset);
 
@@ -451,6 +485,7 @@ function triggerExplodeFinisher() {
 
 function triggerVictory(bannerText = 'K.O.!!') {
   if (state.victory.active) return;
+  state.sessionWins++;
   state.victory.active = true;
   state.victory.timer = 0;
   state.victory.phase = 'pose';
@@ -540,6 +575,9 @@ function resetRound() {
   }
   for (let i = 0; i < PARTICLE_POOL_SIZE; i++) {
     particles[i].active = false;
+  }
+  for (let i = 0; i < state.combatTags.length; i++) {
+    state.combatTags[i].active = false;
   }
 
   state.hitstop = 0;
@@ -784,6 +822,23 @@ function getComboTitle(hits) {
   return '';
 }
 
+function spawnCombatTag(text, x, y, fg, bg) {
+  let slot = state.combatTags[0];
+  for (let i = 0; i < state.combatTags.length; i++) {
+    const t = state.combatTags[i];
+    if (!t.active) { slot = t; break; }
+    if (t.timer < slot.timer) slot = t;
+  }
+  slot.active = true;
+  slot.text = text;
+  slot.x = x;
+  slot.y = y;
+  slot.fg = fg;
+  slot.bg = bg;
+  slot.timer = 32;
+  slot.maxTimer = 32;
+}
+
 function registerHitOnDummy(hitSpec, impactX, impactY, moveTag) {
   const result = dummy.receiveHit(hitSpec, hero.facing);
   const heavy = (hitSpec.damage || 0) >= 80 || Boolean(hitSpec.isSuper) || Boolean(hitSpec.isLauncher);
@@ -804,12 +859,14 @@ function registerHitOnDummy(hitSpec, impactX, impactY, moveTag) {
   spawnImpact(impactX, impactY, result.blocked, heavy);
 
   if (result.blocked) {
+    spawnCombatTag('BLOCK!', impactX, impactY - 44, '#48b8e0', '#151824');
     if (!hitSpec.quietAudio) {
       sound.playBlock(heavy || Boolean(hitSpec.isProjectile), impactX);
     }
     hero.superMeter = Math.min(100, hero.superMeter + (hitSpec.meterGain || 6) * 0.45);
   } else {
     if (hitSpec.isLauncher) {
+      spawnCombatTag('AIR LAUNCH!', impactX, impactY - 48, '#151824', '#f5c138');
       sound.playLauncher(impactX);
       sound.playVoice('voice_hurt_heavy', impactX);
       hero.canSuperJumpCancel = true;
@@ -831,6 +888,9 @@ function registerHitOnDummy(hitSpec, impactX, impactY, moveTag) {
     } else {
       const dmg = hitSpec.damage || 0;
       const tier = heavy ? 'heavy' : dmg >= 48 ? 'medium' : 'light';
+      if (heavy && state.combo.hits === 0) {
+        spawnCombatTag('COUNTER!', impactX, impactY - 48, '#f5c138', '#d62234');
+      }
       sound.playHit(tier, impactX);
       sound.playVoice(tier === 'heavy' ? 'voice_hurt_heavy' : 'voice_hurt_light', impactX);
     }
@@ -1306,6 +1366,14 @@ function stepSimulation() {
       triggerVictory('VITÓRIA!!');
     }
     return;
+  }
+
+  for (let i = 0; i < state.combatTags.length; i++) {
+    const t = state.combatTags[i];
+    if (!t.active) continue;
+    t.timer--;
+    t.y -= 0.7;
+    if (t.timer <= 0) t.active = false;
   }
 
   if (state.superFreeze > 0) {
@@ -2235,6 +2303,7 @@ if (btnAutoChain) {
 if (btnRoundReset) {
   btnRoundReset.addEventListener('click', () => {
     sound.unlock();
+    if (pauseOpen) setPauseOpen(false);
     resetRound();
     sound.playUiConfirm();
   });
@@ -2549,20 +2618,102 @@ if (guideModal) {
 }
 
 window.addEventListener('keydown', (e) => {
-  if (guideOpen && e.key === 'Escape') {
+  if (e.key !== 'Escape') return;
+  if (guideOpen) {
     e.preventDefault();
     setGuideOpen(false);
     sound.playUiCursor();
-  } else if (rosterOpen && hasStartedFirstMatch && e.key === 'Escape') {
+  } else if (pauseOpen) {
+    e.preventDefault();
+    setPauseOpen(false);
+    sound.playUiCursor();
+  } else if (rosterOpen && hasStartedFirstMatch) {
     e.preventDefault();
     setRosterOpen(false);
+    sound.playUiCursor();
+  } else if (!titleOpen && !rosterOpen && !hudEditor.editing) {
+    e.preventDefault();
+    setPauseOpen(true);
     sound.playUiCursor();
   }
 });
 
+if (btnPause) {
+  btnPause.addEventListener('click', () => {
+    sound.unlock();
+    if (guideOpen) setGuideOpen(false);
+    setPauseOpen(!pauseOpen);
+    sound.playUiCursor();
+  });
+}
+if (btnPauseResume) {
+  btnPauseResume.addEventListener('click', () => {
+    sound.unlock();
+    setPauseOpen(false);
+    sound.playUiConfirm();
+  });
+}
+if (btnPauseRoster) {
+  btnPauseRoster.addEventListener('click', () => {
+    sound.unlock();
+    setPauseOpen(false);
+    setRosterOpen(true);
+    sound.playUiCursor();
+  });
+}
+if (btnPauseGuide) {
+  btnPauseGuide.addEventListener('click', () => {
+    sound.unlock();
+    setPauseOpen(false);
+    setGuideOpen(true);
+    sound.playUiCursor();
+  });
+}
+if (btnPauseTitle) {
+  btnPauseTitle.addEventListener('click', () => {
+    sound.unlock();
+    setPauseOpen(false);
+    setTitleOpen(true);
+    sound.playUiCursor();
+  });
+}
+if (pauseModal) {
+  pauseModal.addEventListener('click', (e) => {
+    if (e.target === pauseModal) {
+      setPauseOpen(false);
+      sound.playUiCursor();
+    }
+  });
+}
+
+function syncReduceFlashUI() {
+  const on = Boolean(state.reduceFlash);
+  if (btnReduceFlash) {
+    btnReduceFlash.classList.toggle('active', on);
+    btnReduceFlash.setAttribute('aria-pressed', String(on));
+    btnReduceFlash.textContent = on ? '⚡ FLASH: SUAVE' : '⚡ FLASH: NORMAL';
+  }
+}
+try {
+  state.reduceFlash = localStorage.getItem('bpr_reduce_flash') === '1';
+} catch (_) {
+  state.reduceFlash = false;
+}
+syncReduceFlashUI();
+if (btnReduceFlash) {
+  btnReduceFlash.addEventListener('click', () => {
+    sound.unlock();
+    state.reduceFlash = !state.reduceFlash;
+    try { localStorage.setItem('bpr_reduce_flash', state.reduceFlash ? '1' : '0'); } catch (_) {}
+    syncReduceFlashUI();
+    sound.playToggle(state.reduceFlash);
+  });
+}
+
 btnEditHud.addEventListener('click', () => {
   sound.unlock();
   if (guideOpen) setGuideOpen(false);
+  if (pauseOpen) setPauseOpen(false);
   if (hudEditor.editing) hudEditor.cancel();
   else hudEditor.open();
   sound.playToggle(hudEditor.editing);

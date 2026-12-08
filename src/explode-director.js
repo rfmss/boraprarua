@@ -238,7 +238,7 @@ function cover(ctx, img, cw, ch) {
 }
 
 // ---- Camada de TELA (POV, imagens cheias, flash). Chamar em coordenadas de tela.
-export function drawExplodeScreen(ctx, cw, ch, ex) {
+export function drawExplodeScreen(ctx, cw, ch, ex, reduceFlash = false) {
   const tl = EXPLODE_TIMELINES[ex.pid];
   if (!tl) return;
   const t = ex.timer;
@@ -288,7 +288,8 @@ export function drawExplodeScreen(ctx, cw, ch, ex) {
     }
   }
   if (ex.flash > 0.03) {
-    ctx.fillStyle = `rgba(255,252,240,${ex.flash.toFixed(2)})`;
+    const maxAlpha = reduceFlash ? 0.22 : 1;
+    ctx.fillStyle = `rgba(255,252,240,${(ex.flash * maxAlpha).toFixed(2)})`;
     ctx.fillRect(0, 0, cw, ch);
   }
 }

@@ -40,7 +40,7 @@ function safeVibrate(pattern) {
 }
 
 export class InputController {
-  constructor({ dpadZone, controlsLayer, arenaViewport, twoFingerBadge, sound, isEditing, isUiBlocked }) {
+  constructor({ dpadZone, controlsLayer, arenaViewport, twoFingerBadge, sound, isEditing, isUiBlocked, onPauseToggle }) {
     this.dpadZone = dpadZone;
     this.controlsLayer = controlsLayer;
     this.arenaViewport = arenaViewport;
@@ -48,6 +48,7 @@ export class InputController {
     this.sound = sound;
     this.isEditing = isEditing;
     this.isUiBlocked = isUiBlocked;
+    this.onPauseToggle = onPauseToggle;
 
     this.preset = 'arcade'; // 'arcade' | 'kofas'
     this.autoChainToggle = false;
@@ -607,6 +608,12 @@ export class InputController {
           }
           prev[i] = now;
         }
+        const startNow = b(9);
+        if (startNow && !prev[9] && this.onPauseToggle) {
+          this.sound.unlock();
+          this.onPauseToggle();
+        }
+        prev[9] = startNow;
       } else {
         if (active) {
           active = false;
@@ -618,6 +625,7 @@ export class InputController {
           for (const i in btnMap) {
             prev[i] = b(Number(i));
           }
+          prev[9] = b(9);
         }
       }
       if (pad && blocked && !this.isEditing()) this._gamepadMenu(pad);
@@ -626,9 +634,9 @@ export class InputController {
     requestAnimationFrame(poll);
   }
 
-  // Navega menus (capa, elenco, manual) com o controle: D-Pad/analógico move o foco, A confirma, B volta/fecha.
+  // Navega menus (pausa, capa, elenco, manual) com o controle: D-Pad/analógico move o foco, A confirma, B volta/fecha.
   _gamepadMenu(pad) {
-    const modal = ['guide-modal', 'roster-modal', 'title-modal']
+    const modal = ['pause-modal', 'guide-modal', 'roster-modal', 'title-modal']
       .map((id) => document.getElementById(id))
       .find((m) => m && !m.hidden);
     if (!modal) return;
@@ -678,13 +686,13 @@ export class InputController {
     st.a = a;
     const back = b(1);
     if (back && !st.b) {
-      const closer = modal.querySelector('#btn-guide-close, #btn-roster-back');
+      const closer = modal.querySelector('#btn-pause-resume, #btn-guide-close, #btn-roster-back');
       if (closer) closer.click();
     }
     st.b = back;
     const start = b(9);
     if (start && !st.start) {
-      const go = modal.querySelector('#btn-roster-start') || modal.querySelector('#btn-title-roster');
+      const go = modal.querySelector('#btn-pause-resume, #btn-roster-start, #btn-title-roster');
       if (go && go.offsetParent !== null) go.click();
     }
     st.start = start;
