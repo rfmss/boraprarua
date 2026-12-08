@@ -278,16 +278,31 @@ export const SPRITE_SHEET_REGISTRY = {
     offsetX: 0
   },
   JANERAL: {
-    layout: 'ask48',
+    layout: 'ask64',
     sheets: [
       './assets/sprites/janeral-sheet-1.webp',
       './assets/sprites/janeral-sheet-2.webp',
-      './assets/sprites/janeral-sheet-3.webp'
+      './assets/sprites/janeral-sheet-3.webp',
+      './assets/sprites/janeral-sheet-4.webp'
     ],
     cols: 4,
     rows: 4,
     drawHeight: 192,
-    footRatio: 0.935,
+    footRatio: 0.945,
+    offsetX: 0
+  },
+  JANERAL_FARDA: {
+    layout: 'ask64',
+    sheets: [
+      './assets/sprites/janeral-farda-sheet-1.webp',
+      './assets/sprites/janeral-farda-sheet-2.webp',
+      './assets/sprites/janeral-farda-sheet-3.webp',
+      './assets/sprites/janeral-farda-sheet-4.webp'
+    ],
+    cols: 4,
+    rows: 4,
+    drawHeight: 192,
+    footRatio: 0.945,
     offsetX: 0
   },
   FATIMA: {

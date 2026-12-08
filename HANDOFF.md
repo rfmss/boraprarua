@@ -3,7 +3,7 @@
 > **Palavra-chave de retomada:** quando o autor ligar o `agy` e disser **`bora pra rua`** (mesmo sem contexto extra), siga imediatamente o protocolo abaixo:
 > 1. Leia este arquivo (`HANDOFF.md`) + `docs/prompts/FILA-SPRITES-ELENCO.md`.
 > 2. Rode `git pull --ff-only origin main` para garantir que está na versão mais recente publicada.
-> 3. Mostre em 5–6 linhas o estado atual (`v0.39.1`), os 3 próximos passos naturais e pergunte por qual lutador/ajuste o autor quer começar — ou já execute direto se ele tiver enviado uma folha/imagem ou pedido específico.
+> 3. Mostre em 5–6 linhas o estado atual (`v0.40.0`), os 3 próximos passos naturais e pergunte por qual lutador/ajuste o autor quer começar — ou já execute direto se ele tiver enviado uma folha/imagem ou pedido específico.
 
 ---
 
@@ -11,7 +11,7 @@
 
 - **Repositório:** `rfmss/boraprarua` (branch `main`, trabalhar direto na `main`)
 - **Site ao vivo (GitHub Pages):** `https://rafa.pro.br/boraprarua/`
-- **Versão publicada:** **`v0.39.1`** (Luly 128p com bolsão braço/chapéu limpo + escalas de Namastreze `164` e Pyx & Karamelo `124` calibradas pela cabeça do Biro `192`!)
+- **Versão publicada:** **`v0.40.0`** (**TODOS OS 7 JOGÁVEIS NA NOVA LEVA `ask64` + *SMEAR FRAMES*!** Janeral 128 poses `ask64 × 2` com tanquinho nos combos e Reveal ao vivo no 1º Especial `★ PESSOAL, EXPLODE!`: Ato 1 Camisa do Brasil `janeral-sheet-1..4.webp` → Ato 2 Farda de General `janeral-farda-sheet-1..4.webp`, ambos no mesmo `ref_h=302.5`!)
 - **Push dentro do Codespace `escrevaral`** (caso `GITHUB_TOKEN` seja do outro repo):
   ```bash
   GIT_TERMINAL_PROMPT=0 git -c credential.helper= -c credential.helper='!env -u GITHUB_TOKEN gh auth git-credential' push origin main
@@ -20,9 +20,12 @@
 
 ---
 
-## 2. O Que Já Está Publicado e Aprovado (v0.31.0 → v0.39.0)
+## 2. O Que Já Está Publicado e Aprovado (v0.31.0 → v0.40.0)
 
-- **LULY — Storytelling Completo em 128 Poses (`ask64 × 2`, `v0.39.0`):**
+- **JANERAL — Storytelling Completo em 128 Poses (`ask64 × 2`, `v0.40.0`):**
+  - **Ato 1 (`JANERAL`, 64 poses):** Camisa do Brasil (amarela com gola V e punhos verdes) + físico atlético com **tanquinho aparecendo nos combos** (`assets/sprites/janeral-sheet-1..4.webp`, `ref_h=302.5`).
+  - **Virada ao vivo no 1º Especial `★ PESSOAL, EXPLODE!` (`hero.outfit = 'farda'`) → Ato 2 (`JANERAL_FARDA`, 64 poses):** **Farda de General do Exército do Luly** com estrelinhas douradas, coturno preto e tanquinho nos combos (`assets/sprites/janeral-farda-sheet-1..4.webp`, mesmo `ref_h=302.5`)!
+- **LULY — Storytelling Completo em 128 Poses (`ask64 × 2`, `v0.39.0` → `v0.39.1`):**
   - **Ato 1 (`LULY`, 64 poses):** Campanha na Rua — boné vermelho + camisa azul-marinho + calça preta + tênis preto/branco (`assets/sprites/luly-sheet-1..4.webp`, `ref_h=304.5`) com ginga/capoeira popular, punho gigante elástico, *smear frames* e Vitória Hang Loose.
   - **Virada ao vivo no 1º Especial `★` → Ato 2 (`LULY_REVEAL`, 64 poses):** Presidente — terno azul-marinho + gravata azul estampada + Chapéu Panamá de palha bege (`assets/sprites/luly-reveal-sheet-1..4.webp`, mesmo `ref_h=304.5`)!
 - **NAMASTREZE — Padrão Ouro `ask64` (64 Poses Monge em Lótus + Stand Guerreiro Azul estilo JoJo, `v0.38.0`):**
@@ -49,9 +52,8 @@
    - Removida a cartela opaca `#victory-modal` que tampava a pose de vitória; HUD de combate (Rajadão, combo counter, avisos) some automaticamente ao vencer.
    - Placar transparente direto no canvas (`_drawSf2VictoryOverlay` em `src/renderer.js`): `{NOME} WINS` + `PERFECT!` + `TIME` / `VITAL` / `BONUS` **sem fundo nem caixa**, com bips e chimes CPS-1 (`playScoreTick` / `playScoreChime` em `src/audio.js`).
    - Qualquer botão pula a contagem ou inicia revanche; após o chime final aparecem só 2 micro-botões discretos (`↻ REVANCHE` / `★ ELENCO`) no rodapé da arena.
-5. **Restante do elenco já no ar (leva anterior `ask48` — candidatos a remake `ask64`):**
-   - **BIRO:** 48 poses (`ask48`, `biro-sheet-1..3.webp`, `ref_h=224`, `v0.25.0`)
-   - **JANERAL:** 48 poses (`ask48`, `janeral-sheet-1..3.webp`, `ref_h=246`, `v0.26.0`)
+5. **Único restante da leva anterior `ask48`:**
+   - **BIRO:** 48 poses (`ask48`, `biro-sheet-1..3.webp`, `ref_h=224`, `v0.25.0`) — oponente/saco de pancadas.
 
 ---
 
@@ -107,8 +109,8 @@ O autor gera as folhas `4×4` em geradores web (Gemini / ChatGPT / AI Studio) us
 
 ## 6. Próximos Passos Naturais ao Retomar
 
-1. **100% da fila original (8/8 personagens = 7 jogáveis + Biro) já está com sprites desenhados à mão no ar! Próximos upgrades opcionais de polimento (`ask48 → ask64` + Reveal):**
-   - **Opção A — Upgrade `FATIMA_REVEAL` (`ask48 → ask64`)** para que a Fátima Livre pós-Reveal também tenha `LP ≠ MP ≠ HP` e `LK ≠ MK ≠ HK` separados (igual ao Ato 1 da Burca).
-   - **Opção B — Upgrade `LULY` / `JANERAL` / `BIRO` (`ask48 → ask64`)** com *Smear Frames* e/ou Reveal simbólico (ex.: Janeral de camisa amarela → farda do Exército do Luly!).
-   - **Opção C — Polimento geral / novos cenários / auditoria jogando cada personagem no ar.**
+1. **TODOS os 7 lutadores jogáveis já estão na nova leva `ask64` + *Smear Frames*! Próximos passos planejados com o autor:**
+   - **Próximo passo imediato — Golpe Secreto *Shun Goku Satsu* do Luly (13 Hits + Farda de Marechal):** Luly anda serenamente pelo cenário → tela fica toda escura → 13 hits explodem no adversário → Luly posa de **Farda de Marechal do Exército do Luly** (fechando o arco com o Janeral!).
+   - **Opção B — Remake do BIRO (`ask48 → ask64`)** para reações de dor/juggle/queda ultra-cartoon *Looney Tunes*.
+   - **Opção C — Upgrade `FATIMA_REVEAL` (`ask48 → ask64`)** para que a Fátima Livre pós-Reveal também tenha `LP ≠ MP ≠ HP` e `LK ≠ MK ≠ HK` separados.**
 2. **Deliberar antes de gerar prompts novos:** sempre alinhar com o autor o **estilo de luta, a etnia/identidade e a virada simbólica do 1º Especial** antes de escrever o kit de 4 folhas `ask64`.

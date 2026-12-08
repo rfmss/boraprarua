@@ -1,4 +1,4 @@
-const CACHE_NAME = 'bora-pra-rua-v0.39.1';
+const CACHE_NAME = 'bora-pra-rua-v0.40.0';
 const CORE_ASSETS = [
   './',
   './index.html',
@@ -6,7 +6,7 @@ const CORE_ASSETS = [
   './assets/icon.svg',
   './assets/logo-bone.webp',
   './styles/main.css?v=0.33.1',
-  './src/main.js?v=0.39.1',
+  './src/main.js?v=0.40.0',
   './src/constants.js',
   './src/audio.js',
   './src/hud-editor.js',
@@ -69,6 +69,11 @@ const MEDIA_ASSETS = [
   './assets/sprites/janeral-sheet-1.webp',
   './assets/sprites/janeral-sheet-2.webp',
   './assets/sprites/janeral-sheet-3.webp',
+  './assets/sprites/janeral-sheet-4.webp',
+  './assets/sprites/janeral-farda-sheet-1.webp',
+  './assets/sprites/janeral-farda-sheet-2.webp',
+  './assets/sprites/janeral-farda-sheet-3.webp',
+  './assets/sprites/janeral-farda-sheet-4.webp',
   './assets/sprites/fatima-burca-sheet-1.webp',
   './assets/sprites/fatima-burca-sheet-2.webp',
   './assets/sprites/fatima-burca-sheet-3.webp',
