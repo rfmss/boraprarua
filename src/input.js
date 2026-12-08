@@ -705,7 +705,7 @@ export class InputController {
     st.b = back;
     const start = b(9);
     if (start && !st.start) {
-      const go = modal.querySelector('#btn-splash-start, #btn-pause-resume, #btn-roster-start, #btn-title-roster');
+      const go = modal.querySelector('#btn-splash-gate, #btn-splash-start, #btn-pause-resume, #btn-roster-start, #btn-title-roster');
       if (go && go.offsetParent !== null) go.click();
     }
     st.start = start;

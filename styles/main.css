@@ -1686,7 +1686,7 @@ body {
   display: none !important;
 }
 
-/* --- 0. TELA INICIAL ARCADE (LOGO ANIMADO MSHvSF) --- */
+/* --- 0. TELA INICIAL ARCADE (PORTÃO CLIQUE -> WARP + METEOROS + RAIOS THOR) --- */
 .splash-modal {
   position: fixed;
   inset: 0;
@@ -1694,108 +1694,72 @@ body {
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: space-between;
-  padding: max(14px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) max(18px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
-  background: radial-gradient(circle at 50% 45%, #1f3c96 0%, #0d1638 56%, #070b1f 100%);
+  justify-content: center;
+  background: #040714;
   overflow: hidden;
   cursor: pointer;
   user-select: none;
   -webkit-tap-highlight-color: transparent;
 }
 
-.splash-bg-rays {
+.splash-canvas {
   position: absolute;
-  inset: -45%;
-  background: repeating-conic-gradient(
-    from 0deg,
-    rgba(72, 184, 224, 0.08) 0deg 10deg,
-    transparent 10deg 22deg
-  );
-  animation: splashRaysSpin 28s linear infinite;
-  pointer-events: none;
-}
-
-@keyframes splashRaysSpin {
-  from { transform: rotate(0deg); }
-  to   { transform: rotate(360deg); }
-}
-
-.splash-top-bar {
-  position: relative;
-  z-index: 2;
+  inset: 0;
   width: 100%;
-  max-width: 780px;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
+  height: 100%;
+  display: block;
+  pointer-events: none;
+  z-index: 1;
 }
 
-.splash-badge {
-  background: #f5c138;
-  color: #151824;
-  border: 2.5px solid #151824;
-  box-shadow: 3px 3px 0 #d62234;
-  padding: 3px 10px;
-  font-size: 10px;
+.splash-gate-btn {
+  position: relative;
+  z-index: 3;
+  margin: auto;
+  background: transparent;
+  border: none;
+  padding: 20px 36px;
+  color: #f6f1de;
+  font-size: clamp(24px, 5vw, 36px);
   font-weight: 900;
-  letter-spacing: 0.12em;
-  transform: skewX(-8deg);
-}
-
-.splash-audio-btn {
-  background: rgba(15, 22, 48, 0.88);
-  color: #f5c138;
-  border: 2px solid #f5c138;
-  border-radius: 4px;
-  padding: 6px 11px;
-  font-size: 10.5px;
-  font-weight: 900;
-  letter-spacing: 0.08em;
+  letter-spacing: 0.28em;
+  text-indent: 0.28em;
+  text-shadow: 0 0 18px rgba(100, 210, 255, 0.72), 0 3px 0 #11162a;
   cursor: pointer;
-  box-shadow: 3px 3px 0 #151824;
-  transition: transform 120ms ease, background 120ms ease;
+  animation: gatePulse 1.45s ease-in-out infinite;
 }
 
-.splash-audio-btn:hover,
-.splash-audio-btn:active {
-  transform: scale(1.04);
-  background: #1b2c66;
+.splash-gate-btn[hidden] {
+  display: none !important;
 }
 
-.splash-stage {
-  position: relative;
-  z-index: 2;
-  flex: 1;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 100%;
-  min-height: 0;
-}
-
-.splash-logo-canvas {
-  width: min(76vw, 56dvh, 460px);
-  height: min(76vw, 56dvh, 460px);
-  object-fit: contain;
-  filter: drop-shadow(0 12px 28px rgba(0, 0, 0, 0.6));
-  pointer-events: none;
+@keyframes gatePulse {
+  0%, 100% { opacity: 0.78; transform: scale(1); }
+  50%      { opacity: 1; transform: scale(1.06); }
 }
 
 .splash-cta-wrap {
-  position: relative;
-  z-index: 2;
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: max(22px, env(safe-area-inset-bottom) + 14px);
+  z-index: 3;
   display: flex;
   flex-direction: column;
   align-items: center;
   gap: 7px;
-  opacity: 0.88;
-  transition: opacity 220ms ease, transform 220ms ease;
+  opacity: 0;
+  transform: translateY(10px);
+  transition: opacity 240ms ease, transform 240ms ease;
+}
+
+.splash-cta-wrap[hidden] {
+  display: none !important;
 }
 
 .splash-cta-wrap.is-ready {
   opacity: 1;
-  transform: scale(1.03);
+  transform: translateY(0);
 }
 
 .splash-start-btn {
@@ -1804,8 +1768,8 @@ body {
   border: 3.5px solid #151824;
   border-radius: 4px;
   box-shadow: 5px 5px 0 #d62234, 8px 8px 0 #151824;
-  padding: 11px 28px;
-  font-size: clamp(16px, 3vw, 22px);
+  padding: 10px 26px;
+  font-size: clamp(16px, 3vw, 21px);
   font-weight: 900;
   font-style: italic;
   letter-spacing: 0.08em;

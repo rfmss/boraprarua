@@ -35,12 +35,13 @@ const btnAutoChain = document.getElementById('btn-auto-chain');
 const btnRoundReset = document.getElementById('btn-round-reset');
 const btnRoster = document.getElementById('btn-roster');
 const splashModal = document.getElementById('splash-modal');
-const splashCanvas = document.getElementById('splash-logo-canvas');
+const splashCanvas = document.getElementById('splash-canvas');
+const btnSplashGate = document.getElementById('btn-splash-gate');
+const splashGateLabel = document.getElementById('splash-gate-label');
+const splashCtaWrap = document.getElementById('splash-cta-wrap');
 const btnSplashStart = document.getElementById('btn-splash-start');
 const splashStartLabel = document.getElementById('splash-start-label');
 const splashStartSub = document.getElementById('splash-start-sub');
-const splashCtaWrap = document.getElementById('splash-cta-wrap');
-const btnSplashAudio = document.getElementById('btn-splash-audio');
 const splashFlash = document.getElementById('splash-flash');
 const titleModal = document.getElementById('title-modal');
 const btnTitleRoster = document.getElementById('btn-title-roster');
@@ -2365,26 +2366,131 @@ window.addEventListener('keydown', unlockOnFirstGesture, { passive: true });
 })();
 
 // =========================================================
-// TELA INICIAL ARCADE: LOGO ANIMADO SINCRONIZADO COM logo-intro.mp3
+// TELA INICIAL ARCADE: PORTÃO CLIQUE -> WARP + METEOROS + GLOW + RAIOS THOR
 // =========================================================
+const SPLASH_AUDIO_OFFSET = 4.05;
 const SPLASH_KEYS = [
-  [0.00, 0], [0.78, 1], [1.75, 2], [2.70, 3], [3.35, 4],
-  [4.20, 5], [4.78, 6], [5.20, 7], [5.55, 8], [5.95, 9],
-  [6.28, 10], [6.48, 11]
+  [0.00, 0],  [0.16, 1],  [0.34, 2],  [0.54, 3],
+  [0.74, 4],  [0.95, 5],  [1.22, 6],  [1.46, 7],
+  [1.70, 8],  [1.96, 9],  [2.20, 10], [2.42, 11]
 ];
 const splashLogoImg = new Image();
 splashLogoImg._ready = false;
 splashLogoImg.onload = () => { splashLogoImg._ready = true; };
 splashLogoImg.src = './assets/sprites/logo-anim-sheet.webp';
 
+// Pools Zero-GC de estrelas warp, meteoros e raios estilo Thor
+const SPLASH_STAR_COLORS = ['#ffffff', '#7ce8ff', '#ffe89e', '#b9d6ff'];
+const splashStars = Array.from({ length: 72 }, (_, i) => ({
+  angle: ((i * 2.399963) % (Math.PI * 2)),
+  dist: 0.05 + ((i * 17) % 100) / 100,
+  prevDist: 0.05,
+  speed: 0.65 + (i % 7) * 0.14,
+  w: 1 + (i % 3) * 0.7,
+  col: SPLASH_STAR_COLORS[i % SPLASH_STAR_COLORS.length]
+}));
+const splashMeteors = Array.from({ length: 12 }, (_, i) => ({
+  angle: ((i * 2.094 + 0.41) % (Math.PI * 2)),
+  dist: 0.08 + (i / 12) * 0.95,
+  speed: 0.45 + (i % 5) * 0.12,
+  rot: i * 0.8,
+  spin: (i % 2 === 0 ? 1 : -1) * (0.04 + (i % 4) * 0.02),
+  warm: i % 3 !== 0
+}));
+const splashBolts = Array.from({ length: 6 }, () => ({
+  life: 0,
+  maxLife: 12,
+  angle: 0,
+  len: 180,
+  seed: 1,
+  color: '#5ce8ff'
+}));
+
+let splashStage = 'gate'; // 'gate' -> 'playing' -> 'done'
 let splashAudio = null;
 let splashRafId = 0;
 let splashClockStart = 0;
+let splashPlayedAt = 0;
+let splashLastElapsed = 0;
 let splashDropFired = false;
 let splashClimaxFired = false;
 let splashShakeUntil = 0;
+let splashShockRing = 0;
+let splashBoltTick = 0;
+let splashCanvasCssW = 0;
+let splashCanvasCssH = 0;
+
+function spawnThorBolt(angle, len, color = '#5ce8ff') {
+  for (let i = 0; i < splashBolts.length; i++) {
+    const b = splashBolts[i];
+    if (b.life <= 0) {
+      b.life = 11 + ((Math.random() * 5) | 0);
+      b.maxLife = b.life;
+      b.angle = angle;
+      b.len = len;
+      b.seed = Math.random() * 100;
+      b.color = color;
+      return;
+    }
+  }
+}
+
+function drawThorBolt(ctx, cx, cy, b) {
+  const alpha = Math.max(0, b.life / b.maxLife);
+  const segs = 7;
+  const step = b.len / segs;
+  const dx = Math.cos(b.angle);
+  const dy = Math.sin(b.angle);
+  const nx = -dy;
+  const ny = dx;
+
+  const tracePath = (jitterMul) => {
+    ctx.beginPath();
+    ctx.moveTo(cx + dx * 28, cy + dy * 28);
+    let bx = cx;
+    let by = cy;
+    let branchX = 0;
+    let branchY = 0;
+    for (let s = 1; s <= segs; s++) {
+      const jit = s === segs ? 0 : Math.sin(b.seed * 7.3 + s * 4.1 + b.life * 0.9) * 26 * jitterMul;
+      const px = cx + dx * (28 + s * step) + nx * jit;
+      const py = cy + dy * (28 + s * step) + ny * jit;
+      ctx.lineTo(px, py);
+      if (s === 3) {
+        branchX = px;
+        branchY = py;
+      }
+      bx = px;
+      by = py;
+    }
+    if (branchX || branchY) {
+      const ang2 = b.angle + (b.seed % 2 > 1 ? 0.52 : -0.52);
+      ctx.moveTo(branchX, branchY);
+      ctx.lineTo(branchX + Math.cos(ang2) * b.len * 0.24, branchY + Math.sin(ang2) * b.len * 0.24);
+      ctx.lineTo(branchX + Math.cos(ang2 - 0.25) * b.len * 0.42, branchY + Math.sin(ang2 - 0.25) * b.len * 0.42);
+    }
+    return { bx, by };
+  };
+
+  ctx.save();
+  ctx.lineCap = 'round';
+  ctx.lineJoin = 'round';
+  ctx.globalAlpha = alpha * 0.62;
+  ctx.strokeStyle = b.color;
+  ctx.lineWidth = 7.5;
+  tracePath(1);
+  ctx.stroke();
+
+  ctx.globalAlpha = alpha;
+  ctx.strokeStyle = '#ffffff';
+  ctx.lineWidth = 2.4;
+  tracePath(1);
+  ctx.stroke();
+  ctx.restore();
+}
 
 function updateSplashPromptCopy() {
+  if (splashGateLabel) splashGateLabel.textContent = 'CLIQUE';
   if (!splashStartLabel || !splashStartSub) return;
   const hasPad = document.documentElement.classList.contains('has-gamepad');
   const isTouch = window.matchMedia('(pointer: coarse)').matches || (navigator.maxTouchPoints || 0) > 0;
@@ -2396,7 +2502,7 @@ function updateSplashPromptCopy() {
     splashStartSub.textContent = 'BORA PRA RUA • EDIÇÃO Nº 13';
   } else {
     splashStartLabel.textContent = 'APERTE START / ENTER';
-    splashStartSub.textContent = 'OU CLIQUE NA TELA • ESPAÇO TAMBÉM ENTRA';
+    splashStartSub.textContent = 'OU CLIQUE NA TELA';
   }
 }
 
@@ -2405,7 +2511,7 @@ function triggerSplashFlash() {
   splashFlash.classList.add('is-on');
   window.setTimeout(() => {
     if (splashFlash) splashFlash.classList.remove('is-on');
-  }, 90);
+  }, 95);
 }
 
 function renderSplashFrame() {
@@ -2414,103 +2520,302 @@ function renderSplashFrame() {
     return;
   }
   const now = performance.now();
-  const audioActive = Boolean(splashAudio && !splashAudio.paused && !splashAudio.ended && splashAudio.currentTime > 0);
-  const t = audioActive ? splashAudio.currentTime : Math.max(0, (now - splashClockStart) / 1000);
+  const isPlaying = splashStage === 'playing';
+
+  let elapsed = 0;
+  if (isPlaying) {
+    const audioRunning = Boolean(
+      splashAudio && !splashAudio.paused && !splashAudio.ended && splashAudio.currentTime >= SPLASH_AUDIO_OFFSET - 0.15
+    );
+    if (audioRunning) {
+      elapsed = Math.max(0, splashAudio.currentTime - SPLASH_AUDIO_OFFSET);
+      splashLastElapsed = elapsed;
+    } else {
+      elapsed = Math.max(splashLastElapsed, (now - splashClockStart) / 1000);
+    }
+  }
 
   let frameIdx = 0;
-  if (t >= 7.65) {
-    frameIdx = 12 + (Math.floor((t - 7.65) / 0.135) % 4);
-  } else {
-    for (let i = SPLASH_KEYS.length - 1; i >= 0; i--) {
-      if (t >= SPLASH_KEYS[i][0]) {
-        frameIdx = SPLASH_KEYS[i][1];
-        break;
+  if (isPlaying) {
+    if (elapsed >= 3.25) {
+      frameIdx = 12 + (Math.floor((elapsed - 3.25) / 0.135) % 4);
+    } else {
+      for (let i = SPLASH_KEYS.length - 1; i >= 0; i--) {
+        if (elapsed >= SPLASH_KEYS[i][0]) {
+          frameIdx = SPLASH_KEYS[i][1];
+          break;
+        }
+      }
+    }
+    if (frameIdx >= 5 && !splashDropFired) {
+      splashDropFired = true;
+      splashShakeUntil = now + 180;
+      for (let k = 0; k < 3; k++) {
+        spawnThorBolt(Math.random() * Math.PI * 2, 240 + Math.random() * 120, k % 2 === 0 ? '#5ce8ff' : '#d678ff');
+      }
+    }
+    if (frameIdx >= 11 && !splashClimaxFired) {
+      splashClimaxFired = true;
+      splashShakeUntil = now + 320;
+      splashShockRing = 1;
+      triggerSplashFlash();
+      for (let k = 0; k < 6; k++) {
+        spawnThorBolt((k * Math.PI) / 3 + (Math.random() - 0.5) * 0.3, 320 + Math.random() * 140, k % 2 === 0 ? '#5ce8ff' : '#d678ff');
+      }
+      if (splashCtaWrap) {
+        splashCtaWrap.hidden = false;
+        splashCtaWrap.classList.add('is-ready');
       }
     }
   }
 
-  if (frameIdx >= 5 && !splashDropFired) {
-    splashDropFired = true;
-    splashShakeUntil = now + 160;
-  }
-  if (frameIdx >= 11 && !splashClimaxFired) {
-    splashClimaxFired = true;
-    splashShakeUntil = now + 320;
-    triggerSplashFlash();
-    if (splashCtaWrap) splashCtaWrap.classList.add('is-ready');
-  }
+  if (splashCanvas) {
+    const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+    const cssW = Math.max(1, window.innerWidth || 800);
+    const cssH = Math.max(1, window.innerHeight || 600);
+    if (cssW !== splashCanvasCssW || cssH !== splashCanvasCssH) {
+      splashCanvasCssW = cssW;
+      splashCanvasCssH = cssH;
+      splashCanvas.width = Math.floor(cssW * dpr);
+      splashCanvas.height = Math.floor(cssH * dpr);
+    }
 
-  if (splashCanvas && splashLogoImg._ready && splashLogoImg.naturalWidth > 0) {
     const sctx = splashCanvas.getContext('2d');
     const w = splashCanvas.width;
     const h = splashCanvas.height;
-    sctx.clearRect(0, 0, w, h);
+    const cx = w * 0.5;
+    const cy = h * (isPlaying ? 0.46 : 0.50);
+    const maxR = Math.hypot(w, h) * 0.56;
+    const minDim = Math.min(w, h);
 
-    const col = frameIdx % 4;
-    const row = (frameIdx / 4) | 0;
-    const cw = splashLogoImg.naturalWidth / 4;
-    const ch = splashLogoImg.naturalHeight / 4;
+    // 1. Fundo espacial radial
+    const bgGrad = sctx.createRadialGradient(cx, cy, minDim * 0.04, cx, cy, maxR);
+    bgGrad.addColorStop(0, isPlaying ? '#1b388c' : '#101d4b');
+    bgGrad.addColorStop(0.52, '#09112c');
+    bgGrad.addColorStop(1, '#040714');
+    sctx.fillStyle = bgGrad;
+    sctx.fillRect(0, 0, w, h);
 
-    let sc = 0.94;
-    if (frameIdx <= 4) sc = 0.84 + frameIdx * 0.025;
-    else if (frameIdx === 11) sc = 1.01;
-    else if (frameIdx >= 12) sc = 0.95 + Math.sin(t * 3.8) * 0.018;
-
-    let sx = 0;
-    let sy = 0;
-    if (now < splashShakeUntil && !state.reduceFlash) {
-      const mag = (splashShakeUntil - now) / 320;
-      sx = (Math.random() - 0.5) * 14 * mag;
-      sy = (Math.random() - 0.5) * 14 * mag;
+    // 2. Poeira celestial / Estrelas em Velocidade da Luz (Warp Speed!)
+    const warp = !isPlaying ? 0.18 : (elapsed < 2.45 ? 2.25 : 1.15);
+    for (let i = 0; i < splashStars.length; i++) {
+      const st = splashStars[i];
+      st.prevDist = st.dist;
+      st.dist += (0.011 + st.dist * 0.055) * st.speed * warp;
+      if (st.dist > 1.18) {
+        st.dist = 0.02 + Math.random() * 0.05;
+        st.prevDist = st.dist;
+        st.angle = Math.random() * Math.PI * 2;
+      }
+      const r0 = Math.max(0.01, st.prevDist - (isPlaying ? 0.03 * warp : 0.005)) * maxR;
+      const r1 = st.dist * maxR;
+      const cosA = Math.cos(st.angle);
+      const sinA = Math.sin(st.angle);
+      sctx.strokeStyle = st.col;
+      sctx.globalAlpha = Math.min(0.95, 0.25 + st.dist * 0.75);
+      sctx.lineWidth = st.w * (0.7 + st.dist * 0.9) * dpr;
+      sctx.beginPath();
+      sctx.moveTo(cx + cosA * r0, cy + sinA * r0);
+      sctx.lineTo(cx + cosA * r1, cy + sinA * r1);
+      sctx.stroke();
     }
+    sctx.globalAlpha = 1;
 
-    const dw = w * sc;
-    const dh = h * sc;
-    sctx.drawImage(splashLogoImg, col * cw, row * ch, cw, ch, (w - dw) * 0.5 + sx, (h - dh) * 0.5 + sy, dw, dh);
+    if (isPlaying) {
+      // 3. Pequenos meteoros interestelares crescendo do centro até a borda em tamanho real
+      for (let i = 0; i < splashMeteors.length; i++) {
+        const m = splashMeteors[i];
+        m.dist += (0.008 + m.dist * 0.042) * m.speed * (elapsed < 2.45 ? 1.55 : 1.0);
+        m.rot += m.spin;
+        if (m.dist > 1.2) {
+          m.dist = 0.03 + Math.random() * 0.04;
+          m.angle = Math.random() * Math.PI * 2;
+        }
+        const mr = m.dist * maxR;
+        const mx = cx + Math.cos(m.angle) * mr;
+        const my = cy + Math.sin(m.angle) * mr;
+        const size = (2.2 + m.dist * m.dist * 24) * (minDim / 640);
+        const tail = size * (2.6 + m.dist * 2.4);
+        const cosA = Math.cos(m.angle);
+        const sinA = Math.sin(m.angle);
+
+        // Cauda de plasma apontando para trás (para o centro)
+        sctx.save();
+        sctx.globalAlpha = Math.min(0.75, 0.2 + m.dist * 0.6);
+        sctx.fillStyle = m.warm ? '#ff9436' : '#4ee2ff';
+        sctx.beginPath();
+        sctx.moveTo(mx - sinA * size * 0.65, my + cosA * size * 0.65);
+        sctx.lineTo(mx - cosA * tail, my - sinA * tail);
+        sctx.lineTo(mx + sinA * size * 0.65, my - cosA * size * 0.65);
+        sctx.closePath();
+        sctx.fill();
+
+        // Rocha irregular facetada
+        sctx.globalAlpha = Math.min(1, 0.45 + m.dist * 0.6);
+        sctx.translate(mx, my);
+        sctx.rotate(m.rot);
+        sctx.fillStyle = '#332b45';
+        sctx.beginPath();
+        for (let v = 0; v < 6; v++) {
+          const a = (v * Math.PI) / 3;
+          const rad = size * (v % 2 === 0 ? 1.05 : 0.74);
+          const vx = Math.cos(a) * rad;
+          const vy = Math.sin(a) * rad;
+          if (v === 0) sctx.moveTo(vx, vy);
+          else sctx.lineTo(vx, vy);
+        }
+        sctx.closePath();
+        sctx.fill();
+        sctx.fillStyle = m.warm ? '#ffc875' : '#9ceeff';
+        sctx.beginPath();
+        sctx.arc(-size * 0.25, -size * 0.25, size * 0.34, 0, Math.PI * 2);
+        sctx.fill();
+        sctx.restore();
+      }
+
+      // 4. Glow suave atrás do logo para disfarçar o recorte e fundir com o espaço
+      const logoSize = Math.min(w * 0.80, h * 0.62, 500 * dpr);
+      const glowPulse = frameIdx >= 11 ? 1 + Math.sin(elapsed * 5) * 0.06 : 0.92;
+      const glowR = logoSize * 0.60 * glowPulse;
+      const gGrad = sctx.createRadialGradient(cx, cy, glowR * 0.14, cx, cy, glowR);
+      gGrad.addColorStop(0, 'rgba(255, 198, 72, 0.38)');
+      gGrad.addColorStop(0.45, 'rgba(178, 76, 255, 0.22)');
+      gGrad.addColorStop(0.76, 'rgba(72, 200, 255, 0.09)');
+      gGrad.addColorStop(1, 'rgba(0, 0, 0, 0)');
+      sctx.fillStyle = gGrad;
+      sctx.beginPath();
+      sctx.arc(cx, cy, glowR, 0, Math.PI * 2);
+      sctx.fill();
+
+      // Onda de choque no clímax
+      if (splashShockRing > 0) {
+        sctx.save();
+        sctx.strokeStyle = '#7ce8ff';
+        sctx.globalAlpha = Math.max(0, 1 - splashShockRing * 0.04) * 0.8;
+        sctx.lineWidth = 6 * dpr;
+        sctx.beginPath();
+        sctx.arc(cx, cy, logoSize * 0.25 + splashShockRing * 22 * dpr, 0, Math.PI * 2);
+        sctx.stroke();
+        sctx.restore();
+        splashShockRing++;
+        if (splashShockRing > 25) splashShockRing = 0;
+      }
+
+      // 5. Raios estilo Thor (durante a formação e esporádicos no loop)
+      splashBoltTick++;
+      if (!state.reduceFlash) {
+        if (elapsed > 0.3 && elapsed < 2.40 && splashBoltTick % 8 === 0) {
+          spawnThorBolt(Math.random() * Math.PI * 2, logoSize * 0.62, splashBoltTick % 16 === 0 ? '#d678ff' : '#5ce8ff');
+        } else if (elapsed >= 3.25 && splashBoltTick % 26 === 0) {
+          spawnThorBolt(Math.random() * Math.PI * 2, logoSize * 0.58, splashBoltTick % 52 === 0 ? '#d678ff' : '#5ce8ff');
+        }
+      }
+      for (let i = 0; i < splashBolts.length; i++) {
+        const b = splashBolts[i];
+        if (b.life > 0) {
+          drawThorBolt(sctx, cx, cy, b);
+          b.life--;
+        }
+      }
+
+      // 6. Sprite do Logo chegando na velocidade da luz!
+      if (splashLogoImg._ready && splashLogoImg.naturalWidth > 0) {
+        const col = frameIdx % 4;
+        const row = (frameIdx / 4) | 0;
+        const cw = splashLogoImg.naturalWidth / 4;
+        const ch = splashLogoImg.naturalHeight / 4;
+
+        let sc = 0.95;
+        if (elapsed < 0.45) {
+          const p = elapsed / 0.45;
+          sc = 0.42 + (1 - (1 - p) * (1 - p)) * 0.52;
+        } else if (frameIdx === 11) {
+          sc = 1.04;
+        } else if (frameIdx >= 12) {
+          sc = 0.96 + Math.sin(elapsed * 4.0) * 0.018;
+        }
+
+        let sx = 0;
+        let sy = 0;
+        if (now < splashShakeUntil && !state.reduceFlash) {
+          const mag = (splashShakeUntil - now) / 320;
+          sx = (Math.random() - 0.5) * 16 * mag * dpr;
+          sy = (Math.random() - 0.5) * 16 * mag * dpr;
+        }
+
+        const dw = logoSize * sc;
+        const dh = logoSize * sc;
+        sctx.drawImage(splashLogoImg, col * cw, row * ch, cw, ch, cx - dw * 0.5 + sx, cy - dh * 0.5 + sy, dw, dh);
+      }
+    }
   }
 
   splashRafId = requestAnimationFrame(renderSplashFrame);
 }
 
-function startSplashSequence(tryAutoAudio = true) {
+function startSplashGate() {
   if (!splashOpen) return;
+  splashStage = 'gate';
   updateSplashPromptCopy();
-  splashClockStart = performance.now();
+  if (btnSplashGate) btnSplashGate.hidden = false;
+  if (splashCtaWrap) splashCtaWrap.hidden = true;
+  if (!splashAudio && typeof Audio !== 'undefined') {
+    splashAudio = new Audio('./assets/bgm/logo-intro.mp3');
+    splashAudio.preload = 'auto';
+    splashAudio.volume = 0.94;
+  }
+  if (!splashRafId) {
+    splashRafId = requestAnimationFrame(renderSplashFrame);
+  }
+}
+
+function startSplashIntroWithAudio() {
+  if (!splashOpen || splashStage !== 'gate') return;
+  splashStage = 'playing';
+  if (splashModal) splashModal.classList.remove('is-gate');
+  if (btnSplashGate) btnSplashGate.hidden = true;
+  if (splashCtaWrap) {
+    splashCtaWrap.hidden = true;
+    splashCtaWrap.classList.remove('is-ready');
+  }
+  updateSplashPromptCopy();
+
+  sound.unlock();
+  splashPlayedAt = performance.now();
+  splashClockStart = splashPlayedAt;
+  splashLastElapsed = 0;
   splashDropFired = false;
   splashClimaxFired = false;
   splashShakeUntil = 0;
-  if (splashCtaWrap) splashCtaWrap.classList.remove('is-ready');
+  splashShockRing = 0;
 
   if (!splashAudio && typeof Audio !== 'undefined') {
     splashAudio = new Audio('./assets/bgm/logo-intro.mp3');
     splashAudio.preload = 'auto';
-    splashAudio.volume = 0.92;
-    splashAudio.addEventListener('ended', () => {
-      if (btnSplashAudio) btnSplashAudio.textContent = '↻ REVER INTRO';
-    });
+    splashAudio.volume = 0.94;
   }
-
-  if (tryAutoAudio && splashAudio) {
+  if (splashAudio) {
     try {
-      splashAudio.currentTime = 0;
-      const p = splashAudio.play();
-      if (p && typeof p.then === 'function') {
-        p.then(() => {
-          if (btnSplashAudio) btnSplashAudio.textContent = '↻ REVER INTRO';
-        }).catch(() => {
-          if (btnSplashAudio) btnSplashAudio.textContent = '🔊 OUVIR INTRO';
-        });
+      const seekAndPlay = () => {
+        try { splashAudio.currentTime = SPLASH_AUDIO_OFFSET; } catch (_) {}
+      };
+      if (splashAudio.readyState >= 1) {
+        seekAndPlay();
+      } else {
+        splashAudio.addEventListener('loadedmetadata', seekAndPlay, { once: true });
       }
+      const p = splashAudio.play();
+      if (p && typeof p.catch === 'function') p.catch(() => {});
     } catch (_) {}
   }
-
   if (!splashRafId) {
     splashRafId = requestAnimationFrame(renderSplashFrame);
   }
 }
 
 function enterFromSplash() {
-  if (!splashOpen) return;
+  if (!splashOpen || splashStage !== 'playing') return;
+  splashStage = 'done';
   splashOpen = false;
   if (splashRafId) {
     cancelAnimationFrame(splashRafId);
@@ -2526,11 +2831,10 @@ function enterFromSplash() {
 }
 
 updateSplashPromptCopy();
-if (btnSplashAudio) {
-  btnSplashAudio.addEventListener('click', (e) => {
+if (btnSplashGate) {
+  btnSplashGate.addEventListener('click', (e) => {
     e.stopPropagation();
-    sound.unlock();
-    startSplashSequence(true);
+    startSplashIntroWithAudio();
   });
 }
 if (btnSplashStart) {
@@ -2540,16 +2844,23 @@ if (btnSplashStart) {
   });
 }
 if (splashModal) {
-  splashModal.addEventListener('click', (e) => {
-    if (e.target === btnSplashAudio || (btnSplashAudio && btnSplashAudio.contains(e.target))) return;
-    enterFromSplash();
+  splashModal.addEventListener('click', () => {
+    if (splashStage === 'gate') {
+      startSplashIntroWithAudio();
+    } else if (splashStage === 'playing' && performance.now() - splashPlayedAt > 550) {
+      enterFromSplash();
+    }
   });
 }
 window.addEventListener('keydown', (e) => {
   if (!splashOpen) return;
   if (e.key === 'Enter' || e.key === ' ' || e.code === 'Space') {
     e.preventDefault();
-    enterFromSplash();
+    if (splashStage === 'gate') {
+      startSplashIntroWithAudio();
+    } else if (splashStage === 'playing' && performance.now() - splashPlayedAt > 400) {
+      enterFromSplash();
+    }
   }
 });
 
@@ -3420,7 +3731,7 @@ rafId = requestAnimationFrame(loop);
     if (closed) return;
     closed = true;
     preloadExplodeAssets();
-    startSplashSequence(true);
+    startSplashGate();
     setProgress(100, 'PRONTO! BORA PRA RUA!');
     const elapsed = performance.now() - startedAt;
     const waitMs = Math.max(140, 520 - elapsed);
