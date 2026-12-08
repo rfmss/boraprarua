@@ -1681,8 +1681,167 @@ body {
 }
 
 .title-modal[hidden],
-.roster-modal[hidden] {
-  display: none;
+.roster-modal[hidden],
+.splash-modal[hidden] {
+  display: none !important;
+}
+
+/* --- 0. TELA INICIAL ARCADE (LOGO ANIMADO MSHvSF) --- */
+.splash-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 95;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  padding: max(14px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) max(18px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
+  background: radial-gradient(circle at 50% 45%, #1f3c96 0%, #0d1638 56%, #070b1f 100%);
+  overflow: hidden;
+  cursor: pointer;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.splash-bg-rays {
+  position: absolute;
+  inset: -45%;
+  background: repeating-conic-gradient(
+    from 0deg,
+    rgba(72, 184, 224, 0.08) 0deg 10deg,
+    transparent 10deg 22deg
+  );
+  animation: splashRaysSpin 28s linear infinite;
+  pointer-events: none;
+}
+
+@keyframes splashRaysSpin {
+  from { transform: rotate(0deg); }
+  to   { transform: rotate(360deg); }
+}
+
+.splash-top-bar {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  max-width: 780px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.splash-badge {
+  background: #f5c138;
+  color: #151824;
+  border: 2.5px solid #151824;
+  box-shadow: 3px 3px 0 #d62234;
+  padding: 3px 10px;
+  font-size: 10px;
+  font-weight: 900;
+  letter-spacing: 0.12em;
+  transform: skewX(-8deg);
+}
+
+.splash-audio-btn {
+  background: rgba(15, 22, 48, 0.88);
+  color: #f5c138;
+  border: 2px solid #f5c138;
+  border-radius: 4px;
+  padding: 6px 11px;
+  font-size: 10.5px;
+  font-weight: 900;
+  letter-spacing: 0.08em;
+  cursor: pointer;
+  box-shadow: 3px 3px 0 #151824;
+  transition: transform 120ms ease, background 120ms ease;
+}
+
+.splash-audio-btn:hover,
+.splash-audio-btn:active {
+  transform: scale(1.04);
+  background: #1b2c66;
+}
+
+.splash-stage {
+  position: relative;
+  z-index: 2;
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: 0;
+}
+
+.splash-logo-canvas {
+  width: min(76vw, 56dvh, 460px);
+  height: min(76vw, 56dvh, 460px);
+  object-fit: contain;
+  filter: drop-shadow(0 12px 28px rgba(0, 0, 0, 0.6));
+  pointer-events: none;
+}
+
+.splash-cta-wrap {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 7px;
+  opacity: 0.88;
+  transition: opacity 220ms ease, transform 220ms ease;
+}
+
+.splash-cta-wrap.is-ready {
+  opacity: 1;
+  transform: scale(1.03);
+}
+
+.splash-start-btn {
+  background: linear-gradient(180deg, #ffe259 0%, #f5a623 100%);
+  color: #151824;
+  border: 3.5px solid #151824;
+  border-radius: 4px;
+  box-shadow: 5px 5px 0 #d62234, 8px 8px 0 #151824;
+  padding: 11px 28px;
+  font-size: clamp(16px, 3vw, 22px);
+  font-weight: 900;
+  font-style: italic;
+  letter-spacing: 0.08em;
+  transform: skewX(-8deg);
+  cursor: pointer;
+  animation: splashBlink 1.15s ease-in-out infinite;
+}
+
+.splash-start-sub {
+  margin: 0;
+  font-size: 11px;
+  font-weight: 900;
+  letter-spacing: 0.14em;
+  color: #8ee6ff;
+  text-shadow: 0 2px 4px rgba(0, 0, 0, 0.85);
+  text-align: center;
+}
+
+@keyframes splashBlink {
+  0%, 100% { filter: brightness(1); transform: skewX(-8deg) scale(1); }
+  50%      { filter: brightness(1.16); transform: skewX(-8deg) scale(1.04); }
+}
+
+.splash-flash {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  background: #ffffff;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 220ms ease-out;
+}
+
+.splash-flash.is-on {
+  opacity: 0.82;
+  transition: none;
 }
 
 /* --- 1. CAPA DE INÍCIO MARVEL TŌKON --- */

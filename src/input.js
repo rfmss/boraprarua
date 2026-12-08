@@ -649,7 +649,7 @@ export class InputController {
 
   // Navega menus (pausa, capa, elenco, manual) com o controle: D-Pad/analógico move o foco, A confirma, B volta/fecha.
   _gamepadMenu(pad) {
-    const modal = ['pause-modal', 'guide-modal', 'roster-modal', 'title-modal']
+    const modal = ['pause-modal', 'guide-modal', 'roster-modal', 'splash-modal', 'title-modal']
       .map((id) => document.getElementById(id))
       .find((m) => m && !m.hidden);
     if (!modal) return;
@@ -705,7 +705,7 @@ export class InputController {
     st.b = back;
     const start = b(9);
     if (start && !st.start) {
-      const go = modal.querySelector('#btn-pause-resume, #btn-roster-start, #btn-title-roster');
+      const go = modal.querySelector('#btn-splash-start, #btn-pause-resume, #btn-roster-start, #btn-title-roster');
       if (go && go.offsetParent !== null) go.click();
     }
     st.start = start;

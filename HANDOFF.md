@@ -3,7 +3,7 @@
 > **Palavra-chave de retomada:** quando o autor ligar o `agy` e disser **`bora pra rua`** (mesmo sem contexto extra), siga imediatamente o protocolo abaixo:
 > 1. Leia este arquivo (`HANDOFF.md`) + `docs/prompts/FILA-SPRITES-ELENCO.md`.
 > 2. Rode `git pull --ff-only origin main` para garantir que está na versão mais recente publicada.
-> 3. Mostre em 5–6 linhas o estado atual (`v0.45.1`), os 3 próximos passos naturais e pergunte por qual lutador/ajuste o autor quer começar — ou já execute direto se ele tiver enviado uma folha/imagem ou pedido específico.
+> 3. Mostre em 5–6 linhas o estado atual (`v0.46.0`), os 3 próximos passos naturais e pergunte por qual lutador/ajuste o autor quer começar — ou já execute direto se ele tiver enviado uma folha/imagem ou pedido específico.
 
 ---
 
@@ -11,7 +11,7 @@
 
 - **Repositório:** `rfmss/boraprarua` (branch `main`, trabalhar direto na `main`)
 - **Site ao vivo (GitHub Pages):** `https://rafa.pro.br/boraprarua/`
-- **Versão publicada:** **`v0.45.1`** (**Fase 1 de polimento + Pacote de Prompts MSHvSF & EXPLODEs:** Fátima não revela mais no `SP` Hadouken (só no 1º Especial); Janeral com `recovery: 116` para exibir a selfie com Luly sem corte; Rajadão dos Cães alinhado na boca do Megazord (`by = -174`) + `special_dogs_orig.ogg` (*"Oh my god!"*); Passeata do Gostoso e Luly 3 adensada para 15/13 corredores em 3 fileiras sem frames extras.)
+- **Versão publicada:** **`v0.46.0`** (**Tela Inicial Arcade com Logo Animado *MSHvSF* sincronizado com `logo-intro.mp3`!** Abertura em 16 frames `assets/sprites/logo-anim-sheet.webp` com fundo azul-espacial, impacto + flash no clímax (`6.48s`), loop vivo no logo montado e CTA adaptativo por dispositivo (`TOQUE NA TELA` / `APERTE START` / `APERTE START / ENTER`) abrindo a capa principal ao entrar.)
 - **Pendentes na fila `ask64` + *Smears*:** apenas **`BIRO`** (`ask48`) e **`FATIMA_REVEAL`** (Ato 2, `ask48`) — todos os outros 10 conjuntos já estão no padrão `ask64`.
 - **Fila de Arte / Próxima Cota Agendada:**
   - 7 novos `EXPLODE`s Fiona Staples (`docs/prompts/EXPLODES-SPRITESHEETS.md`);

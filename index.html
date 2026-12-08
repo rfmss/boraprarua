@@ -10,7 +10,7 @@
   <title>Bora Pra Rua</title>
   <link rel="manifest" href="./manifest.webmanifest" />
   <link rel="icon" type="image/svg+xml" href="./assets/icon.svg" />
-  <link rel="stylesheet" href="./styles/main.css?v=0.45.1" />
+  <link rel="stylesheet" href="./styles/main.css?v=0.46.0" />
   <style>
     /* Tela de Carregando inline — Identidade Marvel Tokon / HQ (frame 0 sem FOUC!) */
     #boot-loader {
@@ -154,7 +154,7 @@
       <span class="boot-issue-tag">EDIÇÃO Nº 13 • ARCADE HQ</span>
       <img class="boot-logo" src="./assets/logo-bone.webp" alt="Bora Pra Rua" />
       <h1 class="boot-title">BORA PRA RUA</h1>
-      <p class="boot-sub">AV. PAULISTA • v0.45.1</p>
+      <p class="boot-sub">AV. PAULISTA • v0.46.0</p>
       <div class="boot-bar-wrap" aria-hidden="true">
         <div id="boot-bar-fill" class="boot-bar-fill"></div>
       </div>
@@ -386,13 +386,32 @@
       </button>
     </div>
 
+    <!-- Tela de Abertura Arcade: Logo Animado sincronizado com logo-intro.mp3 -->
+    <div id="splash-modal" class="splash-modal" role="dialog" aria-modal="true" aria-label="Bora Pra Rua — Abertura">
+      <div class="splash-bg-rays" aria-hidden="true"></div>
+      <div class="splash-top-bar">
+        <span class="splash-badge">EDIÇÃO Nº 13 • ARCADE</span>
+        <button id="btn-splash-audio" class="splash-audio-btn" type="button" aria-label="Ativar ou repetir som da abertura">🔊 OUVIR INTRO</button>
+      </div>
+      <div class="splash-stage">
+        <canvas id="splash-logo-canvas" class="splash-logo-canvas" width="512" height="512" aria-label="Logo animado Bora Pra Rua"></canvas>
+      </div>
+      <div id="splash-cta-wrap" class="splash-cta-wrap">
+        <button id="btn-splash-start" class="splash-start-btn primary" type="button">
+          <span id="splash-start-label">APERTE START</span>
+        </button>
+        <p id="splash-start-sub" class="splash-start-sub">OU TOQUE EM QUALQUER LUGAR</p>
+      </div>
+      <div id="splash-flash" class="splash-flash" aria-hidden="true"></div>
+    </div>
+
     <!-- Capa de Início estilo Marvel Tokon / Edição de Quadrinhos -->
-    <div id="title-modal" class="title-modal" role="dialog" aria-modal="true" aria-labelledby="title-comic-heading">
+    <div id="title-modal" class="title-modal" hidden role="dialog" aria-modal="true" aria-labelledby="title-comic-heading">
       <div class="title-comic-board">
         <div class="comic-issue-bar">
           <span class="issue-stamp">EDIÇÃO Nº 13</span>
           <span class="issue-meta">ARCADE 2D • AV. PAULISTA</span>
-          <span class="issue-price">v0.45.1</span>
+          <span class="issue-price">v0.46.0</span>
         </div>
 
         <div class="title-comic-body">
@@ -657,6 +676,6 @@
     </div>
   </div>
 
-  <script type="module" src="./src/main.js?v=0.45.1"></script>
+  <script type="module" src="./src/main.js?v=0.46.0"></script>
 </body>
 </html>

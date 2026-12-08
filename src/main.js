@@ -34,6 +34,14 @@ const dummyModeLabel = document.getElementById('dummy-mode-label');
 const btnAutoChain = document.getElementById('btn-auto-chain');
 const btnRoundReset = document.getElementById('btn-round-reset');
 const btnRoster = document.getElementById('btn-roster');
+const splashModal = document.getElementById('splash-modal');
+const splashCanvas = document.getElementById('splash-logo-canvas');
+const btnSplashStart = document.getElementById('btn-splash-start');
+const splashStartLabel = document.getElementById('splash-start-label');
+const splashStartSub = document.getElementById('splash-start-sub');
+const splashCtaWrap = document.getElementById('splash-cta-wrap');
+const btnSplashAudio = document.getElementById('btn-splash-audio');
+const splashFlash = document.getElementById('splash-flash');
 const titleModal = document.getElementById('title-modal');
 const btnTitleRoster = document.getElementById('btn-title-roster');
 const btnTitleQuick = document.getElementById('btn-title-quick');
@@ -293,7 +301,8 @@ const state = {
 };
 
 let input = null;
-let titleOpen = true;
+let splashOpen = true;
+let titleOpen = false;
 let rosterOpen = false;
 let hasStartedFirstMatch = false;
 let selectedRosterId = 'GOSTOSO_DA_PAULISTA';
@@ -301,7 +310,7 @@ let guideOpen = false;
 let pauseOpen = false;
 
 function syncPausedState() {
-  state.paused = Boolean(titleOpen || rosterOpen || guideOpen || pauseOpen || (hudEditor && hudEditor.editing));
+  state.paused = Boolean(splashOpen || titleOpen || rosterOpen || guideOpen || pauseOpen || (hudEditor && hudEditor.editing));
 }
 
 function setPauseOpen(open) {
@@ -2345,12 +2354,204 @@ window.addEventListener('keydown', unlockOnFirstGesture, { passive: true });
       ? `✔ Controle conectado${id ? ': ' + String(id).split('(')[0].trim() : ''}`
       : 'Pareie o controle via Bluetooth e aperte qualquer botão.';
   };
-  window.addEventListener('bpr-gamepad', (e) => setStatus(e.detail.connected, e.detail.id));
+  window.addEventListener('bpr-gamepad', (e) => {
+    setStatus(e.detail.connected, e.detail.id);
+    if (typeof updateSplashPromptCopy === 'function') updateSplashPromptCopy();
+  });
   if (navigator.getGamepads && Array.from(navigator.getGamepads() || []).some(Boolean)) {
     root.classList.add('has-gamepad');
     setStatus(true);
   }
 })();
+
+// =========================================================
+// TELA INICIAL ARCADE: LOGO ANIMADO SINCRONIZADO COM logo-intro.mp3
+// =========================================================
+const SPLASH_KEYS = [
+  [0.00, 0], [0.78, 1], [1.75, 2], [2.70, 3], [3.35, 4],
+  [4.20, 5], [4.78, 6], [5.20, 7], [5.55, 8], [5.95, 9],
+  [6.28, 10], [6.48, 11]
+];
+const splashLogoImg = new Image();
+splashLogoImg._ready = false;
+splashLogoImg.onload = () => { splashLogoImg._ready = true; };
+splashLogoImg.src = './assets/sprites/logo-anim-sheet.webp';
+
+let splashAudio = null;
+let splashRafId = 0;
+let splashClockStart = 0;
+let splashDropFired = false;
+let splashClimaxFired = false;
+let splashShakeUntil = 0;
+
+function updateSplashPromptCopy() {
+  if (!splashStartLabel || !splashStartSub) return;
+  const hasPad = document.documentElement.classList.contains('has-gamepad');
+  const isTouch = window.matchMedia('(pointer: coarse)').matches || (navigator.maxTouchPoints || 0) > 0;
+  if (hasPad) {
+    splashStartLabel.textContent = 'APERTE START';
+    splashStartSub.textContent = '🎮 CONTROLE DETECTADO • OU APERTE A';
+  } else if (isTouch) {
+    splashStartLabel.textContent = 'TOQUE NA TELA';
+    splashStartSub.textContent = 'BORA PRA RUA • EDIÇÃO Nº 13';
+  } else {
+    splashStartLabel.textContent = 'APERTE START / ENTER';
+    splashStartSub.textContent = 'OU CLIQUE NA TELA • ESPAÇO TAMBÉM ENTRA';
+  }
+}
+
+function triggerSplashFlash() {
+  if (!splashFlash || state.reduceFlash) return;
+  splashFlash.classList.add('is-on');
+  window.setTimeout(() => {
+    if (splashFlash) splashFlash.classList.remove('is-on');
+  }, 90);
+}
+
+function renderSplashFrame() {
+  if (!splashOpen) {
+    splashRafId = 0;
+    return;
+  }
+  const now = performance.now();
+  const audioActive = Boolean(splashAudio && !splashAudio.paused && !splashAudio.ended && splashAudio.currentTime > 0);
+  const t = audioActive ? splashAudio.currentTime : Math.max(0, (now - splashClockStart) / 1000);
+
+  let frameIdx = 0;
+  if (t >= 7.65) {
+    frameIdx = 12 + (Math.floor((t - 7.65) / 0.135) % 4);
+  } else {
+    for (let i = SPLASH_KEYS.length - 1; i >= 0; i--) {
+      if (t >= SPLASH_KEYS[i][0]) {
+        frameIdx = SPLASH_KEYS[i][1];
+        break;
+      }
+    }
+  }
+
+  if (frameIdx >= 5 && !splashDropFired) {
+    splashDropFired = true;
+    splashShakeUntil = now + 160;
+  }
+  if (frameIdx >= 11 && !splashClimaxFired) {
+    splashClimaxFired = true;
+    splashShakeUntil = now + 320;
+    triggerSplashFlash();
+    if (splashCtaWrap) splashCtaWrap.classList.add('is-ready');
+  }
+
+  if (splashCanvas && splashLogoImg._ready && splashLogoImg.naturalWidth > 0) {
+    const sctx = splashCanvas.getContext('2d');
+    const w = splashCanvas.width;
+    const h = splashCanvas.height;
+    sctx.clearRect(0, 0, w, h);
+
+    const col = frameIdx % 4;
+    const row = (frameIdx / 4) | 0;
+    const cw = splashLogoImg.naturalWidth / 4;
+    const ch = splashLogoImg.naturalHeight / 4;
+
+    let sc = 0.94;
+    if (frameIdx <= 4) sc = 0.84 + frameIdx * 0.025;
+    else if (frameIdx === 11) sc = 1.01;
+    else if (frameIdx >= 12) sc = 0.95 + Math.sin(t * 3.8) * 0.018;
+
+    let sx = 0;
+    let sy = 0;
+    if (now < splashShakeUntil && !state.reduceFlash) {
+      const mag = (splashShakeUntil - now) / 320;
+      sx = (Math.random() - 0.5) * 14 * mag;
+      sy = (Math.random() - 0.5) * 14 * mag;
+    }
+
+    const dw = w * sc;
+    const dh = h * sc;
+    sctx.drawImage(splashLogoImg, col * cw, row * ch, cw, ch, (w - dw) * 0.5 + sx, (h - dh) * 0.5 + sy, dw, dh);
+  }
+
+  splashRafId = requestAnimationFrame(renderSplashFrame);
+}
+
+function startSplashSequence(tryAutoAudio = true) {
+  if (!splashOpen) return;
+  updateSplashPromptCopy();
+  splashClockStart = performance.now();
+  splashDropFired = false;
+  splashClimaxFired = false;
+  splashShakeUntil = 0;
+  if (splashCtaWrap) splashCtaWrap.classList.remove('is-ready');
+
+  if (!splashAudio && typeof Audio !== 'undefined') {
+    splashAudio = new Audio('./assets/bgm/logo-intro.mp3');
+    splashAudio.preload = 'auto';
+    splashAudio.volume = 0.92;
+    splashAudio.addEventListener('ended', () => {
+      if (btnSplashAudio) btnSplashAudio.textContent = '↻ REVER INTRO';
+    });
+  }
+
+  if (tryAutoAudio && splashAudio) {
+    try {
+      splashAudio.currentTime = 0;
+      const p = splashAudio.play();
+      if (p && typeof p.then === 'function') {
+        p.then(() => {
+          if (btnSplashAudio) btnSplashAudio.textContent = '↻ REVER INTRO';
+        }).catch(() => {
+          if (btnSplashAudio) btnSplashAudio.textContent = '🔊 OUVIR INTRO';
+        });
+      }
+    } catch (_) {}
+  }
+
+  if (!splashRafId) {
+    splashRafId = requestAnimationFrame(renderSplashFrame);
+  }
+}
+
+function enterFromSplash() {
+  if (!splashOpen) return;
+  splashOpen = false;
+  if (splashRafId) {
+    cancelAnimationFrame(splashRafId);
+    splashRafId = 0;
+  }
+  if (splashAudio) {
+    try { splashAudio.pause(); } catch (_) {}
+  }
+  sound.unlock();
+  sound.playUiConfirm();
+  if (splashModal) splashModal.hidden = true;
+  setTitleOpen(true);
+}
+
+updateSplashPromptCopy();
+if (btnSplashAudio) {
+  btnSplashAudio.addEventListener('click', (e) => {
+    e.stopPropagation();
+    sound.unlock();
+    startSplashSequence(true);
+  });
+}
+if (btnSplashStart) {
+  btnSplashStart.addEventListener('click', (e) => {
+    e.stopPropagation();
+    enterFromSplash();
+  });
+}
+if (splashModal) {
+  splashModal.addEventListener('click', (e) => {
+    if (e.target === btnSplashAudio || (btnSplashAudio && btnSplashAudio.contains(e.target))) return;
+    enterFromSplash();
+  });
+}
+window.addEventListener('keydown', (e) => {
+  if (!splashOpen) return;
+  if (e.key === 'Enter' || e.key === ' ' || e.code === 'Space') {
+    e.preventDefault();
+    enterFromSplash();
+  }
+});
 
 // =========================================================
 // BARRA SUPERIOR, EDITOR DE HUD, ORIENTAÇÃO E PWA
@@ -2668,7 +2869,7 @@ if (btnVictoryRoster) {
 }
 
 renderRosterGrid();
-setTitleOpen(true);
+setTitleOpen(false);
 
 if (btnGuide) {
   btnGuide.addEventListener('click', () => {
@@ -2696,6 +2897,7 @@ if (guideModal) {
 }
 
 window.addEventListener('keydown', (e) => {
+  if (splashOpen) return;
   if (e.key !== 'Escape') return;
   if (guideOpen) {
     e.preventDefault();
@@ -3134,6 +3336,7 @@ rafId = requestAnimationFrame(loop);
   const statusEl = document.getElementById('boot-status');
 
   const criticalUrls = [
+    './assets/sprites/logo-anim-sheet.webp',
     './assets/logo-bone.webp',
     './assets/fazol-closeup.webp',
     './assets/luly-closeup.webp',
@@ -3217,6 +3420,7 @@ rafId = requestAnimationFrame(loop);
     if (closed) return;
     closed = true;
     preloadExplodeAssets();
+    startSplashSequence(true);
     setProgress(100, 'PRONTO! BORA PRA RUA!');
     const elapsed = performance.now() - startedAt;
     const waitMs = Math.max(140, 520 - elapsed);
