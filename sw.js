@@ -1,4 +1,4 @@
-const CACHE_NAME = 'bora-pra-rua-v0.47.0';
+const CACHE_NAME = 'bora-pra-rua-v0.47.1';
 const CORE_ASSETS = [
   './',
   './index.html',
@@ -7,8 +7,8 @@ const CORE_ASSETS = [
   './assets/logo-bone.webp',
   './assets/sprites/logo-anim-g1.webp',
   './assets/sprites/logo-anim-g2.webp',
-  './styles/main.css?v=0.47.0',
-  './src/main.js?v=0.47.0',
+  './styles/main.css?v=0.47.1',
+  './src/main.js?v=0.47.1',
   './src/constants.js',
   './src/audio.js',
   './src/hud-editor.js',
@@ -216,10 +216,9 @@ self.addEventListener('activate', (event) => {
 self.addEventListener('fetch', (event) => {
   if (event.request.method !== 'GET') return;
   const reqUrl = new URL(event.request.url);
-  const isSameOrigin = reqUrl.origin === self.location.origin;
+  if (reqUrl.origin !== self.location.origin) return;
   const isCode =
-    isSameOrigin &&
-    (event.request.mode === 'navigate' || /\.(html|js|css)$/.test(reqUrl.pathname));
+    event.request.mode === 'navigate' || /\.(html|js|css)$/.test(reqUrl.pathname);
 
   const networkPromise = isCode
     ? fetch(event.request.url, { cache: 'no-cache' })
@@ -228,7 +227,7 @@ self.addEventListener('fetch', (event) => {
   event.respondWith(
     networkPromise
       .then((response) => {
-        if (response && response.status === 200 && isSameOrigin) {
+        if (response && response.status === 200) {
           const clone = response.clone();
           caches.open(CACHE_NAME).then((cache) => cache.put(event.request, clone));
         }
