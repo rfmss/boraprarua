@@ -250,16 +250,31 @@ export const SPRITE_SHEET_REGISTRY = {
     offsetX: 0
   },
   LULY: {
-    layout: 'ask48',
+    layout: 'ask64',
     sheets: [
       './assets/sprites/luly-sheet-1.webp',
       './assets/sprites/luly-sheet-2.webp',
-      './assets/sprites/luly-sheet-3.webp'
+      './assets/sprites/luly-sheet-3.webp',
+      './assets/sprites/luly-sheet-4.webp'
     ],
     cols: 4,
     rows: 4,
     drawHeight: 192,
-    footRatio: 0.935,
+    footRatio: 0.945,
+    offsetX: 0
+  },
+  LULY_REVEAL: {
+    layout: 'ask64',
+    sheets: [
+      './assets/sprites/luly-reveal-sheet-1.webp',
+      './assets/sprites/luly-reveal-sheet-2.webp',
+      './assets/sprites/luly-reveal-sheet-3.webp',
+      './assets/sprites/luly-reveal-sheet-4.webp'
+    ],
+    cols: 4,
+    rows: 4,
+    drawHeight: 192,
+    footRatio: 0.945,
     offsetX: 0
   },
   JANERAL: {
@@ -489,6 +504,8 @@ export class SpriteSheetManager {
     if (fighter && fighter.outfit && fighter.outfit !== 'base') {
       const outfitKey = `${profileId}_${String(fighter.outfit).toUpperCase()}`;
       if (this.sheets[outfitKey]) return outfitKey;
+      const revealKey = `${profileId}_REVEAL`;
+      if (this.sheets[revealKey]) return revealKey;
     }
     return profileId;
   }

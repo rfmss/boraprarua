@@ -7,7 +7,7 @@ Guia rápido de retomada para qualquer nova sessão de trabalho no repositório 
 Quando o autor disser **`bora pra rua`** (mesmo sozinho, sem contexto extra, em outra máquina ou chat novo):
 1. Leia imediatamente **`HANDOFF.md`** na raiz do repositório e `docs/prompts/FILA-SPRITES-ELENCO.md`.
 2. Rode `git pull --ff-only origin main` para sincronizar a versão mais recente.
-3. Mostre um resumo curto (5–6 linhas) do ponto em que paramos (`v0.38.0`, **100% do elenco 8/8 com sprites desenhados à mão no ar**: Namastreze 64p + Pyx & Karamelo 64p + Gostoso 64p + Mallipe 128p + Fátima 112p + Luly/Janeral/Biro 48p + Vitória SF2 limpa) e pergunte qual próximo upgrade/ajuste vamos puxar — ou execute direto se o autor já trouxe uma folha/pedido.
+3. Mostre um resumo curto (5–6 linhas) do ponto em que paramos (`v0.39.0`, **100% do elenco 8/8 no ar**: Luly 128p `ask64×2` + Mallipe 128p + Fátima 112p + Namastreze 64p + Pyx & Karamelo 64p + Gostoso 64p + Janeral/Biro 48p + Vitória SF2 limpa) e pergunte qual próximo upgrade/ajuste vamos puxar — ou execute direto se o autor já trouxe uma folha/pedido.
 
 - **Site publicado (GitHub Pages):** `https://rafa.pro.br/boraprarua/`
 - **Laboratório do Personagem:** `https://rafa.pro.br/boraprarua/teste-anatomia.html`

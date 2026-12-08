@@ -13,7 +13,7 @@
 | # | Lutador | Padrão | Referência Visual | Status | Versão |
 |---|---|---|---|---|---|
 | 0 | **BIRO** | 3 Folhas `4×4` (48 poses) | `biro-sheet-1/2/3.webp` (`ref_h=224`) | **DONE (NO AR)** | `v0.25.0` |
-| 1 | **LULY** | 3 Folhas `4×4` (48 poses) | `luly-sheet-1/2/3.webp` (`ref_h=243`) | **DONE (NO AR)** | `v0.25.1` |
+| 1 | **LULY** | **Ato 1 `ask64` (64p Boné Vermelho & Camisa Azul)** → **1º Especial `★` REVEAL → Ato 2 `ask64` (64p Terno & Chapéu Panamá)** = **128 poses!** | `luly-sheet-1..4.webp` + `luly-reveal-sheet-1..4.webp` (`ref_h=304.5`) | **DONE (128 POSES + REVEAL NO AR)** | `v0.39.0` |
 | 2 | **JANERAL** | 3 Folhas `4×4` (48 poses) | `janeral-sheet-1/2/3.webp` (`ref_h=246`) | **DONE (NO AR)** | `v0.26.0` |
 | 3 | **GOSTOSO DA PAULISTA** | **64 poses (`ask64` único, sem Reveal, Muay Thai + Smears)** | `gostoso-sheet-1..4.webp` (`ref_h=287.5`) | **DONE (64 POSES NO AR)** | `v0.36.0` |
 | 4 | **FATIMA** (*My name is Fatima. I am not Bibi*) | **Ato 1 `ask64` (64 poses Burca Fechada)** → **1º Especial `★` REVEAL → Ato 2 (48 poses Livre + Vitória NY)** = **112 poses!** | `fatima-burca-sheet-1..4.webp` + `fatima-sheet-1..3.webp` (`ref_h=284`) | **DONE (STORYTELLING COMPLETO NO AR)** | `v0.33.0` |
@@ -25,8 +25,8 @@
 
 ## Notas Técnicas por Personagem Pendente
 
-1. **LULY (CONCLUÍDO — `v0.25.1`):**
-   - 3 folhas 4×4 (48 poses) recortadas, limpas e publicadas em `assets/sprites/luly-sheet-1/2/3.webp` (`ref_h=243`).
+1. **LULY (CONCLUÍDO — 128 POSES `ask64 × 2` COM REVEAL — `v0.39.0`):**
+   - 8 folhas `4×4` (`docs/prompts/LULY-ATO1-64.md` + `docs/prompts/LULY-ATO2-64.md`, `ref_h=304.5` travado nos dois atos): Ato 1 Campanha de Rua (boné vermelho + camisa azul-marinho) → 1º Especial `★` troca ao vivo para Ato 2 Presidente (terno azul-marinho + gravata azul + Chapéu Panamá)!
 
 2. **JANERAL (CONCLUÍDO — `v0.26.0`):**
    - 3 folhas 4×4 (48 poses) recortadas, limpas de legendas e bolsões brancos, validadas no preview `#123c42` e publicadas em `assets/sprites/janeral-sheet-1/2/3.webp` (`ref_h=246`, 326 KB total).

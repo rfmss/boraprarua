@@ -3,7 +3,7 @@
 > **Palavra-chave de retomada:** quando o autor ligar o `agy` e disser **`bora pra rua`** (mesmo sem contexto extra), siga imediatamente o protocolo abaixo:
 > 1. Leia este arquivo (`HANDOFF.md`) + `docs/prompts/FILA-SPRITES-ELENCO.md`.
 > 2. Rode `git pull --ff-only origin main` para garantir que está na versão mais recente publicada.
-> 3. Mostre em 5–6 linhas o estado atual (`v0.38.0`), os 3 próximos passos naturais e pergunte por qual lutador/ajuste o autor quer começar — ou já execute direto se ele tiver enviado uma folha/imagem ou pedido específico.
+> 3. Mostre em 5–6 linhas o estado atual (`v0.39.0`), os 3 próximos passos naturais e pergunte por qual lutador/ajuste o autor quer começar — ou já execute direto se ele tiver enviado uma folha/imagem ou pedido específico.
 
 ---
 
@@ -11,7 +11,7 @@
 
 - **Repositório:** `rfmss/boraprarua` (branch `main`, trabalhar direto na `main`)
 - **Site ao vivo (GitHub Pages):** `https://rafa.pro.br/boraprarua/`
-- **Versão publicada:** **`v0.38.0`** (**100% DO ELENCO JOGÁVEL COM SPRITES DESENHADOS À MÃO NO AR!** Namastreze fechado no Padrão Ouro `ask64`: 64 poses estilo JoJo Stand em Lótus + Stand Guerreiro Azul `namastreze-sheet-1..4.webp`, `ref_h=296.0`, Vitória `LULYSTÊ!` com Stand fazendo `"L"` e reações cartoon!)
+- **Versão publicada:** **`v0.39.0`** (Luly 128 poses `ask64 × 2` com Storytelling Reveal ao vivo no 1º Especial `★`: Ato 1 Campanha de Rua com Boné Vermelho & Camisa Azul `luly-sheet-1..4.webp` → Ato 2 Presidente de Terno Azul-Marinho & Chapéu Panamá `luly-reveal-sheet-1..4.webp`, ambos no mesmo `ref_h=304.5`!)
 - **Push dentro do Codespace `escrevaral`** (caso `GITHUB_TOKEN` seja do outro repo):
   ```bash
   GIT_TERMINAL_PROMPT=0 git -c credential.helper= -c credential.helper='!env -u GITHUB_TOKEN gh auth git-credential' push origin main
@@ -20,8 +20,11 @@
 
 ---
 
-## 2. O Que Já Está Publicado e Aprovado (v0.31.0 → v0.38.0)
+## 2. O Que Já Está Publicado e Aprovado (v0.31.0 → v0.39.0)
 
+- **LULY — Storytelling Completo em 128 Poses (`ask64 × 2`, `v0.39.0`):**
+  - **Ato 1 (`LULY`, 64 poses):** Campanha na Rua — boné vermelho + camisa azul-marinho + calça preta + tênis preto/branco (`assets/sprites/luly-sheet-1..4.webp`, `ref_h=304.5`) com ginga/capoeira popular, punho gigante elástico, *smear frames* e Vitória Hang Loose.
+  - **Virada ao vivo no 1º Especial `★` → Ato 2 (`LULY_REVEAL`, 64 poses):** Presidente — terno azul-marinho + gravata azul estampada + Chapéu Panamá de palha bege (`assets/sprites/luly-reveal-sheet-1..4.webp`, mesmo `ref_h=304.5`)!
 - **NAMASTREZE — Padrão Ouro `ask64` (64 Poses Monge em Lótus + Stand Guerreiro Azul estilo JoJo, `v0.38.0`):**
   - 4 folhas `4×4` (`assets/sprites/namastreze-sheet-1..4.webp`, `ref_h=296.0`, `drawHeight: 224`, sem Reveal): Namastreze sempre sereno em Lótus enquanto o Stand Guerreiro Azul desfere todos os socos (`LP ≠ MP ≠ HP` com punho astral 1.6×), chutes (`LK ≠ MK ≠ HK` 4 quadros), guardas e combos aéreos; Vitória `LULYSTÊ!` com Stand fazendo `"L"`, Especial `★ ABRE O SIGILO` com olhos brilhando e reações cartoon quando quebra o zen!
 - **PYX & KARAMELO — Padrão Ouro `ask64` (64 Poses Dupla Canina Cartoon Coreografada, `v0.37.0`):**
@@ -46,9 +49,8 @@
    - Removida a cartela opaca `#victory-modal` que tampava a pose de vitória; HUD de combate (Rajadão, combo counter, avisos) some automaticamente ao vencer.
    - Placar transparente direto no canvas (`_drawSf2VictoryOverlay` em `src/renderer.js`): `{NOME} WINS` + `PERFECT!` + `TIME` / `VITAL` / `BONUS` **sem fundo nem caixa**, com bips e chimes CPS-1 (`playScoreTick` / `playScoreChime` em `src/audio.js`).
    - Qualquer botão pula a contagem ou inicia revanche; após o chime final aparecem só 2 micro-botões discretos (`↻ REVANCHE` / `★ ELENCO`) no rodapé da arena.
-5. **Restante do elenco já no ar:**
+5. **Restante do elenco já no ar (leva anterior `ask48` — candidatos a remake `ask64`):**
    - **BIRO:** 48 poses (`ask48`, `biro-sheet-1..3.webp`, `ref_h=224`, `v0.25.0`)
-   - **LULY:** 48 poses (`ask48`, `luly-sheet-1..3.webp`, `ref_h=243`, `v0.25.1`)
    - **JANERAL:** 48 poses (`ask48`, `janeral-sheet-1..3.webp`, `ref_h=246`, `v0.26.0`)
 
 ---
