@@ -355,7 +355,7 @@ export const SPRITE_SHEET_REGISTRY = {
     ],
     cols: 4,
     rows: 4,
-    drawHeight: 178,
+    drawHeight: 124,
     footRatio: 0.945,
     offsetX: 0
   },
@@ -369,7 +369,7 @@ export const SPRITE_SHEET_REGISTRY = {
     ],
     cols: 4,
     rows: 4,
-    drawHeight: 224,
+    drawHeight: 164,
     footRatio: 0.945,
     offsetX: 0
   }
