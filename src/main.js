@@ -476,16 +476,30 @@ function triggerExplodeFinisher() {
   const prof = hero.profile || CHARACTERS.GOSTOSO_DA_PAULISTA;
   dummy.y = STAGE.floorY;
   dummy.vy = 0;
+  dummy.vx = 0;
+  dummy.x = Math.max(STAGE.leftWall + 90, Math.min(STAGE.rightWall - 90, dummy.x));
+  if (prof.id === 'GOSTOSO_DA_PAULISTA' || prof.id === 'FATIMA') {
+    const minSep = 230;
+    const dx = dummy.x - hero.x;
+    if (Math.abs(dx) < minSep) {
+      const dir = hero.x <= dummy.x ? -1 : 1;
+      hero.x = Math.max(STAGE.leftWall + 30, Math.min(STAGE.rightWall - 30, dummy.x + dir * minSep));
+    }
+  }
+  hero.facing = hero.x <= dummy.x ? 1 : -1;
+  dummy.facing = -hero.facing;
+
   state.explode.active = true;
   state.explode.pid = prof.id;
   state.explode.timer = 0;
-  // Duração sincronizada ao tema do EXPLODE (Mallipe tem teatrinho completo de 3 quadros + blackout + beijão de 4.6s!)
-  // EXPLODE econômico (explode-data.js): até 3 s por lutador; os sem timeline mantêm o teatrinho antigo.
-  state.explode.maxTimer = hasExplode(prof.id) ? explodeDuration(prof.id) : (prof.id === 'MALLIPE' ? 276 : 142);
+  state.explode.maxTimer = hasExplode(prof.id) ? explodeDuration(prof.id) : 168;
   state.explode.flash = 0;
+  state.explode.camFocus = 'mid';
+  state.explode.camZoom = 1;
+  state.explode.hitstop = 0;
   state.explode.quote = prof.explodeQuote || 'EXPLODE!!';
-  state.shakeFrames = 16;
-  state.shakeStrength = 10;
+  state.shakeFrames = 14;
+  state.shakeStrength = 8;
   sound.playExplodeTheme(prof.id, hero.x);
   syncSuperButtonLabel();
 }
@@ -557,7 +571,9 @@ function triggerVictory(bannerText = 'K.O.!!') {
   state.shakeFrames = Math.max(state.shakeFrames, 12);
   state.shakeStrength = Math.max(state.shakeStrength, 8);
   sound.stopSpecialAudio(0.10, false);
-  sound.playHyperFinish(hero.x);
+  if (bannerText !== 'EXPLODE!!') {
+    sound.playHyperFinish(hero.x);
+  }
   sound.playVictoryCrowd();
 }
 
@@ -1289,26 +1305,44 @@ function stepSimulation() {
     }
   }
 
-  // Finalização EXPLODE (Mini Teatrinho Fiona Staples — sem zoom no rosto!)
+  // Finalização EXPLODE cinematográfica
   if (state.explode.active) {
+    if (state.explode.hitstop > 0) {
+      state.explode.hitstop--;
+      return;
+    }
     state.explode.timer++;
     if (hasExplode(state.explode.pid)) {
-      explodeTick(state.explode, (ev) => {
-        if (ev === 'shake') { state.shakeFrames = 14; state.shakeStrength = 12; }
-        else if (ev === 'biroDown') {
-          // Biro congelado no frame de queda que já existe (nenhum frame novo)
+      explodeTick(state.explode, (e) => {
+        if (e.ev === 'shake') {
+          state.shakeFrames = 14;
+          state.shakeStrength = 12;
+          triggerTableShake(1.2, 20);
+        } else if (e.ev === 'biroDown') {
           dummy.state = 'KNOCKDOWN';
           dummy.koLocked = true;
           dummy.vx = 0;
           dummy.vy = 0;
+        } else if (e.ev === 'heroReveal') {
+          hero.outfit = 'reveal';
+        } else if (e.ev === 'sfx') {
+          const sx = dummy.x;
+          switch (e.id) {
+            case 'whooshSpecial': sound.playWhiff('special', hero.x); break;
+            case 'whooshHeavy': sound.playWhiff('heavy', hero.x); break;
+            case 'groundSlam': sound.playGroundSlam(sx); break;
+            case 'janeralBoom': sound.playJaneralBoom(sx); break;
+            case 'bomb': sound.playBombExplode(sx); break;
+            case 'fireballHit': sound.playFireballHit(sx); break;
+            case 'guardCrush': sound.playGuardCrush(sx); break;
+            case 'hitHeavy': sound.playHit('heavy', sx); break;
+            case 'voiceHurtLight': sound.playVoice('voice_hurt_light', sx); break;
+            case 'voiceKo': sound.playVoice('voice_ko', sx); break;
+            case 'uiConfirm': sound.playUiConfirm(); break;
+            default: break;
+          }
         }
       });
-    }
-    if (state.explode.pid === 'MALLIPE' && !hasExplode('MALLIPE')) {
-      // 3 quadros na cama -> *CLICK!* do abajur (120) -> Blackout (135) -> Luz acende no Beijão (199)!
-      if (state.explode.timer === 120) sound.playUiCursor();
-      if (state.explode.timer === 135) sound.playUiConfirm();
-      if (state.explode.timer === 199) sound.playCameraShutter(hero.x);
     }
     if (state.explode.timer >= state.explode.maxTimer) {
       state.explode.active = false;

@@ -6,7 +6,7 @@
 import { INTRO_FIGHT_FRAMES, INTRO_TITLE_FRAMES, PALETTE, ROUND_TIME_SECONDS, STAGE } from './constants.js';
 import { CharacterRigRenderer, CHARACTER_SKINS, drawPalestineFlag, drawBrazilFlag } from './character-rig.js';
 import { SpriteSheetManager } from './sprite-sheet.js';
-import { hasExplode, explodeFlags, drawExplodeWorld, drawExplodeScreen } from './explode-director.js';
+import { hasExplode, explodeFlags, drawExplodeWorldBack, drawExplodeWorldFront, drawExplodeScreen } from './explode-director.js';
 import {
   drawBiroBurningFx,
   drawBurkaTrapOnBiro,
@@ -847,7 +847,13 @@ export class GameRenderer {
     const ch = canvas.height;
     const scale = Math.min(cw / STAGE.width, ch / STAGE.height);
 
-    const targetCamX = (state.hero.x + state.dummy.x) * 0.5;
+    const exDir = state.explode && state.explode.active && hasExplode(state.explode.pid);
+    if (exDir) explodeFlags(state.explode);
+
+    let targetCamX = (state.hero.x + state.dummy.x) * 0.5;
+    if (exDir && state.explode.camFocus === 'biro') targetCamX = state.dummy.x;
+    else if (exDir && state.explode.camFocus === 'hero') targetCamX = state.hero.x;
+
     const highestY = Math.min(state.hero.y, state.dummy.y);
     const liftAmount = Math.max(0, STAGE.floorY - 125 - highestY);
     const targetCamY = STAGE.height * 0.5 - Math.min(260, liftAmount * 0.88);
@@ -855,7 +861,13 @@ export class GameRenderer {
     this.camX += (targetCamX - this.camX) * 0.16;
     this.camY += (targetCamY - this.camY) * 0.16;
 
-    const targetZoom = state.superFreeze > 0 ? 1.10 : state.hyperBgTimer > 0 ? 1.03 : 1.0;
+    const targetZoom = exDir && state.explode.camZoom
+      ? state.explode.camZoom
+      : state.superFreeze > 0
+        ? 1.10
+        : state.hyperBgTimer > 0
+          ? 1.03
+          : 1.0;
     this.camZoom += (targetZoom - this.camZoom) * 0.16;
 
     this._reduceFlash = Boolean(state.reduceFlash);
@@ -863,9 +875,6 @@ export class GameRenderer {
     const shakeMag = state.shakeFrames > 0 ? state.shakeStrength * (state.shakeFrames / 10) * shakeScale : 0;
     this.shakeX = shakeMag ? (Math.random() - 0.5) * shakeMag * 2 : 0;
     this.shakeY = shakeMag ? (Math.random() - 0.5) * shakeMag * 2 : 0;
-
-    const exDir = state.explode && state.explode.active && hasExplode(state.explode.pid);
-    if (exDir) explodeFlags(state.explode);
 
     if (!(exDir && state.explode.opaque)) {
       ctx.save();
@@ -977,9 +986,10 @@ export class GameRenderer {
       }
       drawRosterSuperArena(ctx, state.rosterSuper, state.dummy, state.tick, this);
     } else if (exDir) {
+      drawExplodeWorldBack(ctx, state.explode, state.hero, state.dummy);
       if (!state.explode.hideBiro) this._drawFighter(ctx, state.dummy, state.tick, 0);
       if (!state.explode.hideHero) this._drawFighter(ctx, state.hero, state.tick, state.combo.hits);
-      drawExplodeWorld(ctx, state.explode, state.hero, state.dummy);
+      drawExplodeWorldFront(ctx, state.explode, state.hero, state.dummy);
     } else {
       this._drawFighter(ctx, state.dummy, state.tick, 0);
       this._drawFighter(ctx, state.hero, state.tick, state.combo.hits);

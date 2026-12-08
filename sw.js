@@ -1,4 +1,4 @@
-const CACHE_NAME = 'bora-pra-rua-v0.43.0';
+const CACHE_NAME = 'bora-pra-rua-v0.44.0';
 const CORE_ASSETS = [
   './',
   './index.html',
@@ -22,6 +22,7 @@ const CORE_ASSETS = [
 
 const MEDIA_ASSETS = [
   './assets/explode/fx-explosao.webp',
+  './assets/explode/fx-impacto.webp',
   './assets/explode/letreiros-queda.webp',
   './assets/explode/luly-barras-gaiola.webp',
   './assets/explode/mallipe-abajur.webp',
