@@ -540,7 +540,6 @@ export class Fighter {
       this.y = STAGE.floorY;
       this.vy = 0;
       this.vx = 0;
-      this.grounded = true;
       this.isSuperJumping = false;
       this.airAttacksUsed = 0;
       this.airFloatCount = 0;
