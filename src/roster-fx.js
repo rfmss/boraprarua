@@ -902,6 +902,43 @@ export function drawProjectileSpriteCell(ctx, cellIndex, x, y, drawW, drawH, rot
   return true;
 }
 
+let _explodeFxImg = null;
+function getExplodeFxSheet() {
+  if (_explodeFxImg) return _explodeFxImg;
+  if (typeof Image === 'undefined') return null;
+  _explodeFxImg = new Image();
+  _explodeFxImg._ready = false;
+  _explodeFxImg.onload = () => { _explodeFxImg._ready = true; };
+  _explodeFxImg.src = './assets/explode/fx-explosao.webp';
+  return _explodeFxImg;
+}
+
+let _explodeImpactImg = null;
+function getExplodeImpactSheet() {
+  if (_explodeImpactImg) return _explodeImpactImg;
+  if (typeof Image === 'undefined') return null;
+  _explodeImpactImg = new Image();
+  _explodeImpactImg._ready = false;
+  _explodeImpactImg.onload = () => { _explodeImpactImg._ready = true; };
+  _explodeImpactImg.src = './assets/explode/fx-impacto.webp';
+  return _explodeImpactImg;
+}
+
+function drawSheetCell(ctx, img, idx, x, y, w, h, rot = 0, flipX = 1) {
+  if (!img || !img._ready || !img.naturalWidth) return false;
+  const cw = img.naturalWidth / 4;
+  const ch = img.naturalHeight / 4;
+  const col = idx % 4;
+  const row = (idx / 4) | 0;
+  ctx.save();
+  ctx.translate(x, y);
+  if (flipX !== 1) ctx.scale(flipX, 1);
+  if (rot !== 0) ctx.rotate(rot);
+  ctx.drawImage(img, col * cw, row * ch, cw, ch, -w * 0.5, -h * 0.5, w, h);
+  ctx.restore();
+  return true;
+}
+
 let _mallipeFxSheetImg = null;
 function getMallipeFxSheet() {
   if (_mallipeFxSheetImg) return _mallipeFxSheetImg;
@@ -925,6 +962,43 @@ export function drawMallipeFxCell(ctx, cellIndex, x, y, drawW, drawH, rot = 0, f
   if (flipX !== 1) ctx.scale(flipX, 1);
   if (rot !== 0) ctx.rotate(rot);
   ctx.drawImage(img, col * cw, row * ch, cw, ch, -drawW * 0.5, -drawH * 0.5, drawW, drawH);
+  ctx.restore();
+  return true;
+}
+
+let _explodeFxImg = null;
+function getExplodeFxSheet() {
+  if (_explodeFxImg) return _explodeFxImg;
+  if (typeof Image === 'undefined') return null;
+  _explodeFxImg = new Image();
+  _explodeFxImg._ready = false;
+  _explodeFxImg.onload = () => { _explodeFxImg._ready = true; };
+  _explodeFxImg.src = './assets/explode/fx-explosao.webp';
+  return _explodeFxImg;
+}
+
+let _explodeImpactImg = null;
+function getExplodeImpactSheet() {
+  if (_explodeImpactImg) return _explodeImpactImg;
+  if (typeof Image === 'undefined') return null;
+  _explodeImpactImg = new Image();
+  _explodeImpactImg._ready = false;
+  _explodeImpactImg.onload = () => { _explodeImpactImg._ready = true; };
+  _explodeImpactImg.src = './assets/explode/fx-impacto.webp';
+  return _explodeImpactImg;
+}
+
+function drawSheetCell(ctx, img, idx, x, y, w, h, rot = 0, flipX = 1) {
+  if (!img || !img._ready || !img.naturalWidth) return false;
+  const cw = img.naturalWidth / 4;
+  const ch = img.naturalHeight / 4;
+  const col = idx % 4;
+  const row = (idx / 4) | 0;
+  ctx.save();
+  ctx.translate(x, y);
+  if (flipX !== 1) ctx.scale(flipX, 1);
+  if (rot !== 0) ctx.rotate(rot);
+  ctx.drawImage(img, col * cw, row * ch, cw, ch, -w * 0.5, -h * 0.5, w, h);
   ctx.restore();
   return true;
 }
@@ -1218,15 +1292,33 @@ export function drawBiroBurningFx(ctx, dummy, burnTimer, tick) {
   if (!dummy || burnTimer <= 0) return;
   const fade = Math.min(1, burnTimer / 18);
   const baseY = dummy.y - (dummy.state === 'KNOCKDOWN' ? 18 : 16);
-  const outline = '#380b0b';
+  const fxImg = getExplodeFxSheet();
 
   ctx.save();
   ctx.translate(dummy.x, baseY);
-  ctx.globalAlpha = fade * 0.94;
+  ctx.globalAlpha = fade * 0.92;
 
   // Brilho quente atrás do Biro
   ctx.fillStyle = 'rgba(255, 110, 20, 0.24)';
   fillEllipse(ctx, 0, -56, 48, 66, 0);
+
+  if (fxImg && fxImg._ready && fxImg.naturalWidth > 0) {
+    // Camadas pintadas da folha fx-explosao.webp (chamas 2..7 + fumaça/brasas 14..15)
+    const c1 = [2, 3, 4, 5, 6, 7][((tick / 4) | 0) % 6];
+    const c2 = [4, 5, 6, 7, 2, 3][(((tick + 9) / 4) | 0) % 6];
+    const wobble = Math.sin(tick * 0.4) * 4;
+    drawSheetCell(ctx, fxImg, c1, wobble * 0.4, -46, 118, 148, 0, 1);
+    ctx.globalAlpha = fade * 0.72;
+    drawSheetCell(ctx, fxImg, c2, -wobble * 0.5, -74, 96, 132, 0, -1);
+    const smokeCell = ((tick / 6) | 0) % 2 === 0 ? 14 : 15;
+    const smokeProg = ((tick * 0.04) % 1);
+    ctx.globalAlpha = fade * (1 - smokeProg) * 0.65;
+    drawSheetCell(ctx, fxImg, smokeCell, Math.sin(tick * 0.2) * 10, -112 - smokeProg * 48, 72, 72, 0, 1);
+    ctx.restore();
+    return;
+  }
+
+  const outline = '#380b0b';
 
   // 5 línguas de fogo cel-shaded subindo pelo terno e cabeça do Biro!
   const tongues = [
@@ -1930,7 +2022,7 @@ export function drawRosterSuperArena(ctx, rs, dummy, tick, assets) {
     ctx.restore();
     }
 
-    // RAJADÃO VERDE E AMARELO MONUMENTAL VIVO (esfera na frente da boca + anéis de energia + núcleo pulsante + raios!)
+    // RAJADÃO VERDE E AMARELO MONUMENTAL VIVO (ondas senoidais + anéis + impactos pintados!)
     if (beamOn) {
       const pulse = Math.sin(tick * 1.45) * 11;
       const bh = 112 + pulse;
@@ -1938,19 +2030,36 @@ export function drawRosterSuperArena(ctx, rs, dummy, tick, assets) {
       const bx = usingFionaMegazord ? 118 : 114;
       const by = usingFionaMegazord ? -118 : -130;
 
-      // Halo externo translúcido verde
-      ctx.fillStyle = 'rgba(22, 184, 72, 0.34)';
-      ctx.fillRect(bx, by - bh * 0.68, 920, bh * 1.36);
+      const drawWavyBeam = (halfH, col) => {
+        ctx.fillStyle = col;
+        ctx.beginPath();
+        ctx.moveTo(bx, by - halfH);
+        for (let sx = 1; sx <= 12; sx++) {
+          const px = bx + sx * 76;
+          const wy = Math.sin(tick * 0.8 + sx * 0.9) * (halfH * 0.16);
+          ctx.lineTo(px, by - halfH + wy);
+        }
+        for (let sx = 12; sx >= 0; sx--) {
+          const px = bx + sx * 76;
+          const wy = Math.sin(tick * 0.8 + sx * 0.9 + 1.5) * (halfH * 0.16);
+          ctx.lineTo(px, by + halfH + wy);
+        }
+        ctx.closePath();
+        ctx.fill();
+      };
 
-      // Camada verde-esmeralda com bordas vivas
-      ctx.fillStyle = '#16a842';
-      ctx.fillRect(bx, by - bh * 0.50, 920, bh);
-      // Camada ouro-amarelo vibrante
-      ctx.fillStyle = '#f7d426';
-      ctx.fillRect(bx, by - bh * 0.30, 920, bh * 0.60);
-      // Núcleo branco-creme incandescente
-      ctx.fillStyle = '#fffce0';
-      ctx.fillRect(bx, by - bh * 0.12, 920, bh * 0.24);
+      drawWavyBeam(bh * 0.68, 'rgba(22, 184, 72, 0.34)');
+      drawWavyBeam(bh * 0.50, '#16a842');
+      drawWavyBeam(bh * 0.30, '#f7d426');
+      drawWavyBeam(bh * 0.12, '#fffce0');
+
+      const impImg = getExplodeImpactSheet();
+      if (impImg && impImg._ready && impImg.naturalWidth > 0) {
+        const ic = [4, 5, 6, 7][((tick / 2) | 0) % 4];
+        drawSheetCell(ctx, impImg, ic, bx + 18, by, 140, 140, tick * 0.15, 1);
+        const targetLocalX = Math.max(bx + 80, (dummy.x - mx) * dir);
+        drawSheetCell(ctx, impImg, ic, targetLocalX, by + 6, 175, 175, -tick * 0.18, 1);
+      }
 
       // Esfera explosiva de disparo à frente das presas (deixando o visor verde e a cabeça do Mecha-Dog 100% visíveis!)
       ctx.fillStyle = '#16a842';

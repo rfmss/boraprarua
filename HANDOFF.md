@@ -3,7 +3,7 @@
 > **Palavra-chave de retomada:** quando o autor ligar o `agy` e disser **`bora pra rua`** (mesmo sem contexto extra), siga imediatamente o protocolo abaixo:
 > 1. Leia este arquivo (`HANDOFF.md`) + `docs/prompts/FILA-SPRITES-ELENCO.md`.
 > 2. Rode `git pull --ff-only origin main` para garantir que está na versão mais recente publicada.
-> 3. Mostre em 5–6 linhas o estado atual (`v0.44.0`), os 3 próximos passos naturais e pergunte por qual lutador/ajuste o autor quer começar — ou já execute direto se ele tiver enviado uma folha/imagem ou pedido específico.
+> 3. Mostre em 5–6 linhas o estado atual (`v0.44.1`), os 3 próximos passos naturais e pergunte por qual lutador/ajuste o autor quer começar — ou já execute direto se ele tiver enviado uma folha/imagem ou pedido específico.
 
 ---
 
@@ -11,7 +11,7 @@
 
 - **Repositório:** `rfmss/boraprarua` (branch `main`, trabalhar direto na `main`)
 - **Site ao vivo (GitHub Pages):** `https://rafa.pro.br/boraprarua/`
-- **Versão publicada:** **`v0.44.0`** (**Marco 2 — Reconstrução Cinematográfica dos 7 `EXPLODE`s concluída!** Motor `ExplodeDirector` com 2 camadas (`Back`/`Front`), `fx-impacto.webp` ativada, câmera com foco/zoom dinâmico, hitstop, SFX sincronizado em todos os golpes, `Luly` prendendo Biro de pé na gaiola até o brilho do cadeado, `Gostoso`/`Fátima` sem bomba nuclear nem ressurreição do Biro e `sky` com máscara de burca + grade `jali`, `Pyx & Karamelo` único com explosão flamejante, `Mallipe` quebrando abajur no Biro na arena e fechando com `mallipeCostas` limpo, e letreiros legíveis pela Lei da Leitura.)
+- **Versão publicada:** **`v0.44.1`** (**Prompts dos Especiais + Upgrade imediato de FX pintados!** Urna pintada do Luly 1, fogo do Namastreze usando chamas pintadas de `fx-explosao.webp`, feixe do Megazord ondulado + impacto pintado de `fx-impacto.webp`, e 4 prompts prontos em `docs/prompts/ESPECIAIS-SPRITESHEETS.md`.)
 - **Push dentro do Codespace `escrevaral`** (caso `GITHUB_TOKEN` seja do outro repo):
   ```bash
   GIT_TERMINAL_PROMPT=0 git -c credential.helper= -c credential.helper='!env -u GITHUB_TOKEN gh auth git-credential' push origin main

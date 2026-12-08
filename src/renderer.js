@@ -15,6 +15,7 @@ import {
   drawJaneralSelfieOverlay,
   drawMallipeSpecialClosesOverlay,
   drawNamastrezeFighter,
+  drawProjectileSpriteCell,
   drawPyxKarameloDuo,
   drawRosterCloseup,
   drawRosterSuperArena,
@@ -2326,6 +2327,8 @@ export class GameRenderer {
 
       ctx.translate(ux, uy);
 
+      const usedPaintedUrna = drawProjectileSpriteCell(ctx, 6, 0, -h * 0.54, 218, 218, 0, 1);
+      if (!usedPaintedUrna) {
       // PASSADA 1: SILHUETA EXTERNA ÚNICA 3D (plano superior inclinado + frente + base)
       const drawUrnaOuter = (pad) => {
         ctx.beginPath();
@@ -2446,6 +2449,7 @@ export class GameRenderer {
       ctx.fillStyle = '#ffffff';
       ctx.font = '900 6.2px system-ui, sans-serif';
       ctx.fillText('CONF.', 70, -h + 81);
+      }
 
       // Ondas sonoras e selo brilhante do PILILIM!
       if (ls.pililimTimer > 0) {
