@@ -348,7 +348,7 @@ export const MOVES = {
     hitstun: 24,
     blockstun: 15,
     hitstop: 7,
-    pushback: 7.4,
+    pushback: 5.6,
     lunge: 4.8,
     meterGain: 12,
     hitHeight: 'mid',
@@ -437,8 +437,8 @@ export const MOVES = {
     meterGain: 6,
     hitHeight: 'mid',
     pose: 'crouchPunch',
-    hitbox: { x: 22, y: -56, w: 70, h: 28 },
-    cancelInto: ['LK', 'CROUCH_LK', 'MP', 'MK', 'HP', 'LAUNCHER', 'CROUCH_HK', 'SP', 'SUPER']
+    hitbox: { x: 16, y: -56, w: 80, h: 42 },
+    cancelInto: ['LK', 'CROUCH_LK', 'MP', 'MK', 'HP', 'HK', 'LAUNCHER', 'CROUCH_HK', 'SP', 'SUPER']
   },
   CROUCH_LK: {
     id: 'CROUCH_LK',
@@ -474,11 +474,11 @@ export const MOVES = {
     pushback: 1.6,
     launchY: -21.0,
     isLauncher: true,
-    lunge: 3.8,
+    lunge: 5.2,
     meterGain: 15,
     hitHeight: 'mid',
     pose: 'uppercut',
-    hitbox: { x: 10, y: -152, w: 88, h: 112 },
+    hitbox: { x: 10, y: -152, w: 108, h: 112 },
     cancelInto: ['SP', 'SUPER']
   },
   CROUCH_HK: {
@@ -673,7 +673,7 @@ export const MOVES = {
     id: 'AIR_SP',
     name: 'Rajadão Aéreo',
     tag: 'RAJADÃO!',
-    startup: 7,
+    startup: 5,
     active: 5,
     recovery: 12,
     damage: 72,
@@ -687,11 +687,11 @@ export const MOVES = {
     hitHeight: 'mid',
     pose: 'hadouken',
     projectile: {
-      speed: 11.5,
-      vy: 3.4, // Desce em diagonal estilosa estilo Akuma / MvC2!
+      speed: 9.8,
+      vy: 7.4, // Desce em diagonal estilosa estilo Akuma / MvC2!
       radius: 21,
       offsetX: 48,
-      offsetY: -66,
+      offsetY: -54,
       damage: 72,
       chip: 12,
       hitstun: 26,
@@ -808,7 +808,7 @@ export const MOVES = {
     pose: 'fazOL',
     crowdRush: {
       totalHits: 24,
-      hitInterval: 4,
+      hitInterval: 2,
       damage: 13,
       finalDamage: 68,
       chip: 2,
@@ -865,7 +865,7 @@ export const MOVES = {
     id: 'AIR_SP_LULY_HAT',
     name: 'Chapéu Aéreo',
     tag: 'CHAPÉU!!',
-    startup: 7,
+    startup: 5,
     active: 5,
     recovery: 12,
     damage: 42,
@@ -880,11 +880,11 @@ export const MOVES = {
     pose: 'hadouken',
     projectile: {
       kind: 'panamaHat',
-      speed: 12.2,
-      vy: 3.1,
+      speed: 9.8,
+      vy: 7.4,
       radius: 22,
       offsetX: 48,
-      offsetY: -72,
+      offsetY: -54,
       damage: 42,
       chip: 8,
       hitstun: 24,
@@ -1000,10 +1000,10 @@ export const MOVES = {
     id: 'AIR_SP_JANERAL_BUBBLE',
     name: 'Balão Aéreo',
     tag: 'VAGABUNDO!!',
-    startup: 7, active: 5, recovery: 12,
+    startup: 5, active: 5, recovery: 12,
     damage: 70, chip: 11, hitstun: 24, blockstun: 14, hitstop: 5, pushback: 6.2, heroFloat: -4.0, meterGain: 11,
     hitHeight: 'mid', pose: 'hadouken',
-    projectile: { kind: 'janeralBubble', speed: 12.0, vy: 3.1, radius: 25, offsetX: 48, offsetY: -72, damage: 70, chip: 11, hitstun: 24, blockstun: 14, hitstop: 5, pushback: 6.2, colorOuter: '#f7c33c', colorInner: '#fff7cc', hits: 1 },
+    projectile: { kind: 'janeralBubble', speed: 9.8, vy: 7.4, radius: 25, offsetX: 48, offsetY: -54, damage: 70, chip: 11, hitstun: 24, blockstun: 14, hitstop: 5, pushback: 6.2, colorOuter: '#f7c33c', colorInner: '#fff7cc', hits: 1 },
     hitbox: null, cancelInto: ['SUPER']
   },
   SP_NAMASTREZE_PAI: {
@@ -1020,10 +1020,10 @@ export const MOVES = {
     id: 'AIR_SP_NAMASTREZE_PAI',
     name: 'Incenso Aéreo',
     tag: 'INCENSO!!',
-    startup: 7, active: 5, recovery: 12,
+    startup: 5, active: 5, recovery: 12,
     damage: 68, chip: 12, hitstun: 24, blockstun: 14, hitstop: 5, pushback: 6.2, heroFloat: -4.0, meterGain: 12,
     hitHeight: 'mid', pose: 'hadouken',
-    projectile: { kind: 'incense', speed: 12.0, vy: 3.0, radius: 24, offsetX: 46, offsetY: -72, damage: 68, chip: 12, hitstun: 24, blockstun: 14, hitstop: 5, pushback: 6.2, colorOuter: '#ff6a1a', colorInner: '#ffe066', hits: 1, setsFire: true },
+    projectile: { kind: 'incense', speed: 9.8, vy: 7.4, radius: 24, offsetX: 46, offsetY: -54, damage: 68, chip: 12, hitstun: 24, blockstun: 14, hitstop: 5, pushback: 6.2, colorOuter: '#ff6a1a', colorInner: '#ffe066', hits: 1, setsFire: true },
     hitbox: null, cancelInto: ['SUPER']
   },
   SP_PYX_EAGLE: {
@@ -1040,10 +1040,10 @@ export const MOVES = {
     id: 'AIR_SP_PYX_EAGLE',
     name: 'Águia Aérea',
     tag: 'ÁGUIA!!',
-    startup: 7, active: 5, recovery: 12,
+    startup: 5, active: 5, recovery: 12,
     damage: 72, chip: 11, hitstun: 24, blockstun: 14, hitstop: 5, pushback: 6.8, heroFloat: -4.0, meterGain: 12,
     hitHeight: 'mid', pose: 'hadouken',
-    projectile: { kind: 'deadEagle', speed: 12.0, vy: 3.1, radius: 25, offsetX: 48, offsetY: -56, damage: 72, chip: 11, hitstun: 24, blockstun: 14, hitstop: 5, pushback: 6.8, colorOuter: '#f7c33c', colorInner: '#fff7cc', hits: 1 },
+    projectile: { kind: 'deadEagle', speed: 9.8, vy: 7.4, radius: 25, offsetX: 48, offsetY: -54, damage: 72, chip: 11, hitstun: 24, blockstun: 14, hitstop: 5, pushback: 6.8, colorOuter: '#f7c33c', colorInner: '#fff7cc', hits: 1 },
     hitbox: null, cancelInto: ['SUPER']
   },
   SP_MALLIPE_DISCO: {
@@ -1060,10 +1060,10 @@ export const MOVES = {
     id: 'AIR_SP_MALLIPE_DISCO',
     name: 'Globo Aéreo',
     tag: 'DISCO 80!!',
-    startup: 7, active: 5, recovery: 12,
+    startup: 5, active: 5, recovery: 12,
     damage: 42, chip: 8, hitstun: 22, blockstun: 14, hitstop: 5, pushback: 5.5, heroFloat: -4.0, meterGain: 11,
     hitHeight: 'mid', pose: 'hadouken',
-    projectile: { kind: 'discoBall', speed: 11.8, vy: 3.1, radius: 22, offsetX: 48, offsetY: -72, damage: 42, chip: 8, hitstun: 22, blockstun: 14, hitstop: 5, pushback: 5.5, colorOuter: '#ff4cc6', colorInner: '#3ee6ff', hits: 2 },
+    projectile: { kind: 'discoBall', speed: 9.8, vy: 7.4, radius: 22, offsetX: 48, offsetY: -54, damage: 42, chip: 8, hitstun: 22, blockstun: 14, hitstop: 5, pushback: 5.5, colorOuter: '#ff4cc6', colorInner: '#3ee6ff', hits: 2 },
     hitbox: null, cancelInto: ['SUPER']
   },
   SP_FATIMA_BURKA: {
@@ -1080,10 +1080,10 @@ export const MOVES = {
     id: 'AIR_SP_FATIMA_BURKA',
     name: 'Burca Aérea',
     tag: 'BURCA!!',
-    startup: 8, active: 5, recovery: 13,
+    startup: 5, active: 5, recovery: 13,
     damage: 46, chip: 9, hitstun: 28, blockstun: 14, hitstop: 5, pushback: 2.0, heroFloat: -4.0, meterGain: 12,
     hitHeight: 'mid', pose: 'hadouken',
-    projectile: { kind: 'burkaCloak', speed: 12.0, vy: 3.0, radius: 26, offsetX: 48, offsetY: -74, damage: 46, chip: 9, hitstun: 28, blockstun: 14, hitstop: 5, pushback: 2.0, colorOuter: '#4784e0', colorInner: '#7bb2ff', hits: 1 },
+    projectile: { kind: 'burkaCloak', speed: 9.8, vy: 7.4, radius: 26, offsetX: 48, offsetY: -54, damage: 46, chip: 9, hitstun: 28, blockstun: 14, hitstop: 5, pushback: 2.0, colorOuter: '#4784e0', colorInner: '#7bb2ff', hits: 1 },
     hitbox: null, cancelInto: ['SUPER']
   },
 
@@ -1095,7 +1095,7 @@ export const MOVES = {
     rosterSuper: 'JANERAL',
     banner: 'PESSOAL, URGENTE!!',
     finishBanner: 'EXPLODE!!',
-    startup: 14, active: 392, recovery: 20,
+    startup: 14, active: 316, recovery: 20,
     damage: 364, chip: 45, hitstun: 36, blockstun: 16, hitstop: 12, pushback: 14, launchY: -16.0, knockdown: true,
     meterCost: 100, meterGain: 0, superFreeze: 96, hyperBgDuration: 524,
     hitHeight: 'mid', pose: 'hadouken', hitbox: null, cancelInto: []

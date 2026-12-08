@@ -152,6 +152,8 @@ export class AudioManager {
     this.limiter = null;
     this.sfxBus = null;
     this.bgmBus = null;
+    this._duckUntil = 0;
+    this._duckRatio = 1;
 
     this.buffers = Object.create(null);
     this.channels = [];
@@ -560,6 +562,8 @@ export class AudioManager {
   }
 
   unduckBgm(fadeSec = 0.24) {
+    this._duckUntil = 0;
+    this._duckRatio = 1;
     if (!this.ctx || !this.bgmBus) return;
     const now = this.ctx.currentTime;
     const g = this.bgmBus.gain;
@@ -569,19 +573,23 @@ export class AudioManager {
   }
 
   /**
-   * Audio Ducking no canal BGM: reduz para 30% durante eventos críticos (Hyper, Heavy, KO)
-   * e retorna suavemente em curva linear após holdSec.
+   * Audio Ducking no canal BGM: reduz para ratio durante eventos críticos (Hyper, Heavy, KO)
+   * e retorna suavemente após holdSec — nunca é sobrescrito por duckings mais curtos!
    */
   duckBgm(holdSec = 1.0, ratio = 0.30) {
     if (!this.ctx || !this.bgmBus) return;
     const now = this.ctx.currentTime;
-    const target = BGM_MASTER_GAIN * clamp(ratio, 0.1, 1.0);
+    const until = Math.max(this._duckUntil, now + holdSec);
+    const effRatio = now < this._duckUntil ? Math.min(this._duckRatio, ratio) : ratio;
+    this._duckUntil = until;
+    this._duckRatio = effRatio;
+    const target = BGM_MASTER_GAIN * clamp(effRatio, 0.1, 1.0);
     const g = this.bgmBus.gain;
     g.cancelScheduledValues(now);
     g.setValueAtTime(g.value, now);
     g.linearRampToValueAtTime(target, now + 0.035);
-    g.setValueAtTime(target, now + holdSec);
-    g.linearRampToValueAtTime(BGM_MASTER_GAIN, now + holdSec + 0.35);
+    g.setValueAtTime(target, until);
+    g.linearRampToValueAtTime(BGM_MASTER_GAIN, until + 0.35);
   }
 
   _ensureBgmElement() {

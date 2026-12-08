@@ -129,11 +129,15 @@ const projRect = { x: 0, y: 0, w: 0, h: 0 };
 
 const state = {
   tick: 0,
+  simFrame: 0,
   paused: false,
   sessionWins: 0,
   reduceFlash: false,
+  superBannerMax: 110,
+  hyperFinishMax: 96,
+  spCallout: { active: false, text: '', timer: 0, maxTimer: 84 },
   combatTags: Array.from({ length: 4 }, () => ({
-    active: false, text: '', fg: '#f2ede2', bg: '#151824', x: 0, y: 0, timer: 0, maxTimer: 32
+    active: false, text: '', fg: '#f2ede2', bg: '#151824', x: 0, y: 0, timer: 0, maxTimer: 54
   })),
   hero,
   dummy,
@@ -395,7 +399,7 @@ input.onAction = (action) => {
     }
     return;
   }
-  input.enqueueAction(action, state.tick);
+  input.enqueueAction(action, state.simFrame);
 };
 
 function openFinishWindow() {
@@ -405,6 +409,7 @@ function openFinishWindow() {
   dummy.koLocked = false;
   dummy.state = 'HITSTUN';
   dummy.stunFrames = 999;
+  dummy.y = STAGE.floorY;
   dummy.vx = 0;
   dummy.vy = 0;
   if (input && input.buffer) input.buffer.length = 0;
@@ -469,6 +474,8 @@ function syncSuperButtonLabel() {
 function triggerExplodeFinisher() {
   hideFinishWindow();
   const prof = hero.profile || CHARACTERS.GOSTOSO_DA_PAULISTA;
+  dummy.y = STAGE.floorY;
+  dummy.vy = 0;
   state.explode.active = true;
   state.explode.pid = prof.id;
   state.explode.timer = 0;
@@ -537,6 +544,8 @@ function triggerVictory(bannerText = 'K.O.!!') {
   state.superBannerTimer = 0;
   state.hyperFinishTimer = 0;
   state.launcherHintTimer = 0;
+  state.spCallout.active = false;
+  state.spCallout.timer = 0;
 
   for (let i = 0; i < PROJECTILE_POOL_SIZE; i++) {
     projectiles[i].active = false;
@@ -586,6 +595,9 @@ function resetRound() {
   state.superBannerTimer = 0;
   state.hyperFinishTimer = 0;
   state.launcherHintTimer = 0;
+  state.spCallout.active = false;
+  state.spCallout.timer = 0;
+  state.simFrame = 0;
   state.shakeFrames = 0;
   state.shakeStrength = 0;
   state.tableShake = 0;
@@ -835,8 +847,15 @@ function spawnCombatTag(text, x, y, fg, bg) {
   slot.y = y;
   slot.fg = fg;
   slot.bg = bg;
-  slot.timer = 32;
-  slot.maxTimer = 32;
+  slot.timer = 54;
+  slot.maxTimer = 54;
+}
+
+function showSpCallout(text) {
+  state.spCallout.active = true;
+  state.spCallout.text = String(text || 'RAJADA');
+  state.spCallout.timer = 84;
+  state.spCallout.maxTimer = 84;
 }
 
 function registerHitOnDummy(hitSpec, impactX, impactY, moveTag) {
@@ -871,7 +890,7 @@ function registerHitOnDummy(hitSpec, impactX, impactY, moveTag) {
       sound.playVoice('voice_hurt_heavy', impactX);
       hero.canSuperJumpCancel = true;
       hero.canSuperJumpCancelTimer = 34;
-      state.launcherHintTimer = 48;
+      state.launcherHintTimer = 78;
     } else if (hitSpec.isHyperFinish) {
       sound.playHyperFinish(impactX);
       sound.playVoice('voice_hurt_heavy', impactX);
@@ -934,6 +953,7 @@ function registerHitOnDummy(hitSpec, impactX, impactY, moveTag) {
       openFinishWindow();
     }
   }
+  return result;
 }
 
 const fighterCallbacks = {
@@ -981,7 +1001,8 @@ const fighterCallbacks = {
   onSuperStart: (fighter, move) => {
     state.superFreeze = move.superFreeze || 26;
     state.hyperBgTimer = move.hyperBgDuration || 174;
-    state.superBannerTimer = 64;
+    state.superBannerTimer = 110;
+    state.superBannerMax = 110;
     state.shakeFrames = 18;
     state.shakeStrength = 9;
     // REGRA DE OURO: se o Especial for acionado no meio de um combo, congela/segura o oponente
@@ -1079,6 +1100,7 @@ const fighterCallbacks = {
   },
   onBombExplode: (fighter) => {
     sound.playBombExplode(fighter.x);
+    showSpCallout((fighter.currentMove && fighter.currentMove.name) || 'GRANADA ESTRELA!');
     state.bombBlast.active = true;
     state.bombBlast.x = fighter.x;
     state.bombBlast.y = fighter.y - 42;
@@ -1117,6 +1139,7 @@ const fighterCallbacks = {
     spawnProjectileFromPool(fighter, move);
     if (!move.projectile.isSuper) {
       sound.playHadouken(fighter.x);
+      showSpCallout(move.banner || move.name || (fighter.profile && fighter.profile.specialTag) || 'RAJADA');
     }
   },
   onGroundBounce: (fighter) => {
@@ -1158,10 +1181,18 @@ function stepSimulation() {
   } else {
     state.tableShakeStrength *= 0.85;
   }
+  const closeupRunning =
+    (state.crowdRush && state.crowdRush.closeupTimer > 0) ||
+    (state.lulySuper && state.lulySuper.closeupTimer > 0) ||
+    (state.rosterSuper && state.rosterSuper.closeupTimer > 0);
   if (state.hyperBgTimer > 0) state.hyperBgTimer--;
-  if (state.superBannerTimer > 0) state.superBannerTimer--;
+  if (state.superBannerTimer > 0 && !closeupRunning) state.superBannerTimer--;
   if (state.hyperFinishTimer > 0) state.hyperFinishTimer--;
   if (state.launcherHintTimer > 0) state.launcherHintTimer--;
+  if (state.spCallout.active) {
+    state.spCallout.timer--;
+    if (state.spCallout.timer <= 0) state.spCallout.active = false;
+  }
   if (state.combo.displayTimer > 0) state.combo.displayTimer--;
   if (state.timer.urgentPulse > 0) state.timer.urgentPulse--;
   state.combo.popScale *= 0.82;
@@ -1372,7 +1403,7 @@ function stepSimulation() {
     const t = state.combatTags[i];
     if (!t.active) continue;
     t.timer--;
-    t.y -= 0.7;
+    t.y -= 0.35;
     if (t.timer <= 0) t.active = false;
   }
 
@@ -1435,7 +1466,8 @@ function stepSimulation() {
     return;
   }
 
-  hero.updateHero(input, dummy, state.tick, fighterCallbacks);
+  state.simFrame++;
+  hero.updateHero(input, dummy, state.simFrame, fighterCallbacks);
   dummy.updateDummy(hero, fighterCallbacks);
   resolvePushboxes();
 
@@ -1567,8 +1599,9 @@ function stepSimulation() {
           );
 
           if (isFinalHit) {
-            state.hyperFinishTimer = 54;
-            state.hyperBgTimer = Math.max(state.hyperBgTimer, 56);
+            state.hyperFinishTimer = 96;
+            state.hyperFinishMax = 96;
+            state.hyperBgTimer = Math.max(state.hyperBgTimer, 98);
           }
         }
       }
@@ -1685,8 +1718,9 @@ function stepSimulation() {
           );
 
           if (isFinalHit) {
-            state.hyperFinishTimer = 54;
-            state.hyperBgTimer = Math.max(state.hyperBgTimer, 56);
+            state.hyperFinishTimer = 96;
+            state.hyperFinishMax = 96;
+            state.hyperBgTimer = Math.max(state.hyperBgTimer, 98);
           }
         }
       }
@@ -1775,8 +1809,9 @@ function stepSimulation() {
           }
           if (isFinal) {
             swapOutfitNow();
-            state.hyperFinishTimer = 46;
-            state.hyperBgTimer = Math.max(state.hyperBgTimer, 48);
+            state.hyperFinishTimer = 96;
+            state.hyperFinishMax = 96;
+            state.hyperBgTimer = Math.max(state.hyperBgTimer, 98);
           }
         }
       }
@@ -1853,8 +1888,9 @@ function stepSimulation() {
             ls.finishBanner
           );
           swapOutfitNow();
-          state.hyperFinishTimer = 48;
-          state.hyperBgTimer = Math.max(state.hyperBgTimer, 50);
+          state.hyperFinishTimer = 96;
+          state.hyperFinishMax = 96;
+          state.hyperBgTimer = Math.max(state.hyperBgTimer, 98);
         }
       }
     } else if (ls.kind === 3) {
@@ -1873,18 +1909,20 @@ function stepSimulation() {
         state.shakeStrength = Math.max(state.shakeStrength, 3.6);
         triggerTableShake(0.75, 6);
 
-        if (ls.hitCooldown > 0) ls.hitCooldown--;
         if (ls.hitsDealt < 18 && ls.hitCooldown <= 0) {
           const dBox = dummy.hurtbox;
           projRect.x = ls.crowdX - 18;
           projRect.y = STAGE.floorY - 220;
           projRect.w = 556;
           projRect.h = 224;
-          if (rectsOverlap(projRect, dBox)) {
+          const tailLeavingDummy =
+            (ls.facing === 1 && projRect.x + projRect.w >= dBox.x + dBox.w) ||
+            (ls.facing === -1 && projRect.x <= dBox.x);
+          if (rectsOverlap(projRect, dBox) || (ls.hitsDealt > 0 && tailLeavingDummy)) {
             hero.moveHitConnected = true;
             ls.hitsDealt++;
-            ls.hitCooldown = 4;
-            const isFinal = ls.hitsDealt >= 18 || p > 0.84;
+            ls.hitCooldown = 2;
+            const isFinal = ls.hitsDealt >= 18 || p > 0.84 || tailLeavingDummy;
             if (isFinal) ls.hitsDealt = 18;
             registerHitOnDummy(
               {
@@ -1912,8 +1950,9 @@ function stepSimulation() {
               ls.shutterFlash = 16;
               sound.playCameraShutter(hero.x);
               swapOutfitNow();
-              state.hyperFinishTimer = 48;
-              state.hyperBgTimer = Math.max(state.hyperBgTimer, 50);
+              state.hyperFinishTimer = 96;
+              state.hyperFinishMax = 96;
+              state.hyperBgTimer = Math.max(state.hyperBgTimer, 98);
             }
           }
         }
@@ -1965,8 +2004,9 @@ function stepSimulation() {
         isFinal ? rs.finishBanner : rs.banner
       );
       if (isFinal) {
-        state.hyperFinishTimer = 46;
-        state.hyperBgTimer = Math.max(state.hyperBgTimer, 48);
+        state.hyperFinishTimer = 96;
+        state.hyperFinishMax = 96;
+        state.hyperBgTimer = Math.max(state.hyperBgTimer, 98);
       }
     };
 
@@ -1990,14 +2030,14 @@ function stepSimulation() {
     } else if (rs.pid === 'NAMASTREZE') {
       // ABRE O SIGILO: cenário escuro + fantasmas aterrorizando o Biro!
       if (rs.frame >= 16 && rs.frame <= 94 && rs.frame % 7 === 2) {
-        const isFinal = rs.frame >= 86;
+        const isFinal = rs.frame === 93;
         dealSuperTick(isFinal ? 90 : 28, isFinal, rs.targetX + (Math.random() - 0.5) * 34, STAGE.floorY - 78);
       }
     } else if (rs.pid === 'PYX_KARAMELO') {
       // MEGA CACHORRO DE METAL + RAJADÃO VERDE E AMARELO (multi-hit feixe!)
       if (rs.frame === 16) sound.playOpticBeam(hero.x);
       if (rs.frame >= 18 && rs.frame <= 90 && rs.frame % 3 === 0) {
-        const isFinal = rs.frame >= 87;
+        const isFinal = rs.frame === 90;
         state.shakeFrames = Math.max(state.shakeFrames, 3);
         state.shakeStrength = Math.max(state.shakeStrength, 5.2);
         dealSuperTick(isFinal ? 68 : 13, isFinal, dummy.x, STAGE.floorY - 82 + (Math.random() - 0.5) * 30);
@@ -2007,7 +2047,10 @@ function stepSimulation() {
       if (rs.frame === 16 || rs.frame === 28 || rs.frame === 40) {
         hero.x = Math.max(STAGE.leftWall + 24, Math.min(STAGE.rightWall - 24, rs.targetX - rs.facing * (76 - (rs.frame - 16) * 0.6)));
         rs.heroX = hero.x;
-        dealSuperTick(32, false, rs.targetX, STAGE.floorY - 76);
+        dealSuperTick(55, false, rs.targetX, STAGE.floorY - 76);
+      }
+      if (rs.frame >= 40 && rs.frame < 78) {
+        dummy.stunFrames = Math.max(dummy.stunFrames, 14);
       }
       if (!rs.outfitSwapped && rs.frame >= 44) {
         rs.outfitSwapped = true;
@@ -2023,7 +2066,7 @@ function stepSimulation() {
         rs.heroX = hero.x;
       }
       if (rs.frame === 78) {
-        dealSuperTick(116, true, rs.targetX, STAGE.floorY - 84);
+        dealSuperTick(200, true, rs.targetX, STAGE.floorY - 84);
       }
     } else if (rs.pid === 'FATIMA') {
       // NÃO NOS CALARÃO!! Mostra 12 frames abrindo a burca -> FLASH -> REVEAL simbólico para FATIMA_REVEAL (rosto/cabelo/vestido afegão livres)!
@@ -2137,7 +2180,7 @@ function stepSimulation() {
     if (p.hitCooldown <= 0 && rectsOverlap(projRect, dummy.hurtbox)) {
       hero.moveHitConnected = true;
       const isLastHyperHit = p.isSuper && p.hitsLeft === 1;
-      registerHitOnDummy(
+      const hitRes = registerHitOnDummy(
         {
           damage: p.damage,
           chip: p.chip,
@@ -2159,17 +2202,18 @@ function stepSimulation() {
       );
 
       if (isLastHyperHit) {
-        state.hyperFinishTimer = 38;
-        state.hyperBgTimer = Math.max(state.hyperBgTimer, 42);
+        state.hyperFinishTimer = 96;
+        state.hyperFinishMax = 96;
+        state.hyperBgTimer = Math.max(state.hyperBgTimer, 98);
       }
 
-      if (p.kind === 'burkaCloak' && !state.burkaTrap.active) {
+      if (p.kind === 'burkaCloak' && !state.burkaTrap.active && hitRes && !hitRes.blocked) {
         // Burca envolve o Biro inteiro estilo Capa do Doutor Estranho e aperta até cair sem ar!
         state.burkaTrap.active = true;
         state.burkaTrap.timer = state.burkaTrap.maxTimer;
       }
 
-      if (p.setsFire) {
+      if (p.setsFire && hitRes && !hitRes.blocked) {
         // Incenso aceso do Namastreze faz o Biro PEGAR FOGO!
         state.burn.timer = 110;
         sound.playBurnIgnite(dummy.x);

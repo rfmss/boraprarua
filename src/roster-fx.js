@@ -1516,10 +1516,10 @@ function drawFacetedDiscoBall(ctx, cx, cy, r, tick, outline) {
 
 // Figura articulada marchando com burca azul-celeste plissada e cartaz com mastro real (Fatima!)
 function drawMarchingWoman(ctx, x, y, opts) {
-  const { scale, bodyCol, shadeCol, lightCol, signText, sway, outline } = opts;
+  const { scale, bodyCol, shadeCol, lightCol, signText, sway, outline, facing = 1 } = opts;
   ctx.save();
   ctx.translate(x, y);
-  ctx.scale(scale, scale);
+  ctx.scale(scale * facing, scale);
 
   // Mastro de madeira + cartaz erguido (se houver)
   if (signText) {
@@ -1936,7 +1936,7 @@ export function drawRosterSuperArena(ctx, rs, dummy, tick, assets) {
       const bh = 112 + pulse;
       const usingFionaMegazord = Boolean(assets && assets.megazordDogImg && assets.megazordDogImg._ready);
       const bx = usingFionaMegazord ? 118 : 114;
-      const by = usingFionaMegazord ? -170 : -182;
+      const by = usingFionaMegazord ? -118 : -130;
 
       // Halo externo translúcido verde
       ctx.fillStyle = 'rgba(22, 184, 72, 0.34)';
@@ -2072,7 +2072,8 @@ export function drawRosterSuperArena(ctx, rs, dummy, tick, assets) {
         lightCol: '#598fe6',
         signText: i % 2 === 0 ? signs[(i + 1) % signs.length] : '',
         sway,
-        outline
+        outline,
+        facing: rs.facing
       });
     }
 
@@ -2088,7 +2089,8 @@ export function drawRosterSuperArena(ctx, rs, dummy, tick, assets) {
         lightCol: '#85bfff',
         signText: i % 2 === 1 ? signs[Math.floor(i / 2) % signs.length] : '',
         sway,
-        outline
+        outline,
+        facing: rs.facing
       });
     }
     ctx.restore();

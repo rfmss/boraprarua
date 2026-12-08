@@ -1052,14 +1052,24 @@ export class GameRenderer {
       drawJaneralSelfieOverlay(ctx, cw, ch, state.rosterSuper, state.tick, this.janeralSelfieFgImg, this.janeralExplodeSheetImg);
     }
 
+    // Flash global de Reveal / Shutter dos Especiais do elenco (Mallipe, Fátima, etc.)
+    if (state.rosterSuper && state.rosterSuper.active && state.rosterSuper.shutterFlash > 0 && state.rosterSuper.pid !== 'JANERAL') {
+      const sfAlpha = (state.rosterSuper.shutterFlash / 16) * (this._reduceFlash ? 0.22 : 0.85);
+      ctx.fillStyle = `rgba(255, 253, 245, ${sfAlpha.toFixed(2)})`;
+      ctx.fillRect(0, 0, cw, ch);
+    }
+
     // Finalização EXPLODE (Fatality alto contraste vermelho/preto/ciano — tela cheia!)
     if (state.explode && state.explode.active) {
       if (hasExplode(state.explode.pid)) drawExplodeScreen(ctx, cw, ch, state.explode, this._reduceFlash);
       else drawExplodeFinisher(ctx, cw, ch, state.explode, state.tick, this);
     }
 
-    // HUD limpa 100% chapada
-    if (!state.explode || !state.explode.active) {
+    // HUD limpa 100% chapada (oculta em overlays de tela cheia como Luly Selfie e Janeral Selfie)
+    const fullScreenCinema =
+      (state.lulySuper && state.lulySuper.active && state.lulySuper.kind === 3) ||
+      (state.rosterSuper && state.rosterSuper.active && state.rosterSuper.pid === 'JANERAL' && state.rosterSuper.frame >= 314);
+    if ((!state.explode || !state.explode.active) && !fullScreenCinema) {
       this._drawHUD(ctx, cw, ch, state);
     }
   }
@@ -1242,7 +1252,7 @@ export class GameRenderer {
 
   // === HYPER BACKGROUND AFK JOURNEY + SUPERCELL (CORES RICAS SEM CONTORNO INTERNO!) ===
   _drawHyperBackground(ctx, cw, ch, tick, superFreeze, hyperFinishTimer) {
-    if ((superFreeze > 21 && superFreeze % 2 === 0) || (hyperFinishTimer > 44 && hyperFinishTimer % 2 === 0)) {
+    if (!this._reduceFlash && ((superFreeze > 22 && superFreeze % 2 === 0) || (hyperFinishTimer > 91 && hyperFinishTimer % 2 === 0))) {
       ctx.fillStyle = '#fff9e6';
       ctx.fillRect(0, 0, cw, ch);
       return;
@@ -2999,15 +3009,34 @@ export class GameRenderer {
       subBg = '#d62234',
       subColor = '#f2ede2',
       scalePop = 1,
-      tilt = -0.032
+      tilt = -0.032,
+      timer = 0,
+      maxTimer = 0
     } = opts;
+
+    let animAlpha = 1;
+    let slideX = 0;
+    let dynScale = scalePop;
+    if (maxTimer > 0 && timer > 0) {
+      const elapsed = maxTimer - timer;
+      if (elapsed < 8) {
+        const e = 1 - Math.pow(1 - elapsed / 8, 3);
+        slideX = -(1 - e) * cw * 0.28;
+        dynScale = scalePop * (1 + (1 - e) * 0.08);
+        animAlpha = Math.min(1, elapsed / 4);
+      } else if (timer < 12) {
+        animAlpha = Math.max(0, timer / 12);
+        slideX = (1 - animAlpha) * cw * 0.14;
+      }
+    }
 
     const bandH = subtitle ? Math.max(66, Math.round(ch * 0.205)) : Math.max(54, Math.round(ch * 0.165));
     const maxW = cw * 0.86;
 
     ctx.save();
-    ctx.translate(cw * 0.5, ch * yRatio);
-    ctx.scale(scalePop, scalePop);
+    ctx.globalAlpha *= animAlpha;
+    ctx.translate(cw * 0.5 + slideX, ch * yRatio);
+    ctx.scale(dynScale, dynScale);
     ctx.rotate(tilt);
 
     // 1. Sombra seca de HQ + faixa principal com borda nanquim pesada
@@ -3119,15 +3148,16 @@ export class GameRenderer {
     for (let i = 0; i < tags.length; i++) {
       const t = tags[i];
       if (!t.active) continue;
-      const alpha = t.timer < 8 ? t.timer / 8 : 1;
+      const alpha = t.timer < 10 ? t.timer / 10 : 1;
       const pop = t.timer > t.maxTimer - 6 ? 1 + ((t.timer - (t.maxTimer - 6)) / 6) * 0.24 : 1;
       ctx.save();
       ctx.globalAlpha = alpha;
-      ctx.translate(t.x, t.y);
-      ctx.scale(pop, pop);
       ctx.font = '900 italic 15px system-ui, sans-serif';
       const w = ctx.measureText(t.text).width + 16;
       const h = 22;
+      const clampedX = Math.max(STAGE.leftWall + w * 0.5, Math.min(STAGE.rightWall - w * 0.5, t.x));
+      ctx.translate(clampedX, t.y);
+      ctx.scale(pop, pop);
       ctx.fillStyle = '#151824';
       this._drawSkewRect(ctx, -w * 0.5 + 2.5, -h * 0.5 + 2.5, w, h, 5);
       ctx.fill();
@@ -3140,7 +3170,7 @@ export class GameRenderer {
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
       ctx.fillStyle = t.fg;
-      ctx.fillText(t.text, 0, 1);
+      ctx.fillText(t.text, 2.5, 1);
       ctx.restore();
     }
   }
@@ -3219,10 +3249,10 @@ export class GameRenderer {
       ctx.scale(-1, 1);
       if ((hurt || lowHp) && painImg && painImg.naturalWidth > 0) {
         const sc = painImg.naturalWidth / 1280;
-        ctx.drawImage(painImg, (640 + 78) * sc, (640 + 30) * sc, 128 * sc, 128 * sc, -size * 0.5, -size * 0.5, size, size);
+        ctx.drawImage(painImg, (640 + 102) * sc, (640 + 52) * sc, 138 * sc, 138 * sc, -size * 0.5, -size * 0.5, size, size);
       } else if (normImg && normImg.naturalWidth > 0) {
         const sc = normImg.naturalWidth / 1280;
-        ctx.drawImage(normImg, 64 * sc, 8 * sc, 132 * sc, 132 * sc, -size * 0.5, -size * 0.5, size, size);
+        ctx.drawImage(normImg, 94 * sc, 44 * sc, 134 * sc, 134 * sc, -size * 0.5, -size * 0.5, size, size);
       }
       ctx.restore();
     }
@@ -3398,13 +3428,45 @@ export class GameRenderer {
       ctx.fillStyle = isFull ? (state.tick % 16 < 8 ? '#151824' : '#f2ede2') : '#f2ede2';
       ctx.fillText(superLabel, leftBarX + 8, tagY + tagH * 0.54, tagW - 10);
 
+      // Callout legível do golpe SP ativo (Lei da Leitura: entra rápido, segura firme, sai suave!)
+      let comboOffsetY = tagY + tagH + 10;
+      if (state.spCallout && state.spCallout.active) {
+        const sp = state.spCallout;
+        const elapsed = sp.maxTimer - sp.timer;
+        const spAlpha = elapsed < 6 ? elapsed / 6 : (sp.timer < 10 ? sp.timer / 10 : 1);
+        const spSlide = elapsed < 6 ? -(1 - elapsed / 6) * 28 : 0;
+        const spLabel = `★ ${sp.text.toUpperCase()}`;
+        const spSize = Math.max(9.5, Math.round(ch * 0.028));
+        ctx.save();
+        ctx.globalAlpha = Math.max(0, Math.min(1, spAlpha));
+        ctx.font = `900 italic ${spSize}px system-ui, sans-serif`;
+        const spW = Math.min(cw * 0.42, ctx.measureText(spLabel).width + 18);
+        const spH = Math.max(16, Math.round(spSize * 1.52));
+        const spY = tagY + tagH + 5;
+        ctx.fillStyle = '#151824';
+        this._drawSkewRect(ctx, leftBarX + spSlide + 2.5, spY + 2.5, spW, spH, 5);
+        ctx.fill();
+        ctx.fillStyle = '#2259b8';
+        this._drawSkewRect(ctx, leftBarX + spSlide, spY, spW, spH, 5);
+        ctx.fill();
+        ctx.lineWidth = 2;
+        ctx.strokeStyle = '#f5c138';
+        ctx.stroke();
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'middle';
+        ctx.fillStyle = '#f2ede2';
+        ctx.fillText(spLabel, leftBarX + spSlide + 8, spY + spH * 0.54, spW - 12);
+        ctx.restore();
+        comboOffsetY = spY + spH + 8;
+      }
+
       // Contador de Combo estilo Marvel Tōkon / HQ (placa inclinada + número gigante 3D + tarja de título!)
       const shownHits = state.combo.hits > 0 ? state.combo.hits : (state.combo.displayHits || 0);
       const shownDamage = state.combo.hits > 0 ? state.combo.damage : (state.combo.displayDamage || 0);
       if (state.combo.displayTimer > 0 && shownHits > 0) {
         const pop = Math.min(1, state.combo.popScale);
         const comboX = leftBarX + 2;
-        const comboY = tagY + tagH + 10;
+        const comboY = comboOffsetY;
 
         ctx.save();
         ctx.translate(comboX, comboY);
@@ -3499,7 +3561,9 @@ export class GameRenderer {
         trimTop: isFinish ? '#f5c138' : '#d62234',
         trimBot: '#f5c138',
         titleColor: isFinish ? '#f2ede2' : '#f5c138',
-        titleShadow: isFinish ? '#151824' : '#d62234'
+        titleShadow: isFinish ? '#151824' : '#d62234',
+        timer: isFinish ? state.hyperFinishTimer : state.superBannerTimer,
+        maxTimer: isFinish ? (state.hyperFinishMax || 96) : (state.superBannerMax || 110)
       });
     }
 
@@ -3726,18 +3790,21 @@ export class GameRenderer {
       const tw = innerW * trailPct;
       const tx = flipRight ? innerX : innerX + (innerW - tw);
       ctx.fillStyle = '#f5c138';
-      ctx.fillRect(tx - 8, innerY, tw + 16, innerH);
+      this._drawSkewRect(ctx, tx, innerY, tw, innerH, skew);
+      ctx.fill();
     }
 
     if (pct > 0.005) {
       const fw = innerW * pct;
       const fx = flipRight ? innerX : innerX + (innerW - fw);
       ctx.fillStyle = fighter.isDummy ? '#2e68c4' : '#d62234';
-      ctx.fillRect(fx - 8, innerY, fw + 16, innerH);
+      this._drawSkewRect(ctx, fx, innerY, fw, innerH, skew);
+      ctx.fill();
 
       // Faixa superior chapada de destaque HQ
       ctx.fillStyle = fighter.isDummy ? 'rgba(130, 198, 255, 0.42)' : 'rgba(255, 190, 140, 0.36)';
-      ctx.fillRect(fx - 8, innerY, fw + 16, innerH * 0.36);
+      this._drawSkewRect(ctx, fx + skew * 0.36, innerY, fw, innerH * 0.36, skew * 0.36);
+      ctx.fill();
     }
 
     // Marcas sutis de 25% / 50% / 75% estilo barra de luta ArcSys

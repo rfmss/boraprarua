@@ -282,11 +282,13 @@ export class Fighter {
         if (pid === 'FATIMA') return MOVES.AIR_SP_FATIMA_BURKA;
         return MOVES.AIR_SP;
       }
-      const forward = (this.facing === 1 && inputState.right) || (this.facing === -1 && inputState.left);
-      const back = (this.facing === 1 && inputState.left) || (this.facing === -1 && inputState.right);
-      if (inputState.down) return MOVES.SP_BOMB;
-      if (forward) return MOVES.SP_SHORYUKEN;
-      if (back) return MOVES.SP_TATSUMAKI;
+      if (pid === 'GOSTOSO_DA_PAULISTA') {
+        const forward = (this.facing === 1 && inputState.right) || (this.facing === -1 && inputState.left);
+        const back = (this.facing === 1 && inputState.left) || (this.facing === -1 && inputState.right);
+        if (inputState.down) return MOVES.SP_BOMB;
+        if (forward) return MOVES.SP_SHORYUKEN;
+        if (back) return MOVES.SP_TATSUMAKI;
+      }
       if (pid === 'LULY') return MOVES.SP_LULY_HAT;
       if (pid === 'JANERAL') return MOVES.SP_JANERAL_BUBBLE;
       if (pid === 'NAMASTREZE') return MOVES.SP_NAMASTREZE_PAI;
@@ -396,7 +398,8 @@ export class Fighter {
       if (!cancels) return false;
       if (cancels.includes(move.id)) return true;
       if (isSuperMove && cancels.includes('SUPER')) return true;
-      if (move.isSpecialSp && cancels.includes('SP')) return true;
+      if ((move.isSpecialSp || move.id.startsWith('SP_')) && cancels.includes('SP')) return true;
+      if ((move.id === 'AIR_SP' || move.id.startsWith('AIR_SP_')) && cancels.includes('AIR_SP')) return true;
       return false;
     }
     return false;
@@ -526,10 +529,8 @@ export class Fighter {
             this.vy += Math.max(-3.2, Math.min(3.2, dy * 0.08));
           }
         }
-        this.airFloatCount++;
-      } else if (move.id === 'AIR_SP' && this.airFloatCount === 0) {
+      } else if (move.id.startsWith('AIR_SP') && this.airFloatCount === 0) {
         this.vy = Math.min(this.vy, -3.2);
-        this.airFloatCount++;
       }
     }
 
@@ -974,6 +975,7 @@ export class Fighter {
       // Só começa a contar o tempo deitado DEPOIS que o Biro realmente bateu no chão!
       // (applyPhysics já dispara callbacks.onKnockdown uma única vez no impacto!)
       if (wasAirborne && this.grounded) {
+        this.stateFrame = 0;
         this.stunFrames = Math.max(this.stunFrames, 28);
         this.vx *= 0.35;
       } else if (this.grounded) {

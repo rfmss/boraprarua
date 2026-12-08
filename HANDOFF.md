@@ -3,7 +3,7 @@
 > **Palavra-chave de retomada:** quando o autor ligar o `agy` e disser **`bora pra rua`** (mesmo sem contexto extra), siga imediatamente o protocolo abaixo:
 > 1. Leia este arquivo (`HANDOFF.md`) + `docs/prompts/FILA-SPRITES-ELENCO.md`.
 > 2. Rode `git pull --ff-only origin main` para garantir que está na versão mais recente publicada.
-> 3. Mostre em 5–6 linhas o estado atual (`v0.42.0`), os 3 próximos passos naturais e pergunte por qual lutador/ajuste o autor quer começar — ou já execute direto se ele tiver enviado uma folha/imagem ou pedido específico.
+> 3. Mostre em 5–6 linhas o estado atual (`v0.43.0`), os 3 próximos passos naturais e pergunte por qual lutador/ajuste o autor quer começar — ou já execute direto se ele tiver enviado uma folha/imagem ou pedido específico.
 
 ---
 
@@ -11,7 +11,7 @@
 
 - **Repositório:** `rfmss/boraprarua` (branch `main`, trabalhar direto na `main`)
 - **Site ao vivo (GitHub Pages):** `https://rafa.pro.br/boraprarua/`
-- **Versão publicada:** **`v0.42.0`** (**Lote B — Design como Guia & HUD de Luta concluído!** Retratos HD dos lutadores + Biro com reação de dor junto da barra de vida, pips de vitórias seguidas abaixo do relógio, callouts `BLOCK!`/`COUNTER!`/`AIR LAUNCH!`, Pausa real (`II`) com barra superior enxuta em 5 botões, limpeza da capa/boot/opções e acessibilidade `REDUZIR FLASH`.)
+- **Versão publicada:** **`v0.43.0`** (**Marco 1 — Combate, Sprites, Áudio/Input/HUD & Lei da Leitura concluído!** Destravados cancels `SP`/`AIR_SP` nos 7 lutadores, escalas `sheetScales`/`cellScales` aplicadas, `SP_SHORYUKEN` sem virar voadora, burca da Fátima sem duplicar, timing/dano dos Especiais calibrados, `duckBgm` protegido, `Start` do Gamepad corrigido, banners/nomes de `SP`/tags com animação e tempo de leitura confortável.)
 - **Push dentro do Codespace `escrevaral`** (caso `GITHUB_TOKEN` seja do outro repo):
   ```bash
   GIT_TERMINAL_PROMPT=0 git -c credential.helper= -c credential.helper='!env -u GITHUB_TOKEN gh auth git-credential' push origin main

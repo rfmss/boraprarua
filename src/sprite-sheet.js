@@ -482,7 +482,9 @@ export class SpriteSheetManager {
         drawHeight: cfg.drawHeight || 192,
         footRatio: cfg.footRatio !== undefined ? cfg.footRatio : 0.935,
         offsetX: cfg.offsetX || 0,
-        victoryPalestineFlag: Boolean(cfg.victoryPalestineFlag)
+        victoryPalestineFlag: Boolean(cfg.victoryPalestineFlag),
+        sheetScales: cfg.sheetScales || null,
+        cellScales: cfg.cellScales || null
       },
       imgs
     };
@@ -519,6 +521,9 @@ export class SpriteSheetManager {
 
   _resolveRegistryId(profileId, fighter) {
     if (!profileId) return '';
+    if (profileId === 'FATIMA' && fighter && fighter.burkaThrown && this.sheets.FATIMA_REVEAL) {
+      return 'FATIMA_REVEAL';
+    }
     if (fighter && fighter.outfit && fighter.outfit !== 'base') {
       const outfitKey = `${profileId}_${String(fighter.outfit).toUpperCase()}`;
       if (this.sheets[outfitKey]) return outfitKey;
@@ -660,6 +665,14 @@ export class SpriteSheetManager {
         return C.JUMP_APEX;
       }
 
+      // ── Uppercut / Launcher / Shoryuken (antes de airborne para Shoryuken não virar voadora!) ──
+      if (pose === 'uppercut' || pose === 'shoryuken' || m.isShoryuken || (m.isLauncher && pose !== 'kickHeavy')) {
+        if (!hasSheet2) return C.IDLE_MID;
+        if (inStartup) return C.LAUNCHER_ANTICIP;
+        if (inActive || inEarlyRecovery || airborne) return C.LAUNCHER_EXTREME;
+        return C.IDLE_MID;
+      }
+
       // ── Golpes no AR (LP ≠ MP ≠ HP e LK ≠ MK ≠ HK!) ──
       if (airborne || m.id.startsWith('AIR_')) {
         if (pose === 'hadouken' || m.projectile) {
@@ -707,14 +720,6 @@ export class SpriteSheetManager {
         if (inStartup) return C.CROUCH;
         const isHeavyCrouch = m.id === 'CROUCH_HP' || m.id === 'CROUCH_MP' || pose === 'punchHeavy' || pose === 'punchMedium';
         return (inActive || inEarlyRecovery) ? (isHeavyCrouch ? C.CROUCH_HP : C.CROUCH_LP) : C.CROUCH;
-      }
-
-      // ── Uppercut / Launcher / Shoryuken ──
-      if (pose === 'uppercut' || pose === 'shoryuken' || m.isShoryuken || (m.isLauncher && pose !== 'kickHeavy')) {
-        if (!hasSheet2) return C.IDLE_MID;
-        if (inStartup) return C.LAUNCHER_ANTICIP;
-        if (inActive || inEarlyRecovery || airborne) return C.LAUNCHER_EXTREME;
-        return C.IDLE_MID;
       }
 
       // ── SP de chão ──
@@ -870,6 +875,14 @@ export class SpriteSheetManager {
         return C.JUMP_APEX;
       }
 
+      // Uppercut / Gancho Celeste (↓+HP) / Shoryuken (→+SP) — antes de airborne!
+      if (pose === 'uppercut' || pose === 'shoryuken' || m.isShoryuken || (m.isLauncher && pose !== 'kickHeavy')) {
+        if (!hasSheet2) return C.IDLE_MID;
+        if (inStartup) return C.LAUNCHER_ANTICIP;
+        if (inActive || inEarlyRecovery || airborne) return C.LAUNCHER_EXTREME;
+        return C.IDLE_MID;
+      }
+
       // Golpes no AR (3 estados da Folha 3: Antecipação/Chamber -> Impacto/Voadora -> Ápice)
       if (airborne || m.id.startsWith('AIR_')) {
         if (pose === 'hadouken' || m.projectile) {
@@ -922,13 +935,6 @@ export class SpriteSheetManager {
 
       // Golpes EM PÉ no chão (Folha 2 em 3 estados!)
       if (!hasSheet2) return C.IDLE_MID;
-
-      // Uppercut / Gancho Celeste (↓+HP) / Shoryuken (→+SP) — preserva HK (Chute Lançador) no bloco de chutes!
-      if (pose === 'uppercut' || pose === 'shoryuken' || m.isShoryuken || (m.isLauncher && pose !== 'kickHeavy')) {
-        if (inStartup) return C.LAUNCHER_ANTICIP;
-        if (inActive || inEarlyRecovery || airborne) return C.LAUNCHER_EXTREME;
-        return C.IDLE_MID;
-      }
 
       // SP de chão (Hadouken / Granada / Arremessos do Elenco)
       if (pose === 'hadouken' || pose === 'bombBlast' || m.projectile || m.isBomb) {

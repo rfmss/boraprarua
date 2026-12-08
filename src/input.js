@@ -453,7 +453,7 @@ export class InputController {
     };
 
     window.addEventListener('pointerdown', (e) => {
-      if (this.isEditing() || isInsideUI(e.target)) return;
+      if (this.isEditing() || (this.isUiBlocked && this.isUiBlocked()) || isInsideUI(e.target)) return;
       this.sound.unlock();
       this.freePointers.set(e.pointerId, {
         x: e.clientX,
@@ -541,6 +541,11 @@ export class InputController {
     window.addEventListener('blur', () => {
       this.keys.clear();
       this.freePointers.clear();
+      this.dpadPointerId = null;
+      if (this.lkHoldTimer) {
+        clearTimeout(this.lkHoldTimer);
+        this.lkHoldTimer = null;
+      }
       this.twoFingerGuard = false;
       this.twoFingerCrouch = false;
       this.holdGuard = false;
@@ -557,6 +562,7 @@ export class InputController {
     const dirKeys = ['GPUp', 'GPDown', 'GPLeft', 'GPRight', 'GPGuard'];
     let active = false;
     let lastDir = 'N';
+    let wasBlocked = false;
 
     const setKey = (k, on) => {
       if (on) this.keys.add(k); else this.keys.delete(k);
@@ -628,7 +634,14 @@ export class InputController {
           prev[9] = b(9);
         }
       }
-      if (pad && blocked && !this.isEditing()) this._gamepadMenu(pad);
+      if (pad && blocked && !this.isEditing()) {
+        if (!wasBlocked) {
+          const b = (i) => Boolean(pad.buttons[i] && pad.buttons[i].pressed);
+          this._gpMenu = { a: b(0), b: b(1), start: b(9), dirAt: performance.now() };
+        }
+        this._gamepadMenu(pad);
+      }
+      wasBlocked = blocked;
       requestAnimationFrame(poll);
     };
     requestAnimationFrame(poll);
