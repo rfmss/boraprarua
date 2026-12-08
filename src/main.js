@@ -3195,7 +3195,11 @@ rafId = requestAnimationFrame(loop);
     './assets/sprites/namastreze-sheet-4.webp',
     './assets/sprites/mallipe-kiss-strip.webp',
     './assets/sprites/mallipe-fx-sheet.webp',
-    './assets/sprites/projectiles-sheet.webp'
+    './assets/sprites/projectiles-sheet.webp',
+    './assets/sprites/passeata-run-sheet.webp',
+    './assets/sprites/fatima-march-sheet.webp',
+    './assets/sprites/namastreze-fx-sheet.webp',
+    './assets/sprites/luly-vovo-sheet.webp'
   ];
 
   const startedAt = performance.now();

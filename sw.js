@@ -1,12 +1,12 @@
-const CACHE_NAME = 'bora-pra-rua-v0.44.1';
+const CACHE_NAME = 'bora-pra-rua-v0.45.0';
 const CORE_ASSETS = [
   './',
   './index.html',
   './manifest.webmanifest',
   './assets/icon.svg',
   './assets/logo-bone.webp',
-  './styles/main.css?v=0.41.0',
-  './src/main.js?v=0.41.0',
+  './styles/main.css?v=0.45.0',
+  './src/main.js?v=0.45.0',
   './src/constants.js',
   './src/audio.js',
   './src/hud-editor.js',
@@ -102,6 +102,10 @@ const MEDIA_ASSETS = [
   './assets/sprites/mallipe-kiss-strip.webp',
   './assets/sprites/mallipe-fx-sheet.webp',
   './assets/sprites/projectiles-sheet.webp',
+  './assets/sprites/passeata-run-sheet.webp',
+  './assets/sprites/fatima-march-sheet.webp',
+  './assets/sprites/namastreze-fx-sheet.webp',
+  './assets/sprites/luly-vovo-sheet.webp',
   './assets/sfx/announcer_round1.ogg',
   './assets/sfx/guard_crush.ogg',
   './assets/sfx/guard_heavy.ogg',

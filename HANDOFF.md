@@ -3,7 +3,7 @@
 > **Palavra-chave de retomada:** quando o autor ligar o `agy` e disser **`bora pra rua`** (mesmo sem contexto extra), siga imediatamente o protocolo abaixo:
 > 1. Leia este arquivo (`HANDOFF.md`) + `docs/prompts/FILA-SPRITES-ELENCO.md`.
 > 2. Rode `git pull --ff-only origin main` para garantir que está na versão mais recente publicada.
-> 3. Mostre em 5–6 linhas o estado atual (`v0.44.1`), os 3 próximos passos naturais e pergunte por qual lutador/ajuste o autor quer começar — ou já execute direto se ele tiver enviado uma folha/imagem ou pedido específico.
+> 3. Mostre em 5–6 linhas o estado atual (`v0.45.0`), os 3 próximos passos naturais e pergunte por qual lutador/ajuste o autor quer começar — ou já execute direto se ele tiver enviado uma folha/imagem ou pedido específico.
 
 ---
 
@@ -11,7 +11,7 @@
 
 - **Repositório:** `rfmss/boraprarua` (branch `main`, trabalhar direto na `main`)
 - **Site ao vivo (GitHub Pages):** `https://rafa.pro.br/boraprarua/`
-- **Versão publicada:** **`v0.44.1`** (**Prompts dos Especiais + Upgrade imediato de FX pintados!** Urna pintada do Luly 1, fogo do Namastreze usando chamas pintadas de `fx-explosao.webp`, feixe do Megazord ondulado + impacto pintado de `fx-impacto.webp`, e 4 prompts prontos em `docs/prompts/ESPECIAIS-SPRITESHEETS.md`.)
+- **Versão publicada:** **`v0.45.0`** (**Hotfix crítico de boot + 4 novas Sprite Sheets 4×4 animadas dos Especiais!** Corrigida duplicação de `_explodeFxImg` em `src/roster-fx.js` que travava o jogo no carregamento na `v0.44.1`, e integradas: `passeata-run-sheet.webp` com passos reais na Passeata do Gostoso `★ FAZ O L` e Luly 3 `★ LULA NAS REDES`; `luly-vovo-sheet.webp` com Vovó em 4 passos, cabine pintada, reações HQ e confetes em Luly 2 `★ ARMA SECRETA`; `fatima-march-sheet.webp` na Marcha das Mulheres `★ NÃO NOS CALARÃO!!`; e `namastreze-fx-sheet.webp` com chamas em U envolvendo o Biro e 8 fantasmas ciano-violeta em `★ ABRE O SIGILO`.)
 - **Push dentro do Codespace `escrevaral`** (caso `GITHUB_TOKEN` seja do outro repo):
   ```bash
   GIT_TERMINAL_PROMPT=0 git -c credential.helper= -c credential.helper='!env -u GITHUB_TOKEN gh auth git-credential' push origin main

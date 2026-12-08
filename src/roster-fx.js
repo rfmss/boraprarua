@@ -966,41 +966,26 @@ export function drawMallipeFxCell(ctx, cellIndex, x, y, drawW, drawH, rot = 0, f
   return true;
 }
 
-let _explodeFxImg = null;
-function getExplodeFxSheet() {
-  if (_explodeFxImg) return _explodeFxImg;
+let _namastrezeFxImg = null;
+function getNamastrezeFxSheet() {
+  if (_namastrezeFxImg) return _namastrezeFxImg;
   if (typeof Image === 'undefined') return null;
-  _explodeFxImg = new Image();
-  _explodeFxImg._ready = false;
-  _explodeFxImg.onload = () => { _explodeFxImg._ready = true; };
-  _explodeFxImg.src = './assets/explode/fx-explosao.webp';
-  return _explodeFxImg;
+  _namastrezeFxImg = new Image();
+  _namastrezeFxImg._ready = false;
+  _namastrezeFxImg.onload = () => { _namastrezeFxImg._ready = true; };
+  _namastrezeFxImg.src = './assets/sprites/namastreze-fx-sheet.webp';
+  return _namastrezeFxImg;
 }
 
-let _explodeImpactImg = null;
-function getExplodeImpactSheet() {
-  if (_explodeImpactImg) return _explodeImpactImg;
+let _fatimaMarchImg = null;
+function getFatimaMarchSheet() {
+  if (_fatimaMarchImg) return _fatimaMarchImg;
   if (typeof Image === 'undefined') return null;
-  _explodeImpactImg = new Image();
-  _explodeImpactImg._ready = false;
-  _explodeImpactImg.onload = () => { _explodeImpactImg._ready = true; };
-  _explodeImpactImg.src = './assets/explode/fx-impacto.webp';
-  return _explodeImpactImg;
-}
-
-function drawSheetCell(ctx, img, idx, x, y, w, h, rot = 0, flipX = 1) {
-  if (!img || !img._ready || !img.naturalWidth) return false;
-  const cw = img.naturalWidth / 4;
-  const ch = img.naturalHeight / 4;
-  const col = idx % 4;
-  const row = (idx / 4) | 0;
-  ctx.save();
-  ctx.translate(x, y);
-  if (flipX !== 1) ctx.scale(flipX, 1);
-  if (rot !== 0) ctx.rotate(rot);
-  ctx.drawImage(img, col * cw, row * ch, cw, ch, -w * 0.5, -h * 0.5, w, h);
-  ctx.restore();
-  return true;
+  _fatimaMarchImg = new Image();
+  _fatimaMarchImg._ready = false;
+  _fatimaMarchImg.onload = () => { _fatimaMarchImg._ready = true; };
+  _fatimaMarchImg.src = './assets/sprites/fatima-march-sheet.webp';
+  return _fatimaMarchImg;
 }
 
 export function drawSpecialProjectile(ctx, proj, tick) {
@@ -1292,6 +1277,7 @@ export function drawBiroBurningFx(ctx, dummy, burnTimer, tick) {
   if (!dummy || burnTimer <= 0) return;
   const fade = Math.min(1, burnTimer / 18);
   const baseY = dummy.y - (dummy.state === 'KNOCKDOWN' ? 18 : 16);
+  const nfx = getNamastrezeFxSheet();
   const fxImg = getExplodeFxSheet();
 
   ctx.save();
@@ -1301,6 +1287,28 @@ export function drawBiroBurningFx(ctx, dummy, burnTimer, tick) {
   // Brilho quente atrás do Biro
   ctx.fillStyle = 'rgba(255, 110, 20, 0.24)';
   fillEllipse(ctx, 0, -56, 48, 66, 0);
+
+  if (nfx && nfx._ready && nfx.naturalWidth > 0) {
+    // Ciclo contínuo de 8 frames das chamas em U (linhas 1-2: células 0..7) envolvendo o Biro!
+    const f1 = Math.floor(tick / 4) % 8;
+    const f2 = (f1 + 4) % 8;
+    const wobble = Math.sin(tick * 0.36) * 3;
+    ctx.globalAlpha = fade * 0.42;
+    drawSheetCell(ctx, nfx, f2, -wobble, -78, 136, 148, 0, -1);
+    ctx.globalAlpha = fade * 0.94;
+    drawSheetCell(ctx, nfx, f1, wobble * 0.5, -76, 152, 164, 0, 1);
+    for (let k = 0; k < 3; k++) {
+      const prog = ((tick * 0.045 + k * 0.33) % 1);
+      const sx = Math.sin(tick * 0.18 + k * 2.1) * 18;
+      const sy = -126 - prog * 44;
+      ctx.fillStyle = `rgba(42, 34, 40, ${fade * (1 - prog) * 0.38})`;
+      fillCircle(ctx, sx, sy, 5 + prog * 7);
+      ctx.fillStyle = '#ffd24d';
+      fillCircle(ctx, -sx * 0.8, sy + 12, 2.2 * (1 - prog * 0.5));
+    }
+    ctx.restore();
+    return;
+  }
 
   if (fxImg && fxImg._ready && fxImg.naturalWidth > 0) {
     // Camadas pintadas da folha fx-explosao.webp (chamas 2..7 + fumaça/brasas 14..15)
@@ -1837,6 +1845,8 @@ export function drawRosterSuperArena(ctx, rs, dummy, tick, assets) {
     ctx.arc(rs.targetX, STAGE.floorY - 92, waveR, 0, Math.PI * 2);
     ctx.stroke();
 
+    const nfx = getNamastrezeFxSheet();
+    const usePaintedGhosts = Boolean(nfx && nfx._ready && nfx.naturalWidth > 0);
     for (let i = 0; i < 7; i++) {
       const a = tick * 0.13 + (i * Math.PI * 2) / 7;
       const radiusX = 68 + Math.sin(tick * 0.18 + i * 1.4) * 22;
@@ -1844,7 +1854,16 @@ export function drawRosterSuperArena(ctx, rs, dummy, tick, assets) {
       const gy = STAGE.floorY - 96 + Math.sin(a * 1.4) * 48;
       const tilt = Math.cos(a) * 0.32;
       const sc = 0.86 + (Math.sin(a) + 1) * 0.16;
-      drawEtherealSpecter(ctx, gx, gy, sc, tilt, tick, i * 1.7);
+      if (usePaintedGhosts) {
+        const dirX = -Math.sin(a) >= 0 ? 1 : -1;
+        const cell = 8 + ((Math.floor(tick / 4) + i * 2) % 8);
+        ctx.save();
+        ctx.globalAlpha = 0.88;
+        drawSheetCell(ctx, nfx, cell, gx, gy, 118 * sc, 118 * sc, tilt * 0.45, dirX);
+        ctx.restore();
+      } else {
+        drawEtherealSpecter(ctx, gx, gy, sc, tilt, tick, i * 1.7);
+      }
     }
 
     // Mantra místico pulsante "ABRE O SIGILO..."
@@ -2164,8 +2183,38 @@ export function drawRosterSuperArena(ctx, rs, dummy, tick, assets) {
   }
 
   if (rs.pid === 'FATIMA') {
-    // MARCHA DAS MULHERES EM 2 CAMADAS DE PROFUNDIDADE (figuras reais com burcas plissadas + cartazes com mastros!)
+    // MARCHA DAS MULHERES EM 2 CAMADAS DE PROFUNDIDADE (sprite sheet pintado em 4 passos ou fallback vetorial)
     const waveX = rs.waveX;
+    const fImg = getFatimaMarchSheet();
+
+    if (fImg && fImg._ready && fImg.naturalWidth > 0) {
+      ctx.save();
+      // Camada de fundo (6 mulheres marchando em profundidade)
+      for (let i = 0; i < 6; i++) {
+        const mx = waveX + 28 + i * 84;
+        const charRow = (i + 1) % 4;
+        const step = (Math.floor(tick / 5) + i) % 4;
+        const bob = Math.abs(Math.sin(tick * 0.42 + i * 1.1)) * 4;
+        const size = (charRow === 1 || charRow === 3) ? 148 : 134;
+        ctx.fillStyle = 'rgba(18, 12, 26, 0.32)';
+        fillEllipse(ctx, mx, STAGE.floorY - 12, 26, 6, 0);
+        drawSheetCell(ctx, fImg, charRow * 4 + step, mx, STAGE.floorY - 14 - size * 0.5 - bob, size, size, 0, rs.facing);
+      }
+      // Camada da frente (7 mulheres maiores marchando firmes!)
+      for (let i = 0; i < 7; i++) {
+        const mx = waveX + i * 76;
+        const charRow = i % 4;
+        const step = (Math.floor(tick / 5) + i * 2) % 4;
+        const bob = Math.abs(Math.sin(tick * 0.46 + i * 0.9)) * 5;
+        const size = (charRow === 1 || charRow === 3) ? 182 : 164;
+        ctx.fillStyle = 'rgba(18, 12, 26, 0.40)';
+        fillEllipse(ctx, mx, STAGE.floorY + 2, 32, 7.5, 0);
+        drawSheetCell(ctx, fImg, charRow * 4 + step, mx, STAGE.floorY + 2 - size * 0.5 - bob, size, size, 0, rs.facing);
+      }
+      ctx.restore();
+      return;
+    }
+
     const signs = ['FATIMA!', 'DIREITOS!', 'LIBERDADE!', 'NÃO NOS CALARÃO!'];
 
     ctx.save();

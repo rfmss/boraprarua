@@ -817,6 +817,22 @@ export class GameRenderer {
     this.mallipeSpClose1Img = this._loadImage('./assets/mallipe-sp-close1-beijo.webp');
     this.mallipeSpClose2Img = this._loadImage('./assets/mallipe-sp-close2-dorso.webp');
     this.mallipeSpClose3Img = this._loadImage('./assets/mallipe-sp-close3-costas.webp');
+    this.passeataRunSheetImg = this._loadImage('./assets/sprites/passeata-run-sheet.webp');
+    this.lulyVovoSheetImg = this._loadImage('./assets/sprites/luly-vovo-sheet.webp');
+  }
+
+  _drawSheetCell4x4(ctx, img, cellIdx, x, y, drawW, drawH, flipX = 1) {
+    if (!img || !img._ready || !img.naturalWidth) return false;
+    const cw = img.naturalWidth / 4;
+    const ch = img.naturalHeight / 4;
+    const col = cellIdx % 4;
+    const row = (cellIdx / 4) | 0;
+    ctx.save();
+    ctx.translate(x, y);
+    if (flipX !== 1) ctx.scale(flipX, 1);
+    ctx.drawImage(img, col * cw, row * ch, cw, ch, -drawW * 0.5, -drawH, drawW, drawH);
+    ctx.restore();
+    return true;
   }
 
   _loadImage(src) {
@@ -2223,8 +2239,31 @@ export class GameRenderer {
     drawPalestineFlag(ctx, drawX + stripW * 0.68, floorY - 134 - bounceY * 0.75, 88, 76, 44, tick + 13, -dir, '#22121f');
     drawBrazilFlag(ctx, drawX + stripW * 0.88, floorY - 124 - bounceY * 0.65, 82, 70, 42, tick + 19, -dir, '#22121f');
 
-    // 3. Arte única Fiona Staples da Passeata arrastando tremendo pela tela!
-    if (this.fazolPasseataImg && this.fazolPasseataImg._ready) {
+    // 3. Manifestantes animados em 4 fases reais de corrida (2 fileiras de profundidade — zero deslize!)
+    if (this.passeataRunSheetImg && this.passeataRunSheetImg._ready && this.passeataRunSheetImg.naturalWidth > 0) {
+      const runners = 9;
+      for (let i = 0; i < runners; i++) {
+        const isFront = i >= 4;
+        const idxInRow = isFront ? i - 4 : i;
+        const countInRow = isFront ? 5 : 4;
+        const tSpan = (idxInRow + 0.5) / countInRow;
+        const rx = drawX + tSpan * stripW + (isFront ? 0 : 18);
+        const ry = floorY + (isFront ? 2 : -12);
+        const charRow = i % 4;
+        const phase = (i * 2 + (isFront ? 1 : 0)) % 4;
+        const runFrame = (Math.floor(tick / 4) + phase) % 4;
+        const bob = Math.abs(Math.sin(tick * 0.45 + i * 1.1)) * 4;
+        const size = isFront ? 168 : 142;
+
+        if (runFrame === 0 || runFrame === 2) {
+          ctx.fillStyle = 'rgba(245, 232, 205, 0.42)';
+          ctx.beginPath();
+          ctx.ellipse(rx - dir * 18, ry - 4, 11, 5, 0, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        this._drawSheetCell4x4(ctx, this.passeataRunSheetImg, charRow * 4 + runFrame, rx, ry - bob, size, size, dir);
+      }
+    } else if (this.fazolPasseataImg && this.fazolPasseataImg._ready) {
       ctx.save();
       if (dir === 1) {
         ctx.drawImage(this.fazolPasseataImg, drawX, floorY - drawH - bounceY, stripW, drawH);
@@ -2469,107 +2508,126 @@ export class GameRenderer {
       }
       ctx.restore();
     } else if (ls.kind === 2) {
-      // ESPECIAL 2: ARMA SECRETA — CABINE DE VOTAÇÃO 3D COM CORTINA PLISSADA + SENHORINHA DE ANDADOR!
+      // ESPECIAL 2: ARMA SECRETA — CABINE DE VOTAÇÃO PINTADA + VOVÓ EM 4 PASSOS + REAÇÕES HQ + CONFETE!
       const bx = ls.targetX + ls.boothShake;
       const explodeLift = ls.boothExplode * 320;
       const by = ls.boothY - explodeLift;
       const bw = 158;
       const bh = 202;
 
-      ctx.save();
-      ctx.translate(bx, by);
-      ctx.rotate(ls.boothExplode * 0.45 + ls.boothShake * 0.008);
+      if (this.lulyVovoSheetImg && this.lulyVovoSheetImg._ready && this.lulyVovoSheetImg.naturalWidth > 0) {
+        const sheet = this.lulyVovoSheetImg;
+        ctx.save();
+        ctx.translate(bx, by);
+        ctx.rotate(ls.boothExplode * 0.45 + ls.boothShake * 0.008);
 
-      // PASSADA 1: SILHUETA EXTERNA 3D DA CABINE (com pés metálicos + topo)
-      ctx.fillStyle = '#22121f';
-      drawRoundedRect(ctx, -bw * 0.5 - 4, -bh - 12, bw + 8, bh + 16, 10);
-      ctx.fill();
-
-      // Estrutura lateral cinza-alumínio (profundidade 3D!)
-      ctx.fillStyle = '#b4bfd1';
-      drawRoundedRect(ctx, -bw * 0.5, -bh - 8, bw, bh + 8, 7);
-      ctx.fill();
-      // Lateral esquerda mais sombreada
-      ctx.fillStyle = '#8b97ad';
-      ctx.fillRect(-bw * 0.5, -bh - 8, 22, bh + 8);
-      // Fundo interno escuro da cabine (quando a cortina balança)
-      ctx.fillStyle = '#182442';
-      ctx.fillRect(-bw * 0.5 + 22, -bh + 32, bw - 44, bh - 36);
-
-      // Placa superior oficial "SEÇÃO 13 • CABINE DE VOTAÇÃO"
-      ctx.fillStyle = '#164ea8';
-      drawRoundedRect(ctx, -bw * 0.5 + 4, -bh - 4, bw - 8, 34, 5);
-      ctx.fill();
-      ctx.fillStyle = '#2a6fd9';
-      ctx.fillRect(-bw * 0.5 + 8, -bh - 2, bw - 16, 8);
-      ctx.fillStyle = '#f7e48b';
-      ctx.font = '900 10.5px system-ui, sans-serif';
-      ctx.textAlign = 'center';
-      ctx.fillText('★ CABINE DE VOTAÇÃO ★', 0, -bh + 14);
-      ctx.fillStyle = '#e8f1ff';
-      ctx.font = '900 8px system-ui, sans-serif';
-      ctx.fillText('ZONA 13 • SEÇÃO DO POVO', 0, -bh + 25);
-
-      // Varão metálico + argolas da cortina
-      ctx.fillStyle = '#dce4f0';
-      ctx.fillRect(-bw * 0.5 + 18, -bh + 33, bw - 36, 5);
-
-      // Cortina azul plissada de verdade (abre um pouco quando a vovó entra, balança no voto!)
-      const sway = Math.sin(tick * 0.5) * (ls.vovoInside ? 7.5 : 2.0);
-      const openGap = ls.vovoInside ? 0 : 18;
-      const drawCurtainPanel = (x0, w0, shadeShift) => {
-        ctx.fillStyle = '#1d5ec9';
+        // Sombra de contato da cabine
+        ctx.fillStyle = 'rgba(18, 10, 26, 0.36)';
         ctx.beginPath();
-        ctx.moveTo(x0, -bh + 38);
-        ctx.lineTo(x0 + w0, -bh + 38);
-        ctx.quadraticCurveTo(x0 + w0 + sway * 0.5, -bh + 120, x0 + w0 + sway, -12);
-        ctx.lineTo(x0 + sway * 0.6, -12);
-        ctx.closePath();
+        ctx.ellipse(0, 4, 86, 13, 0, 0, Math.PI * 2);
         ctx.fill();
-        // Pregas verticais cel-shaded da cortina
-        ctx.fillStyle = '#134294';
-        const pleatW = w0 / 3;
-        for (let p = 0; p < 3; p++) {
+
+        // Linha 3 (células 8..11): Cabine aberta -> fechada -> cortina esvoaçando -> estufada com estrelas
+        let boothCell = 8;
+        if (ls.boothExplode > 0 || ls.pililimTimer > 0) {
+          boothCell = 11;
+        } else if (ls.vovoInside) {
+          const cycle = Math.floor(tick / 6) % 4;
+          boothCell = cycle === 0 ? 9 : (cycle === 1 || cycle === 3 ? 10 : 11);
+        }
+        this._drawSheetCell4x4(ctx, sheet, boothCell, 0, 4, 216, 216, 1);
+
+        // Linha 4 (células 12..15): Confetes & notas musicais no PILILIM!
+        if (ls.pililimTimer > 0 || ls.boothExplode > 0) {
+          const cf = Math.floor(tick / 4) % 4;
+          const lift = ls.pililimTimer > 0 ? (46 - ls.pililimTimer) * 0.9 : 14;
+          this._drawSheetCell4x4(ctx, sheet, 12 + cf, -48, -120 - lift, 148, 148, 1);
+          this._drawSheetCell4x4(ctx, sheet, 12 + ((cf + 2) % 4), 56, -138 - lift * 0.85, 148, 148, -1);
+        }
+        ctx.restore();
+
+        // Linha 1 (células 0..3): Vovó de vermelho com andador em 4 passos reais
+        if (!ls.vovoInside) {
+          const stepFrame = Math.floor(tick / 6) % 4;
+          ctx.fillStyle = 'rgba(20, 14, 24, 0.34)';
           ctx.beginPath();
-          ctx.moveTo(x0 + p * pleatW + shadeShift, -bh + 38);
-          ctx.lineTo(x0 + p * pleatW + pleatW * 0.42 + shadeShift, -bh + 38);
-          ctx.lineTo(x0 + p * pleatW + pleatW * 0.42 + sway * 0.7, -12);
-          ctx.lineTo(x0 + p * pleatW + sway * 0.6, -12);
+          ctx.ellipse(ls.vovoX, STAGE.floorY + 3, 30, 7, 0, 0, Math.PI * 2);
+          ctx.fill();
+          this._drawSheetCell4x4(ctx, sheet, stepFrame, ls.vovoX, STAGE.floorY + 4, 150, 150, ls.vovoDir);
+        } else {
+          // Linha 2 (células 4..7): Balão/quadrinho HQ da Vovó reagindo (piscadinha -> CONFIRMA -> L -> risada)
+          const qx = bx - ls.vovoDir * 116;
+          const qy = STAGE.floorY - 196;
+          let reactCell = 5;
+          if (ls.pililimTimer > 0 || ls.boothExplode > 0) {
+            reactCell = Math.floor(tick / 8) % 2 === 0 ? 6 : 7;
+          } else {
+            reactCell = (Math.floor(tick / 10) % 3 === 0) ? 4 : 5;
+          }
+          ctx.save();
+          ctx.fillStyle = '#fdf6e3';
+          ctx.strokeStyle = '#22121f';
+          ctx.lineWidth = 4;
+          ctx.beginPath();
+          ctx.arc(qx, qy, 52, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+          ctx.beginPath();
+          ctx.arc(qx, qy, 48, 0, Math.PI * 2);
+          ctx.clip();
+          this._drawSheetCell4x4(ctx, sheet, reactCell, qx, qy + 52, 102, 102, ls.vovoDir);
+          ctx.restore();
+        }
+      } else {
+        ctx.save();
+        ctx.translate(bx, by);
+        ctx.rotate(ls.boothExplode * 0.45 + ls.boothShake * 0.008);
+
+        ctx.fillStyle = '#22121f';
+        drawRoundedRect(ctx, -bw * 0.5 - 4, -bh - 12, bw + 8, bh + 16, 10);
+        ctx.fill();
+        ctx.fillStyle = '#b4bfd1';
+        drawRoundedRect(ctx, -bw * 0.5, -bh - 8, bw, bh + 8, 7);
+        ctx.fill();
+        ctx.fillStyle = '#8b97ad';
+        ctx.fillRect(-bw * 0.5, -bh - 8, 22, bh + 8);
+        ctx.fillStyle = '#182442';
+        ctx.fillRect(-bw * 0.5 + 22, -bh + 32, bw - 44, bh - 36);
+
+        ctx.fillStyle = '#164ea8';
+        drawRoundedRect(ctx, -bw * 0.5 + 4, -bh - 4, bw - 8, 34, 5);
+        ctx.fill();
+        ctx.fillStyle = '#f7e48b';
+        ctx.font = '900 10.5px system-ui, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('★ CABINE DE VOTAÇÃO ★', 0, -bh + 14);
+
+        const sway = Math.sin(tick * 0.5) * (ls.vovoInside ? 7.5 : 2.0);
+        const openGap = ls.vovoInside ? 0 : 18;
+        const drawCurtainPanel = (x0, w0) => {
+          ctx.fillStyle = '#1d5ec9';
+          ctx.beginPath();
+          ctx.moveTo(x0, -bh + 38);
+          ctx.lineTo(x0 + w0, -bh + 38);
+          ctx.quadraticCurveTo(x0 + w0 + sway * 0.5, -bh + 120, x0 + w0 + sway, -12);
+          ctx.lineTo(x0 + sway * 0.6, -12);
           ctx.closePath();
           ctx.fill();
-        }
-        // Brilho cel-shaded na dobra da frente
-        ctx.fillStyle = '#4e91f5';
-        ctx.fillRect(x0 + w0 * 0.55, -bh + 42, 5, bh - 62);
-      };
-      drawCurtainPanel(-bw * 0.5 + 20, (bw - 40) * 0.5 - openGap * 0.5, 2);
-      drawCurtainPanel(openGap * 0.5, (bw - 40) * 0.5 - openGap * 0.5, 4);
-
-      // Nuvens de ação / estrelinhas saltando da cabine enquanto a vovó vota lá dentro!
-      if (ls.vovoInside) {
-        ctx.fillStyle = '#f7c33c';
-        for (let i = 0; i < 4; i++) {
-          const a = tick * 0.25 + i * 1.57;
-          ctx.beginPath();
-          ctx.arc(Math.cos(a) * (bw * 0.48), -bh * 0.55 + Math.sin(a * 1.3) * 28, 6.5, 0, Math.PI * 2);
-          ctx.fill();
-        }
-      }
-      ctx.restore();
-
-      if (!ls.vovoInside && this.armaSecretaVovoImg && this.armaSecretaVovoImg._ready) {
-        const vw = 76;
-        const vh = 134;
-        const stepBob = Math.abs(Math.sin(tick * 0.28)) * 4.5;
-        ctx.save();
-        ctx.translate(ls.vovoX, STAGE.floorY - stepBob);
-        if (ls.vovoDir === -1) ctx.scale(-1, 1);
-        ctx.fillStyle = 'rgba(20, 14, 24, 0.34)';
-        ctx.beginPath();
-        ctx.ellipse(0, stepBob + 2, 28, 6.5, 0, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.drawImage(this.armaSecretaVovoImg, -vw * 0.5, -vh, vw, vh);
+        };
+        drawCurtainPanel(-bw * 0.5 + 20, (bw - 40) * 0.5 - openGap * 0.5);
+        drawCurtainPanel(openGap * 0.5, (bw - 40) * 0.5 - openGap * 0.5);
         ctx.restore();
+
+        if (!ls.vovoInside && this.armaSecretaVovoImg && this.armaSecretaVovoImg._ready) {
+          const vw = 76;
+          const vh = 134;
+          const stepBob = Math.abs(Math.sin(tick * 0.28)) * 4.5;
+          ctx.save();
+          ctx.translate(ls.vovoX, STAGE.floorY - stepBob);
+          if (ls.vovoDir === -1) ctx.scale(-1, 1);
+          ctx.drawImage(this.armaSecretaVovoImg, -vw * 0.5, -vh, vw, vh);
+          ctx.restore();
+        }
       }
 
       if (ls.pililimTimer > 0) {
@@ -2585,9 +2643,28 @@ export class GameRenderer {
         ctx.restore();
       }
     } else if (ls.kind === 3) {
-      // ESPECIAL 3: JOVENS CORRENDO E ATROPELANDO O BIRO LÁ ATRÁS ENQUANTO O LULY TIRA SELFIE!
-      if (this.fazolPasseataImg && this.fazolPasseataImg._ready) {
-        const drawW = 540;
+      // ESPECIAL 3: JOVENS CORRENDO EM PASSOS REAIS E ATROPELANDO O BIRO LÁ ATRÁS ENQUANTO O LULY TIRA SELFIE!
+      const drawW = 540;
+      if (this.passeataRunSheetImg && this.passeataRunSheetImg._ready && this.passeataRunSheetImg.naturalWidth > 0) {
+        const runners = 8;
+        for (let i = 0; i < runners; i++) {
+          const isFront = i >= 4;
+          const idxInRow = isFront ? i - 4 : i;
+          const rx = ls.crowdX + ((idxInRow + 0.5) / 4) * drawW + (isFront ? 0 : 18);
+          const ry = STAGE.floorY + (isFront ? 2 : -12);
+          const charRow = (i + 1) % 4;
+          const runFrame = (Math.floor(tick / 4) + i * 2) % 4;
+          const bob = Math.abs(Math.sin(tick * 0.48 + i)) * 4;
+          const size = isFront ? 164 : 138;
+          if (runFrame === 0 || runFrame === 2) {
+            ctx.fillStyle = 'rgba(245, 232, 205, 0.40)';
+            ctx.beginPath();
+            ctx.ellipse(rx - ls.facing * 16, ry - 3, 10, 4.5, 0, 0, Math.PI * 2);
+            ctx.fill();
+          }
+          this._drawSheetCell4x4(ctx, this.passeataRunSheetImg, charRow * 4 + runFrame, rx, ry - bob, size, size, ls.facing);
+        }
+      } else if (this.fazolPasseataImg && this.fazolPasseataImg._ready) {
         const drawH = 210;
         const bounceY = Math.abs(Math.sin(tick * 0.58)) * 8;
         ctx.save();
