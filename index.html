@@ -10,7 +10,7 @@
   <title>Bora Pra Rua</title>
   <link rel="manifest" href="./manifest.webmanifest" />
   <link rel="icon" type="image/svg+xml" href="./assets/icon.svg" />
-  <link rel="stylesheet" href="./styles/main.css?v=0.33.1" />
+  <link rel="stylesheet" href="./styles/main.css?v=0.41.0" />
   <style>
     /* Tela de Carregando inline — Identidade Marvel Tokon / HQ (frame 0 sem FOUC!) */
     #boot-loader {
@@ -452,6 +452,20 @@
               <span class="cmb-arrow">⤢</span>
             </button>
           </nav>
+          <aside id="input-hint" class="input-hint" aria-label="Como jogar">
+            <div class="ih-desktop">
+              <strong>⌨ TECLADO</strong>
+              <span><kbd>A</kbd><kbd>D</kbd> / <kbd>←</kbd><kbd>→</kbd> mover · <kbd>W</kbd>/<kbd>↑</kbd> pular · <kbd>S</kbd>/<kbd>↓</kbd> agachar</span>
+              <span><kbd>U</kbd> soco fraco · <kbd>I</kbd> soco forte · <kbd>J</kbd> chute fraco · <kbd>K</kbd> chute forte</span>
+              <span><kbd>O</kbd> especial (SP) · <kbd>L</kbd>/<kbd>P</kbd> ★ Rajadão · <kbd>Espaço</kbd> defesa · <kbd>Shift</kbd> rolar</span>
+            </div>
+            <div class="ih-pad">
+              <strong>🎮 CONTROLE BLUETOOTH</strong>
+              <span id="ih-pad-status">Pareie o controle e aperte qualquer botão.</span>
+              <span>Nos menus: D-Pad move · <kbd>A</kbd> confirma · <kbd>B</kbd> volta · <kbd>Start</kbd> jogar</span>
+              <span>D-Pad/analógico mover · <kbd>X</kbd> <kbd>Y</kbd> socos · <kbd>A</kbd> <kbd>B</kbd> chutes · <kbd>RB</kbd> SP · <kbd>RT</kbd> ★ · <kbd>LB</kbd> defesa · <kbd>LT</kbd> rolar</span>
+            </div>
+          </aside>
         </div>
       </div>
     </div>
@@ -632,6 +646,6 @@
     </div>
   </div>
 
-  <script type="module" src="./src/main.js?v=0.40.0"></script>
+  <script type="module" src="./src/main.js?v=0.41.0"></script>
 </body>
 </html>

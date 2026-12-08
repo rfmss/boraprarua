@@ -191,10 +191,10 @@ export class InputController {
 
   peekDirection() {
     if (this.touchDir !== 'N') return this.touchDir;
-    const up = this.keys.has('KeyW') || this.keys.has('ArrowUp');
-    const down = this.keys.has('KeyS') || this.keys.has('ArrowDown');
-    const left = this.keys.has('KeyA') || this.keys.has('ArrowLeft');
-    const right = this.keys.has('KeyD') || this.keys.has('ArrowRight');
+    const up = this.keys.has('KeyW') || this.keys.has('ArrowUp') || this.keys.has('GPUp');
+    const down = this.keys.has('KeyS') || this.keys.has('ArrowDown') || this.keys.has('GPDown');
+    const left = this.keys.has('KeyA') || this.keys.has('ArrowLeft') || this.keys.has('GPLeft');
+    const right = this.keys.has('KeyD') || this.keys.has('ArrowRight') || this.keys.has('GPRight');
     const v = up && !down ? 'U' : down && !up ? 'D' : '';
     const h = left && !right ? 'L' : right && !left ? 'R' : '';
     return (v + h) || 'N';
@@ -202,7 +202,7 @@ export class InputController {
 
   getState() {
     const dir = this.peekDirection();
-    const keyGuard = this.keys.has('Space');
+    const keyGuard = this.keys.has('Space') || this.keys.has('GPGuard');
     const s = this._stateObj;
     s.dir = dir;
     s.up = dir.includes('U');
@@ -535,6 +535,8 @@ export class InputController {
       this._trackDirectionGestures(this.peekDirection());
     });
 
+    this._bindGamepad();
+
     window.addEventListener('blur', () => {
       this.keys.clear();
       this.freePointers.clear();
@@ -543,6 +545,130 @@ export class InputController {
       this.holdGuard = false;
       this._setTouchDir('N');
     });
+  }
+
+  // Gamepad (Bluetooth/USB) via Gamepad API — mapeamento padrão (Xbox/PlayStation/8BitDo):
+  // D-Pad/Analógico = mover · X=LP · Y=HP · A=LK · B=HK · RB=SP · RT=★ · LB=Defesa · LT=Rolar
+  _bindGamepad() {
+    if (typeof navigator === 'undefined' || !navigator.getGamepads) return;
+    const btnMap = { 2: 'LP', 3: 'HP', 0: 'LK', 1: 'HK', 5: 'SP', 7: 'SUPER', 6: 'ROLL' };
+    const prev = {};
+    const dirKeys = ['GPUp', 'GPDown', 'GPLeft', 'GPRight', 'GPGuard'];
+    let active = false;
+
+    const setKey = (k, on) => {
+      if (on) this.keys.add(k); else this.keys.delete(k);
+    };
+
+    window.addEventListener('gamepadconnected', (e) => {
+      document.documentElement.classList.add('has-gamepad');
+      window.dispatchEvent(new CustomEvent('bpr-gamepad', { detail: { connected: true, id: e.gamepad.id } }));
+    });
+    window.addEventListener('gamepaddisconnected', () => {
+      const any = Array.from(navigator.getGamepads() || []).some(Boolean);
+      if (!any) {
+        document.documentElement.classList.remove('has-gamepad');
+        dirKeys.forEach((k) => this.keys.delete(k));
+        window.dispatchEvent(new CustomEvent('bpr-gamepad', { detail: { connected: false } }));
+      }
+    });
+
+    const poll = () => {
+      const pads = navigator.getGamepads() || [];
+      let pad = null;
+      for (const p of pads) { if (p && p.connected) { pad = p; break; } }
+      const blocked = this.isEditing() || (this.isUiBlocked && this.isUiBlocked());
+      if (pad && !blocked) {
+        active = true;
+        const ax = pad.axes[0] || 0;
+        const ay = pad.axes[1] || 0;
+        const b = (i) => Boolean(pad.buttons[i] && pad.buttons[i].pressed);
+        setKey('GPLeft', b(14) || ax < -0.5);
+        setKey('GPRight', b(15) || ax > 0.5);
+        setKey('GPUp', b(12) || ay < -0.6);
+        setKey('GPDown', b(13) || ay > 0.6);
+        setKey('GPGuard', b(4));
+        this._trackDirectionGestures(this.peekDirection());
+        for (const i in btnMap) {
+          const now = b(Number(i));
+          if (now && !prev[i]) {
+            this.sound.unlock();
+            this._emit(btnMap[i]);
+          }
+          prev[i] = now;
+        }
+      } else if (active) {
+        active = false;
+        dirKeys.forEach((k) => this.keys.delete(k));
+      }
+      if (pad && blocked && !this.isEditing()) this._gamepadMenu(pad);
+      requestAnimationFrame(poll);
+    };
+    requestAnimationFrame(poll);
+  }
+
+  // Navega menus (capa, elenco, manual) com o controle: D-Pad/analógico move o foco, A confirma, B volta/fecha.
+  _gamepadMenu(pad) {
+    const modal = ['guide-modal', 'roster-modal', 'title-modal']
+      .map((id) => document.getElementById(id))
+      .find((m) => m && !m.hidden);
+    if (!modal) return;
+    const b = (i) => Boolean(pad.buttons[i] && pad.buttons[i].pressed);
+    const ax = pad.axes[0] || 0;
+    const ay = pad.axes[1] || 0;
+    let dx = 0;
+    let dy = 0;
+    if (b(14) || ax < -0.6) dx = -1; else if (b(15) || ax > 0.6) dx = 1;
+    if (b(12) || ay < -0.6) dy = -1; else if (b(13) || ay > 0.6) dy = 1;
+    const st = this._gpMenu || (this._gpMenu = { a: false, b: false, start: false, dirAt: 0 });
+    const now = performance.now();
+    const items = Array.from(modal.querySelectorAll('button')).filter((el) => !el.disabled && el.offsetParent !== null);
+    if (!items.length) return;
+    let cur = items.includes(document.activeElement) ? document.activeElement : null;
+    if ((dx || dy) && now - st.dirAt > 190) {
+      st.dirAt = now;
+      if (!cur) {
+        cur = items[0];
+      } else {
+        const r = cur.getBoundingClientRect();
+        const cx = r.left + r.width / 2;
+        const cy = r.top + r.height / 2;
+        let best = null;
+        let bestScore = Infinity;
+        for (const el of items) {
+          if (el === cur) continue;
+          const q = el.getBoundingClientRect();
+          const ex = q.left + q.width / 2 - cx;
+          const ey = q.top + q.height / 2 - cy;
+          const along = dx ? ex * dx : ey * dy;
+          const across = dx ? Math.abs(ey) : Math.abs(ex);
+          if (along <= 4) continue;
+          const score = along + across * 2;
+          if (score < bestScore) { bestScore = score; best = el; }
+        }
+        if (best) cur = best;
+      }
+      cur.focus({ preventScroll: false });
+      cur.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+    }
+    const a = b(0);
+    if (a && !st.a) {
+      this.sound.unlock();
+      (cur || items.find((el) => el.classList.contains('primary')) || items[0]).click();
+    }
+    st.a = a;
+    const back = b(1);
+    if (back && !st.b) {
+      const closer = modal.querySelector('#btn-guide-close, #btn-roster-back');
+      if (closer) closer.click();
+    }
+    st.b = back;
+    const start = b(9);
+    if (start && !st.start) {
+      const go = modal.querySelector('#btn-roster-start') || modal.querySelector('#btn-title-roster');
+      if (go && go.offsetParent !== null) go.click();
+    }
+    st.start = start;
   }
 
   _emit(action) {

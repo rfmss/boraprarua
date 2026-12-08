@@ -2644,3 +2644,13 @@ body {
     padding: 9px 14px;
   }
 }
+
+/* Dicas de entrada: teclado só no desktop; gamepad sempre */
+.input-hint { margin-top: 10px; padding: 8px 10px; background: #151824; color: #f2ede2; border: 2px solid #f5c138; font: 600 11px/1.5 system-ui, sans-serif; display: grid; gap: 6px; }
+.input-hint strong { color: #f5c138; display: block; letter-spacing: .06em; }
+.input-hint span { display: block; }
+.input-hint kbd { display: inline-block; min-width: 1.4em; padding: 0 4px; margin: 0 1px; text-align: center; background: #f2ede2; color: #151824; border-radius: 3px; font: 800 10px/1.6 system-ui, sans-serif; }
+.input-hint .ih-desktop { display: none; }
+html.is-desktop-input .input-hint .ih-desktop { display: block; }
+html.has-gamepad .input-hint #ih-pad-status { color: #6fe08a; }
+@media (max-height: 420px) { .input-hint { font-size: 9.5px; padding: 5px 7px; } }

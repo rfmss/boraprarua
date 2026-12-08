@@ -2173,6 +2173,25 @@ window.addEventListener('pointerdown', unlockOnFirstGesture, { passive: true });
 window.addEventListener('touchstart', unlockOnFirstGesture, { passive: true });
 window.addEventListener('keydown', unlockOnFirstGesture, { passive: true });
 
+// Detecta onde o jogo abriu: mouse/teclado (desktop) mostra a dica de teclado; celular/tablet touch não.
+(function setupInputHint() {
+  const root = document.documentElement;
+  const desktop = window.matchMedia('(hover: hover) and (pointer: fine)').matches && !(navigator.maxTouchPoints > 1 && window.matchMedia('(pointer: coarse)').matches);
+  root.classList.toggle('is-desktop-input', desktop);
+  const status = document.getElementById('ih-pad-status');
+  const setStatus = (connected, id) => {
+    if (!status) return;
+    status.textContent = connected
+      ? `✔ Controle conectado${id ? ': ' + String(id).split('(')[0].trim() : ''}`
+      : 'Pareie o controle via Bluetooth e aperte qualquer botão.';
+  };
+  window.addEventListener('bpr-gamepad', (e) => setStatus(e.detail.connected, e.detail.id));
+  if (navigator.getGamepads && Array.from(navigator.getGamepads() || []).some(Boolean)) {
+    root.classList.add('has-gamepad');
+    setStatus(true);
+  }
+})();
+
 // =========================================================
 // BARRA SUPERIOR, EDITOR DE HUD, ORIENTAÇÃO E PWA
 // =========================================================
