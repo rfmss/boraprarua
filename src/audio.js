@@ -109,11 +109,7 @@ export const VOICE_MANIFEST = {
   voice_ko: './assets/sfx/voice_ko.ogg',
   voice_special_fireball: './assets/sfx/voice_special_fireball.ogg',
   voice_super_start: './assets/sfx/voice_super_start.ogg',
-  announcer_round1: './assets/sfx/announcer_round1.ogg',
-  announcer_fight: './assets/sfx/announcer_fight.ogg',
-  announcer_ko: './assets/sfx/announcer_ko.ogg',
-  announcer_hyper_finish: './assets/sfx/announcer_hyper_finish.ogg',
-  announcer_amazing: './assets/sfx/announcer_amazing.ogg'
+  announcer_round1: './assets/sfx/announcer_round1.ogg'
 };
 
 const AVAILABLE_VOICE_SLOTS = [
@@ -1107,7 +1103,7 @@ export class AudioManager {
   }
 
   playAnnouncer(key) {
-    if (!this.buffers[key]) return false;
+    if (!VOICE_MANIFEST[key] || !this.buffers[key]) return false;
     if (key === 'announcer_ko' || key === 'announcer_hyper_finish') {
       this.duckBgm(1.1, 0.30);
     }

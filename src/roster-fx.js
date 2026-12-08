@@ -1646,28 +1646,11 @@ export function drawRosterSuperBackdrop(ctx, rs, dummy, hero, tick) {
   }
 
   if (rs.pid === 'MALLIPE') {
-    // Pista de patinação anos 80 em perspectiva + holofotes disco coloridos atrás da dupla!
+    // Holofotes disco coloridos atrás da dupla (fundo limpo, sem linha de chão!)
     const cx = rs.targetX;
     const ballY = Math.min(STAGE.floorY - 238, -80 + rs.frame * 16);
 
     ctx.save();
-    // Pista neon no chão (grade synthwave magenta/ciano em perspectiva)
-    ctx.fillStyle = 'rgba(22, 12, 42, 0.72)';
-    ctx.fillRect(-260, STAGE.floorY - 24, STAGE.width + 520, 160);
-    ctx.strokeStyle = 'rgba(56, 228, 255, 0.55)';
-    ctx.lineWidth = 2.5;
-    for (let i = -7; i <= 7; i++) {
-      ctx.beginPath();
-      ctx.moveTo(STAGE.width * 0.5 + i * 70, STAGE.floorY - 24);
-      ctx.lineTo(STAGE.width * 0.5 + i * 165, STAGE.floorY + 120);
-      ctx.stroke();
-    }
-    ctx.strokeStyle = 'rgba(255, 72, 196, 0.65)';
-    for (let r = 0; r < 4; r++) {
-      const ly = STAGE.floorY - 12 + r * 26;
-      ctx.beginPath(); ctx.moveTo(-260, ly); ctx.lineTo(STAGE.width + 260, ly); ctx.stroke();
-    }
-
     // Holofotes disco girando pelo fundo!
     ctx.globalAlpha = 0.26;
     for (let i = 0; i < 6; i++) {

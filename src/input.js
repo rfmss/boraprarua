@@ -555,6 +555,7 @@ export class InputController {
     const prev = {};
     const dirKeys = ['GPUp', 'GPDown', 'GPLeft', 'GPRight', 'GPGuard'];
     let active = false;
+    let lastDir = 'N';
 
     const setKey = (k, on) => {
       if (on) this.keys.add(k); else this.keys.delete(k);
@@ -569,11 +570,16 @@ export class InputController {
       if (!any) {
         document.documentElement.classList.remove('has-gamepad');
         dirKeys.forEach((k) => this.keys.delete(k));
+        lastDir = 'N';
         window.dispatchEvent(new CustomEvent('bpr-gamepad', { detail: { connected: false } }));
       }
     });
 
     const poll = () => {
+      if (document.hidden) {
+        requestAnimationFrame(poll);
+        return;
+      }
       const pads = navigator.getGamepads() || [];
       let pad = null;
       for (const p of pads) { if (p && p.connected) { pad = p; break; } }
@@ -588,7 +594,11 @@ export class InputController {
         setKey('GPUp', b(12) || ay < -0.6);
         setKey('GPDown', b(13) || ay > 0.6);
         setKey('GPGuard', b(4));
-        this._trackDirectionGestures(this.peekDirection());
+        const dir = this.peekDirection();
+        if (dir !== lastDir) {
+          lastDir = dir;
+          this._trackDirectionGestures(dir);
+        }
         for (const i in btnMap) {
           const now = b(Number(i));
           if (now && !prev[i]) {
@@ -597,9 +607,18 @@ export class InputController {
           }
           prev[i] = now;
         }
-      } else if (active) {
-        active = false;
-        dirKeys.forEach((k) => this.keys.delete(k));
+      } else {
+        if (active) {
+          active = false;
+          dirKeys.forEach((k) => this.keys.delete(k));
+          lastDir = 'N';
+        }
+        if (pad && blocked) {
+          const b = (i) => Boolean(pad.buttons[i] && pad.buttons[i].pressed);
+          for (const i in btnMap) {
+            prev[i] = b(Number(i));
+          }
+        }
       }
       if (pad && blocked && !this.isEditing()) this._gamepadMenu(pad);
       requestAnimationFrame(poll);

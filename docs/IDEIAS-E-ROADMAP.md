@@ -4,7 +4,7 @@
 
 ---
 
-## Fase 1 — Polimento Imediato (`v0.41.0` — Em Execução Agora!)
+## Fase 1 — Polimento Imediato (`v0.41.2` — Concluída!)
 
 1. **Controles mais confortáveis de fábrica:** aumentar o tamanho padrão dos botões de ação e do D-Pad/cursor (tanto em paisagem quanto em retrato), permitindo invadir levemente a borda da telinha para máximo conforto no toque.
 2. **Proporções 100% unificadas:**

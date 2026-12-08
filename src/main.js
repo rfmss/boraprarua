@@ -19,7 +19,7 @@ import { InputController } from './input.js';
 import { HudEditor } from './hud-editor.js';
 import { Fighter, rectsOverlap } from './fighter.js';
 import { GameRenderer } from './renderer.js';
-import { hasExplode, explodeDuration, explodeTick, resolveExplodeId } from './explode-director.js';
+import { hasExplode, explodeDuration, explodeTick, resolveExplodeId, preloadExplodeAssets } from './explode-director.js';
 
 const appShell = document.getElementById('app');
 const canvas = document.getElementById('game-canvas');
@@ -2966,9 +2966,6 @@ rafId = requestAnimationFrame(loop);
     './assets/sprites/namastreze-sheet-4.webp',
     './assets/sprites/mallipe-kiss-strip.webp',
     './assets/sprites/mallipe-fx-sheet.webp',
-    './assets/mallipe-explode-1.webp',
-    './assets/mallipe-explode-2.webp',
-    './assets/mallipe-explode-3.webp',
     './assets/sprites/projectiles-sheet.webp'
   ];
 
@@ -2986,6 +2983,7 @@ rafId = requestAnimationFrame(loop);
   const finishBoot = () => {
     if (closed) return;
     closed = true;
+    preloadExplodeAssets();
     setProgress(100, 'PRONTO! BORA PRA RUA!');
     const elapsed = performance.now() - startedAt;
     const waitMs = Math.max(140, 520 - elapsed);

@@ -372,7 +372,8 @@ export const SPRITE_SHEET_REGISTRY = {
     rows: 4,
     drawHeight: 124,
     footRatio: 0.945,
-    offsetX: 0
+    offsetX: 0,
+    cellScales: { 15: 1.48 }
   },
   NAMASTREZE: {
     layout: 'ask64',
@@ -386,7 +387,9 @@ export const SPRITE_SHEET_REGISTRY = {
     rows: 4,
     drawHeight: 164,
     footRatio: 0.945,
-    offsetX: 0
+    offsetX: 0,
+    sheetScales: [1.0, 1.40, 1.40, 1.40],
+    cellScales: { 8: 1.40, 9: 1.40, 15: 1.40, 58: 1.0, 59: 1.0, 60: 1.0, 61: 1.0, 62: 1.0, 63: 1.0 }
   }
 };
 
@@ -1129,7 +1132,13 @@ export class SpriteSheetManager {
     const cellW = activeImg.naturalWidth / cfg.cols;
     const cellH = activeImg.naturalHeight / cfg.rows;
 
-    const drawH = cfg.drawHeight;
+    let scaleMult = 1;
+    if (cfg.cellScales && cfg.cellScales[cell] != null) {
+      scaleMult = cfg.cellScales[cell];
+    } else if (cfg.sheetScales && cfg.sheetScales[sheetIdx] != null) {
+      scaleMult = cfg.sheetScales[sheetIdx];
+    }
+    const drawH = cfg.drawHeight * scaleMult;
     const drawW = drawH * (cellW / cellH);
 
     const isAttackActive =

@@ -18,15 +18,27 @@ const IMG_FILES = {
   mallipeCostas: './assets/mallipe-sp-close3-costas.webp'
 };
 const ASSETS = {};
-for (const k in SHEET_FILES) ASSETS[k] = load(SHEET_FILES[k]);
-for (const k in IMG_FILES) ASSETS[k] = load(IMG_FILES[k]);
+let preloaded = false;
 
 function load(src) {
   const img = new Image();
   img._ready = false;
+  img.decoding = 'async';
   img.onload = () => { img._ready = true; };
   img.src = src;
   return img;
+}
+
+export function preloadExplodeAssets() {
+  if (preloaded) return;
+  preloaded = true;
+  for (const k in SHEET_FILES) ASSETS[k] = load(SHEET_FILES[k]);
+  for (const k in IMG_FILES) ASSETS[k] = load(IMG_FILES[k]);
+}
+
+function getAsset(name) {
+  if (!preloaded) preloadExplodeAssets();
+  return ASSETS[name];
 }
 
 // Aliases aceitos no modo debug (?explode=fatima)
@@ -39,7 +51,7 @@ export function hasExplode(pid) { return Boolean(EXPLODE_TIMELINES[pid]); }
 export function explodeDuration(pid) { return EXPLODE_TIMELINES[pid].total; }
 
 function drawCell(ctx, name, idx, cx, bottom, size) {
-  const img = ASSETS[name];
+  const img = getAsset(name);
   if (!img || !img._ready) return;
   ctx.drawImage(img, (idx % 4) * CELL, ((idx / 4) | 0) * CELL, CELL, CELL, cx - size * 0.5, bottom - size, size, size);
 }
@@ -241,7 +253,7 @@ export function drawExplodeScreen(ctx, cw, ch, ex) {
       const idx = cellAt(s.cells, t, s.t0, s.t1);
       const grow = 0.82 + p * 0.3 + Math.sin(t * 2.3) * 0.015;
       const size = ch * 1.15 * grow;
-      const img = ASSETS[s.sheet];
+      const img = getAsset(s.sheet);
       if (img && img._ready) {
         ctx.drawImage(img, (idx % 4) * CELL, ((idx / 4) | 0) * CELL, CELL, CELL, (cw - size) * 0.5 + Math.sin(t * 1.9) * 3, (ch - size) * 0.5, size, size);
       }
@@ -250,10 +262,10 @@ export function drawExplodeScreen(ctx, cw, ch, ex) {
     } else if (s.act === 'fullimg') {
       ctx.fillStyle = '#0d0914';
       ctx.fillRect(0, 0, cw, ch);
-      cover(ctx, ASSETS[s.img], cw, ch);
+      cover(ctx, getAsset(s.img), cw, ch);
       if (s.rest) {
         // restos do abajur sobre a imagem final
-        const img = ASSETS.abajur;
+        const img = getAsset('abajur');
         if (img && img._ready) {
           const size = ch * 0.5;
           const rIdx = [12, 13, 14][Math.min(2, (p * 3) | 0)];
@@ -269,7 +281,7 @@ export function drawExplodeScreen(ctx, cw, ch, ex) {
       ctx.fillRect(0, 0, cw, ch);
       const idx = cellAt(s.cells, t, s.t0, s.t1);
       const size = ch * 1.1;
-      const img = ASSETS[s.sheet];
+      const img = getAsset(s.sheet);
       if (img && img._ready) {
         ctx.drawImage(img, (idx % 4) * CELL, ((idx / 4) | 0) * CELL, CELL, CELL, (cw - size) * 0.5, (ch - size) * 0.5, size, size);
       }

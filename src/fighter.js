@@ -536,12 +536,16 @@ export class Fighter {
     this.triggerSquash(1.16, 0.88);
 
     if (move.id === 'SUPER' || move.id === 'SUPER_OPTIC_BLAST' || move.meterCost >= 100) {
-      if (!this.grounded) {
-        this.vy = 0;
-        this.vx = 0;
-      }
+      // Todo lutador que acionar um Especial (★) vai imediatamente para o chão (Gostoso sobe pro ponto a partir da calçada).
+      this.y = STAGE.floorY;
+      this.vy = 0;
+      this.vx = 0;
+      this.grounded = true;
+      this.isSuperJumping = false;
+      this.airAttacksUsed = 0;
+      this.airFloatCount = 0;
       if (move.crowdRush) {
-        this._crowdStartY = this.y;
+        this._crowdStartY = STAGE.floorY;
       }
       callbacks.onSuperStart(this, move);
     } else if (move.id === 'SP' || move.id === 'AIR_SP' || move.projectile) {

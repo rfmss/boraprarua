@@ -811,18 +811,8 @@ export class GameRenderer {
     this.pyxKarameloCloseupImg = this._loadImage('./assets/pyx-karamelo-closeup.webp');
     this.mallipeCloseupImg = this._loadImage('./assets/mallipe-closeup.webp');
     this.fatimaCloseupImg = this._loadImage('./assets/fatima-closeup.webp');
-    this.lulaMarombaExplodeImg = this._loadImage('./assets/lula-maromba-explode.webp');
-    this.mallipeExplodeImg = this._loadImage('./assets/mallipe-explode.webp');
-    this.mallipeExplode1Img = this._loadImage('./assets/mallipe-explode-1.webp');
-    this.mallipeExplode2Img = this._loadImage('./assets/mallipe-explode-2.webp');
-    this.mallipeExplode3Img = this._loadImage('./assets/mallipe-explode-3.webp');
     this.mallipeKissStripImg = this._loadImage('./assets/sprites/mallipe-kiss-strip.webp');
-    this.pyxKarameloExplodeImg = this._loadImage('./assets/pyx-karamelo-explode.webp');
     this.megazordDogImg = this._loadImage('./assets/megazord-dog.webp');
-    this.gostosoExplodeImg = this._loadImage('./assets/gostoso-explode.webp');
-    this.janeralExplodeImg = this._loadImage('./assets/janeral-explode.webp');
-    this.namastrezeExplodeImg = this._loadImage('./assets/namastreze-explode.webp');
-    this.fatimaExplodeImg = this._loadImage('./assets/fatima-explode.webp');
     this.mallipeSpClose1Img = this._loadImage('./assets/mallipe-sp-close1-beijo.webp');
     this.mallipeSpClose2Img = this._loadImage('./assets/mallipe-sp-close2-dorso.webp');
     this.mallipeSpClose3Img = this._loadImage('./assets/mallipe-sp-close3-costas.webp');
@@ -872,9 +862,13 @@ export class GameRenderer {
     this.shakeX = shakeMag ? (Math.random() - 0.5) * shakeMag * 2 : 0;
     this.shakeY = shakeMag ? (Math.random() - 0.5) * shakeMag * 2 : 0;
 
-    ctx.save();
-    ctx.fillStyle = state.hyperBgTimer > 0 ? PALETTE.hyperBg1 : PALETTE.skyBand1;
-    ctx.fillRect(0, 0, cw, ch);
+    const exDir = state.explode && state.explode.active && hasExplode(state.explode.pid);
+    if (exDir) explodeFlags(state.explode);
+
+    if (!(exDir && state.explode.opaque)) {
+      ctx.save();
+      ctx.fillStyle = state.hyperBgTimer > 0 ? PALETTE.hyperBg1 : PALETTE.skyBand1;
+      ctx.fillRect(0, 0, cw, ch);
 
     // Câmera responsiva à prova de corte (celular 20:9, Tablet VAIO TL10 5:3, iPad 4:3 e desktop!):
     // Garante SEMPRE largura visível suficiente para enquadrar os dois lutadores + respiro lateral!
@@ -906,24 +900,17 @@ export class GameRenderer {
       this._drawStage(ctx, state, camOffsetX);
       // Camada Acetato: torcida firme no chão + mesa de bar com cerveja/bolinhos que chacoalha + caramelo!
       this._drawAcetateCrowdLayer(ctx, state);
-    } else {
-      this._drawHyperDeck(ctx);
     }
 
-    // Rajadão nas cores da Bandeira da Palestina ATRÁS DE TUDO + Ponto de Ônibus Fiona Staples em contra-plongée!
+    // Rajadão nas cores da Bandeira da Palestina ATRÁS DE TUDO no FAZ O L
     if (state.crowdRush && state.crowdRush.active) {
       this._drawPalestineRajadaoBg(ctx, state.crowdRush, state.tick);
-      this._drawBusStop(ctx, state.crowdRush, state.tick);
     }
 
-    // EXPLODE econômico: flags (herói/Biro ocultos, arena escurecida) e escurecimento atrás dos lutadores
-    const exDir = state.explode && state.explode.active && hasExplode(state.explode.pid);
-    if (exDir) {
-      explodeFlags(state.explode);
-      if (state.explode.dim > 0.01) {
-        ctx.fillStyle = `rgba(10,8,20,${state.explode.dim.toFixed(2)})`;
-        ctx.fillRect(-300, -500, STAGE.width + 600, 1100);
-      }
+    // EXPLODE econômico: escurecimento atrás dos lutadores
+    if (exDir && state.explode.dim > 0.01) {
+      ctx.fillStyle = `rgba(10,8,20,${state.explode.dim.toFixed(2)})`;
+      ctx.fillRect(-300, -500, STAGE.width + 600, 1100);
     }
 
     // Sombras de contato no chão
@@ -935,9 +922,10 @@ export class GameRenderer {
     // Rastros fantasmas (Super Jump, Dash, Roll)
     this._drawAfterimages(ctx, state.hero);
 
-    // Lutadores (durante o FAZ O L, o Gostoso da Paulista posa limpo no alto do ponto de ônibus atrás da passeata!)
+    // Lutadores (durante o FAZ O L, o Gostoso da Paulista posa atrás da camada frontal do ponto de ônibus!)
     if (state.crowdRush && state.crowdRush.active) {
       this._drawFighter(ctx, state.hero, state.tick, state.combo.hits);
+      this._drawBusStop(ctx, state.crowdRush, state.tick);
       this._drawFighter(ctx, state.dummy, state.tick, 0);
       if (state.crowdRush.phase === 'rush') {
         this._drawCrowdRush(ctx, state.crowdRush, state.tick);
@@ -1027,11 +1015,12 @@ export class GameRenderer {
       if (pt.active) this._drawParticle(ctx, pt);
     }
 
-    if (state.showHitboxes) {
-      this._drawHitboxes(ctx, state.hero, state.dummy, state.projectiles);
-    }
+      if (state.showHitboxes) {
+        this._drawHitboxes(ctx, state.hero, state.dummy, state.projectiles);
+      }
 
-    ctx.restore();
+      ctx.restore();
+    }
 
     // Close-up dramático de 0.55s no rosto furioso do Gostoso da Paulista convocando ajuda (estilo anime / MvC)!
     if (state.crowdRush && state.crowdRush.closeupTimer > 0) {
@@ -1303,19 +1292,6 @@ export class GameRenderer {
         drawFourPointStar(ctx, x + w, y + 2, 7 + (i % 3) * 2, 2.2, tick * 0.08 + i);
       }
     }
-  }
-
-  _drawHyperDeck(ctx) {
-    const deckX = 30;
-    const deckY = STAGE.floorY - 12;
-    const deckW = STAGE.width - 60;
-    ctx.fillStyle = '#201138';
-    drawRoundedRect(ctx, deckX, deckY, deckW, 34, 14);
-    ctx.fill();
-    // Filete dourado superior luminoso (sem stroke preto interno!)
-    ctx.fillStyle = PALETTE.gold;
-    drawRoundedRect(ctx, deckX + 6, deckY + 2, deckW - 12, 5, 3);
-    ctx.fill();
   }
 
   _drawShadow(ctx, fighter) {
@@ -2128,17 +2104,6 @@ export class GameRenderer {
       ctx.translate(bx, baseY);
       if (cr.facing === -1) ctx.scale(-1, 1);
       ctx.drawImage(this.fazolBusStopImg, -drawW * 0.5 + 34, -drawH, drawW, drawH);
-      // Sombra de contato dos tênis e do mastro em cima da marquise metálica
-      if (rise > 0.85 && cr.phase === 'rush') {
-        ctx.save();
-        ctx.translate(-4, (STAGE.floorY + cr.roofOffsetY) - baseY - 1);
-        ctx.rotate(0.11);
-        ctx.fillStyle = 'rgba(14, 10, 20, 0.42)';
-        ctx.beginPath();
-        ctx.ellipse(0, 0, 50, 7, 0, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.restore();
-      }
     } else {
       const roofY = baseY + cr.roofOffsetY;
       ctx.fillStyle = '#22121f';
@@ -2564,15 +2529,15 @@ export class GameRenderer {
       ctx.restore();
 
       if (!ls.vovoInside && this.armaSecretaVovoImg && this.armaSecretaVovoImg._ready) {
-        const vw = 108;
-        const vh = 190;
-        const stepBob = Math.abs(Math.sin(tick * 0.28)) * 5.5;
+        const vw = 76;
+        const vh = 134;
+        const stepBob = Math.abs(Math.sin(tick * 0.28)) * 4.5;
         ctx.save();
         ctx.translate(ls.vovoX, STAGE.floorY - stepBob);
         if (ls.vovoDir === -1) ctx.scale(-1, 1);
         ctx.fillStyle = 'rgba(20, 14, 24, 0.34)';
         ctx.beginPath();
-        ctx.ellipse(0, stepBob + 2, 40, 8.5, 0, 0, Math.PI * 2);
+        ctx.ellipse(0, stepBob + 2, 28, 6.5, 0, 0, Math.PI * 2);
         ctx.fill();
         ctx.drawImage(this.armaSecretaVovoImg, -vw * 0.5, -vh, vw, vh);
         ctx.restore();

@@ -1,4 +1,4 @@
-const CACHE_NAME = 'bora-pra-rua-v0.41.1';
+const CACHE_NAME = 'bora-pra-rua-v0.41.2';
 const CORE_ASSETS = [
   './',
   './index.html',
@@ -22,7 +22,6 @@ const CORE_ASSETS = [
 
 const MEDIA_ASSETS = [
   './assets/explode/fx-explosao.webp',
-  './assets/explode/fx-impacto.webp',
   './assets/explode/letreiros-queda.webp',
   './assets/explode/luly-barras-gaiola.webp',
   './assets/explode/mallipe-abajur.webp',
@@ -48,14 +47,7 @@ const MEDIA_ASSETS = [
   './assets/pyx-karamelo-closeup.webp',
   './assets/mallipe-closeup.webp',
   './assets/fatima-closeup.webp',
-  './assets/lula-maromba-explode.webp',
-  './assets/mallipe-explode.webp',
-  './assets/pyx-karamelo-explode.webp',
   './assets/megazord-dog.webp',
-  './assets/gostoso-explode.webp',
-  './assets/janeral-explode.webp',
-  './assets/namastreze-explode.webp',
-  './assets/fatima-explode.webp',
   './assets/mallipe-sp-close1-beijo.webp',
   './assets/mallipe-sp-close2-dorso.webp',
   './assets/mallipe-sp-close3-costas.webp',
@@ -108,9 +100,6 @@ const MEDIA_ASSETS = [
   './assets/sprites/namastreze-sheet-4.webp',
   './assets/sprites/mallipe-kiss-strip.webp',
   './assets/sprites/mallipe-fx-sheet.webp',
-  './assets/mallipe-explode-1.webp',
-  './assets/mallipe-explode-2.webp',
-  './assets/mallipe-explode-3.webp',
   './assets/sprites/projectiles-sheet.webp',
   './assets/sfx/announcer_round1.ogg',
   './assets/sfx/guard_crush.ogg',

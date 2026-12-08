@@ -4,8 +4,8 @@
 // - Abrir EDITAR cria snapshot: CANCELAR (ou fechar sem salvar) descarta mudanças acidentais.
 // - Clicar no preset já ativo NUNCA reseta suas posições; cada preset guarda seu próprio ajuste customizado.
 
-const STORAGE_KEY_LANDSCAPE = 'bpr_hud_layout_v3';
-const STORAGE_KEY_PORTRAIT = 'bpr_hud_layout_portrait_v1';
+const STORAGE_KEY_LANDSCAPE = 'bpr_hud_layout_v4';
+const STORAGE_KEY_PORTRAIT = 'bpr_hud_layout_portrait_v2';
 const LEGACY_STORAGE_KEYS = ['rellik_hud_layout_v2'];
 const ACTION_BUTTON_IDS = ['LP', 'HP', 'SP', 'LK', 'HK', 'SUPER'];
 
@@ -23,13 +23,13 @@ export const HUD_PRESETS_PORTRAIT = {
     },
     controls: {
       // Metade inferior da carcaça Game Boy Clássico em pé (tela ocupa ~10..50%)
-      dpad:  { x: 22.5, y: 73.0, scale: 1.00 },
-      LP:    { x: 56.5, y: 66.5, scale: 0.98 },
-      HP:    { x: 72.5, y: 63.5, scale: 0.98 },
-      SP:    { x: 88.5, y: 65.5, scale: 0.98 },
-      LK:    { x: 57.5, y: 80.5, scale: 0.98 },
-      HK:    { x: 73.5, y: 77.5, scale: 0.98 },
-      SUPER: { x: 89.5, y: 79.5, scale: 1.02 }
+      dpad:  { x: 22.0, y: 73.5, scale: 1.14 },
+      LP:    { x: 55.0, y: 66.0, scale: 1.10 },
+      HP:    { x: 72.0, y: 63.0, scale: 1.10 },
+      SP:    { x: 89.0, y: 65.5, scale: 1.10 },
+      LK:    { x: 56.0, y: 81.5, scale: 1.10 },
+      HK:    { x: 73.0, y: 78.5, scale: 1.10 },
+      SUPER: { x: 89.5, y: 81.0, scale: 1.14 }
     }
   },
   kofas: {
@@ -44,13 +44,13 @@ export const HUD_PRESETS_PORTRAIT = {
       SUPER: { code: '★', sub: 'RAJADÃO' }
     },
     controls: {
-      dpad:  { x: 22.5, y: 73.0, scale: 1.00 },
-      LP:    { x: 84.0, y: 79.0, scale: 1.24 },
-      LK:    { x: 60.0, y: 82.0, scale: 0.94 },
-      SP:    { x: 59.0, y: 67.5, scale: 0.92 },
-      HP:    { x: 73.5, y: 61.0, scale: 0.92 },
-      HK:    { x: 88.5, y: 63.5, scale: 0.92 },
-      SUPER: { x: 82.0, y: 52.0, scale: 0.90 }
+      dpad:  { x: 22.0, y: 73.5, scale: 1.14 },
+      LP:    { x: 83.5, y: 79.0, scale: 1.34 },
+      LK:    { x: 58.5, y: 82.0, scale: 1.04 },
+      SP:    { x: 58.0, y: 67.0, scale: 1.02 },
+      HP:    { x: 73.5, y: 60.5, scale: 1.02 },
+      HK:    { x: 89.0, y: 63.0, scale: 1.02 },
+      SUPER: { x: 82.0, y: 51.5, scale: 1.00 }
     }
   }
 };
@@ -68,14 +68,14 @@ export const HUD_PRESETS = {
       SUPER: { code: '★', sub: 'RAJADÃO' }
     },
     controls: {
-      // Abas da carcaça Game Boy: D-Pad na aba esq. e 6 botões 100% na aba dir. (zero invasão no bezel em celular/tablet!)
-      dpad:  { x: 8.2,  y: 71, scale: 0.90 },
-      LP:    { x: 87.0, y: 63, scale: 0.82 },
-      HP:    { x: 91.8, y: 58, scale: 0.82 },
-      SP:    { x: 96.4, y: 62, scale: 0.82 },
-      LK:    { x: 87.2, y: 81, scale: 0.82 },
-      HK:    { x: 92.0, y: 77, scale: 0.82 },
-      SUPER: { x: 96.5, y: 81, scale: 0.86 }
+      // Botões e D-Pad confortáveis de fábrica (podendo encostar/invadir levemente a borda da telinha!)
+      dpad:  { x: 9.8,  y: 70, scale: 1.12 },
+      LP:    { x: 81.5, y: 61, scale: 1.02 },
+      HP:    { x: 88.4, y: 56, scale: 1.02 },
+      SP:    { x: 95.2, y: 60, scale: 1.02 },
+      LK:    { x: 81.8, y: 81, scale: 1.02 },
+      HK:    { x: 88.6, y: 77, scale: 1.02 },
+      SUPER: { x: 95.4, y: 81, scale: 1.08 }
     }
   },
   kofas: {
@@ -90,13 +90,13 @@ export const HUD_PRESETS = {
       SUPER: { code: '★', sub: 'RAJADÃO' }
     },
     controls: {
-      dpad:  { x: 9.2,  y: 71, scale: 0.94 },
-      LP:    { x: 91.5, y: 78, scale: 1.28 },
-      LK:    { x: 80.8, y: 83, scale: 0.90 },
-      SP:    { x: 81.0, y: 63, scale: 0.88 },
-      HP:    { x: 87.8, y: 52, scale: 0.88 },
-      HK:    { x: 95.0, y: 56, scale: 0.88 },
-      SUPER: { x: 90.5, y: 34, scale: 0.90 }
+      dpad:  { x: 10.2, y: 70, scale: 1.14 },
+      LP:    { x: 90.5, y: 77, scale: 1.38 },
+      LK:    { x: 78.5, y: 82, scale: 1.04 },
+      SP:    { x: 78.5, y: 62, scale: 1.02 },
+      HP:    { x: 86.2, y: 51, scale: 1.02 },
+      HK:    { x: 94.2, y: 55, scale: 1.02 },
+      SUPER: { x: 89.5, y: 34, scale: 1.04 }
     }
   }
 };
