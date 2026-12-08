@@ -1,4 +1,4 @@
-const CACHE_NAME = 'bora-pra-rua-v0.41.0';
+const CACHE_NAME = 'bora-pra-rua-v0.41.1';
 const CORE_ASSETS = [
   './',
   './index.html',
@@ -15,10 +15,19 @@ const CORE_ASSETS = [
   './src/character-rig.js',
   './src/sprite-sheet.js',
   './src/roster-fx.js',
+  './src/explode-data.js',
+  './src/explode-director.js',
   './src/renderer.js'
 ];
 
 const MEDIA_ASSETS = [
+  './assets/explode/fx-explosao.webp',
+  './assets/explode/fx-impacto.webp',
+  './assets/explode/letreiros-queda.webp',
+  './assets/explode/luly-barras-gaiola.webp',
+  './assets/explode/mallipe-abajur.webp',
+  './assets/explode/gostoso-explode-bandeira.webp',
+  './assets/explode/fatima-explode-pano.webp',
   './assets/stage-barzinho.webp',
   './assets/crowd-left.webp',
   './assets/crowd-left-arm.webp',

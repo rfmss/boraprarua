@@ -19,6 +19,7 @@ import { InputController } from './input.js';
 import { HudEditor } from './hud-editor.js';
 import { Fighter, rectsOverlap } from './fighter.js';
 import { GameRenderer } from './renderer.js';
+import { hasExplode, explodeDuration, explodeTick, resolveExplodeId } from './explode-director.js';
 
 const appShell = document.getElementById('app');
 const canvas = document.getElementById('game-canvas');
@@ -438,7 +439,9 @@ function triggerExplodeFinisher() {
   state.explode.pid = prof.id;
   state.explode.timer = 0;
   // Duração sincronizada ao tema do EXPLODE (Mallipe tem teatrinho completo de 3 quadros + blackout + beijão de 4.6s!)
-  state.explode.maxTimer = prof.id === 'MALLIPE' ? 276 : 142;
+  // EXPLODE econômico (explode-data.js): até 3 s por lutador; os sem timeline mantêm o teatrinho antigo.
+  state.explode.maxTimer = hasExplode(prof.id) ? explodeDuration(prof.id) : (prof.id === 'MALLIPE' ? 276 : 142);
+  state.explode.flash = 0;
   state.explode.quote = prof.explodeQuote || 'EXPLODE!!';
   state.shakeFrames = 16;
   state.shakeStrength = 10;
@@ -1198,7 +1201,19 @@ function stepSimulation() {
   // Finalização EXPLODE (Mini Teatrinho Fiona Staples — sem zoom no rosto!)
   if (state.explode.active) {
     state.explode.timer++;
-    if (state.explode.pid === 'MALLIPE') {
+    if (hasExplode(state.explode.pid)) {
+      explodeTick(state.explode, (ev) => {
+        if (ev === 'shake') { state.shakeFrames = 14; state.shakeStrength = 12; }
+        else if (ev === 'biroDown') {
+          // Biro congelado no frame de queda que já existe (nenhum frame novo)
+          dummy.state = 'KNOCKDOWN';
+          dummy.koLocked = true;
+          dummy.vx = 0;
+          dummy.vy = 0;
+        }
+      });
+    }
+    if (state.explode.pid === 'MALLIPE' && !hasExplode('MALLIPE')) {
       // 3 quadros na cama -> *CLICK!* do abajur (120) -> Blackout (135) -> Luz acende no Beijão (199)!
       if (state.explode.timer === 120) sound.playUiCursor();
       if (state.explode.timer === 135) sound.playUiConfirm();
@@ -2127,7 +2142,6 @@ let fpsTimer = performance.now();
 
 function loop(now) {
   rafId = requestAnimationFrame(loop);
-
   if (document.hidden) return;
 
   const dt = Math.min(0.05, (now - lastTime) / 1000);
@@ -2860,6 +2874,25 @@ if ('serviceWorker' in navigator && navigator.serviceWorker) {
 
 applyOrientationAndResize();
 rafId = requestAnimationFrame(loop);
+
+// Modo debug: ?explode=<lutador> (janeral, namastreze, pyx, luly, mallipe, fatima, gostoso) — pula direto pro EXPLODE.
+(function bootExplodeDebug() {
+  const id = resolveExplodeId(new URLSearchParams(location.search).get('explode'));
+  if (!id) return;
+  hero.profile = CHARACTERS[id];
+  hero.name = hero.profile.name;
+  hasStartedFirstMatch = true;
+  setTitleOpen(false);
+  setRosterOpen(false);
+  resetRound();
+  setTimeout(() => {
+    dummy.hp = 0;
+    state.finishWindow.active = true;
+    dummy.state = 'HITSTUN';
+    dummy.stunFrames = 999;
+    triggerExplodeFinisher();
+  }, 6000);
+})();
 
 // =========================================================
 // TELA DE CARREGANDO INICIAL (pré-carrega retratos do elenco + cenário sem flash estranho!)

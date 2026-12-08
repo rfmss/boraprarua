@@ -6,6 +6,7 @@
 import { INTRO_FIGHT_FRAMES, INTRO_TITLE_FRAMES, PALETTE, ROUND_TIME_SECONDS, STAGE } from './constants.js';
 import { CharacterRigRenderer, CHARACTER_SKINS, drawPalestineFlag, drawBrazilFlag } from './character-rig.js';
 import { SpriteSheetManager } from './sprite-sheet.js';
+import { hasExplode, explodeFlags, drawExplodeWorld, drawExplodeScreen } from './explode-director.js';
 import {
   drawBiroBurningFx,
   drawBurkaTrapOnBiro,
@@ -915,8 +916,18 @@ export class GameRenderer {
       this._drawBusStop(ctx, state.crowdRush, state.tick);
     }
 
+    // EXPLODE econômico: flags (herói/Biro ocultos, arena escurecida) e escurecimento atrás dos lutadores
+    const exDir = state.explode && state.explode.active && hasExplode(state.explode.pid);
+    if (exDir) {
+      explodeFlags(state.explode);
+      if (state.explode.dim > 0.01) {
+        ctx.fillStyle = `rgba(10,8,20,${state.explode.dim.toFixed(2)})`;
+        ctx.fillRect(-300, -500, STAGE.width + 600, 1100);
+      }
+    }
+
     // Sombras de contato no chão
-    this._drawShadow(ctx, state.dummy);
+    if (!exDir || !state.explode.hideBiro) this._drawShadow(ctx, state.dummy);
     if (!state.crowdRush || !state.crowdRush.active) {
       this._drawShadow(ctx, state.hero);
     }
@@ -975,6 +986,10 @@ export class GameRenderer {
         this._drawFighter(ctx, state.hero, state.tick, state.combo.hits);
       }
       drawRosterSuperArena(ctx, state.rosterSuper, state.dummy, state.tick, this);
+    } else if (exDir) {
+      if (!state.explode.hideBiro) this._drawFighter(ctx, state.dummy, state.tick, 0);
+      if (!state.explode.hideHero) this._drawFighter(ctx, state.hero, state.tick, state.combo.hits);
+      drawExplodeWorld(ctx, state.explode, state.hero, state.dummy);
     } else {
       this._drawFighter(ctx, state.dummy, state.tick, 0);
       this._drawFighter(ctx, state.hero, state.tick, state.combo.hits);
@@ -1046,7 +1061,8 @@ export class GameRenderer {
 
     // Finalização EXPLODE (Fatality alto contraste vermelho/preto/ciano — tela cheia!)
     if (state.explode && state.explode.active) {
-      drawExplodeFinisher(ctx, cw, ch, state.explode, state.tick, this);
+      if (hasExplode(state.explode.pid)) drawExplodeScreen(ctx, cw, ch, state.explode);
+      else drawExplodeFinisher(ctx, cw, ch, state.explode, state.tick, this);
     }
 
     // HUD limpa 100% chapada
