@@ -3,7 +3,7 @@
 > **Palavra-chave de retomada:** quando o autor ligar o `agy` e disser **`bora pra rua`** (mesmo sem contexto extra), siga imediatamente o protocolo abaixo:
 > 1. Leia este arquivo (`HANDOFF.md`) + `docs/prompts/FILA-SPRITES-ELENCO.md`.
 > 2. Rode `git pull --ff-only origin main` para garantir que está na versão mais recente publicada.
-> 3. Mostre em 5–6 linhas o estado atual (`v0.46.1`), os 3 próximos passos naturais e pergunte por qual lutador/ajuste o autor quer começar — ou já execute direto se ele tiver enviado uma folha/imagem ou pedido específico.
+> 3. Mostre em 5–6 linhas o estado atual (`v0.46.2`), os 3 próximos passos naturais e pergunte por qual lutador/ajuste o autor quer começar — ou já execute direto se ele tiver enviado uma folha/imagem ou pedido específico.
 
 ---
 
@@ -11,7 +11,7 @@
 
 - **Repositório:** `rfmss/boraprarua` (branch `main`, trabalhar direto na `main`)
 - **Site ao vivo (GitHub Pages):** `https://rafa.pro.br/boraprarua/`
-- **Versão publicada:** **`v0.46.1`** (**Portão `CLIQUE` + Abertura Warp Rápida (~2,4s) + Meteoros + Glow + Raios Thor!** Ao carregar, exibe apenas **`CLIQUE`**; ao clicar, destrava o áudio e dispara `logo-intro.mp3` a partir do drop (`4.05s`) sincronizado com 72 estrelas em velocidade da luz, 12 meteoros crescendo do centro até as bordas, glow suave atrás do logo, raios estilo Thor e clímax shockwave em `2.42s` revelando o CTA adaptativo para entrar na capa.)
+- **Versão publicada:** **`v0.46.2`** (**Pré-carregamento minimalista + Portão `CLIQUE`/`TOQUE` com Fullscreen + Logo Animado 64-frames ChatGPT+Gemini + Bolinhas P&B!** Carrega só com barrinha fina sobre o espaço vivo; ao clicar/tocar, entra em fullscreen, destrava o áudio e dispara `logo-intro.mp3` sincronizado com 63 quadros mistos das 4 folhas recortadas sem halo, 72 estrelas warp, 44 bolinhas brancas e pretas, meteoros e raios estilo Thor.)
 - **Pendentes na fila `ask64` + *Smears*:** apenas **`BIRO`** (`ask48`) e **`FATIMA_REVEAL`** (Ato 2, `ask48`) — todos os outros 10 conjuntos já estão no padrão `ask64`.
 - **Fila de Arte / Próxima Cota Agendada:**
   - 7 novos `EXPLODE`s Fiona Staples (`docs/prompts/EXPLODES-SPRITESHEETS.md`);

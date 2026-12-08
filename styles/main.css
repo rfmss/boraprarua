@@ -1716,17 +1716,39 @@ body {
   position: relative;
   z-index: 3;
   margin: auto;
-  background: transparent;
-  border: none;
-  padding: 20px 36px;
-  color: #f6f1de;
-  font-size: clamp(24px, 5vw, 36px);
+  min-width: min(64vw, 220px);
+  min-height: 54px;
+  padding: clamp(12px, 2.2vh, 18px) clamp(28px, 6vw, 44px);
+  border-radius: 999px;
+  border: 2px solid rgba(124, 232, 255, 0.72);
+  background: radial-gradient(circle at 50% 25%, rgba(28, 58, 140, 0.86), rgba(9, 16, 44, 0.92));
+  box-shadow:
+    0 0 26px rgba(92, 232, 255, 0.36),
+    inset 0 1px 0 rgba(255, 255, 255, 0.28),
+    0 6px 20px rgba(0, 0, 0, 0.55);
+  color: #f8f3dc;
+  font-size: clamp(18px, 4.2vw, 28px);
   font-weight: 900;
-  letter-spacing: 0.28em;
-  text-indent: 0.28em;
-  text-shadow: 0 0 18px rgba(100, 210, 255, 0.72), 0 3px 0 #11162a;
+  letter-spacing: 0.24em;
+  text-indent: 0.24em;
+  text-shadow: 0 0 14px rgba(100, 210, 255, 0.78), 0 2px 0 #0a0e22;
   cursor: pointer;
-  animation: gatePulse 1.45s ease-in-out infinite;
+  animation: gatePulse 1.5s ease-in-out infinite;
+  transition: transform 140ms ease, border-color 140ms ease, box-shadow 140ms ease;
+}
+
+.splash-gate-btn:hover,
+.splash-gate-btn:focus-visible {
+  border-color: #ffe259;
+  box-shadow:
+    0 0 32px rgba(255, 226, 89, 0.45),
+    inset 0 1px 0 rgba(255, 255, 255, 0.4),
+    0 8px 24px rgba(0, 0, 0, 0.65);
+  outline: none;
+}
+
+.splash-gate-btn:active {
+  transform: scale(0.96);
 }
 
 .splash-gate-btn[hidden] {
@@ -1734,8 +1756,8 @@ body {
 }
 
 @keyframes gatePulse {
-  0%, 100% { opacity: 0.78; transform: scale(1); }
-  50%      { opacity: 1; transform: scale(1.06); }
+  0%, 100% { opacity: 0.88; transform: scale(1); }
+  50%      { opacity: 1; transform: scale(1.045); }
 }
 
 .splash-cta-wrap {

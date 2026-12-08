@@ -2366,20 +2366,43 @@ window.addEventListener('keydown', unlockOnFirstGesture, { passive: true });
 })();
 
 // =========================================================
-// TELA INICIAL ARCADE: PORTÃO CLIQUE -> WARP + METEOROS + GLOW + RAIOS THOR
+// TELA INICIAL ARCADE: PORTÃO CLIQUE -> WARP + BOLINHAS + METEOROS + RAIOS THOR
 // =========================================================
 const SPLASH_AUDIO_OFFSET = 4.05;
-const SPLASH_KEYS = [
-  [0.00, 0],  [0.16, 1],  [0.34, 2],  [0.54, 3],
-  [0.74, 4],  [0.95, 5],  [1.22, 6],  [1.46, 7],
-  [1.70, 8],  [1.96, 9],  [2.20, 10], [2.42, 11]
+const SPLASH_SHEET_URLS = [
+  './assets/sprites/logo-anim-c1.webp',
+  './assets/sprites/logo-anim-c2.webp',
+  './assets/sprites/logo-anim-g1.webp',
+  './assets/sprites/logo-anim-g2.webp'
 ];
-const splashLogoImg = new Image();
-splashLogoImg._ready = false;
-splashLogoImg.onload = () => { splashLogoImg._ready = true; };
-splashLogoImg.src = './assets/sprites/logo-anim-sheet.webp';
+const splashLogoSheets = SPLASH_SHEET_URLS.map((url) => {
+  const img = new Image();
+  img._ready = false;
+  img.onload = () => { img._ready = true; };
+  img.src = url;
+  return img;
+});
 
-// Pools Zero-GC de estrelas warp, meteoros e raios estilo Thor
+// Sequência mista (0=c1, 1=c2, 2=g1, 3=g2) sincronizada com logo-intro.mp3 (clímax 2.42s)
+const SPLASH_INTRO_SEQ = [
+  [0.00, 2, 0], [0.07, 0, 0], [0.14, 2, 1], [0.21, 0, 1],
+  [0.28, 2, 2], [0.35, 0, 2], [0.42, 2, 3], [0.49, 0, 3],
+  [0.56, 0, 4], [0.63, 2, 4], [0.70, 0, 5], [0.77, 2, 5],
+  [0.84, 0, 6], [0.91, 2, 6], [0.98, 0, 7], [1.05, 2, 7],
+  [1.12, 2, 8], [1.19, 0, 8], [1.26, 2, 9], [1.33, 0, 9],
+  [1.41, 0, 10], [1.49, 2, 11], [1.56, 0, 11],
+  [1.64, 2, 12], [1.71, 0, 12], [1.78, 2, 13], [1.85, 0, 13],
+  [1.92, 2, 14], [1.99, 0, 14], [2.06, 2, 15], [2.13, 0, 15],
+  [2.22, 3, 0], [2.32, 1, 0],
+  [2.42, 1, 1], [2.52, 3, 1], [2.62, 1, 2], [2.71, 3, 2],
+  [2.80, 3, 3], [2.88, 1, 3]
+];
+const SPLASH_LOOP_SEQ = [];
+for (let c = 4; c < 16; c++) {
+  SPLASH_LOOP_SEQ.push([1, c], [3, c]);
+}
+
+// Pools Zero-GC de estrelas warp, bolinhas P&B, meteoros e raios estilo Thor
 const SPLASH_STAR_COLORS = ['#ffffff', '#7ce8ff', '#ffe89e', '#b9d6ff'];
 const splashStars = Array.from({ length: 72 }, (_, i) => ({
   angle: ((i * 2.399963) % (Math.PI * 2)),
@@ -2388,6 +2411,13 @@ const splashStars = Array.from({ length: 72 }, (_, i) => ({
   speed: 0.65 + (i % 7) * 0.14,
   w: 1 + (i % 3) * 0.7,
   col: SPLASH_STAR_COLORS[i % SPLASH_STAR_COLORS.length]
+}));
+const splashOrbs = Array.from({ length: 44 }, (_, i) => ({
+  angle: ((i * 2.399963 + 0.77) % (Math.PI * 2)),
+  dist: 0.04 + ((i * 23) % 100) / 100,
+  speed: 0.55 + (i % 6) * 0.14,
+  isWhite: i % 2 === 0,
+  sizeMul: i % 5 === 0 ? 2.15 : (i % 3 === 0 ? 1.35 : 0.75)
 }));
 const splashMeteors = Array.from({ length: 12 }, (_, i) => ({
   angle: ((i * 2.094 + 0.41) % (Math.PI * 2)),
@@ -2406,7 +2436,7 @@ const splashBolts = Array.from({ length: 6 }, () => ({
   color: '#5ce8ff'
 }));
 
-let splashStage = 'gate'; // 'gate' -> 'playing' -> 'done'
+let splashStage = 'loading'; // 'loading' -> 'gate' -> 'playing' -> 'done'
 let splashAudio = null;
 let splashRafId = 0;
 let splashClockStart = 0;
@@ -2490,10 +2520,10 @@ function drawThorBolt(ctx, cx, cy, b) {
 }
 
 function updateSplashPromptCopy() {
-  if (splashGateLabel) splashGateLabel.textContent = 'CLIQUE';
+  const isTouch = window.matchMedia('(pointer: coarse)').matches || (navigator.maxTouchPoints || 0) > 0;
+  if (splashGateLabel) splashGateLabel.textContent = isTouch ? 'TOQUE' : 'CLIQUE';
   if (!splashStartLabel || !splashStartSub) return;
   const hasPad = document.documentElement.classList.contains('has-gamepad');
-  const isTouch = window.matchMedia('(pointer: coarse)').matches || (navigator.maxTouchPoints || 0) > 0;
   if (hasPad) {
     splashStartLabel.textContent = 'APERTE START';
     splashStartSub.textContent = '🎮 CONTROLE DETECTADO • OU APERTE A';
@@ -2535,26 +2565,34 @@ function renderSplashFrame() {
     }
   }
 
-  let frameIdx = 0;
+  let sheetIdx = 0;
+  let cellIdx = 0;
+  let isClimaxPeak = false;
+  let isLoopPhase = false;
   if (isPlaying) {
-    if (elapsed >= 3.25) {
-      frameIdx = 12 + (Math.floor((elapsed - 3.25) / 0.135) % 4);
+    if (elapsed >= 2.96) {
+      isLoopPhase = true;
+      const loopIdx = Math.floor((elapsed - 2.96) / 0.095) % SPLASH_LOOP_SEQ.length;
+      sheetIdx = SPLASH_LOOP_SEQ[loopIdx][0];
+      cellIdx = SPLASH_LOOP_SEQ[loopIdx][1];
     } else {
-      for (let i = SPLASH_KEYS.length - 1; i >= 0; i--) {
-        if (elapsed >= SPLASH_KEYS[i][0]) {
-          frameIdx = SPLASH_KEYS[i][1];
+      for (let i = SPLASH_INTRO_SEQ.length - 1; i >= 0; i--) {
+        if (elapsed >= SPLASH_INTRO_SEQ[i][0]) {
+          sheetIdx = SPLASH_INTRO_SEQ[i][1];
+          cellIdx = SPLASH_INTRO_SEQ[i][2];
           break;
         }
       }
+      isClimaxPeak = elapsed >= 2.42 && elapsed < 2.65;
     }
-    if (frameIdx >= 5 && !splashDropFired) {
+    if (elapsed >= 0.95 && !splashDropFired) {
       splashDropFired = true;
       splashShakeUntil = now + 180;
       for (let k = 0; k < 3; k++) {
         spawnThorBolt(Math.random() * Math.PI * 2, 240 + Math.random() * 120, k % 2 === 0 ? '#5ce8ff' : '#d678ff');
       }
     }
-    if (frameIdx >= 11 && !splashClimaxFired) {
+    if (elapsed >= 2.42 && !splashClimaxFired) {
       splashClimaxFired = true;
       splashShakeUntil = now + 320;
       splashShockRing = 1;
@@ -2584,7 +2622,7 @@ function renderSplashFrame() {
     const w = splashCanvas.width;
     const h = splashCanvas.height;
     const cx = w * 0.5;
-    const cy = h * (isPlaying ? 0.46 : 0.50);
+    const cy = h * (isPlaying ? 0.45 : 0.50);
     const maxR = Math.hypot(w, h) * 0.56;
     const minDim = Math.min(w, h);
 
@@ -2618,6 +2656,34 @@ function renderSplashFrame() {
       sctx.moveTo(cx + cosA * r0, cy + sinA * r0);
       sctx.lineTo(cx + cosA * r1, cy + sinA * r1);
       sctx.stroke();
+    }
+    sctx.globalAlpha = 1;
+
+    // 2b. Bolinhas brancas e pretas (Kirby Krackle) em profundidade radial
+    for (let i = 0; i < splashOrbs.length; i++) {
+      const orb = splashOrbs[i];
+      orb.dist += (0.009 + orb.dist * 0.048) * orb.speed * warp;
+      if (orb.dist > 1.22) {
+        orb.dist = 0.02 + Math.random() * 0.05;
+        orb.angle = Math.random() * Math.PI * 2;
+      }
+      const or = orb.dist * maxR;
+      const ox = cx + Math.cos(orb.angle) * or;
+      const oy = cy + Math.sin(orb.angle) * or;
+      const radius = (1.6 + orb.dist * orb.dist * 15) * orb.sizeMul * (minDim / 720);
+      sctx.globalAlpha = Math.min(0.92, 0.22 + orb.dist * 0.72);
+      sctx.beginPath();
+      sctx.arc(ox, oy, radius, 0, Math.PI * 2);
+      if (orb.isWhite) {
+        sctx.fillStyle = '#f5f9ff';
+        sctx.fill();
+      } else {
+        sctx.fillStyle = '#03050d';
+        sctx.fill();
+        sctx.strokeStyle = 'rgba(140, 215, 255, 0.34)';
+        sctx.lineWidth = Math.max(1, 1.3 * dpr);
+        sctx.stroke();
+      }
     }
     sctx.globalAlpha = 1;
 
@@ -2673,14 +2739,14 @@ function renderSplashFrame() {
         sctx.restore();
       }
 
-      // 4. Glow suave atrás do logo para disfarçar o recorte e fundir com o espaço
-      const logoSize = Math.min(w * 0.80, h * 0.62, 500 * dpr);
-      const glowPulse = frameIdx >= 11 ? 1 + Math.sin(elapsed * 5) * 0.06 : 0.92;
+      // 4. Glow suave atrás do logo para fundir com o espaço
+      const logoSize = Math.min(w * 0.86, h * 0.62, 560 * dpr);
+      const glowPulse = elapsed >= 2.42 ? 1 + Math.sin(elapsed * 5) * 0.06 : 0.92;
       const glowR = logoSize * 0.60 * glowPulse;
       const gGrad = sctx.createRadialGradient(cx, cy, glowR * 0.14, cx, cy, glowR);
-      gGrad.addColorStop(0, 'rgba(255, 198, 72, 0.38)');
-      gGrad.addColorStop(0.45, 'rgba(178, 76, 255, 0.22)');
-      gGrad.addColorStop(0.76, 'rgba(72, 200, 255, 0.09)');
+      gGrad.addColorStop(0, 'rgba(255, 198, 72, 0.34)');
+      gGrad.addColorStop(0.45, 'rgba(178, 76, 255, 0.20)');
+      gGrad.addColorStop(0.76, 'rgba(72, 200, 255, 0.08)');
       gGrad.addColorStop(1, 'rgba(0, 0, 0, 0)');
       sctx.fillStyle = gGrad;
       sctx.beginPath();
@@ -2706,7 +2772,7 @@ function renderSplashFrame() {
       if (!state.reduceFlash) {
         if (elapsed > 0.3 && elapsed < 2.40 && splashBoltTick % 8 === 0) {
           spawnThorBolt(Math.random() * Math.PI * 2, logoSize * 0.62, splashBoltTick % 16 === 0 ? '#d678ff' : '#5ce8ff');
-        } else if (elapsed >= 3.25 && splashBoltTick % 26 === 0) {
+        } else if (elapsed >= 2.96 && splashBoltTick % 26 === 0) {
           spawnThorBolt(Math.random() * Math.PI * 2, logoSize * 0.58, splashBoltTick % 52 === 0 ? '#d678ff' : '#5ce8ff');
         }
       }
@@ -2718,21 +2784,22 @@ function renderSplashFrame() {
         }
       }
 
-      // 6. Sprite do Logo chegando na velocidade da luz!
-      if (splashLogoImg._ready && splashLogoImg.naturalWidth > 0) {
-        const col = frameIdx % 4;
-        const row = (frameIdx / 4) | 0;
-        const cw = splashLogoImg.naturalWidth / 4;
-        const ch = splashLogoImg.naturalHeight / 4;
+      // 6. Sprite do Logo (64 frames mistos ChatGPT + Gemini) chegando na velocidade da luz!
+      const activeSheet = splashLogoSheets[sheetIdx];
+      if (activeSheet && activeSheet._ready && activeSheet.naturalWidth > 0) {
+        const col = cellIdx % 4;
+        const row = (cellIdx / 4) | 0;
+        const cw = activeSheet.naturalWidth / 4;
+        const ch = activeSheet.naturalHeight / 4;
 
-        let sc = 0.95;
-        if (elapsed < 0.45) {
-          const p = elapsed / 0.45;
-          sc = 0.42 + (1 - (1 - p) * (1 - p)) * 0.52;
-        } else if (frameIdx === 11) {
+        let sc = 0.96;
+        if (elapsed < 0.42) {
+          const p = elapsed / 0.42;
+          sc = 0.45 + (1 - (1 - p) * (1 - p)) * 0.51;
+        } else if (isClimaxPeak) {
           sc = 1.04;
-        } else if (frameIdx >= 12) {
-          sc = 0.96 + Math.sin(elapsed * 4.0) * 0.018;
+        } else if (isLoopPhase) {
+          sc = 0.97 + Math.sin(elapsed * 4.0) * 0.016;
         }
 
         let sx = 0;
@@ -2745,7 +2812,7 @@ function renderSplashFrame() {
 
         const dw = logoSize * sc;
         const dh = logoSize * sc;
-        sctx.drawImage(splashLogoImg, col * cw, row * ch, cw, ch, cx - dw * 0.5 + sx, cy - dh * 0.5 + sy, dw, dh);
+        sctx.drawImage(activeSheet, col * cw, row * ch, cw, ch, cx - dw * 0.5 + sx, cy - dh * 0.5 + sy, dw, dh);
       }
     }
   }
@@ -2772,6 +2839,7 @@ function startSplashGate() {
 function startSplashIntroWithAudio() {
   if (!splashOpen || splashStage !== 'gate') return;
   splashStage = 'playing';
+  enterFullscreenOnGesture();
   if (splashModal) splashModal.classList.remove('is-gate');
   if (btnSplashGate) btnSplashGate.hidden = true;
   if (splashCtaWrap) {
@@ -3500,6 +3568,21 @@ function scheduleFullscreenReflow() {
   window.setTimeout(applyOrientationAndResize, 380);
 }
 
+function enterFullscreenOnGesture() {
+  try {
+    if (isFullscreenActive()) return;
+    const root = document.documentElement;
+    if (root.requestFullscreen) {
+      root.requestFullscreen({ navigationUI: 'hide' }).catch(() => root.requestFullscreen().catch(() => {}));
+    } else if (root.webkitRequestFullscreen) {
+      root.webkitRequestFullscreen();
+    }
+    releaseFullscreenOrientationLock();
+    syncFullscreenUI();
+    scheduleFullscreenReflow();
+  } catch (_) {}
+}
+
 async function toggleFullscreen() {
   sound.unlock();
   try {
@@ -3643,11 +3726,17 @@ rafId = requestAnimationFrame(loop);
   const loaderEl = document.getElementById('boot-loader');
   if (!loaderEl) return;
   const fillEl = document.getElementById('boot-bar-fill');
-  const pctEl = document.getElementById('boot-pct');
-  const statusEl = document.getElementById('boot-status');
+
+  // Inicia o fundo espacial (estrelas + bolinhas) imediatamente por trás da barrinha
+  if (splashOpen && !splashRafId) {
+    splashRafId = requestAnimationFrame(renderSplashFrame);
+  }
 
   const criticalUrls = [
-    './assets/sprites/logo-anim-sheet.webp',
+    './assets/sprites/logo-anim-c1.webp',
+    './assets/sprites/logo-anim-c2.webp',
+    './assets/sprites/logo-anim-g1.webp',
+    './assets/sprites/logo-anim-g2.webp',
     './assets/logo-bone.webp',
     './assets/fazol-closeup.webp',
     './assets/luly-closeup.webp',
@@ -3720,11 +3809,9 @@ rafId = requestAnimationFrame(loop);
   let loaded = 0;
   let closed = false;
 
-  const setProgress = (pct, text) => {
+  const setProgress = (pct) => {
     const clamped = Math.max(14, Math.min(100, Math.round(pct)));
     if (fillEl) fillEl.style.width = `${clamped}%`;
-    if (pctEl) pctEl.textContent = `${clamped}%`;
-    if (statusEl && text) statusEl.textContent = text;
   };
 
   const finishBoot = () => {
@@ -3732,27 +3819,22 @@ rafId = requestAnimationFrame(loop);
     closed = true;
     preloadExplodeAssets();
     startSplashGate();
-    setProgress(100, 'PRONTO! BORA PRA RUA!');
+    setProgress(100);
     const elapsed = performance.now() - startedAt;
-    const waitMs = Math.max(140, 520 - elapsed);
+    const waitMs = Math.max(120, 420 - elapsed);
     window.setTimeout(() => {
       loaderEl.classList.add('is-done');
       window.setTimeout(() => {
         loaderEl.hidden = true;
         if (loaderEl.parentNode) loaderEl.parentNode.removeChild(loaderEl);
-      }, 340);
+      }, 280);
     }, waitMs);
   };
 
   const onOneDone = () => {
     loaded++;
     const ratio = loaded / criticalUrls.length;
-    const pct = 18 + ratio * 80;
-    const msg =
-      ratio < 0.35 ? 'CONVOCANDO O ELENCO...' :
-      ratio < 0.72 ? 'MONTANDO O BARZINHO...' :
-      'AFINANDO OS ESPECIAIS...';
-    setProgress(pct, msg);
+    setProgress(18 + ratio * 80);
     if (loaded >= criticalUrls.length) {
       finishBoot();
     }
