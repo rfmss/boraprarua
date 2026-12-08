@@ -343,6 +343,20 @@ export const SPRITE_SHEET_REGISTRY = {
     drawHeight: 178,
     footRatio: 0.945,
     offsetX: 0
+  },
+  NAMASTREZE: {
+    layout: 'ask64',
+    sheets: [
+      './assets/sprites/namastreze-sheet-1.webp',
+      './assets/sprites/namastreze-sheet-2.webp',
+      './assets/sprites/namastreze-sheet-3.webp',
+      './assets/sprites/namastreze-sheet-4.webp'
+    ],
+    cols: 4,
+    rows: 4,
+    drawHeight: 224,
+    footRatio: 0.945,
+    offsetX: 0
   }
 };
 

@@ -17,7 +17,7 @@
 | 2 | **JANERAL** | 3 Folhas `4×4` (48 poses) | `janeral-sheet-1/2/3.webp` (`ref_h=246`) | **DONE (NO AR)** | `v0.26.0` |
 | 3 | **GOSTOSO DA PAULISTA** | **64 poses (`ask64` único, sem Reveal, Muay Thai + Smears)** | `gostoso-sheet-1..4.webp` (`ref_h=287.5`) | **DONE (64 POSES NO AR)** | `v0.36.0` |
 | 4 | **FATIMA** (*My name is Fatima. I am not Bibi*) | **Ato 1 `ask64` (64 poses Burca Fechada)** → **1º Especial `★` REVEAL → Ato 2 (48 poses Livre + Vitória NY)** = **112 poses!** | `fatima-burca-sheet-1..4.webp` + `fatima-sheet-1..3.webp` (`ref_h=284`) | **DONE (STORYTELLING COMPLETO NO AR)** | `v0.33.0` |
-| 5 | **NAMASTREZE** | 2 Folhas `4×4` (1 Namastreze lótus + 1 Stand Azul) | `assets/namastreze-closeup.webp` | **TODO** | `v0.29.0` |
+| 5 | **NAMASTREZE** | **64 poses (`ask64` Monge em Lótus + Stand Guerreiro Azul estilo JoJo, sem Reveal)** | `namastreze-sheet-1..4.webp` (`ref_h=296.0`) | **DONE (64 POSES NO AR — 8/8 ELENCO 100%!)** | `v0.38.0` |
 | 6 | **PYX & KARAMELO** | **64 poses (`ask64` dupla canina cartoon coreografada, sem Reveal)** | `pyx-karamelo-sheet-1..4.webp` (`ref_h=220.5`) | **DONE (64 POSES NO AR)** | `v0.37.0` |
 | 7 | **MALLIPE** | **Ato 1 `ask64` (64 poses Salão de Gala)** → **1º Especial `★ BEIJO NEON` REVEAL → Ato 2 `ask64` (64 poses Anos 80 Patins Neon)** = **128 poses!** | `mallipe-salao-sheet-1..4.webp` + `mallipe-80s-sheet-1..4.webp` (`ref_h=260.5`) | **DONE (128 POSES + REVEAL NO AR)** | `v0.34.0` |
 
@@ -39,8 +39,8 @@
    - Ler `assets/fatima-closeup.webp` e `CHARACTER_SKINS.FATIMA` em `src/character-rig.js`.
    - Burca azul-celeste plissada com *overlapping action* dramático nas dobras/véu, contorno preto grosso HQ; `SP` gesto de arremessar manto (sem desenhar manto solto no ar); Especial `NÃO NOS CALARÃO!!` punho erguido; Vitória em **traje moderno novaiorquino** (trench coat/calça/cabelo solto com sorriso confiante)!
 
-5. **NAMASTREZE:**
-   - Exceção da Bíblia: 1 folha `4×4` do Namastreze flutuando em lótus (idle 3 estados levitando, teleporte, meditação, dor, queda, vitória `LULYSTÊ`) + 1 folha `4×4` só do Stand Guerreiro Azul (socos 3 estados, chutes 3 estados, uppercut, especial) — integrar no `drawNamastrezeFighter` em `src/roster-fx.js` com fallback automático para vetor!
+5. **NAMASTREZE (CONCLUÍDO — `v0.38.0` — 100% DO ELENCO FECHADO!):**
+   - 4 folhas `4×4` (`ask64`, 64 poses estilo JoJo Stand em `docs/prompts/NAMASTREZE-SPRITES-64.md`) recortadas com `--protect-white`, `ref_h=296.0`, limpeza cirúrgica dos bolsões neutros dentro dos laços do colar japamala e membros do Stand, auditadas no preview `#123c42` e publicadas em `assets/sprites/namastreze-sheet-1..4.webp`!
 
 6. **PYX & KARAMELO (CONCLUÍDO — `v0.37.0`):**
    - 4 folhas `4×4` (`ask64`, 64 poses de dupla canina cartoon coreografada em `docs/prompts/PYX-KARAMELO-SPRITES-64.md`) recortadas com `--protect-white`, `ref_h=220.5`, auditadas no preview `#123c42` (incluindo restauração cirúrgica do Pyx no quique de queda) e publicadas em `assets/sprites/pyx-karamelo-sheet-1..4.webp`!
