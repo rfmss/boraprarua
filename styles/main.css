@@ -2210,10 +2210,10 @@ body {
 }
 
 .roster-grid {
-  padding: 6px 6px 10px;
+  padding: 14px 8px 10px;
   display: grid;
   grid-template-columns: repeat(4, 1fr);
-  gap: 10px;
+  gap: 12px 10px;
   overflow-y: auto;
   -webkit-overflow-scrolling: touch;
   touch-action: pan-y;
@@ -2255,7 +2255,7 @@ body {
 .roster-slot.selected::after {
   content: 'P1';
   position: absolute;
-  top: -7px;
+  top: -6px;
   left: 6px;
   background: var(--bpr-red);
   color: var(--bpr-white);
@@ -2647,8 +2647,8 @@ body {
   }
 
   .roster-grid {
-    padding: 4px 6px 8px;
-    gap: 7px;
+    padding: 12px 8px 8px;
+    gap: 11px 7px;
   }
 
   .slot-thumb {
@@ -2697,8 +2697,8 @@ body {
 
   .roster-grid {
     grid-template-columns: repeat(2, 1fr);
-    padding: 4px 4px 8px;
-    gap: 8px;
+    padding: 12px 6px 8px;
+    gap: 12px 8px;
   }
 
   .slot-thumb {
