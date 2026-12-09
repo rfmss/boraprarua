@@ -408,6 +408,10 @@ input.onAction = (action) => {
     }
     return;
   }
+  // Enquanto aguarda todos aterrissarem no chão após o K.O., trava novos ataques pra ninguém subir de novo
+  if (state.victory && state.victory.pendingKo) {
+    return;
+  }
   // Pausa de fim de round com botão único ★ EXPLODE!! (só ★ ou o botão da tela disparam — nunca pula sem querer!)
   if (state.finishWindow.active) {
     if (action === 'SUPER') {
@@ -418,16 +422,42 @@ input.onAction = (action) => {
   input.enqueueAction(action, state.simFrame);
 };
 
+function everyoneGrounded() {
+  return hero.y >= STAGE.floorY - 1 && dummy.y >= STAGE.floorY - 1 && hero.vy >= 0 && dummy.vy >= 0;
+}
+
+function queueOrOpenFinishWindow() {
+  const superCinemaRunning =
+    (state.crowdRush && state.crowdRush.active) ||
+    (state.lulySuper && state.lulySuper.active) ||
+    (state.rosterSuper && state.rosterSuper.active) ||
+    (state.opticBeam && state.opticBeam.active);
+  if (superCinemaRunning || !everyoneGrounded()) {
+    state.victory.pendingKo = true;
+    if (input && input.buffer) input.buffer.length = 0;
+  } else {
+    openFinishWindow();
+  }
+}
+
 function openFinishWindow() {
   sound.stopSpecialAudio(0.08, false);
   state.finishWindow.active = true;
   state.finishWindow.timer = 0;
+  hero.y = STAGE.floorY;
+  hero.vx = 0;
+  hero.vy = 0;
+  hero.grounded = true;
+  hero.currentMove = null;
+  hero.state = 'IDLE';
+  hero.stateFrame = 0;
   dummy.koLocked = false;
   dummy.state = 'HITSTUN';
   dummy.stunFrames = 999;
   dummy.y = STAGE.floorY;
   dummy.vx = 0;
   dummy.vy = 0;
+  dummy.grounded = true;
   if (input && input.buffer) input.buffer.length = 0;
   input.updateSuperReadyUI(true);
   syncSuperButtonLabel();
@@ -490,9 +520,18 @@ function syncSuperButtonLabel() {
 function triggerExplodeFinisher() {
   hideFinishWindow();
   const prof = hero.profile || CHARACTERS.GOSTOSO_DA_PAULISTA;
+  // Mesma gravidade e mesmo chão fixo (STAGE.floorY) para herói e Biro no início de todo EXPLODE!
+  hero.y = STAGE.floorY;
+  hero.vy = 0;
+  hero.vx = 0;
+  hero.grounded = true;
+  hero.currentMove = null;
+  hero.state = 'IDLE';
+  hero.stateFrame = 0;
   dummy.y = STAGE.floorY;
   dummy.vy = 0;
   dummy.vx = 0;
+  dummy.grounded = true;
   dummy.x = Math.max(STAGE.leftWall + 90, Math.min(STAGE.rightWall - 90, dummy.x));
   if (prof.id === 'GOSTOSO_DA_PAULISTA' || prof.id === 'FATIMA') {
     const minSep = 230;
@@ -971,19 +1010,10 @@ function registerHitOnDummy(hitSpec, impactX, impactY, moveTag) {
     }
   }
 
-  // Vitória Garantida + Janela EXPLODE: vida do Biro zerou -> abre chance de EXPLODE!
+  // Vitória Garantida + Janela EXPLODE: só abre quando todos estiverem no chão (nunca no ar!)
   if (dummy.hp <= 0 && !state.victory.active && !state.finishWindow.active && !state.explode.active) {
     dummy.koLocked = true;
-    const superCinemaRunning =
-      (state.crowdRush && state.crowdRush.active) ||
-      (state.lulySuper && state.lulySuper.active) ||
-      (state.rosterSuper && state.rosterSuper.active) ||
-      (state.opticBeam && state.opticBeam.active);
-    if (superCinemaRunning) {
-      state.victory.pendingKo = true;
-    } else {
-      openFinishWindow();
-    }
+    queueOrOpenFinishWindow();
   }
   return result;
 }
@@ -1440,10 +1470,43 @@ function stepSimulation() {
     return;
   }
 
-  // Se o Biro zerou durante uma cinemática de Especial, pausa e mostra o botão único ★ EXPLODE!! ao encerrar!
-  if (state.victory.pendingKo && !state.crowdRush.active && !state.lulySuper.active && !state.rosterSuper.active && !state.opticBeam.active) {
-    state.victory.pendingKo = false;
-    openFinishWindow();
+  // Se o Biro zerou durante Especial ou com alguém no ar, espera todos aterrissarem no chão antes de abrir ★ EXPLODE!!
+  if (
+    state.victory.pendingKo &&
+    !state.crowdRush.active &&
+    !state.lulySuper.active &&
+    !state.rosterSuper.active &&
+    !state.opticBeam.active
+  ) {
+    if (everyoneGrounded()) {
+      state.victory.pendingKo = false;
+      openFinishWindow();
+      return;
+    }
+    // Gravidade puxa herói e Biro até STAGE.floorY sem permitir novo pulo ou ataque no meio da queda
+    if (hero.y < STAGE.floorY || hero.vy < 0) {
+      hero.vy += STAGE.gravity;
+      hero.y += hero.vy;
+      hero.x = Math.max(STAGE.leftWall, Math.min(STAGE.rightWall, hero.x + hero.vx * 0.4));
+      hero.vx *= 0.88;
+      if (hero.y >= STAGE.floorY) {
+        hero.y = STAGE.floorY;
+        hero.vy = 0;
+        hero.vx = 0;
+        hero.grounded = true;
+        hero.currentMove = null;
+        hero.state = 'IDLE';
+        hero.stateFrame = 0;
+      }
+    } else {
+      hero.y = STAGE.floorY;
+      hero.vy = 0;
+      hero.vx *= 0.72;
+      hero.grounded = true;
+      hero.currentMove = null;
+      hero.state = 'IDLE';
+    }
+    dummy.updateDummy(hero, fighterCallbacks);
     return;
   }
 
@@ -2201,7 +2264,8 @@ function stepSimulation() {
       dummy.hitFlash = Math.max(dummy.hitFlash, 3);
       state.victory.totalDamage += 8;
       if (dummy.hp <= 0) {
-        openFinishWindow();
+        dummy.koLocked = true;
+        queueOrOpenFinishWindow();
       }
     }
   }

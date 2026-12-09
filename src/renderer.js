@@ -874,7 +874,7 @@ export class GameRenderer {
 
     const highestY = Math.min(state.hero.y, state.dummy.y);
     const liftAmount = Math.max(0, STAGE.floorY - 125 - highestY);
-    const targetCamY = STAGE.height * 0.5 - Math.min(260, liftAmount * 0.88);
+    const targetCamY = STAGE.height * 0.5 - Math.min(180, liftAmount * 0.72);
 
     this.camX += (targetCamX - this.camX) * 0.16;
     this.camY += (targetCamY - this.camY) * 0.16;
@@ -896,7 +896,7 @@ export class GameRenderer {
 
     if (!(exDir && state.explode.opaque)) {
       ctx.save();
-      ctx.fillStyle = state.hyperBgTimer > 0 ? PALETTE.hyperBg1 : PALETTE.skyBand1;
+      ctx.fillStyle = state.hyperBgTimer > 0 ? PALETTE.hyperBg1 : '#55ccbd';
       ctx.fillRect(0, 0, cw, ch);
 
     // Câmera responsiva à prova de corte (celular 20:9, Tablet VAIO TL10 5:3, iPad 4:3 e desktop!):
@@ -1109,34 +1109,28 @@ export class GameRenderer {
     const stageW = 1060;
     const stageH = 592;
 
-    ctx.fillStyle = '#0d4e66';
-    ctx.fillRect(-180, -460, STAGE.width + 360, 145);
-    ctx.fillStyle = '#187c94';
-    ctx.fillRect(-180, -315, STAGE.width + 360, 100);
-    ctx.fillStyle = '#31aeb4';
-    ctx.fillRect(-180, -215, STAGE.width + 360, 62);
-    ctx.fillStyle = '#54cbbe';
-    ctx.fillRect(-180, -153, STAGE.width + 360, 46);
-
-    ctx.fillStyle = '#e8f9e4';
-    const highCloudX1 = ((160 + tick * 0.14 - camOffset * 0.2) % (STAGE.width + 300)) - 150;
-    const highCloudX2 = ((560 + tick * 0.1 - camOffset * 0.2) % (STAGE.width + 300)) - 150;
-    drawRoundedRect(ctx, highCloudX1, -245, 165, 28, 14);
-    ctx.fill();
-    drawRoundedRect(ctx, highCloudX2, -172, 130, 22, 11);
-    ctx.fill();
+    // Céu contínuo do Barzinho (sem faixas antigas, sem nuvens pílula, sem recorte horizontal em combos aéreos!)
+    ctx.fillStyle = '#55ccbd';
+    ctx.fillRect(-420, -900, STAGE.width + 840, 960);
 
     if (this.stageImg._ready) {
+      const iw = this.stageImg.naturalWidth || 1024;
+      const ih = this.stageImg.naturalHeight || 572;
+      // Estende os 4px superiores reais do céu do Barzinho para cima (emenda 100% invisível no teto!)
+      ctx.drawImage(this.stageImg, 0, 0, iw, 4, stageX, stageY - 720, stageW, 722);
+      // Estende também as bordas laterais caso a câmera abra em telas ultrawide
+      ctx.drawImage(this.stageImg, 0, 0, 4, ih, stageX - 280, stageY, 282, stageH);
+      ctx.drawImage(this.stageImg, iw - 4, 0, 4, ih, stageX + stageW - 2, stageY, 282, stageH);
       ctx.drawImage(this.stageImg, stageX, stageY, stageW, stageH);
       ctx.fillStyle = '#484c52';
-      ctx.fillRect(-260, stageY + stageH - 2, STAGE.width + 520, 320);
+      ctx.fillRect(-420, stageY + stageH - 2, STAGE.width + 840, 340);
     } else {
-      ctx.fillStyle = '#54cbbe';
-      ctx.fillRect(-260, -120, STAGE.width + 520, 440);
+      ctx.fillStyle = '#55ccbd';
+      ctx.fillRect(-420, -120, STAGE.width + 840, 440);
       ctx.fillStyle = '#d9b587';
-      ctx.fillRect(-260, 320, STAGE.width + 520, 110);
+      ctx.fillRect(-420, 320, STAGE.width + 840, 110);
       ctx.fillStyle = '#f2c14e';
-      ctx.fillRect(-260, 430, STAGE.width + 520, 240);
+      ctx.fillRect(-420, 430, STAGE.width + 840, 240);
     }
 
     for (let i = 0; i < BAR_BULBS.length; i++) {

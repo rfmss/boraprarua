@@ -3,9 +3,21 @@
 // com câmera, hitstop, SFX sincronizado, POV full-bleed na burca, quarto retrô anos 80 do Mallipe
 // e letreiros na Bíblia 3D chapada no topo da tela.
 // Zero alocação por frame: paletas, estrelas e prédios pré-calculados.
+import { STAGE } from './constants.js';
 import { EXPLODE_TIMELINES } from './explode-data.js';
 
 const CELL = 320;
+// Margem transparente inferior exata (em px de 0..320) medida em cada célula das 7 folhas,
+// para ancorar 100% dos elementos no mesmo chão (STAGE.floorY) sem ninguém flutuar!
+const CELL_PAD_BOT = {
+  luly: [70, 20, 20, 21, 23, 23, 24, 24, 28, 28, 28, 28, 31, 31, 31, 31],
+  janeral: [34, 34, 34, 34, 32, 22, 25, 21, 18, 14, 13, 12, 20, 27, 27, 27],
+  gostoso: [87, 71, 71, 41, 27, 17, 17, 17, 19, 18, 22, 25, 56, 62, 64, 63],
+  fatima: [46, 41, 27, 26, 25, 26, 28, 30, 30, 31, 32, 32, 30, 35, 36, 46],
+  dogs: [77, 49, 30, 65, 19, 10, 21, 42, 28, 40, 48, 48, 50, 50, 50, 50],
+  mallipe: [49, 35, 16, 17, 33, 33, 32, 33, 33, 33, 33, 33, 35, 33, 33, 33],
+  namastreze: [20, 21, 21, 20, 21, 20, 13, 17, 18, 16, 15, 25, 34, 34, 33, 40]
+};
 const SHEET_FILES = {
   impacto: './assets/explode/fx-impacto.webp',
   luly: './assets/explode/luly-explode-jaula.webp',
@@ -61,6 +73,13 @@ function drawCell(ctx, name, idx, cx, bottom, size, scaleX = 1, scaleY = 1) {
   const dw = size * scaleX;
   const dh = size * scaleY;
   ctx.drawImage(img, (idx % 4) * CELL, ((idx / 4) | 0) * CELL, CELL, CELL, cx - dw * 0.5, bottom - dh, dw, dh);
+}
+
+// Desenha a célula ancorando o ÚLTIMO PIXEL PINTADO exatamente em groundY (mesma gravidade em todo quadro!)
+function drawCellGrounded(ctx, name, idx, cx, groundY, size, scaleX = 1, scaleY = 1) {
+  const pads = CELL_PAD_BOT[name];
+  const padPx = pads ? (pads[idx] || 0) * (size / CELL) * scaleY : 0;
+  drawCell(ctx, name, idx, cx, groundY + padPx, size, scaleX, scaleY);
 }
 
 function cellAtStep(s, t) {
@@ -140,10 +159,12 @@ export function drawExplodeWorldBack() {
 }
 
 // ---- Camada de MUNDO À FRENTE dos lutadores (dropSeq, meteorDrop, flySeq, worldSeq, impactFx)
+// Todos os elementos de chão usam STAGE.floorY + drawCellGrounded (gravidade e piso 100% unificados!).
 export function drawExplodeWorldFront(ctx, ex, hero, dummy) {
   const tl = EXPLODE_TIMELINES[ex.pid];
   if (!tl) return;
   const t = ex.timer;
+  const floorY = STAGE.floorY;
   for (let i = 0; i < tl.steps.length; i++) {
     const s = tl.steps[i];
     if (t < s.t0 || t >= s.t1) continue;
@@ -151,27 +172,28 @@ export function drawExplodeWorldFront(ctx, ex, hero, dummy) {
     if (s.act === 'dropSeq') {
       const e = p * p; // aceleração gravitacional
       const dropH = s.dropH || 420;
-      const yBottom = dummy.y + (s.dy !== undefined ? s.dy : 20) - dropH * (1 - e);
+      const targetGroundY = floorY + (s.groundDy || 0);
+      const currGroundY = targetGroundY - dropH * (1 - e);
       ctx.fillStyle = `rgba(18, 12, 26, ${(0.12 + e * 0.34).toFixed(2)})`;
       ctx.beginPath();
-      ctx.ellipse(dummy.x, dummy.y + 4, 24 + e * 56, 6 + e * 7, 0, 0, Math.PI * 2);
+      ctx.ellipse(dummy.x, floorY + 3, 24 + e * 56, 6 + e * 7, 0, 0, Math.PI * 2);
       ctx.fill();
-      drawCell(ctx, s.sheet, cellAtStep(s, t), dummy.x, yBottom, s.size || 240);
+      drawCellGrounded(ctx, s.sheet, cellAtStep(s, t), dummy.x, currGroundY, s.size || 240);
     } else if (s.act === 'meteorDrop') {
       const e = Math.pow(p, 1.45);
       const x = dummy.x + (s.offsetX || 250) * (1 - e);
-      const y = dummy.y + (s.offsetY || -360) * (1 - e);
-      const sz = (s.size0 || 150) + ((s.size1 || 310) - (s.size0 || 150)) * e;
+      const y = floorY + (s.offsetY || -340) * (1 - e);
+      const sz = (s.size0 || 155) + ((s.size1 || 295) - (s.size0 || 155)) * e;
       ctx.fillStyle = `rgba(12, 28, 16, ${(0.10 + e * 0.38).toFixed(2)})`;
       ctx.beginPath();
-      ctx.ellipse(dummy.x, dummy.y + 4, 20 + e * 68, 5 + e * 9, 0, 0, Math.PI * 2);
+      ctx.ellipse(dummy.x, floorY + 3, 20 + e * 68, 5 + e * 9, 0, 0, Math.PI * 2);
       ctx.fill();
-      drawCell(ctx, s.sheet, cellAtStep(s, t), x, y + sz * 0.35, sz);
+      drawCellGrounded(ctx, s.sheet, cellAtStep(s, t), x, y, sz);
     } else if (s.act === 'flySeq') {
       const startX = hero.x + hero.facing * 56;
       const x = startX + (dummy.x - startX) * p;
       const arc = s.arc !== undefined ? s.arc : 52;
-      const y = dummy.y - 60 - Math.sin(p * Math.PI) * arc;
+      const y = floorY - 56 - Math.sin(p * Math.PI) * arc;
       const sz = (s.size0 || 160) + ((s.size1 || 236) - (s.size0 || 160)) * p;
       ctx.save();
       ctx.translate(x, y);
@@ -191,15 +213,16 @@ export function drawExplodeWorldFront(ctx, ex, hero, dummy) {
         sx = 1 + sq * 0.16;
         sy = 1 - sq * 0.14;
       }
+      const gY = floorY + (s.groundDy || 0);
       if (s.shadow) {
         ctx.fillStyle = 'rgba(18, 12, 26, 0.36)';
         ctx.beginPath();
-        ctx.ellipse(cx, dummy.y + 4, 56, 11, 0, 0, Math.PI * 2);
+        ctx.ellipse(cx, floorY + 3, 56, 10, 0, 0, Math.PI * 2);
         ctx.fill();
       }
-      drawCell(ctx, s.sheet, idx, cx, dummy.y + (s.dy !== undefined ? s.dy : 18), s.size || 244, sx, sy);
+      drawCellGrounded(ctx, s.sheet, idx, cx, gY, s.size || 244, sx, sy);
     } else if (s.act === 'impactFx') {
-      drawCell(ctx, 'impacto', cellAtStep(s, t), dummy.x + (s.dx || 0), dummy.y + (s.dy !== undefined ? s.dy : 24), s.size || 250);
+      drawCell(ctx, 'impacto', cellAtStep(s, t), dummy.x + (s.dx || 0), floorY + (s.dy !== undefined ? s.dy : 24), s.size || 250);
     }
   }
 }
@@ -393,32 +416,19 @@ function drawMallipeRoom(ctx, cw, ch, s, t) {
   ctx.closePath();
   ctx.fill();
 
-  // Sombra da cama aterrada no chão
+  // Sombra da cama aterrada no piso do quarto (pés da cama sempre no mesmo chão!)
   const bedSize = Math.min(cw * 0.56, ch * 0.86);
   const bedCx = cw * 0.5;
-  const bedBottom = ch * 0.94;
+  const bedFloorY = ch * 0.90;
   ctx.fillStyle = 'rgba(6, 2, 12, 0.52)';
   ctx.beginPath();
-  ctx.ellipse(bedCx, bedBottom - bedSize * 0.10, bedSize * 0.42, bedSize * 0.075, 0, 0, Math.PI * 2);
+  ctx.ellipse(bedCx, bedFloorY - 4, bedSize * 0.42, bedSize * 0.068, 0, 0, Math.PI * 2);
   ctx.fill();
 
   // Arte da cama + Mallipe pulando e edredom sacudindo!
   const idx = cellAtStep(s, t);
-  const bounceY = (lightsOut && idx >= 8 && idx <= 14) ? Math.abs(Math.sin(t * 0.55)) * -6 : 0;
-  const img = getAsset(s.sheet);
-  if (img && img._ready) {
-    ctx.drawImage(
-      img,
-      (idx % 4) * CELL,
-      ((idx / 4) | 0) * CELL,
-      CELL,
-      CELL,
-      bedCx - bedSize * 0.5,
-      bedBottom - bedSize + bounceY,
-      bedSize,
-      bedSize
-    );
-  }
+  const bounceY = (lightsOut && idx >= 8 && idx <= 14) ? Math.abs(Math.sin(t * 0.55)) * -5 : 0;
+  drawCellGrounded(ctx, s.sheet, idx, bedCx, bedFloorY + bounceY, bedSize);
 
   // Corações e estrelinhas neon pulsando quando a luz apaga e o edredom mexe!
   if (lightsOut) {
