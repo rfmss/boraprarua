@@ -6,7 +6,17 @@
 import { INTRO_FIGHT_FRAMES, INTRO_TITLE_FRAMES, PALETTE, ROUND_TIME_SECONDS, STAGE } from './constants.js';
 import { CharacterRigRenderer, CHARACTER_SKINS, drawPalestineFlag, drawBrazilFlag } from './character-rig.js';
 import { SpriteSheetManager } from './sprite-sheet.js';
-import { hasExplode, explodeFlags, drawExplodeWorldBack, drawExplodeWorldFront, drawExplodeScreen } from './explode-director.js';
+import {
+  hasExplode,
+  explodeFlags,
+  getExplodeAftermath,
+  drawExplodeWorldBack,
+  drawExplodeWorldTarget,
+  drawExplodeWorldFront,
+  drawExplodeAftermathWorld,
+  drawExplodeAftermathScreen,
+  drawExplodeScreen
+} from './explode-director.js';
 import {
   drawBiroBurningFx,
   drawBurkaTrapOnBiro,
@@ -867,6 +877,11 @@ export class GameRenderer {
 
     const exDir = state.explode && state.explode.active && hasExplode(state.explode.pid);
     if (exDir) explodeFlags(state.explode);
+    const exAftermath = !exDir && state.explode && state.explode.aftermathPid
+      ? getExplodeAftermath(state.explode.aftermathPid)
+      : null;
+    const opaqueAftermath = Boolean(exAftermath && exAftermath.type === 'mallipeRoom');
+    const opaqueScreen = Boolean((exDir && state.explode.opaque) || opaqueAftermath);
 
     let targetCamX = (state.hero.x + state.dummy.x) * 0.5;
     if (exDir && state.explode.camFocus === 'biro') targetCamX = state.dummy.x;
@@ -894,7 +909,7 @@ export class GameRenderer {
     this.shakeX = shakeMag ? (Math.random() - 0.5) * shakeMag * 2 : 0;
     this.shakeY = shakeMag ? (Math.random() - 0.5) * shakeMag * 2 : 0;
 
-    if (!(exDir && state.explode.opaque)) {
+    if (!opaqueScreen) {
       ctx.save();
       ctx.fillStyle = state.hyperBgTimer > 0 ? PALETTE.hyperBg1 : '#55ccbd';
       ctx.fillRect(0, 0, cw, ch);
@@ -943,7 +958,8 @@ export class GameRenderer {
     }
 
     // Sombras de contato no chão
-    if (!exDir || !state.explode.hideBiro) this._drawShadow(ctx, state.dummy);
+    const hideBiro = Boolean((exDir && state.explode.hideBiro) || (exAftermath && exAftermath.hideBiro));
+    if (!hideBiro) this._drawShadow(ctx, state.dummy);
     if ((!state.crowdRush || !state.crowdRush.active) && (!exDir || !state.explode.hideHero)) {
       this._drawShadow(ctx, state.hero);
     }
@@ -1006,8 +1022,13 @@ export class GameRenderer {
     } else if (exDir) {
       drawExplodeWorldBack(ctx, state.explode, state.hero, state.dummy);
       if (!state.explode.hideBiro) this._drawFighter(ctx, state.dummy, state.tick, 0);
+      drawExplodeWorldTarget(ctx, state.explode, state.hero, state.dummy);
       if (!state.explode.hideHero) this._drawFighter(ctx, state.hero, state.tick, state.combo.hits);
       drawExplodeWorldFront(ctx, state.explode, state.hero, state.dummy);
+    } else if (exAftermath && exAftermath.type === 'world') {
+      if (!exAftermath.hideBiro) this._drawFighter(ctx, state.dummy, state.tick, 0);
+      drawExplodeAftermathWorld(ctx, exAftermath, state.dummy);
+      this._drawFighter(ctx, state.hero, state.tick, state.combo.hits);
     } else {
       this._drawFighter(ctx, state.dummy, state.tick, 0);
       this._drawFighter(ctx, state.hero, state.tick, state.combo.hits);
@@ -1091,6 +1112,8 @@ export class GameRenderer {
     if (state.explode && state.explode.active) {
       if (hasExplode(state.explode.pid)) drawExplodeScreen(ctx, cw, ch, state.explode, this._reduceFlash);
       else drawExplodeFinisher(ctx, cw, ch, state.explode, state.tick, this);
+    } else if (opaqueAftermath) {
+      drawExplodeAftermathScreen(ctx, cw, ch, exAftermath, state.tick);
     }
 
     // HUD limpa 100% chapada (oculta em overlays de tela cheia como Luly Selfie e Janeral Selfie)

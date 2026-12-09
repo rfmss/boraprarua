@@ -19,7 +19,7 @@ import { InputController } from './input.js';
 import { HudEditor } from './hud-editor.js';
 import { Fighter, rectsOverlap } from './fighter.js';
 import { GameRenderer } from './renderer.js';
-import { hasExplode, explodeDuration, explodeTick, resolveExplodeId, preloadExplodeAssets } from './explode-director.js';
+import { hasExplode, explodeDuration, explodeTick, getExplodeAftermath, resolveExplodeId, preloadExplodeAssets } from './explode-director.js';
 
 const appShell = document.getElementById('app');
 const canvas = document.getElementById('game-canvas');
@@ -259,6 +259,7 @@ const state = {
   explode: {
     active: false,
     pid: '',
+    aftermathPid: '',
     timer: 0,
     maxTimer: 98,
     quote: 'EXPLODE!!'
@@ -534,20 +535,27 @@ function triggerExplodeFinisher() {
   dummy.vy = 0;
   dummy.vx = 0;
   dummy.crouching = false;
-  dummy.x = Math.max(STAGE.leftWall + 90, Math.min(STAGE.rightWall - 90, dummy.x));
-  if (prof.id === 'GOSTOSO_DA_PAULISTA' || prof.id === 'FATIMA') {
-    const minSep = 230;
-    const dx = dummy.x - hero.x;
-    if (Math.abs(dx) < minSep) {
-      const dir = hero.x <= dummy.x ? -1 : 1;
-      hero.x = Math.max(STAGE.leftWall + 30, Math.min(STAGE.rightWall - 30, dummy.x + dir * minSep));
-    }
+  dummy.x = Math.max(STAGE.leftWall + 100, Math.min(STAGE.rightWall - 100, dummy.x));
+  // Separação cênica garantida para TODOS os EXPLODEs (PIX, jaula, escombros, bandeira, burca e cinzas
+  // nunca ficam em cima ou colados no Herói — sempre coerentes lado a lado na arena!)
+  const minSep = prof.id === 'PYX_KARAMELO' ? 260 : prof.id === 'NAMASTREZE' ? 215 : 235;
+  if (Math.abs(dummy.x - hero.x) < minSep) {
+    const preferLeft = hero.x <= dummy.x;
+    const leftPos = dummy.x - minSep;
+    const rightPos = dummy.x + minSep;
+    const minHeroX = STAGE.leftWall + 34;
+    const maxHeroX = STAGE.rightWall - 34;
+    if (preferLeft && leftPos >= minHeroX) hero.x = leftPos;
+    else if (!preferLeft && rightPos <= maxHeroX) hero.x = rightPos;
+    else if (leftPos >= minHeroX) hero.x = leftPos;
+    else hero.x = Math.min(maxHeroX, rightPos);
   }
   hero.facing = hero.x <= dummy.x ? 1 : -1;
   dummy.facing = -hero.facing;
 
   state.explode.active = true;
   state.explode.pid = prof.id;
+  state.explode.aftermathPid = '';
   state.explode.timer = 0;
   state.explode.maxTimer = hasExplode(prof.id) ? explodeDuration(prof.id) : 168;
   state.explode.flash = 0;
@@ -585,13 +593,31 @@ function triggerVictory(bannerText = 'K.O.!!') {
   state.combo.displayTimer = 0;
   state.combo.callout = '';
 
+  const exAftermath = getExplodeAftermath(state.explode.aftermathPid);
   dummy.hp = 0;
-  dummy.koLocked = true;
-  dummy.state = 'KNOCKDOWN';
+  if (exAftermath && exAftermath.keepBiroStanding) {
+    // Biro permanece em pé e encurralado atrás das grades trancadas da jaula do Luly!
+    dummy.koLocked = false;
+    dummy.state = 'HITSTUN';
+    dummy.stunFrames = 999;
+    dummy.vx = 0;
+    dummy.vy = 0;
+    dummy.y = STAGE.floorY;
+  } else {
+    dummy.koLocked = true;
+    dummy.state = 'KNOCKDOWN';
+  }
   dummy.guardActive = false;
   dummy.guardCrouching = false;
 
-  hero.startVictory();
+  if (hero.state !== 'VICTORY') {
+    hero.startVictory();
+  } else {
+    hero.facing = 1;
+    hero.vx = 0;
+    hero.vy = 0;
+    hero.y = STAGE.floorY;
+  }
 
   state.opticBeam.active = false;
   state.opticBeam.phase = 'off';
@@ -712,6 +738,7 @@ function resetRound() {
   state.burn.timer = 0;
   hideFinishWindow();
   state.explode.active = false;
+  state.explode.aftermathPid = '';
   state.explode.timer = 0;
 
   state.combo.hits = 0;
@@ -1401,6 +1428,7 @@ function stepSimulation() {
     }
     if (state.explode.timer >= state.explode.maxTimer) {
       state.explode.active = false;
+      state.explode.aftermathPid = hasExplode(state.explode.pid) ? state.explode.pid : '';
       triggerVictory('EXPLODE!!');
     }
     return;
@@ -1421,7 +1449,16 @@ function stepSimulation() {
     v.timer++;
     v.phaseFrame++;
     hero.updateHero(input, dummy, state.tick, fighterCallbacks);
-    dummy.updateDummy(hero, fighterCallbacks);
+    const exAftermath = getExplodeAftermath(state.explode.aftermathPid);
+    if (exAftermath && exAftermath.keepBiroStanding) {
+      dummy.state = 'HITSTUN';
+      dummy.stunFrames = 20;
+      dummy.vx = 0;
+      dummy.vy = 0;
+      dummy.y = STAGE.floorY;
+    } else {
+      dummy.updateDummy(hero, fighterCallbacks);
+    }
 
     if (v.phase === 'pose') {
       if (v.phaseFrame >= 34) {

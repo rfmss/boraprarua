@@ -7,6 +7,16 @@ export const EXPLODE_TIMELINES = {
   // 1. LULY — Barras em POV full-bleed -> jaula fecha EM CIMA DO BIRO no barzinho + cadeado dourado!
   LULY: {
     total: 184,
+    aftermath: {
+      type: 'world',
+      sheet: 'luly',
+      cell: 15,
+      size: 274,
+      groundDy: 10,
+      shadow: false,
+      hideBiro: false,
+      keepBiroStanding: true
+    },
     steps: [
       { t0: 0, t1: 4, act: 'dim', a0: 0, a1: 0.50 },
       { t0: 4, t1: 24, act: 'dim', a0: 0.50, a1: 0.55 },
@@ -87,6 +97,15 @@ export const EXPLODE_TIMELINES = {
   // 2. JANERAL — Muro "FAKE NEWS" despenca do céu no Biro, racha, explode e vira escombros!
   JANERAL: {
     total: 182,
+    aftermath: {
+      type: 'world',
+      sheet: 'janeral',
+      cell: 15,
+      size: 284,
+      groundDy: 8,
+      shadow: true,
+      hideBiro: true
+    },
     steps: [
       { t0: 0, t1: 16, act: 'dim', a0: 0, a1: 0.54 },
       {
@@ -165,6 +184,15 @@ export const EXPLODE_TIMELINES = {
   // 3. GOSTOSO DA PAULISTA — Bandeira da Palestina chicoteia, embrulha o Biro e derruba na calçada!
   GOSTOSO_DA_PAULISTA: {
     total: 184,
+    aftermath: {
+      type: 'world',
+      sheet: 'gostoso',
+      cell: 15,
+      size: 220,
+      groundDy: 5,
+      shadow: true,
+      hideBiro: true
+    },
     steps: [
       { t0: 0, t1: 10, act: 'dim', a0: 0, a1: 0.46 },
       { t0: 10, t1: 93, act: 'dim', a0: 0.46, a1: 0.40 },
@@ -264,6 +292,15 @@ export const EXPLODE_TIMELINES = {
   // 4. FÁTIMA — Burca voa -> POV full-bleed dentro da burca vendo dias/noites pela tela jali -> cai no chão!
   FATIMA: {
     total: 220,
+    aftermath: {
+      type: 'world',
+      sheet: 'fatima',
+      cell: 15,
+      size: 226,
+      groundDy: 5,
+      shadow: true,
+      hideBiro: true
+    },
     steps: [
       { t0: 0, t1: 8, act: 'dim', a0: 0, a1: 0.48 },
       { t0: 8, t1: 28, act: 'dim', a0: 0.48, a1: 0.48 },
@@ -343,6 +380,15 @@ export const EXPLODE_TIMELINES = {
   // 5. PYX & KARAMELO — Meteoro símbolo oficial do PIX despenca pelo céu do Barzinho e abre cratera de terra na calçada!
   PYX_KARAMELO: {
     total: 188,
+    aftermath: {
+      type: 'world',
+      sheet: 'dogs',
+      cell: 15,
+      size: 306,
+      groundDy: 18,
+      shadow: false,
+      hideBiro: true
+    },
     steps: [
       { t0: 0, t1: 32, act: 'dim', a0: 0, a1: 0.44 },
       {
@@ -425,6 +471,11 @@ export const EXPLODE_TIMELINES = {
   // 6. MALLIPE — Abajur cai do céu na cabeça do Biro no Barzinho -> Quarto retrô anos 80 + edredom sacudindo!
   MALLIPE: {
     total: 208,
+    aftermath: {
+      type: 'mallipeRoom',
+      sheet: 'mallipe',
+      cell: 15
+    },
     steps: [
       { t0: 0, t1: 22, act: 'dim', a0: 0, a1: 0.44 },
       {
@@ -493,6 +544,15 @@ export const EXPLODE_TIMELINES = {
   // 7. NAMASTREZE — Biro pega fogo, vira raio-X cartunesco, torra, desmancha em cinzas e sobram os sapatos!
   NAMASTREZE: {
     total: 204,
+    aftermath: {
+      type: 'world',
+      sheet: 'namastreze',
+      cell: 15,
+      size: 214,
+      groundDy: 2,
+      shadow: true,
+      hideBiro: true
+    },
     steps: [
       { t0: 0, t1: 10, act: 'dim', a0: 0, a1: 0.54 },
       { t0: 10, t1: 34, act: 'dim', a0: 0.54, a1: 0.60 },

@@ -66,6 +66,10 @@ export function resolveExplodeId(raw) {
 }
 export function hasExplode(pid) { return Boolean(EXPLODE_TIMELINES[pid]); }
 export function explodeDuration(pid) { return EXPLODE_TIMELINES[pid].total; }
+export function getExplodeAftermath(pid) {
+  const tl = pid ? EXPLODE_TIMELINES[pid] : null;
+  return tl && tl.aftermath ? tl.aftermath : null;
+}
 
 function drawCell(ctx, name, idx, cx, bottom, size, scaleX = 1, scaleY = 1) {
   const img = getAsset(name);
@@ -158,9 +162,10 @@ export function drawExplodeWorldBack() {
   // Efeitos de solo integrados nas próprias folhas 4×4.
 }
 
-// ---- Camada de MUNDO À FRENTE dos lutadores (dropSeq, meteorDrop, flySeq, worldSeq, impactFx)
-// Todos os elementos de chão usam STAGE.floorY + drawCellGrounded (gravidade e piso 100% unificados!).
-export function drawExplodeWorldFront(ctx, ex, hero, dummy) {
+// ---- Camada de MUNDO NO ALVO (à frente do Biro, ATRÁS do Herói!):
+// Garante coerência visual absoluta: PIX, jaula, escombros, bandeira, burca e cinzas
+// cobrem/prendem o Biro mas NUNCA passam por cima do Herói!
+export function drawExplodeWorldTarget(ctx, ex, hero, dummy) {
   const tl = EXPLODE_TIMELINES[ex.pid];
   if (!tl) return;
   const t = ex.timer;
@@ -189,17 +194,6 @@ export function drawExplodeWorldFront(ctx, ex, hero, dummy) {
       ctx.ellipse(dummy.x, floorY + 3, 20 + e * 68, 5 + e * 9, 0, 0, Math.PI * 2);
       ctx.fill();
       drawCellGrounded(ctx, s.sheet, cellAtStep(s, t), x, y, sz);
-    } else if (s.act === 'flySeq') {
-      const startX = hero.x + hero.facing * 56;
-      const x = startX + (dummy.x - startX) * p;
-      const arc = s.arc !== undefined ? s.arc : 52;
-      const y = floorY - 56 - Math.sin(p * Math.PI) * arc;
-      const sz = (s.size0 || 160) + ((s.size1 || 236) - (s.size0 || 160)) * p;
-      ctx.save();
-      ctx.translate(x, y);
-      ctx.scale(hero.facing, 1);
-      drawCell(ctx, s.sheet, cellAtStep(s, t), 0, sz * 0.45, sz);
-      ctx.restore();
     } else if (s.act === 'worldSeq') {
       const idx = cellAtStep(s, t);
       const shaking = s.shakeCells && s.shakeCells.indexOf(idx) !== -1;
@@ -227,8 +221,56 @@ export function drawExplodeWorldFront(ctx, ex, hero, dummy) {
   }
 }
 
+// ---- Camada de MUNDO À FRENTE do Herói (apenas projéteis lançados da mão do herói: flySeq)
+export function drawExplodeWorldFront(ctx, ex, hero, dummy) {
+  const tl = EXPLODE_TIMELINES[ex.pid];
+  if (!tl) return;
+  const t = ex.timer;
+  const floorY = STAGE.floorY;
+  for (let i = 0; i < tl.steps.length; i++) {
+    const s = tl.steps[i];
+    if (s.act !== 'flySeq' || t < s.t0 || t >= s.t1) continue;
+    const p = (t - s.t0) / Math.max(1, s.t1 - s.t0);
+    const startX = hero.x + hero.facing * 56;
+    const x = startX + (dummy.x - startX) * p;
+    const arc = s.arc !== undefined ? s.arc : 52;
+    const y = floorY - 56 - Math.sin(p * Math.PI) * arc;
+    const sz = (s.size0 || 160) + ((s.size1 || 236) - (s.size0 || 160)) * p;
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.scale(hero.facing, 1);
+    drawCell(ctx, s.sheet, cellAtStep(s, t), 0, sz * 0.45, sz);
+    ctx.restore();
+  }
+}
+
+// ---- Consequência permanente do EXPLODE na tela de Vitória (desenhada à frente do Biro e ATRÁS do Herói!)
+export function drawExplodeAftermathWorld(ctx, aftermath, dummy) {
+  if (!aftermath || aftermath.type !== 'world') return;
+  const floorY = STAGE.floorY;
+  const cx = dummy.x + (aftermath.dx || 0);
+  if (aftermath.shadow) {
+    ctx.fillStyle = 'rgba(18, 12, 26, 0.36)';
+    ctx.beginPath();
+    ctx.ellipse(cx, floorY + 3, 56, 10, 0, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  drawCellGrounded(ctx, aftermath.sheet, aftermath.cell, cx, floorY + (aftermath.groundDy || 0), aftermath.size || 244);
+}
+
+const MALLIPE_AFTERMATH_STEP = { sheet: 'mallipe', cell: 15, lightsOutAt: 0 };
+
+// ---- Consequência permanente em tela cheia (Quarto anos 80 do Mallipe com cama calma + corações pulsando!)
+export function drawExplodeAftermathScreen(ctx, cw, ch, aftermath, tick) {
+  if (!aftermath || aftermath.type !== 'mallipeRoom') return;
+  MALLIPE_AFTERMATH_STEP.sheet = aftermath.sheet || 'mallipe';
+  MALLIPE_AFTERMATH_STEP.cell = aftermath.cell !== undefined ? aftermath.cell : 15;
+  drawMallipeRoom(ctx, cw, ch, MALLIPE_AFTERMATH_STEP, tick);
+}
+
 export function drawExplodeWorld(ctx, ex, hero, dummy) {
   drawExplodeWorldBack(ctx, ex, hero, dummy);
+  drawExplodeWorldTarget(ctx, ex, hero, dummy);
   drawExplodeWorldFront(ctx, ex, hero, dummy);
 }
 

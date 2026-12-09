@@ -3,7 +3,7 @@
 > **Palavra-chave de retomada:** quando o autor ligar o `agy` e disser **`bora pra rua`** (mesmo sem contexto extra), siga imediatamente o protocolo abaixo:
 > 1. Leia este arquivo (`HANDOFF.md`) + `docs/prompts/FILA-SPRITES-ELENCO.md`.
 > 2. Rode `git pull --ff-only origin main` para garantir que está na versão mais recente publicada.
-> 3. Mostre em 5–6 linhas o estado atual (`v0.49.7`), os 3 próximos passos naturais e pergunte por qual lutador/ajuste o autor quer começar — ou já execute direto se ele tiver enviado uma folha/imagem ou pedido específico.
+> 3. Mostre em 5–6 linhas o estado atual (`v0.49.8`), os 3 próximos passos naturais e pergunte por qual lutador/ajuste o autor quer começar — ou já execute direto se ele tiver enviado uma folha/imagem ou pedido específico.
 
 ---
 
@@ -11,7 +11,7 @@
 
 - **Repositório:** `rfmss/boraprarua` (branch `main`, trabalhar direto na `main`)
 - **Site ao vivo (GitHub Pages):** `https://rafa.pro.br/boraprarua/`
-- **Versão publicada:** **`v0.49.7`** (**Hotfix `EXPLODE` + Assinatura do Bezel!** Removida escrita inválida no getter `Fighter.grounded` que congelava ao abrir/acionar `★ EXPLODE!!` e atualizado crédito do bezel para `Bora Pra Rua • dev @xrafamass`. Próximo bloco: atualização de sons.)
+- **Versão publicada:** **`v0.49.8`** (**Consequência Permanente dos 7 `EXPLODE`s na Vitória + Camadas Coerentes!** Todos os 7 `EXPLODE`s mantêm seu estado final até o próximo round — jaula trancada com Biro dentro, escombros do muro, Biro enrolado na bandeira/burca, cratera do PIX cravada na calçada, cinzas+sapatos e quarto anos 80 do Mallipe com corações pulsando — com Z-order sempre `Biro -> Efeito/Consequência -> Herói` e separação cênica mínima garantida para PIX/props nunca taparem o herói. Próximo bloco: atualização de sons.)
 - **Pendentes na fila `ask64` + *Smears*:** apenas **`BIRO`** (`ask48`) e **`FATIMA_REVEAL`** (Ato 2, `ask48`) — todos os outros 10 conjuntos já estão no padrão `ask64`.
 - **Fila de Arte / Próxima Cota Agendada:**
   - Upgrade `ask64` de `BIRO` e `FATIMA_REVEAL` (Ato 2);
