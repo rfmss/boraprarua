@@ -3,7 +3,7 @@
 > **Palavra-chave de retomada:** quando o autor ligar o `agy` e disser **`bora pra rua`** (mesmo sem contexto extra), siga imediatamente o protocolo abaixo:
 > 1. Leia este arquivo (`HANDOFF.md`) + `docs/prompts/FILA-SPRITES-ELENCO.md`.
 > 2. Rode `git pull --ff-only origin main` para garantir que está na versão mais recente publicada.
-> 3. Mostre em 5–6 linhas o estado atual (`v0.49.5`), os 3 próximos passos naturais e pergunte por qual lutador/ajuste o autor quer começar — ou já execute direto se ele tiver enviado uma folha/imagem ou pedido específico.
+> 3. Mostre em 5–6 linhas o estado atual (`v0.49.6`), os 3 próximos passos naturais e pergunte por qual lutador/ajuste o autor quer começar — ou já execute direto se ele tiver enviado uma folha/imagem ou pedido específico.
 
 ---
 
@@ -11,7 +11,7 @@
 
 - **Repositório:** `rfmss/boraprarua` (branch `main`, trabalhar direto na `main`)
 - **Site ao vivo (GitHub Pages):** `https://rafa.pro.br/boraprarua/`
-- **Versão publicada:** **`v0.49.5`** (**Fechamento completo da rodada de `EXPLODE`s, Gravidade Unificada & QA!** 7 folhas `4×4` exclusivas em recorte liso anti-halo LANCZOS (incluindo símbolo oficial 4-pétalas turquesa do PIX + cratera orgânica de terra), ancoragem matemática `CELL_PAD_BOT` de 100% dos elementos no mesmo piso `STAGE.floorY`, bloqueio de `EXPLODE` no ar até herói e Biro descerem ao chão, céu contínuo sem emenda/céu antigo em combos aéreos, limpeza dos 34 bolsões brancos do Mallipe e correção do selo `P1` na tela de seleção. Próximo bloco: atualização de sons.)
+- **Versão publicada:** **`v0.49.6`** (**Hotfix `EXPLODE` + Fechamento de Gravidade Unificada & QA!** Removida atribuição inválida à propriedade read-only `Fighter.grounded` que travava o loop ao abrir/acionar o `★ EXPLODE!!`; sintaxe e simulação completa de `pendingKo` + todos os 7 `EXPLODE`s validados em Node. Próximo bloco: atualização de sons.)
 - **Pendentes na fila `ask64` + *Smears*:** apenas **`BIRO`** (`ask48`) e **`FATIMA_REVEAL`** (Ato 2, `ask48`) — todos os outros 10 conjuntos já estão no padrão `ask64`.
 - **Fila de Arte / Próxima Cota Agendada:**
   - Upgrade `ask64` de `BIRO` e `FATIMA_REVEAL` (Ato 2);

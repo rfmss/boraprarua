@@ -447,17 +447,18 @@ function openFinishWindow() {
   hero.y = STAGE.floorY;
   hero.vx = 0;
   hero.vy = 0;
-  hero.grounded = true;
+  hero.crouching = false;
+  hero.isSuperJumping = false;
   hero.currentMove = null;
   hero.state = 'IDLE';
   hero.stateFrame = 0;
   dummy.koLocked = false;
   dummy.state = 'HITSTUN';
   dummy.stunFrames = 999;
+  dummy.crouching = false;
   dummy.y = STAGE.floorY;
   dummy.vx = 0;
   dummy.vy = 0;
-  dummy.grounded = true;
   if (input && input.buffer) input.buffer.length = 0;
   input.updateSuperReadyUI(true);
   syncSuperButtonLabel();
@@ -524,14 +525,15 @@ function triggerExplodeFinisher() {
   hero.y = STAGE.floorY;
   hero.vy = 0;
   hero.vx = 0;
-  hero.grounded = true;
+  hero.crouching = false;
+  hero.isSuperJumping = false;
   hero.currentMove = null;
   hero.state = 'IDLE';
   hero.stateFrame = 0;
   dummy.y = STAGE.floorY;
   dummy.vy = 0;
   dummy.vx = 0;
-  dummy.grounded = true;
+  dummy.crouching = false;
   dummy.x = Math.max(STAGE.leftWall + 90, Math.min(STAGE.rightWall - 90, dummy.x));
   if (prof.id === 'GOSTOSO_DA_PAULISTA' || prof.id === 'FATIMA') {
     const minSep = 230;
@@ -1493,7 +1495,8 @@ function stepSimulation() {
         hero.y = STAGE.floorY;
         hero.vy = 0;
         hero.vx = 0;
-        hero.grounded = true;
+        hero.crouching = false;
+        hero.isSuperJumping = false;
         hero.currentMove = null;
         hero.state = 'IDLE';
         hero.stateFrame = 0;
@@ -1502,7 +1505,8 @@ function stepSimulation() {
       hero.y = STAGE.floorY;
       hero.vy = 0;
       hero.vx *= 0.72;
-      hero.grounded = true;
+      hero.crouching = false;
+      hero.isSuperJumping = false;
       hero.currentMove = null;
       hero.state = 'IDLE';
     }
