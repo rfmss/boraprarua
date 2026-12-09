@@ -1,129 +1,173 @@
-// EXPLODE cinematográfico — DADOS das 7 timelines (60 fps, v0.49.0).
-// Cada lutador tem sua própria folha 4×4 (16 frames, 1280×1280 WebP) em assets/explode/,
-// com direção própria de câmera, hitstop, SFX sincronizado, Z-order e letreiro na Bíblia 3D.
+// EXPLODE cinematográfico — DADOS das 7 timelines (60 fps, v0.49.1).
+// Cada lutador tem sua própria folha 4×4 (16 frames, 1280×1280 WebP anti-halo) em assets/explode/,
+// integrada ao Barzinho real ou em cenas full-bleed (zero quadrados cortados, zero vazio morto),
+// com câmera, hitstop, SFX sincronizado, pose de vitória do herói e letreiro 3D no topo da tela.
 
 export const EXPLODE_TIMELINES = {
-  // 1. LULY — Grades da prisão voando em POV sobre a arena + cadeado dourado travando!
+  // 1. LULY — Barras em POV full-bleed -> jaula fecha EM CIMA DO BIRO no barzinho + cadeado dourado!
   LULY: {
     total: 184,
     steps: [
-      { t0: 0, t1: 8, act: 'dim', a0: 0, a1: 0.56 },
-      { t0: 8, t1: 184, act: 'dim', a0: 0.56, a1: 0.44 },
+      { t0: 0, t1: 4, act: 'dim', a0: 0, a1: 0.50 },
+      { t0: 4, t1: 24, act: 'dim', a0: 0.50, a1: 0.55 },
       {
-        t0: 8,
-        t1: 184,
+        t0: 4,
+        t1: 24,
         act: 'screenSeq',
         sheet: 'luly',
-        cells: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 8, 9, 10, 11, 12, 13, 14, 15],
-        durs: [5, 4, 4, 4, 5, 5, 5, 6, 7, 7, 6, 6, 8, 7, 8, 9, 10, 70],
-        sizeRatio: 0.96,
+        cells: [0, 1, 2, 3],
+        durs: [5, 5, 5, 5],
+        fill: 'cover',
+        coverScale: 1.24,
         opaque: false,
         hideHero: false,
-        hideBiro: false,
-        shakeCells: [8, 9],
-        shakeAmt: 4
+        hideBiro: false
       },
       {
-        t0: 96,
+        t0: 24,
+        t1: 72,
+        act: 'worldSeq',
+        sheet: 'luly',
+        cells: [4, 5, 6, 7, 8, 9, 8, 9],
+        durs: [5, 5, 5, 6, 7, 7, 6, 7],
+        size: 274,
+        dy: 26,
+        shadow: false,
+        hideBiro: false,
+        shakeCells: [8, 9],
+        shakeAmt: 3.5
+      },
+      {
+        t0: 72,
+        t1: 184,
+        act: 'worldSeq',
+        sheet: 'luly',
+        cells: [10, 11, 12, 13, 14, 15],
+        durs: [8, 8, 9, 10, 10, 67],
+        size: 274,
+        dy: 26,
+        shadow: false,
+        hideBiro: false
+      },
+      { t0: 24, t1: 44, act: 'impactFx', cells: [15], size: 280, dy: 24 },
+      { t0: 24, t1: 184, act: 'dim', a0: 0.42, a1: 0.08 },
+      {
+        t0: 88,
         t1: 178,
         act: 'caption',
         text: 'NO XADREZ!!',
         kicker: '★ EXPLODE • LULY ★',
         palette: 'blue',
-        yRatio: 0.84
+        yRatio: 0.16,
+        compact: true
       }
     ],
     events: [
-      { t: 8, ev: 'sfx', id: 'whooshSpecial' },
-      { t: 8, ev: 'cam', focus: 'biro', zoom: 1.24 },
-      { t: 25, ev: 'hitstop', frames: 4 },
-      { t: 25, ev: 'flash' },
-      { t: 25, ev: 'shake' },
-      { t: 25, ev: 'sfx', id: 'guardCrush' },
-      { t: 40, ev: 'shake' },
-      { t: 40, ev: 'sfx', id: 'groundSlam' },
-      { t: 54, ev: 'sfx', id: 'voiceHurtLight' },
-      { t: 76, ev: 'hitstop', frames: 5 },
-      { t: 76, ev: 'flash' },
-      { t: 76, ev: 'shake' },
-      { t: 76, ev: 'sfx', id: 'guardCrush' },
-      { t: 77, ev: 'sfx', id: 'hitHeavy' },
-      { t: 78, ev: 'biroDown' },
-      { t: 78, ev: 'sfx', id: 'voiceKo' },
-      { t: 88, ev: 'sfx', id: 'uiConfirm' }
+      { t: 4, ev: 'sfx', id: 'whooshSpecial' },
+      { t: 4, ev: 'cam', focus: 'biro', zoom: 1.24 },
+      { t: 24, ev: 'hitstop', frames: 4 },
+      { t: 24, ev: 'flash' },
+      { t: 24, ev: 'shake' },
+      { t: 24, ev: 'sfx', id: 'guardCrush' },
+      { t: 39, ev: 'shake' },
+      { t: 39, ev: 'sfx', id: 'groundSlam' },
+      { t: 50, ev: 'sfx', id: 'voiceHurtLight' },
+      { t: 80, ev: 'hitstop', frames: 5 },
+      { t: 80, ev: 'flash' },
+      { t: 80, ev: 'shake' },
+      { t: 80, ev: 'sfx', id: 'guardCrush' },
+      { t: 81, ev: 'sfx', id: 'hitHeavy' },
+      { t: 82, ev: 'sfx', id: 'voiceKo' },
+      { t: 86, ev: 'heroVictory' },
+      { t: 90, ev: 'sfx', id: 'uiConfirm' },
+      { t: 120, ev: 'cam', focus: 'mid', zoom: 1.06 }
     ]
   },
 
-  // 2. JANERAL — Muro de tijolos "FAKE NEWS" rachando, explodindo e virando escombros!
+  // 2. JANERAL — Muro "FAKE NEWS" despenca do céu no Biro, racha, explode e vira escombros!
   JANERAL: {
-    total: 174,
+    total: 182,
     steps: [
-      { t0: 0, t1: 10, act: 'dim', a0: 0, a1: 0.56 },
-      { t0: 10, t1: 42, act: 'dim', a0: 0.56, a1: 0.56 },
+      { t0: 0, t1: 16, act: 'dim', a0: 0, a1: 0.54 },
       {
-        t0: 10,
-        t1: 42,
+        t0: 4,
+        t1: 16,
+        act: 'dropSeq',
+        sheet: 'janeral',
+        cells: [0],
+        size: 278,
+        dy: 22,
+        dropH: 420
+      },
+      { t0: 16, t1: 48, act: 'dim', a0: 0.54, a1: 0.50 },
+      {
+        t0: 16,
+        t1: 48,
         act: 'worldSeq',
         sheet: 'janeral',
         cells: [0, 1, 2, 3],
-        durs: [10, 8, 8, 6],
+        durs: [8, 8, 8, 8],
         size: 278,
         dy: 22,
         shadow: true,
-        hideBiro: false,
+        hideBiro: true,
+        squash: true,
         shakeCells: [2, 3],
         shakeAmt: 3.5
       },
       {
-        t0: 42,
-        t1: 174,
+        t0: 48,
+        t1: 182,
         act: 'worldSeq',
         sheet: 'janeral',
         cells: [4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15],
-        durs: [6, 6, 7, 7, 7, 7, 7, 7, 9, 10, 12, 47],
-        size: 288,
+        durs: [6, 6, 7, 7, 7, 7, 7, 7, 9, 10, 12, 49],
+        size: 292,
         dy: 24,
         shadow: true,
         hideBiro: true
       },
-      { t0: 42, t1: 64, act: 'impactFx', cells: [4, 5, 6, 7], size: 280, dy: 10 },
-      { t0: 42, t1: 174, act: 'dim', a0: 0.42, a1: 0 },
+      { t0: 48, t1: 70, act: 'impactFx', cells: [4, 5, 6, 7], size: 280, dy: 10 },
+      { t0: 48, t1: 182, act: 'dim', a0: 0.42, a1: 0 },
       {
-        t0: 82,
-        t1: 168,
+        t0: 84,
+        t1: 176,
         act: 'caption',
         text: 'FAKE NEWS DESTRUÍDA!!',
         kicker: '★ EXPLODE • JANERAL ★',
         palette: 'red',
-        yRatio: 0.84
+        yRatio: 0.16,
+        compact: true
       }
     ],
     events: [
-      { t: 6, ev: 'sfx', id: 'whooshSpecial' },
-      { t: 10, ev: 'cam', focus: 'biro', zoom: 1.24 },
-      { t: 10, ev: 'sfx', id: 'groundSlam' },
-      { t: 20, ev: 'shake' },
-      { t: 20, ev: 'sfx', id: 'hitHeavy' },
-      { t: 36, ev: 'sfx', id: 'whooshHeavy' },
-      { t: 42, ev: 'hitstop', frames: 6 },
-      { t: 42, ev: 'flash' },
-      { t: 42, ev: 'shake' },
-      { t: 42, ev: 'biroDown' },
-      { t: 42, ev: 'sfx', id: 'janeralBoom' },
-      { t: 43, ev: 'sfx', id: 'bomb' },
-      { t: 44, ev: 'sfx', id: 'voiceKo' },
-      { t: 88, ev: 'shake' },
-      { t: 88, ev: 'sfx', id: 'groundSlam' },
-      { t: 114, ev: 'cam', focus: 'mid', zoom: 1.06 }
+      { t: 4, ev: 'sfx', id: 'whooshHeavy' },
+      { t: 8, ev: 'cam', focus: 'biro', zoom: 1.22 },
+      { t: 16, ev: 'shake' },
+      { t: 16, ev: 'sfx', id: 'groundSlam' },
+      { t: 24, ev: 'shake' },
+      { t: 24, ev: 'sfx', id: 'hitHeavy' },
+      { t: 40, ev: 'sfx', id: 'whooshHeavy' },
+      { t: 48, ev: 'hitstop', frames: 6 },
+      { t: 48, ev: 'flash' },
+      { t: 48, ev: 'shake' },
+      { t: 48, ev: 'biroDown' },
+      { t: 48, ev: 'sfx', id: 'janeralBoom' },
+      { t: 49, ev: 'sfx', id: 'bomb' },
+      { t: 50, ev: 'sfx', id: 'voiceKo' },
+      { t: 74, ev: 'heroVictory' },
+      { t: 94, ev: 'shake' },
+      { t: 94, ev: 'sfx', id: 'groundSlam' },
+      { t: 118, ev: 'cam', focus: 'mid', zoom: 1.06 }
     ]
   },
 
-  // 3. GOSTOSO DA PAULISTA — Bandeira da Palestina chicoteia, embrulha o Biro e derruba no chão!
+  // 3. GOSTOSO DA PAULISTA — Bandeira da Palestina chicoteia, embrulha o Biro e derruba na calçada!
   GOSTOSO_DA_PAULISTA: {
     total: 184,
     steps: [
-      { t0: 0, t1: 10, act: 'dim', a0: 0, a1: 0.48 },
-      { t0: 10, t1: 93, act: 'dim', a0: 0.48, a1: 0.42 },
+      { t0: 0, t1: 10, act: 'dim', a0: 0, a1: 0.46 },
+      { t0: 10, t1: 93, act: 'dim', a0: 0.46, a1: 0.40 },
       {
         t0: 4,
         t1: 32,
@@ -131,8 +175,8 @@ export const EXPLODE_TIMELINES = {
         sheet: 'gostoso',
         cells: [0, 1, 2, 3, 4],
         durs: [5, 5, 6, 6, 6],
-        size0: 162,
-        size1: 236,
+        size0: 164,
+        size1: 238,
         arc: 54
       },
       {
@@ -142,7 +186,7 @@ export const EXPLODE_TIMELINES = {
         sheet: 'gostoso',
         cells: [5, 6, 7],
         durs: [6, 6, 6],
-        size: 236,
+        size: 238,
         dy: 16,
         shadow: true,
         hideBiro: true
@@ -154,7 +198,7 @@ export const EXPLODE_TIMELINES = {
         sheet: 'gostoso',
         cells: [8, 9, 10, 9, 8, 10],
         durs: [6, 6, 6, 6, 6, 6],
-        size: 236,
+        size: 238,
         dy: 16,
         shadow: true,
         hideBiro: true,
@@ -168,7 +212,7 @@ export const EXPLODE_TIMELINES = {
         sheet: 'gostoso',
         cells: [11, 12],
         durs: [7, 9],
-        size: 242,
+        size: 244,
         dy: 22,
         shadow: true,
         hideBiro: true
@@ -180,14 +224,14 @@ export const EXPLODE_TIMELINES = {
         sheet: 'gostoso',
         cells: [13, 14, 15, 14, 13, 15],
         durs: [10, 10, 10, 10, 10, 32],
-        size: 244,
+        size: 246,
         dy: 28,
         shadow: true,
         hideBiro: true
       },
       { t0: 32, t1: 52, act: 'impactFx', cells: [0, 1, 2, 3], size: 220, dy: 0 },
       { t0: 93, t1: 114, act: 'impactFx', cells: [15], size: 260, dy: 24 },
-      { t0: 93, t1: 184, act: 'dim', a0: 0.42, a1: 0 },
+      { t0: 93, t1: 184, act: 'dim', a0: 0.40, a1: 0 },
       {
         t0: 104,
         t1: 178,
@@ -195,7 +239,8 @@ export const EXPLODE_TIMELINES = {
         text: 'PALESTINA LIVRE!!',
         kicker: '★ EXPLODE • GOSTOSO DA PAULISTA ★',
         palette: 'green',
-        yRatio: 0.84
+        yRatio: 0.16,
+        compact: true
       }
     ],
     events: [
@@ -211,16 +256,17 @@ export const EXPLODE_TIMELINES = {
       { t: 93, ev: 'biroDown' },
       { t: 93, ev: 'sfx', id: 'groundSlam' },
       { t: 95, ev: 'sfx', id: 'voiceKo' },
+      { t: 98, ev: 'heroVictory' },
       { t: 132, ev: 'cam', focus: 'mid', zoom: 1.06 }
     ]
   },
 
-  // 4. FÁTIMA — Burca voa, POV através da tela jali vazada vendo dias e noites passarem, sufoca e cai!
+  // 4. FÁTIMA — Burca voa -> POV full-bleed dentro da burca vendo dias/noites pela tela jali -> cai no chão!
   FATIMA: {
     total: 220,
     steps: [
-      { t0: 0, t1: 8, act: 'dim', a0: 0, a1: 0.50 },
-      { t0: 8, t1: 28, act: 'dim', a0: 0.50, a1: 0.50 },
+      { t0: 0, t1: 8, act: 'dim', a0: 0, a1: 0.48 },
+      { t0: 8, t1: 28, act: 'dim', a0: 0.48, a1: 0.48 },
       {
         t0: 0,
         t1: 28,
@@ -247,7 +293,7 @@ export const EXPLODE_TIMELINES = {
         text: 'DIAS E NOITES...',
         kicker: 'DENTRO DA BURCA',
         palette: 'blue',
-        yRatio: 0.85,
+        yRatio: 0.14,
         compact: true
       },
       {
@@ -263,7 +309,7 @@ export const EXPLODE_TIMELINES = {
         hideBiro: true
       },
       { t0: 156, t1: 176, act: 'impactFx', cells: [15], size: 260, dy: 24 },
-      { t0: 136, t1: 220, act: 'dim', a0: 0.45, a1: 0 },
+      { t0: 136, t1: 220, act: 'dim', a0: 0.42, a1: 0 },
       {
         t0: 154,
         t1: 214,
@@ -271,7 +317,8 @@ export const EXPLODE_TIMELINES = {
         text: 'NÃO NOS CALARÃO!!',
         kicker: '★ EXPLODE • FÁTIMA ★',
         palette: 'blue',
-        yRatio: 0.84
+        yRatio: 0.16,
+        compact: true
       }
     ],
     events: [
@@ -287,110 +334,150 @@ export const EXPLODE_TIMELINES = {
       { t: 156, ev: 'biroDown' },
       { t: 156, ev: 'shake' },
       { t: 156, ev: 'sfx', id: 'groundSlam' },
-      { t: 158, ev: 'sfx', id: 'voiceKo' }
+      { t: 158, ev: 'sfx', id: 'voiceKo' },
+      { t: 162, ev: 'heroVictory' },
+      { t: 184, ev: 'cam', focus: 'mid', zoom: 1.06 }
     ]
   },
 
-  // 5. PYX & KARAMELO — Meteoro 3D "PIX" verde-dourado despenca em POV, explode e crava no asfalto!
+  // 5. PYX & KARAMELO — Meteoro "PIX" despenca pelo céu do BARZINHO -> flash full-bleed -> cratera no asfalto!
   PYX_KARAMELO: {
     total: 184,
     steps: [
-      { t0: 0, t1: 8, act: 'dim', a0: 0, a1: 0.72 },
+      { t0: 0, t1: 38, act: 'dim', a0: 0, a1: 0.46 },
       {
-        t0: 8,
-        t1: 184,
+        t0: 4,
+        t1: 38,
+        act: 'meteorDrop',
+        sheet: 'dogs',
+        cells: [0, 1, 2, 3, 4, 5],
+        durs: [6, 6, 6, 6, 5, 5],
+        offsetX: 250,
+        offsetY: -360,
+        size0: 150,
+        size1: 310
+      },
+      {
+        t0: 38,
+        t1: 52,
         act: 'screenSeq',
         sheet: 'dogs',
-        bg: '#072412',
-        cells: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15],
-        durs: [7, 7, 7, 7, 7, 6, 6, 7, 8, 8, 8, 8, 10, 12, 14, 54],
-        sizeRatio: 0.96,
-        opaque: true,
-        hideHero: true,
+        cells: [6, 7],
+        durs: [7, 7],
+        fill: 'cover',
+        coverScale: 1.18,
+        opaque: false,
+        hideHero: false,
         hideBiro: true
       },
       {
-        t0: 98,
+        t0: 52,
+        t1: 184,
+        act: 'worldSeq',
+        sheet: 'dogs',
+        cells: [8, 9, 10, 11, 12, 13, 14, 15],
+        durs: [7, 7, 7, 7, 10, 12, 14, 68],
+        size: 316,
+        dy: 38,
+        shadow: false,
+        hideBiro: true
+      },
+      { t0: 52, t1: 184, act: 'dim', a0: 0.42, a1: 0 },
+      {
+        t0: 94,
         t1: 178,
         act: 'caption',
         text: 'PIX NA CONTA!!',
         kicker: '★ EXPLODE • PYX & KARAMELO ★',
         palette: 'green',
-        yRatio: 0.84
+        yRatio: 0.16,
+        compact: true
       }
     ],
     events: [
-      { t: 8, ev: 'sfx', id: 'whooshSpecial' },
-      { t: 36, ev: 'sfx', id: 'whooshHeavy' },
-      { t: 49, ev: 'hitstop', frames: 6 },
-      { t: 49, ev: 'flash' },
-      { t: 49, ev: 'shake' },
-      { t: 49, ev: 'biroDown' },
-      { t: 49, ev: 'sfx', id: 'bomb' },
-      { t: 50, ev: 'sfx', id: 'fireballHit' },
-      { t: 51, ev: 'sfx', id: 'voiceKo' },
-      { t: 62, ev: 'shake' },
-      { t: 62, ev: 'sfx', id: 'groundSlam' },
-      { t: 104, ev: 'sfx', id: 'uiConfirm' }
+      { t: 4, ev: 'sfx', id: 'whooshSpecial' },
+      { t: 10, ev: 'cam', focus: 'biro', zoom: 1.20 },
+      { t: 28, ev: 'sfx', id: 'whooshHeavy' },
+      { t: 38, ev: 'hitstop', frames: 6 },
+      { t: 38, ev: 'flash' },
+      { t: 38, ev: 'shake' },
+      { t: 38, ev: 'biroDown' },
+      { t: 38, ev: 'sfx', id: 'bomb' },
+      { t: 39, ev: 'sfx', id: 'fireballHit' },
+      { t: 40, ev: 'sfx', id: 'voiceKo' },
+      { t: 54, ev: 'shake' },
+      { t: 54, ev: 'sfx', id: 'groundSlam' },
+      { t: 88, ev: 'heroVictory' },
+      { t: 94, ev: 'sfx', id: 'uiConfirm' },
+      { t: 112, ev: 'cam', focus: 'mid', zoom: 1.05 }
     ]
   },
 
-  // 6. MALLIPE — Abajur retrô anos 80 cai e estilhaça em POV -> pulo na cama + edredom sacudindo!
+  // 6. MALLIPE — Abajur cai do céu na cabeça do Biro no Barzinho -> Quarto retrô anos 80 + edredom sacudindo!
   MALLIPE: {
-    total: 204,
+    total: 208,
     steps: [
-      { t0: 0, t1: 8, act: 'dim', a0: 0, a1: 0.72 },
+      { t0: 0, t1: 22, act: 'dim', a0: 0, a1: 0.44 },
       {
-        t0: 8,
-        t1: 46,
-        act: 'screenSeq',
+        t0: 4,
+        t1: 22,
+        act: 'dropSeq',
         sheet: 'mallipe',
-        bg: '#230726',
-        cells: [0, 1, 2, 3],
-        durs: [10, 9, 8, 11],
-        sizeRatio: 0.92,
-        zoomGrow: 0.14,
-        opaque: true,
-        hideHero: true,
-        hideBiro: true
+        cells: [0, 1, 2],
+        durs: [6, 6, 6],
+        size: 215,
+        dy: -18,
+        dropH: 410
       },
       {
-        t0: 46,
-        t1: 204,
-        act: 'screenSeq',
+        t0: 22,
+        t1: 44,
+        act: 'worldSeq',
         sheet: 'mallipe',
-        bg: '#16091f',
+        cells: [3],
+        size: 265,
+        dy: -10,
+        shadow: false,
+        hideBiro: false
+      },
+      { t0: 22, t1: 44, act: 'impactFx', cells: [8, 9, 10, 11], size: 250, dy: -16 },
+      { t0: 22, t1: 44, act: 'dim', a0: 0.44, a1: 0.55 },
+      {
+        t0: 44,
+        t1: 208,
+        act: 'mallipeRoom',
+        sheet: 'mallipe',
         cells: [4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 10, 11, 12, 13, 14, 15],
-        durs: [10, 9, 9, 9, 8, 8, 8, 8, 8, 8, 8, 9, 7, 7, 7, 7, 8, 20],
-        sizeRatio: 0.94,
-        opaque: true,
-        hideHero: true,
-        hideBiro: true
+        durs: [10, 9, 9, 9, 8, 8, 8, 8, 8, 8, 8, 9, 8, 8, 8, 8, 9, 21],
+        lightsOutAt: 81
       },
       {
-        t0: 112,
-        t1: 198,
+        t0: 108,
+        t1: 202,
         act: 'caption',
         text: 'CENSURA NUNCA MAIS!!',
         kicker: '★ EXPLODE • MALLIPE ★',
         palette: 'red',
-        yRatio: 0.85
+        yRatio: 0.15,
+        compact: true
       }
     ],
     events: [
-      { t: 8, ev: 'sfx', id: 'whooshHeavy' },
-      { t: 35, ev: 'hitstop', frames: 5 },
-      { t: 35, ev: 'flash' },
-      { t: 35, ev: 'shake' },
-      { t: 35, ev: 'biroDown' },
-      { t: 35, ev: 'sfx', id: 'guardCrush' },
-      { t: 36, ev: 'sfx', id: 'hitHeavy' },
-      { t: 37, ev: 'sfx', id: 'voiceKo' },
-      { t: 46, ev: 'flash' },
-      { t: 46, ev: 'sfx', id: 'uiConfirm' },
-      { t: 56, ev: 'sfx', id: 'groundSlam' },
-      { t: 83, ev: 'sfx', id: 'whooshSpecial' },
-      { t: 123, ev: 'sfx', id: 'uiConfirm' }
+      { t: 4, ev: 'sfx', id: 'whooshHeavy' },
+      { t: 6, ev: 'cam', focus: 'biro', zoom: 1.24 },
+      { t: 22, ev: 'hitstop', frames: 5 },
+      { t: 22, ev: 'flash' },
+      { t: 22, ev: 'shake' },
+      { t: 22, ev: 'biroDown' },
+      { t: 22, ev: 'sfx', id: 'guardCrush' },
+      { t: 23, ev: 'sfx', id: 'hitHeavy' },
+      { t: 24, ev: 'sfx', id: 'voiceKo' },
+      { t: 44, ev: 'flash' },
+      { t: 44, ev: 'sfx', id: 'uiConfirm' },
+      { t: 54, ev: 'sfx', id: 'groundSlam' },
+      { t: 81, ev: 'sfx', id: 'uiConfirm' },
+      { t: 86, ev: 'sfx', id: 'whooshSpecial' },
+      { t: 122, ev: 'sfx', id: 'uiConfirm' }
     ]
   },
 
@@ -398,11 +485,11 @@ export const EXPLODE_TIMELINES = {
   NAMASTREZE: {
     total: 204,
     steps: [
-      { t0: 0, t1: 10, act: 'dim', a0: 0, a1: 0.56 },
-      { t0: 10, t1: 34, act: 'dim', a0: 0.56, a1: 0.62 },
-      { t0: 34, t1: 76, act: 'dim', a0: 0.62, a1: 0.48 },
-      { t0: 76, t1: 102, act: 'dim', a0: 0.48, a1: 0.44 },
-      { t0: 102, t1: 204, act: 'dim', a0: 0.44, a1: 0 },
+      { t0: 0, t1: 10, act: 'dim', a0: 0, a1: 0.54 },
+      { t0: 10, t1: 34, act: 'dim', a0: 0.54, a1: 0.60 },
+      { t0: 34, t1: 76, act: 'dim', a0: 0.60, a1: 0.46 },
+      { t0: 76, t1: 102, act: 'dim', a0: 0.46, a1: 0.42 },
+      { t0: 102, t1: 204, act: 'dim', a0: 0.42, a1: 0 },
       {
         t0: 0,
         t1: 34,
@@ -460,11 +547,12 @@ export const EXPLODE_TIMELINES = {
         text: 'LULYSTÊ!!',
         kicker: '★ EXPLODE • NAMASTREZE ★',
         palette: 'blue',
-        yRatio: 0.84
+        yRatio: 0.16,
+        compact: true
       }
     ],
     events: [
-      { t: 2, ev: 'cam', focus: 'biro', zoom: 1.26 },
+      { t: 2, ev: 'cam', focus: 'biro', zoom: 1.24 },
       { t: 2, ev: 'sfx', id: 'whooshSpecial' },
       { t: 8, ev: 'flash' },
       { t: 8, ev: 'shake' },
@@ -482,8 +570,9 @@ export const EXPLODE_TIMELINES = {
       { t: 102, ev: 'shake' },
       { t: 102, ev: 'sfx', id: 'groundSlam' },
       { t: 104, ev: 'sfx', id: 'voiceKo' },
+      { t: 126, ev: 'heroVictory' },
       { t: 158, ev: 'sfx', id: 'whooshSpecial' },
-      { t: 166, ev: 'cam', focus: 'mid', zoom: 1.06 }
+      { t: 162, ev: 'cam', focus: 'mid', zoom: 1.06 }
     ]
   }
 };

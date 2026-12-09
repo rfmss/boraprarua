@@ -3,7 +3,7 @@
 > **Palavra-chave de retomada:** quando o autor ligar o `agy` e disser **`bora pra rua`** (mesmo sem contexto extra), siga imediatamente o protocolo abaixo:
 > 1. Leia este arquivo (`HANDOFF.md`) + `docs/prompts/FILA-SPRITES-ELENCO.md`.
 > 2. Rode `git pull --ff-only origin main` para garantir que está na versão mais recente publicada.
-> 3. Mostre em 5–6 linhas o estado atual (`v0.49.0`), os 3 próximos passos naturais e pergunte por qual lutador/ajuste o autor quer começar — ou já execute direto se ele tiver enviado uma folha/imagem ou pedido específico.
+> 3. Mostre em 5–6 linhas o estado atual (`v0.49.1`), os 3 próximos passos naturais e pergunte por qual lutador/ajuste o autor quer começar — ou já execute direto se ele tiver enviado uma folha/imagem ou pedido específico.
 
 ---
 
@@ -11,7 +11,7 @@
 
 - **Repositório:** `rfmss/boraprarua` (branch `main`, trabalhar direto na `main`)
 - **Site ao vivo (GitHub Pages):** `https://rafa.pro.br/boraprarua/`
-- **Versão publicada:** **`v0.49.0`** (**Os 7 Novos `EXPLODE`s Cinematográficos Fiona Staples 4×4 (16 frames)!** Substituídas todas as finalizações antigas por 7 folhas exclusivas 1280×1280 WebP RGBA (`luly-explode-jaula`, `janeral-explode-muro`, `gostoso-explode-bandeira`, `fatima-explode-burca` com tela *jali* vazada exibindo o céu animado dia/noite atrás, `dogs-explode-pix`, `mallipe-explode-cama` e `namastreze-explode-cinzas`), direção própria no `ExplodeDirector` e letreiros migrados para a Bíblia 3D Extrudada Chapada.)
+- **Versão publicada:** **`v0.49.1`** (**Os 7 Novos `EXPLODE`s Cinematográficos em Recorte Liso Anti-Halo + Direção Revisada!** Todas as 7 folhas `4×4` re-recortadas em resolução nativa antes do downscale LANCZOS com de-halo 2-passadas + edge-fade na cratera PIX (`tools/slice_explode_sheet.py`), jaula do Luly fechando em cima do Biro no Barzinho, muro do Janeral caindo do céu, burca da Fátima em POV full-bleed, meteoro PIX e abajur do Mallipe integrados ao Barzinho + quarto retrô anos 80, pose de vitória do herói e letreiros 3D no topo da tela.)
 - **Pendentes na fila `ask64` + *Smears*:** apenas **`BIRO`** (`ask48`) e **`FATIMA_REVEAL`** (Ato 2, `ask48`) — todos os outros 10 conjuntos já estão no padrão `ask64`.
 - **Fila de Arte / Próxima Cota Agendada:**
   - Upgrade `ask64` de `BIRO` e `FATIMA_REVEAL` (Ato 2);

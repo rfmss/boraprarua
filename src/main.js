@@ -1328,6 +1328,7 @@ function stepSimulation() {
       return;
     }
     state.explode.timer++;
+    if (hero.state === 'VICTORY') hero.stateFrame++;
     if (hasExplode(state.explode.pid)) {
       explodeTick(state.explode, (e) => {
         if (e.ev === 'shake') {
@@ -1341,6 +1342,12 @@ function stepSimulation() {
           dummy.vy = 0;
         } else if (e.ev === 'heroReveal') {
           hero.outfit = 'reveal';
+        } else if (e.ev === 'heroVictory') {
+          hero.state = 'VICTORY';
+          hero.stateFrame = 0;
+          hero.currentMove = null;
+          hero.vx = 0;
+          hero.vy = 0;
         } else if (e.ev === 'sfx') {
           const sx = dummy.x;
           switch (e.id) {

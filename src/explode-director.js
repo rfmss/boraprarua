@@ -1,6 +1,7 @@
-// EXPLODE cinematográfico — ExplodeDirector (v0.49.0)
-// Motor das 7 novas folhas 4×4 (16 frames, 1280×1280 WebP) em assets/explode/,
-// com câmera, hitstop, SFX sincronizado, POV vazado na burca da Fátima e letreiros na Bíblia 3D chapada.
+// EXPLODE cinematográfico — ExplodeDirector (v0.49.1)
+// Motor das 7 novas folhas 4×4 (16 frames, 1280×1280 WebP anti-halo) em assets/explode/,
+// com câmera, hitstop, SFX sincronizado, POV full-bleed na burca, quarto retrô anos 80 do Mallipe
+// e letreiros na Bíblia 3D chapada no topo da tela.
 // Zero alocação por frame: paletas, estrelas e prédios pré-calculados.
 import { EXPLODE_TIMELINES } from './explode-data.js';
 
@@ -99,6 +100,7 @@ export function explodeFlags(ex) {
         if (s.hideHero) ex.hideHero = true;
         break;
       case 'burkaPov':
+      case 'mallipeRoom':
         ex.hideHero = true;
         ex.hideBiro = true;
         ex.opaque = true;
@@ -114,7 +116,7 @@ export function explodeFlags(ex) {
   }
 }
 
-// ---- Eventos (shake/flash/biroDown/heroReveal/hitstop/cam/sfx) disparados no frame exato.
+// ---- Eventos (shake/flash/biroDown/heroReveal/heroVictory/hitstop/cam/sfx) disparados no frame exato.
 export function explodeTick(ex, onEvent) {
   ex.flash = (ex.flash || 0) * 0.76;
   const tl = EXPLODE_TIMELINES[ex.pid];
@@ -133,12 +135,11 @@ export function explodeTick(ex, onEvent) {
   }
 }
 
-// ---- Camada de MUNDO ATRÁS dos lutadores (reservada para efeitos de solo)
 export function drawExplodeWorldBack() {
-  // As novas 7 folhas carregam o próprio impacto/escombros integrados à arte Fiona Staples.
+  // Efeitos de solo integrados nas próprias folhas 4×4.
 }
 
-// ---- Camada de MUNDO À FRENTE dos lutadores (flySeq, worldSeq, impactFx)
+// ---- Camada de MUNDO À FRENTE dos lutadores (dropSeq, meteorDrop, flySeq, worldSeq, impactFx)
 export function drawExplodeWorldFront(ctx, ex, hero, dummy) {
   const tl = EXPLODE_TIMELINES[ex.pid];
   if (!tl) return;
@@ -147,7 +148,26 @@ export function drawExplodeWorldFront(ctx, ex, hero, dummy) {
     const s = tl.steps[i];
     if (t < s.t0 || t >= s.t1) continue;
     const p = (t - s.t0) / Math.max(1, s.t1 - s.t0);
-    if (s.act === 'flySeq') {
+    if (s.act === 'dropSeq') {
+      const e = p * p; // aceleração gravitacional
+      const dropH = s.dropH || 420;
+      const yBottom = dummy.y + (s.dy !== undefined ? s.dy : 20) - dropH * (1 - e);
+      ctx.fillStyle = `rgba(18, 12, 26, ${(0.12 + e * 0.34).toFixed(2)})`;
+      ctx.beginPath();
+      ctx.ellipse(dummy.x, dummy.y + 4, 24 + e * 56, 6 + e * 7, 0, 0, Math.PI * 2);
+      ctx.fill();
+      drawCell(ctx, s.sheet, cellAtStep(s, t), dummy.x, yBottom, s.size || 240);
+    } else if (s.act === 'meteorDrop') {
+      const e = Math.pow(p, 1.45);
+      const x = dummy.x + (s.offsetX || 250) * (1 - e);
+      const y = dummy.y + (s.offsetY || -360) * (1 - e);
+      const sz = (s.size0 || 150) + ((s.size1 || 310) - (s.size0 || 150)) * e;
+      ctx.fillStyle = `rgba(12, 28, 16, ${(0.10 + e * 0.38).toFixed(2)})`;
+      ctx.beginPath();
+      ctx.ellipse(dummy.x, dummy.y + 4, 20 + e * 68, 5 + e * 9, 0, 0, Math.PI * 2);
+      ctx.fill();
+      drawCell(ctx, s.sheet, cellAtStep(s, t), x, y + sz * 0.35, sz);
+    } else if (s.act === 'flySeq') {
       const startX = hero.x + hero.facing * 56;
       const x = startX + (dummy.x - startX) * p;
       const arc = s.arc !== undefined ? s.arc : 52;
@@ -163,13 +183,21 @@ export function drawExplodeWorldFront(ctx, ex, hero, dummy) {
       const shaking = s.shakeCells && s.shakeCells.indexOf(idx) !== -1;
       const sh = shaking ? Math.sin(t * 2.3) * (s.shakeAmt || 3.5) : 0;
       const cx = dummy.x + (s.dx || 0) + sh;
+      let sx = 1;
+      let sy = 1;
+      const tt = t - s.t0;
+      if (s.squash && tt < 7) {
+        const sq = 1 - tt / 7;
+        sx = 1 + sq * 0.16;
+        sy = 1 - sq * 0.14;
+      }
       if (s.shadow) {
         ctx.fillStyle = 'rgba(18, 12, 26, 0.36)';
         ctx.beginPath();
         ctx.ellipse(cx, dummy.y + 4, 56, 11, 0, 0, Math.PI * 2);
         ctx.fill();
       }
-      drawCell(ctx, s.sheet, idx, cx, dummy.y + (s.dy !== undefined ? s.dy : 18), s.size || 244);
+      drawCell(ctx, s.sheet, idx, cx, dummy.y + (s.dy !== undefined ? s.dy : 18), s.size || 244, sx, sy);
     } else if (s.act === 'impactFx') {
       drawCell(ctx, 'impacto', cellAtStep(s, t), dummy.x + (s.dx || 0), dummy.y + (s.dy !== undefined ? s.dy : 24), s.size || 250);
     }
@@ -201,20 +229,22 @@ const STARS = [];
 for (let i = 0; i < 36; i++) STARS.push([(i * 0.6180339 % 1), ((i * 0.3819660 + 0.08) % 0.65)]);
 const BUILD = [[0.00, 0.28], [0.11, 0.44], [0.22, 0.32], [0.34, 0.56], [0.48, 0.36], [0.60, 0.50], [0.73, 0.30], [0.85, 0.42]];
 
-// POV cinematográfico da Fátima: céu animado passando atrás da tela jali vazada (frames 4..11)
+// POV FULL-BLEED da Fátima: tecido da burca sangra além das 4 bordas da tela (zero almofada flutuando!)
+// e o céu animado dia/noite aparece exclusivamente dentro da tela jali vazada!
 function drawBurkaPov(ctx, cw, ch, s, t) {
-  // Fundo azul-marinho profundo das dobras da burca nas bordas widescreen
-  ctx.fillStyle = '#0f2d4d';
+  ctx.fillStyle = '#184d78';
   ctx.fillRect(0, 0, cw, ch);
 
-  const breath = Math.sin(t * 0.20) * 3;
-  const spriteSize = Math.min(cw, ch) * 1.02;
-  const sx = (cw - spriteSize) * 0.5;
-  const sy = (ch - spriteSize) * 0.5 + breath;
+  const breath = Math.sin(t * 0.20) * 3.5;
+  // Escala full-bleed widescreen para o tecido cobrir 100% da tela de ponta a ponta (zero cantos vazios)
+  const dw = cw * 1.40;
+  const dh = Math.max(ch * 1.56, dw * 0.82);
+  const sx = (cw - dw) * 0.5;
+  const sy = (ch - dh) * 0.5 + breath;
 
-  // Janela de céu restrita à abertura central da tela jali (sem vazar pelas bordas externas do tecido!)
-  const winW = spriteSize * 0.62;
-  const winH = spriteSize * 0.60;
+  // Janela do céu posicionada exatamente atrás da grade jali central
+  const winW = dw * 0.54;
+  const winH = dh * 0.52;
   const wx = (cw - winW) * 0.5;
   const wy = (ch - winH) * 0.5 + breath;
 
@@ -226,7 +256,6 @@ function drawBurkaPov(ctx, cw, ch, s, t) {
   ctx.rect(wx, wy, winW, winH);
   ctx.clip();
 
-  // Céu em 2 faixas chapadas (topo + horizonte)
   ctx.fillStyle = SKY_TOP[skyIdx];
   ctx.fillRect(wx, wy, winW, winH * 0.58);
   ctx.fillStyle = SKY_BOT[skyIdx];
@@ -237,29 +266,26 @@ function drawBurkaPov(ctx, cw, ch, s, t) {
   if (night) {
     ctx.fillStyle = '#FFFFFF';
     for (let i = 0; i < STARS.length; i++) {
-      ctx.fillRect(wx + STARS[i][0] * winW, wy + STARS[i][1] * winH, 2.5, 2.5);
+      ctx.fillRect(wx + STARS[i][0] * winW, wy + STARS[i][1] * winH, 3, 3);
     }
   }
 
-  // Sol / Lua em arco
-  const bx = wx + winW * 0.5 + Math.cos(ang) * winW * 0.42;
-  const by = wy + winH * 0.68 - Math.sin(ang) * winH * 0.48;
+  const bx = wx + winW * 0.5 + Math.cos(ang) * winW * 0.40;
+  const by = wy + winH * 0.68 - Math.sin(ang) * winH * 0.46;
   ctx.fillStyle = night ? '#E5E7E6' : '#FED501';
   ctx.beginPath();
-  ctx.arc(bx, by, winW * 0.10, 0, 6.2832);
+  ctx.arc(bx, by, Math.min(winW, winH) * 0.11, 0, 6.2832);
   ctx.fill();
 
-  // Nuvens em paralaxe
-  ctx.fillStyle = night ? 'rgba(130, 150, 195, 0.25)' : 'rgba(255, 255, 255, 0.55)';
+  ctx.fillStyle = night ? 'rgba(130, 150, 195, 0.25)' : 'rgba(255, 255, 255, 0.58)';
   for (let c = 0; c < 3; c++) {
-    const cx = wx + ((phase * 340 + c * 115) % (winW + 80)) - 40;
-    const cy = wy + winH * (0.22 + c * 0.15);
+    const cx = wx + ((phase * 380 + c * 130) % (winW + 90)) - 45;
+    const cy = wy + winH * (0.22 + c * 0.14);
     ctx.beginPath();
-    ctx.ellipse(cx, cy, 32, 10, 0, 0, Math.PI * 2);
+    ctx.ellipse(cx, cy, 40, 12, 0, 0, Math.PI * 2);
     ctx.fill();
   }
 
-  // Silhueta dos prédios da Av. Paulista
   ctx.fillStyle = '#101626';
   for (let i = 0; i < BUILD.length; i++) {
     const bh = winH * BUILD[i][1];
@@ -267,11 +293,145 @@ function drawBurkaPov(ctx, cw, ch, s, t) {
   }
   ctx.restore();
 
-  // Arte real da burca desenhada à mão por cima (buracos da tela jali são 100% transparentes!)
+  // Arte real da burca desenhada à mão por cima em full-bleed (furos jali 100% transparentes!)
   const idx = cellAtStep(s, t);
   const img = getAsset(s.sheet);
   if (img && img._ready) {
-    ctx.drawImage(img, (idx % 4) * CELL, ((idx / 4) | 0) * CELL, CELL, CELL, sx, sy, spriteSize, spriteSize);
+    ctx.drawImage(img, (idx % 4) * CELL, ((idx / 4) | 0) * CELL, CELL, CELL, sx, sy, dw, dh);
+  }
+}
+
+// ---- Quarto Retrô Anos 80 do Mallipe (arquitetura 100% flat-color, cama aterrada no piso!)
+const ROOM_SPARKS = [
+  [0.14, 0.34, 0], [0.86, 0.32, 1], [0.18, 0.56, 2], [0.82, 0.54, 3], [0.26, 0.28, 4], [0.74, 0.26, 5]
+];
+
+function drawFlatHeart(ctx, x, y, r, color) {
+  ctx.fillStyle = color;
+  ctx.beginPath();
+  ctx.moveTo(x, y + r * 0.9);
+  ctx.bezierCurveTo(x - r * 1.4, y + r * 0.1, x - r * 1.2, y - r * 0.9, x, y - r * 0.25);
+  ctx.bezierCurveTo(x + r * 1.2, y - r * 0.9, x + r * 1.4, y + r * 0.1, x, y + r * 0.9);
+  ctx.closePath();
+  ctx.fill();
+}
+
+function drawFlatStar4(ctx, x, y, r, color) {
+  ctx.fillStyle = color;
+  ctx.beginPath();
+  ctx.moveTo(x, y - r);
+  ctx.lineTo(x + r * 0.28, y - r * 0.28);
+  ctx.lineTo(x + r, y);
+  ctx.lineTo(x + r * 0.28, y + r * 0.28);
+  ctx.lineTo(x, y + r);
+  ctx.lineTo(x - r * 0.28, y + r * 0.28);
+  ctx.lineTo(x - r, y);
+  ctx.lineTo(x - r * 0.28, y - r * 0.28);
+  ctx.closePath();
+  ctx.fill();
+}
+
+function drawMallipeRoom(ctx, cw, ch, s, t) {
+  const lightsOut = t >= (s.lightsOutAt || 81);
+  const floorY = Math.round(ch * 0.69);
+
+  // Parede do quarto retrô anos 80 (cores chapadas, sem gradiente!)
+  ctx.fillStyle = lightsOut ? '#1a0a28' : '#3a1448';
+  ctx.fillRect(0, 0, cw, floorY);
+
+  // Faixas geométricas de papel de parede retrô anos 80
+  const stripeY = Math.round(ch * 0.36);
+  ctx.fillStyle = lightsOut ? '#2b0f3e' : '#561b66';
+  ctx.fillRect(0, stripeY, cw, Math.round(ch * 0.14));
+  ctx.fillStyle = lightsOut ? '#9c1c5a' : '#e03586';
+  ctx.fillRect(0, stripeY, cw, 6);
+  ctx.fillStyle = lightsOut ? '#1b89a8' : '#33d2f5';
+  ctx.fillRect(0, stripeY + Math.round(ch * 0.14) - 5, cw, 5);
+
+  // Quadro retrô decorativo na parede esquerda + janela neon à direita
+  const picX = Math.round(cw * 0.08);
+  const picY = Math.round(ch * 0.28);
+  const picW = Math.round(cw * 0.13);
+  const picH = Math.round(ch * 0.18);
+  ctx.fillStyle = lightsOut ? '#421959' : '#FED501';
+  ctx.fillRect(picX - 4, picY - 4, picW + 8, picH + 8);
+  ctx.fillStyle = lightsOut ? '#12071c' : '#251038';
+  ctx.fillRect(picX, picY, picW, picH);
+  drawFlatHeart(ctx, picX + picW * 0.5, picY + picH * 0.52, picW * 0.18, lightsOut ? '#FD0002' : '#ff4d9e');
+
+  const winX = Math.round(cw * 0.79);
+  const winY = Math.round(ch * 0.26);
+  const winW = Math.round(cw * 0.14);
+  const winH = Math.round(ch * 0.22);
+  ctx.fillStyle = lightsOut ? '#3c1854' : '#732987';
+  ctx.fillRect(winX - 4, winY - 4, winW + 8, winH + 8);
+  ctx.fillStyle = '#0c1026';
+  ctx.fillRect(winX, winY, winW, winH);
+  // Estrelinhas pela janela da cidade à noite
+  ctx.fillStyle = '#FED501';
+  ctx.fillRect(winX + winW * 0.24, winY + winH * 0.22, 3, 3);
+  ctx.fillRect(winX + winW * 0.72, winY + winH * 0.30, 3, 3);
+  ctx.fillRect(winX + winW * 0.48, winY + winH * 0.16, 2.5, 2.5);
+  // Persiana neon
+  ctx.fillStyle = lightsOut ? '#28113b' : '#4a1b61';
+  for (let b = 0; b < 4; b++) {
+    ctx.fillRect(winX, winY + Math.round(winH * (0.58 + b * 0.10)), winW, 3);
+  }
+
+  // Rodapé e piso do quarto
+  ctx.fillStyle = lightsOut ? '#3b1552' : '#69257d';
+  ctx.fillRect(0, floorY - 8, cw, 8);
+  ctx.fillStyle = lightsOut ? '#12061c' : '#250c33';
+  ctx.fillRect(0, floorY, cw, ch - floorY);
+  // Tapete central retrô sob a cama
+  ctx.fillStyle = lightsOut ? '#240b36' : '#471557';
+  ctx.beginPath();
+  ctx.moveTo(cw * 0.16, floorY + 14);
+  ctx.lineTo(cw * 0.84, floorY + 14);
+  ctx.lineTo(cw * 0.94, ch);
+  ctx.lineTo(cw * 0.06, ch);
+  ctx.closePath();
+  ctx.fill();
+
+  // Sombra da cama aterrada no chão
+  const bedSize = Math.min(cw * 0.56, ch * 0.86);
+  const bedCx = cw * 0.5;
+  const bedBottom = ch * 0.94;
+  ctx.fillStyle = 'rgba(6, 2, 12, 0.52)';
+  ctx.beginPath();
+  ctx.ellipse(bedCx, bedBottom - bedSize * 0.10, bedSize * 0.42, bedSize * 0.075, 0, 0, Math.PI * 2);
+  ctx.fill();
+
+  // Arte da cama + Mallipe pulando e edredom sacudindo!
+  const idx = cellAtStep(s, t);
+  const bounceY = (lightsOut && idx >= 8 && idx <= 14) ? Math.abs(Math.sin(t * 0.55)) * -6 : 0;
+  const img = getAsset(s.sheet);
+  if (img && img._ready) {
+    ctx.drawImage(
+      img,
+      (idx % 4) * CELL,
+      ((idx / 4) | 0) * CELL,
+      CELL,
+      CELL,
+      bedCx - bedSize * 0.5,
+      bedBottom - bedSize + bounceY,
+      bedSize,
+      bedSize
+    );
+  }
+
+  // Corações e estrelinhas neon pulsando quando a luz apaga e o edredom mexe!
+  if (lightsOut) {
+    for (let i = 0; i < ROOM_SPARKS.length; i++) {
+      const sp = ROOM_SPARKS[i];
+      const pulse = Math.sin(t * 0.22 + sp[2] * 1.4);
+      if (pulse < -0.2) continue;
+      const sx = cw * sp[0];
+      const sy = ch * sp[1] - (pulse * 8);
+      const r = 8 + pulse * 4;
+      if (i % 2 === 0) drawFlatHeart(ctx, sx, sy, r, i % 4 === 0 ? '#FD0002' : '#ff4d9e');
+      else drawFlatStar4(ctx, sx, sy, r * 1.15, i % 3 === 0 ? '#FED501' : '#33d2f5');
+    }
   }
 }
 
@@ -331,33 +491,31 @@ function drawExplodeCaption(ctx, cw, ch, s, t) {
   const fontStack = '"Barlow Condensed", "Impact", "Arial Narrow", sans-serif';
   const pal = BPR_PALETTES[s.palette] || BPR_PALETTES.red;
   const compact = Boolean(s.compact);
-  const slope = -0.075;
+  const slope = -0.070;
 
   const titleSize = compact
-    ? Math.max(18, Math.round(ch * 0.056))
+    ? Math.max(20, Math.round(ch * 0.062))
     : Math.max(24, Math.round(ch * 0.078));
   ctx.save();
   ctx.globalAlpha = Math.max(0, Math.min(1, alpha));
   ctx.font = `900 ${titleSize}px ${fontStack}`;
   const measuredW = ctx.measureText(s.text).width;
-  const bandW = Math.min(cw * 0.84, Math.max(compact ? 220 : 280, measuredW + 52));
+  const bandW = Math.min(cw * 0.80, Math.max(compact ? 230 : 280, measuredW + 48));
   const bandH = compact ? Math.max(38, Math.round(ch * 0.105)) : Math.max(48, Math.round(ch * 0.135));
   const extX = compact ? 6 : 9;
   const extY = compact ? 5 : 7;
 
-  ctx.translate(cw * 0.5 + slideX, ch * (s.yRatio || 0.84));
+  ctx.translate(cw * 0.5 + slideX, ch * (s.yRatio || 0.16));
 
-  // Bloco 3D principal centrado matematicamente em (0, 0) com slope ascendente
   const bx = -bandW * 0.5;
   const by = -bandH * 0.5 - (bandW * 0.5) * slope;
   drawBpr3D(ctx, bx, by, bandW, bandH, extX, extY, pal[0], pal[1], pal[2], slope);
 
-  // Kicker superior amarelo 3D chapado
   if (s.kicker) {
-    const kSize = Math.max(10, Math.round(ch * 0.028));
+    const kSize = Math.max(10, Math.round(ch * 0.026));
     ctx.font = `900 ${kSize}px ${fontStack}`;
-    const kw = Math.min(bandW * 0.82, ctx.measureText(s.kicker).width + 20);
-    const kh = Math.max(16, Math.round(kSize * 1.35));
+    const kw = Math.min(bandW * 0.84, ctx.measureText(s.kicker).width + 20);
+    const kh = Math.max(16, Math.round(kSize * 1.32));
     const kx = bx + 10;
     const ky = by - kh + 2 + 10 * slope;
     const kPal = s.palette === 'yellow' ? BPR_PALETTES.red : BPR_PALETTES.yellow;
@@ -372,7 +530,6 @@ function drawExplodeCaption(ctx, cw, ch, s, t) {
     ctx.restore();
   }
 
-  // Manchete principal vertical reta centrada exatamente na face frontal
   ctx.save();
   ctx.transform(1, slope, 0, 1, 0, 0);
   ctx.font = `900 ${titleSize}px ${fontStack}`;
@@ -385,7 +542,7 @@ function drawExplodeCaption(ctx, cw, ch, s, t) {
   ctx.restore();
 }
 
-// ---- Camada de TELA (screenSeq, burkaPov, letreiros 3D, flash). Chamar em coordenadas de tela.
+// ---- Camada de TELA (screenSeq, burkaPov, mallipeRoom, letreiros 3D, flash)
 export function drawExplodeScreen(ctx, cw, ch, ex, reduceFlash = false) {
   const tl = EXPLODE_TIMELINES[ex.pid];
   if (!tl) return;
@@ -400,7 +557,9 @@ export function drawExplodeScreen(ctx, cw, ch, ex, reduceFlash = false) {
         ctx.fillRect(0, 0, cw, ch);
       }
       const idx = cellAtStep(s, t);
-      const baseSize = Math.min(cw, ch) * (s.sizeRatio || 0.94);
+      const baseSize = s.fill === 'cover'
+        ? Math.max(cw, ch) * (s.coverScale || 1.06)
+        : Math.min(cw, ch) * (s.sizeRatio || 0.94);
       const grow = s.zoomGrow ? (1 - s.zoomGrow * 0.5 + p * s.zoomGrow) : 1;
       const size = baseSize * grow;
       const shaking = s.shakeCells && s.shakeCells.indexOf(idx) !== -1;
@@ -421,6 +580,8 @@ export function drawExplodeScreen(ctx, cw, ch, ex, reduceFlash = false) {
       }
     } else if (s.act === 'burkaPov') {
       drawBurkaPov(ctx, cw, ch, s, t);
+    } else if (s.act === 'mallipeRoom') {
+      drawMallipeRoom(ctx, cw, ch, s, t);
     } else if (s.act === 'caption') {
       drawExplodeCaption(ctx, cw, ch, s, t);
     }
