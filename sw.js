@@ -1,4 +1,4 @@
-const CACHE_NAME = 'bora-pra-rua-v0.49.2';
+const CACHE_NAME = 'bora-pra-rua-v0.49.3';
 const CORE_ASSETS = [
   './',
   './index.html',
@@ -8,8 +8,8 @@ const CORE_ASSETS = [
   './assets/panama-hat.webp',
   './assets/sprites/logo-vfx-sheet.webp',
   './assets/logo-bone.webp',
-  './styles/main.css?v=0.49.2',
-  './src/main.js?v=0.49.2',
+  './styles/main.css?v=0.49.3',
+  './src/main.js?v=0.49.3',
   './src/constants.js',
   './src/audio.js',
   './src/hud-editor.js',

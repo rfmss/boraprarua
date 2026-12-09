@@ -340,52 +340,61 @@ export const EXPLODE_TIMELINES = {
     ]
   },
 
-  // 5. PYX & KARAMELO — Meteoro "PIX" despenca pelo céu do BARZINHO -> flash full-bleed -> cratera no asfalto!
+  // 5. PYX & KARAMELO — Meteoro símbolo oficial do PIX despenca pelo céu do Barzinho e abre cratera de terra na calçada!
   PYX_KARAMELO: {
-    total: 184,
+    total: 188,
     steps: [
-      { t0: 0, t1: 38, act: 'dim', a0: 0, a1: 0.46 },
+      { t0: 0, t1: 32, act: 'dim', a0: 0, a1: 0.44 },
       {
         t0: 4,
-        t1: 38,
+        t1: 32,
         act: 'meteorDrop',
         sheet: 'dogs',
-        cells: [0, 1, 2, 3, 4, 5],
-        durs: [6, 6, 6, 6, 5, 5],
+        cells: [0, 1, 2, 3],
+        durs: [7, 7, 7, 7],
         offsetX: 250,
-        offsetY: -360,
-        size0: 150,
-        size1: 310
+        offsetY: -340,
+        size0: 155,
+        size1: 295
       },
       {
-        t0: 38,
-        t1: 52,
-        act: 'screenSeq',
-        sheet: 'dogs',
-        cells: [6, 7],
-        durs: [7, 7],
-        fill: 'cover',
-        coverScale: 1.18,
-        opaque: false,
-        hideHero: false,
-        hideBiro: true
-      },
-      {
-        t0: 52,
-        t1: 184,
+        t0: 32,
+        t1: 38,
         act: 'worldSeq',
         sheet: 'dogs',
-        cells: [8, 9, 10, 11, 12, 13, 14, 15],
-        durs: [7, 7, 7, 7, 10, 12, 14, 68],
-        size: 316,
-        dy: 38,
+        cells: [4],
+        size: 300,
+        dy: 30,
         shadow: false,
         hideBiro: true
       },
-      { t0: 52, t1: 184, act: 'dim', a0: 0.42, a1: 0 },
       {
-        t0: 94,
-        t1: 178,
+        t0: 38,
+        t1: 46,
+        act: 'worldSeq',
+        sheet: 'dogs',
+        cells: [5],
+        size: 340,
+        dy: 46,
+        shadow: false,
+        hideBiro: true
+      },
+      {
+        t0: 46,
+        t1: 188,
+        act: 'worldSeq',
+        sheet: 'dogs',
+        cells: [6, 7, 8, 9, 10, 11, 12, 13, 14, 15],
+        durs: [7, 8, 9, 9, 9, 10, 10, 10, 12, 58],
+        size: 312,
+        dy: 46,
+        shadow: false,
+        hideBiro: true
+      },
+      { t0: 46, t1: 188, act: 'dim', a0: 0.40, a1: 0 },
+      {
+        t0: 96,
+        t1: 182,
         act: 'caption',
         text: 'PIX NA CONTA!!',
         kicker: '★ EXPLODE • PYX & KARAMELO ★',
@@ -396,20 +405,20 @@ export const EXPLODE_TIMELINES = {
     ],
     events: [
       { t: 4, ev: 'sfx', id: 'whooshSpecial' },
-      { t: 10, ev: 'cam', focus: 'biro', zoom: 1.20 },
-      { t: 28, ev: 'sfx', id: 'whooshHeavy' },
-      { t: 38, ev: 'hitstop', frames: 6 },
-      { t: 38, ev: 'flash' },
-      { t: 38, ev: 'shake' },
-      { t: 38, ev: 'biroDown' },
-      { t: 38, ev: 'sfx', id: 'bomb' },
-      { t: 39, ev: 'sfx', id: 'fireballHit' },
-      { t: 40, ev: 'sfx', id: 'voiceKo' },
-      { t: 54, ev: 'shake' },
-      { t: 54, ev: 'sfx', id: 'groundSlam' },
+      { t: 10, ev: 'cam', focus: 'biro', zoom: 1.22 },
+      { t: 24, ev: 'sfx', id: 'whooshHeavy' },
+      { t: 32, ev: 'hitstop', frames: 5 },
+      { t: 32, ev: 'flash' },
+      { t: 32, ev: 'shake' },
+      { t: 32, ev: 'biroDown' },
+      { t: 32, ev: 'sfx', id: 'bomb' },
+      { t: 33, ev: 'sfx', id: 'fireballHit' },
+      { t: 34, ev: 'sfx', id: 'voiceKo' },
+      { t: 46, ev: 'shake' },
+      { t: 46, ev: 'sfx', id: 'groundSlam' },
       { t: 88, ev: 'heroVictory' },
-      { t: 94, ev: 'sfx', id: 'uiConfirm' },
-      { t: 112, ev: 'cam', focus: 'mid', zoom: 1.05 }
+      { t: 104, ev: 'sfx', id: 'uiConfirm' },
+      { t: 120, ev: 'cam', focus: 'mid', zoom: 1.06 }
     ]
   },
 

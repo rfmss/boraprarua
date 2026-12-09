@@ -3,7 +3,7 @@
 > **Palavra-chave de retomada:** quando o autor ligar o `agy` e disser **`bora pra rua`** (mesmo sem contexto extra), siga imediatamente o protocolo abaixo:
 > 1. Leia este arquivo (`HANDOFF.md`) + `docs/prompts/FILA-SPRITES-ELENCO.md`.
 > 2. Rode `git pull --ff-only origin main` para garantir que está na versão mais recente publicada.
-> 3. Mostre em 5–6 linhas o estado atual (`v0.49.1`), os 3 próximos passos naturais e pergunte por qual lutador/ajuste o autor quer começar — ou já execute direto se ele tiver enviado uma folha/imagem ou pedido específico.
+> 3. Mostre em 5–6 linhas o estado atual (`v0.49.3`), os 3 próximos passos naturais e pergunte por qual lutador/ajuste o autor quer começar — ou já execute direto se ele tiver enviado uma folha/imagem ou pedido específico.
 
 ---
 
@@ -11,7 +11,7 @@
 
 - **Repositório:** `rfmss/boraprarua` (branch `main`, trabalhar direto na `main`)
 - **Site ao vivo (GitHub Pages):** `https://rafa.pro.br/boraprarua/`
-- **Versão publicada:** **`v0.49.1`** (**Os 7 Novos `EXPLODE`s Cinematográficos em Recorte Liso Anti-Halo + Direção Revisada!** Todas as 7 folhas `4×4` re-recortadas em resolução nativa antes do downscale LANCZOS com de-halo 2-passadas + edge-fade na cratera PIX (`tools/slice_explode_sheet.py`), jaula do Luly fechando em cima do Biro no Barzinho, muro do Janeral caindo do céu, burca da Fátima em POV full-bleed, meteoro PIX e abajur do Mallipe integrados ao Barzinho + quarto retrô anos 80, pose de vitória do herói e letreiros 3D no topo da tela.)
+- **Versão publicada:** **`v0.49.3`** (**Os 7 Novos `EXPLODE`s Cinematográficos em Recorte Liso Anti-Halo + Símbolo Oficial do PIX com Cratera de Terra + Limpeza Cirúrgica Mallipe!** Todas as 7 folhas `4×4` recortadas em alta resolução com de-halo LANCZOS (`dogs-explode-pix.webp` refeito em 2000×2000 com o símbolo oficial 4-pétalas turquesa do PIX despencando e abrindo cratera oval orgânica de terra/asfalto na calçada do Barzinho), direção cinematográfica revisada nos 7, letreiros 3D no topo, e 34 bolsões brancos removidos das folhas do Mallipe.)
 - **Pendentes na fila `ask64` + *Smears*:** apenas **`BIRO`** (`ask48`) e **`FATIMA_REVEAL`** (Ato 2, `ask48`) — todos os outros 10 conjuntos já estão no padrão `ask64`.
 - **Fila de Arte / Próxima Cota Agendada:**
   - Upgrade `ask64` de `BIRO` e `FATIMA_REVEAL` (Ato 2);
