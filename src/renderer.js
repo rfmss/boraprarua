@@ -944,7 +944,7 @@ export class GameRenderer {
 
     // Sombras de contato no chão
     if (!exDir || !state.explode.hideBiro) this._drawShadow(ctx, state.dummy);
-    if (!state.crowdRush || !state.crowdRush.active) {
+    if ((!state.crowdRush || !state.crowdRush.active) && (!exDir || !state.explode.hideHero)) {
       this._drawShadow(ctx, state.hero);
     }
 

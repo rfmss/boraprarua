@@ -3,7 +3,7 @@
 > **Palavra-chave de retomada:** quando o autor ligar o `agy` e disser **`bora pra rua`** (mesmo sem contexto extra), siga imediatamente o protocolo abaixo:
 > 1. Leia este arquivo (`HANDOFF.md`) + `docs/prompts/FILA-SPRITES-ELENCO.md`.
 > 2. Rode `git pull --ff-only origin main` para garantir que está na versão mais recente publicada.
-> 3. Mostre em 5–6 linhas o estado atual (`v0.48.1`), os 3 próximos passos naturais e pergunte por qual lutador/ajuste o autor quer começar — ou já execute direto se ele tiver enviado uma folha/imagem ou pedido específico.
+> 3. Mostre em 5–6 linhas o estado atual (`v0.49.0`), os 3 próximos passos naturais e pergunte por qual lutador/ajuste o autor quer começar — ou já execute direto se ele tiver enviado uma folha/imagem ou pedido específico.
 
 ---
 
@@ -11,11 +11,10 @@
 
 - **Repositório:** `rfmss/boraprarua` (branch `main`, trabalhar direto na `main`)
 - **Site ao vivo (GitHub Pages):** `https://rafa.pro.br/boraprarua/`
-- **Versão publicada:** **`v0.48.1`** (**Polimento da Bíblia 3D + Opção 02 "Sugerir Personagem" via GoatCounter!** Tela 1 minimalista só `TOQUE`, CTA da tela do logo pela metade, frases aleatórias discretas abaixo da barra de carregamento, Chapéu Panamá na abertura de round, correção de alinhamento em `LUTAR!`/`AIR LAUNCH!`/tags e banners compactos à direita sem colidir com `HITS`, topo da telinha `Bora pra rua por @xrafamass` + passarinho clássico do Twitter, e Opção 02 enviando sugestões direto ao painel GoatCounter e abrindo a seleção de elenco.)
+- **Versão publicada:** **`v0.49.0`** (**Os 7 Novos `EXPLODE`s Cinematográficos Fiona Staples 4×4 (16 frames)!** Substituídas todas as finalizações antigas por 7 folhas exclusivas 1280×1280 WebP RGBA (`luly-explode-jaula`, `janeral-explode-muro`, `gostoso-explode-bandeira`, `fatima-explode-burca` com tela *jali* vazada exibindo o céu animado dia/noite atrás, `dogs-explode-pix`, `mallipe-explode-cama` e `namastreze-explode-cinzas`), direção própria no `ExplodeDirector` e letreiros migrados para a Bíblia 3D Extrudada Chapada.)
 - **Pendentes na fila `ask64` + *Smears*:** apenas **`BIRO`** (`ask48`) e **`FATIMA_REVEAL`** (Ato 2, `ask48`) — todos os outros 10 conjuntos já estão no padrão `ask64`.
 - **Fila de Arte / Próxima Cota Agendada:**
-  - 7 novos `EXPLODE`s Fiona Staples (`docs/prompts/EXPLODES-SPRITESHEETS.md`);
-  - Logo `BORA pra RUA` estilo *MSHvSF* + peças 2×2 de animação de entrada (`docs/prompts/LOGO-MSHVSF-ANIMACAO.md`);
+  - Upgrade `ask64` de `BIRO` e `FATIMA_REVEAL` (Ato 2);
   - Pôster Promocional *MSHvSF* + futura tela pré-luta no mesmo estilo (`docs/prompts/POSTER-PROMO-MSHVSF.md`).
 - **Push dentro do Codespace `escrevaral`** (caso `GITHUB_TOKEN` seja do outro repo):
   ```bash

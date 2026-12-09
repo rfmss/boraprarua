@@ -1,4 +1,4 @@
-const CACHE_NAME = 'bora-pra-rua-v0.48.1';
+const CACHE_NAME = 'bora-pra-rua-v0.49.0';
 const CORE_ASSETS = [
   './',
   './index.html',
@@ -8,8 +8,8 @@ const CORE_ASSETS = [
   './assets/panama-hat.webp',
   './assets/sprites/logo-vfx-sheet.webp',
   './assets/logo-bone.webp',
-  './styles/main.css?v=0.48.1',
-  './src/main.js?v=0.48.1',
+  './styles/main.css?v=0.49.0',
+  './src/main.js?v=0.49.0',
   './src/constants.js',
   './src/audio.js',
   './src/hud-editor.js',
@@ -26,11 +26,13 @@ const CORE_ASSETS = [
 const MEDIA_ASSETS = [
   './assets/explode/fx-explosao.webp',
   './assets/explode/fx-impacto.webp',
-  './assets/explode/letreiros-queda.webp',
-  './assets/explode/luly-barras-gaiola.webp',
-  './assets/explode/mallipe-abajur.webp',
+  './assets/explode/luly-explode-jaula.webp',
+  './assets/explode/janeral-explode-muro.webp',
   './assets/explode/gostoso-explode-bandeira.webp',
-  './assets/explode/fatima-explode-pano.webp',
+  './assets/explode/fatima-explode-burca.webp',
+  './assets/explode/dogs-explode-pix.webp',
+  './assets/explode/mallipe-explode-cama.webp',
+  './assets/explode/namastreze-explode-cinzas.webp',
   './assets/stage-barzinho.webp',
   './assets/crowd-left.webp',
   './assets/crowd-left-arm.webp',

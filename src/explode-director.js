@@ -1,24 +1,21 @@
-// EXPLODE cinematográfico — ExplodeDirector (v0.44.0)
-// Reaproveita 100% das 7 folhas em assets/explode/ (incluindo fx-impacto.webp),
-// com câmera, hitstop, SFX sincronizado, Z-order em 2 camadas (Back/Front) e letreiros legíveis.
+// EXPLODE cinematográfico — ExplodeDirector (v0.49.0)
+// Motor das 7 novas folhas 4×4 (16 frames, 1280×1280 WebP) em assets/explode/,
+// com câmera, hitstop, SFX sincronizado, POV vazado na burca da Fátima e letreiros na Bíblia 3D chapada.
 // Zero alocação por frame: paletas, estrelas e prédios pré-calculados.
-import { STAGE } from './constants.js';
 import { EXPLODE_TIMELINES } from './explode-data.js';
 
 const CELL = 320;
 const SHEET_FILES = {
-  fx: './assets/explode/fx-explosao.webp',
   impacto: './assets/explode/fx-impacto.webp',
-  letreiros: './assets/explode/letreiros-queda.webp',
-  luly: './assets/explode/luly-barras-gaiola.webp',
-  abajur: './assets/explode/mallipe-abajur.webp',
+  luly: './assets/explode/luly-explode-jaula.webp',
+  janeral: './assets/explode/janeral-explode-muro.webp',
   gostoso: './assets/explode/gostoso-explode-bandeira.webp',
-  fatima: './assets/explode/fatima-explode-pano.webp'
+  fatima: './assets/explode/fatima-explode-burca.webp',
+  dogs: './assets/explode/dogs-explode-pix.webp',
+  mallipe: './assets/explode/mallipe-explode-cama.webp',
+  namastreze: './assets/explode/namastreze-explode-cinzas.webp'
 };
-const IMG_FILES = {
-  mallipeBeijo: './assets/mallipe-sp-close1-beijo.webp',
-  mallipeCostas: './assets/mallipe-sp-close3-costas.webp'
-};
+
 const ASSETS = {};
 let preloaded = false;
 
@@ -36,7 +33,6 @@ export function preloadExplodeAssets() {
   if (preloaded) return;
   preloaded = true;
   for (const k in SHEET_FILES) ASSETS[k] = load(SHEET_FILES[k]);
-  for (const k in IMG_FILES) ASSETS[k] = load(IMG_FILES[k]);
 }
 
 function getAsset(name) {
@@ -45,7 +41,12 @@ function getAsset(name) {
 }
 
 // Aliases aceitos no modo debug (?explode=fatima)
-const ALIASES = { GOSTOSO: 'GOSTOSO_DA_PAULISTA', PYX: 'PYX_KARAMELO', DOGS: 'PYX_KARAMELO', CACHORROS: 'PYX_KARAMELO' };
+const ALIASES = {
+  GOSTOSO: 'GOSTOSO_DA_PAULISTA',
+  PYX: 'PYX_KARAMELO',
+  DOGS: 'PYX_KARAMELO',
+  CACHORROS: 'PYX_KARAMELO'
+};
 export function resolveExplodeId(raw) {
   const id = String(raw || '').toUpperCase();
   return EXPLODE_TIMELINES[id] ? id : (EXPLODE_TIMELINES[ALIASES[id]] ? ALIASES[id] : '');
@@ -77,7 +78,7 @@ function cellAtStep(s, t) {
   return cells[(p * cells.length) | 0];
 }
 
-// ---- Flags de mundo (herói/Biro ocultos, escurecimento) — chamado antes de desenhar lutadores
+// ---- Flags de mundo (herói/Biro ocultos, escurecimento, tela opaca)
 export function explodeFlags(ex) {
   const tl = EXPLODE_TIMELINES[ex.pid];
   ex.hideHero = false;
@@ -93,25 +94,19 @@ export function explodeFlags(ex) {
       case 'dim':
         ex.dim = Math.max(ex.dim, s.a0 + (s.a1 - s.a0) * ((t - s.t0) / Math.max(1, s.t1 - s.t0)));
         break;
-      case 'launch':
-        ex.hideHero = true;
+      case 'worldSeq':
+        if (s.hideBiro) ex.hideBiro = true;
+        if (s.hideHero) ex.hideHero = true;
         break;
-      case 'wrap':
-      case 'debate':
-      case 'collapse':
-      case 'twitch':
-        ex.hideBiro = true;
-        break;
-      case 'sky':
-      case 'fullimg':
+      case 'burkaPov':
         ex.hideHero = true;
         ex.hideBiro = true;
         ex.opaque = true;
         break;
-      case 'pov':
-        ex.hideHero = true;
-        ex.hideBiro = true;
-        ex.dim = Math.max(ex.dim, 0.78);
+      case 'screenSeq':
+        if (s.opaque) ex.opaque = true;
+        if (s.hideHero) ex.hideHero = true;
+        if (s.hideBiro) ex.hideBiro = true;
         break;
       default:
         break;
@@ -138,21 +133,12 @@ export function explodeTick(ex, onEvent) {
   }
 }
 
-// ---- Camada de MUNDO ATRÁS dos lutadores (rachaduras no chão sob o Biro)
-export function drawExplodeWorldBack(ctx, ex, hero, dummy) {
-  const tl = EXPLODE_TIMELINES[ex.pid];
-  if (!tl) return;
-  const t = ex.timer;
-  for (let i = 0; i < tl.steps.length; i++) {
-    const s = tl.steps[i];
-    if (t < s.t0 || t >= s.t1) continue;
-    if (s.act === 'crack') {
-      drawCell(ctx, 'letreiros', 12, dummy.x, dummy.y + 34, s.size || 250);
-    }
-  }
+// ---- Camada de MUNDO ATRÁS dos lutadores (reservada para efeitos de solo)
+export function drawExplodeWorldBack() {
+  // As novas 7 folhas carregam o próprio impacto/escombros integrados à arte Fiona Staples.
 }
 
-// ---- Camada de MUNDO À FRENTE dos lutadores (objetos, pano, gaiola, impacto, fogo)
+// ---- Camada de MUNDO À FRENTE dos lutadores (flySeq, worldSeq, impactFx)
 export function drawExplodeWorldFront(ctx, ex, hero, dummy) {
   const tl = EXPLODE_TIMELINES[ex.pid];
   if (!tl) return;
@@ -161,118 +147,35 @@ export function drawExplodeWorldFront(ctx, ex, hero, dummy) {
     const s = tl.steps[i];
     if (t < s.t0 || t >= s.t1) continue;
     const p = (t - s.t0) / Math.max(1, s.t1 - s.t0);
-    switch (s.act) {
-      case 'launch': {
-        ctx.save();
-        ctx.translate(hero.x, hero.y);
-        ctx.scale(hero.facing, 1);
-        drawCell(ctx, s.sheet, cellAtStep(s, t), 0, 6, s.size || 208);
-        ctx.restore();
-        break;
-      }
-      case 'flyPano': {
-        const startX = hero.x + hero.facing * 68;
-        const x = startX + (dummy.x - startX) * p;
-        const y = dummy.y - 68 - Math.sin(p * Math.PI) * 54;
-        ctx.save();
-        ctx.translate(x, y);
-        ctx.scale(hero.facing, 1);
-        drawCell(ctx, s.sheet, cellAtStep(s, t), 0, 88, 135 + p * 60);
-        ctx.restore();
-        break;
-      }
-      case 'wrap': {
+    if (s.act === 'flySeq') {
+      const startX = hero.x + hero.facing * 56;
+      const x = startX + (dummy.x - startX) * p;
+      const arc = s.arc !== undefined ? s.arc : 52;
+      const y = dummy.y - 60 - Math.sin(p * Math.PI) * arc;
+      const sz = (s.size0 || 160) + ((s.size1 || 236) - (s.size0 || 160)) * p;
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.scale(hero.facing, 1);
+      drawCell(ctx, s.sheet, cellAtStep(s, t), 0, sz * 0.45, sz);
+      ctx.restore();
+    } else if (s.act === 'worldSeq') {
+      const idx = cellAtStep(s, t);
+      const shaking = s.shakeCells && s.shakeCells.indexOf(idx) !== -1;
+      const sh = shaking ? Math.sin(t * 2.3) * (s.shakeAmt || 3.5) : 0;
+      const cx = dummy.x + (s.dx || 0) + sh;
+      if (s.shadow) {
         ctx.fillStyle = 'rgba(18, 12, 26, 0.36)';
         ctx.beginPath();
-        ctx.ellipse(dummy.x, dummy.y + 3, 44, 10, 0, 0, Math.PI * 2);
+        ctx.ellipse(cx, dummy.y + 4, 56, 11, 0, 0, Math.PI * 2);
         ctx.fill();
-        drawCell(ctx, s.sheet, s.cell, dummy.x, dummy.y + 8, s.size || 212);
-        break;
       }
-      case 'debate': {
-        const sh = Math.sin(t * 1.9) * 3;
-        ctx.fillStyle = 'rgba(18, 12, 26, 0.36)';
-        ctx.beginPath();
-        ctx.ellipse(dummy.x + sh, dummy.y + 3, 46, 10, 0, 0, Math.PI * 2);
-        ctx.fill();
-        drawCell(ctx, s.sheet, cellAtStep(s, t), dummy.x + sh, dummy.y + 8, s.size || 212);
-        break;
-      }
-      case 'collapse': {
-        ctx.fillStyle = 'rgba(18, 12, 26, 0.38)';
-        ctx.beginPath();
-        ctx.ellipse(dummy.x, dummy.y + 3, 56, 11, 0, 0, Math.PI * 2);
-        ctx.fill();
-        drawCell(ctx, s.sheet, 12, dummy.x, dummy.y + 12, s.size || 212);
-        break;
-      }
-      case 'twitch': {
-        ctx.fillStyle = 'rgba(18, 12, 26, 0.38)';
-        ctx.beginPath();
-        ctx.ellipse(dummy.x, dummy.y + 3, 62, 11, 0, 0, Math.PI * 2);
-        ctx.fill();
-        drawCell(ctx, s.sheet, cellAtStep(s, t), dummy.x, dummy.y + 22, s.size || 216);
-        break;
-      }
-      case 'drop': {
-        const e = p * p; // aceleração de gravidade
-        const yBottom = (dummy.y - 430) + (442) * e;
-        ctx.fillStyle = `rgba(18, 12, 26, ${(0.12 + e * 0.36).toFixed(2)})`;
-        ctx.beginPath();
-        ctx.ellipse(dummy.x, dummy.y + 4, 24 + e * 54, 6 + e * 8, 0, 0, Math.PI * 2);
-        ctx.fill();
-        drawCell(ctx, s.sheet, s.cell, dummy.x, yBottom, s.size || 240);
-        break;
-      }
-      case 'prop': {
-        const tt = t - s.t0;
-        let sx = 1;
-        let sy = 1;
-        if (s.squash && tt < 7) {
-          const sq = 1 - tt / 7;
-          sx = 1 + sq * 0.24;
-          sy = 1 - sq * 0.22;
-        }
-        drawCell(ctx, s.sheet, s.cell, dummy.x + (s.dx || 0), dummy.y + (s.dy !== undefined ? s.dy : 14), s.size || 245, sx, sy);
-        if (s.sparkle && tt > 12 && (tt % 16 < 10)) {
-          drawCell(ctx, 'abajur', 15, dummy.x + (s.dx || 0) + 18, dummy.y - 42, 64);
-        }
-        break;
-      }
-      case 'fireBlast': {
-        const idx = cellAtStep(s, t);
-        drawCell(ctx, 'fx', idx, dummy.x, dummy.y + 36, s.size || 290);
-        if (p > 0.22 && p < 0.56) {
-          drawCell(ctx, 'fx', 10, dummy.x, dummy.y + 18, 250);
-        }
-        break;
-      }
-      case 'impactFx': {
-        drawCell(ctx, 'impacto', cellAtStep(s, t), dummy.x + (s.dx || 0), dummy.y + (s.dy !== undefined ? s.dy : 24), s.size || 250);
-        break;
-      }
-      case 'landFx': {
-        drawCell(ctx, 'letreiros', cellAtStep(s, t), dummy.x, dummy.y + 28, s.size || 300);
-        break;
-      }
-      case 'cage': {
-        const idx = cellAtStep(s, t);
-        const shakeX = (idx === 13 || idx === 14) ? Math.sin(t * 2.4) * 3.5 : 0;
-        drawCell(ctx, 'luly', idx, dummy.x + shakeX, dummy.y + 18, s.size || 248);
-        break;
-      }
-      case 'abajurSmash': {
-        const idx = cellAtStep(s, t);
-        drawCell(ctx, 'abajur', idx, dummy.x + (s.dx || 0), dummy.y + (s.dy !== undefined ? s.dy : -26), s.size || 220);
-        break;
-      }
-      default:
-        break;
+      drawCell(ctx, s.sheet, idx, cx, dummy.y + (s.dy !== undefined ? s.dy : 18), s.size || 244);
+    } else if (s.act === 'impactFx') {
+      drawCell(ctx, 'impacto', cellAtStep(s, t), dummy.x + (s.dx || 0), dummy.y + (s.dy !== undefined ? s.dy : 24), s.size || 250);
     }
   }
 }
 
-// Compatibilidade caso algum trecho legado chame drawExplodeWorld
 export function drawExplodeWorld(ctx, ex, hero, dummy) {
   drawExplodeWorldBack(ctx, ex, hero, dummy);
   drawExplodeWorldFront(ctx, ex, hero, dummy);
@@ -295,152 +198,194 @@ for (let i = 0; i < SKY_N; i++) {
   SKY_BOT[i] = `rgb(${rB},${gB},${blB})`;
 }
 const STARS = [];
-for (let i = 0; i < 32; i++) STARS.push([(i * 0.6180339 % 1), ((i * 0.3819660 + 0.08) % 0.65)]);
+for (let i = 0; i < 36; i++) STARS.push([(i * 0.6180339 % 1), ((i * 0.3819660 + 0.08) % 0.65)]);
 const BUILD = [[0.00, 0.28], [0.11, 0.44], [0.22, 0.32], [0.34, 0.56], [0.48, 0.36], [0.60, 0.50], [0.73, 0.30], [0.85, 0.42]];
 
-function drawSky(ctx, cw, ch, t, t0) {
-  // Moldura orgânica da burca azul-celeste vista por dentro
-  ctx.fillStyle = '#0b1d33';
+// POV cinematográfico da Fátima: céu animado passando atrás da tela jali vazada (frames 4..11)
+function drawBurkaPov(ctx, cw, ch, s, t) {
+  // Fundo azul-marinho profundo das dobras da burca nas bordas widescreen
+  ctx.fillStyle = '#0f2d4d';
   ctx.fillRect(0, 0, cw, ch);
 
-  const winW = Math.min(cw * 0.52, ch * 0.64);
-  const winH = ch * 0.60;
+  const breath = Math.sin(t * 0.20) * 3;
+  const spriteSize = Math.min(cw, ch) * 1.02;
+  const sx = (cw - spriteSize) * 0.5;
+  const sy = (ch - spriteSize) * 0.5 + breath;
+
+  // Janela de céu restrita à abertura central da tela jali (sem vazar pelas bordas externas do tecido!)
+  const winW = spriteSize * 0.62;
+  const winH = spriteSize * 0.60;
   const wx = (cw - winW) * 0.5;
-  const wy = ch * 0.16;
-  const breath = Math.sin(t * 0.22) * 2.5;
-  const phase = (((t - t0) * 0.042) % 1);
+  const wy = (ch - winH) * 0.5 + breath;
+
+  const phase = (((t - s.t0) * 0.038) % 1);
   const skyIdx = (phase * SKY_N) | 0;
 
   ctx.save();
   ctx.beginPath();
-  ctx.roundRect(wx, wy + breath, winW, winH, 14);
+  ctx.rect(wx, wy, winW, winH);
   ctx.clip();
 
-  // Gradiente vertical de céu (sem cor chapada!)
-  const grad = ctx.createLinearGradient(0, wy, 0, wy + winH);
-  grad.addColorStop(0, SKY_TOP[skyIdx]);
-  grad.addColorStop(1, SKY_BOT[skyIdx]);
-  ctx.fillStyle = grad;
-  ctx.fillRect(wx, wy + breath, winW, winH);
+  // Céu em 2 faixas chapadas (topo + horizonte)
+  ctx.fillStyle = SKY_TOP[skyIdx];
+  ctx.fillRect(wx, wy, winW, winH * 0.58);
+  ctx.fillStyle = SKY_BOT[skyIdx];
+  ctx.fillRect(wx, wy + winH * 0.55, winW, winH * 0.46);
 
   const ang = phase * Math.PI * 2;
   const night = Math.sin(ang) < 0;
   if (night) {
-    ctx.fillStyle = '#f2ede2';
+    ctx.fillStyle = '#FFFFFF';
     for (let i = 0; i < STARS.length; i++) {
-      ctx.fillRect(wx + STARS[i][0] * winW, wy + breath + STARS[i][1] * winH, 2.5, 2.5);
+      ctx.fillRect(wx + STARS[i][0] * winW, wy + STARS[i][1] * winH, 2.5, 2.5);
     }
   }
 
   // Sol / Lua em arco
   const bx = wx + winW * 0.5 + Math.cos(ang) * winW * 0.42;
-  const by = wy + breath + winH * 0.68 - Math.sin(ang) * winH * 0.50;
-  ctx.fillStyle = night ? '#e9e4cf' : '#ffd23a';
+  const by = wy + winH * 0.68 - Math.sin(ang) * winH * 0.48;
+  ctx.fillStyle = night ? '#E5E7E6' : '#FED501';
   ctx.beginPath();
-  ctx.arc(bx, by, winW * 0.09, 0, 6.2832);
+  ctx.arc(bx, by, winW * 0.10, 0, 6.2832);
   ctx.fill();
 
   // Nuvens em paralaxe
-  ctx.fillStyle = night ? 'rgba(130, 150, 195, 0.22)' : 'rgba(255, 250, 240, 0.48)';
+  ctx.fillStyle = night ? 'rgba(130, 150, 195, 0.25)' : 'rgba(255, 255, 255, 0.55)';
   for (let c = 0; c < 3; c++) {
-    const cx = wx + ((phase * 320 + c * 110) % (winW + 80)) - 40;
-    const cy = wy + breath + winH * (0.22 + c * 0.14);
+    const cx = wx + ((phase * 340 + c * 115) % (winW + 80)) - 40;
+    const cy = wy + winH * (0.22 + c * 0.15);
     ctx.beginPath();
-    ctx.ellipse(cx, cy, 34, 11, 0, 0, Math.PI * 2);
+    ctx.ellipse(cx, cy, 32, 10, 0, 0, Math.PI * 2);
     ctx.fill();
   }
 
-  // Prédios estilizados da Av. Paulista
-  ctx.fillStyle = '#10121c';
+  // Silhueta dos prédios da Av. Paulista
+  ctx.fillStyle = '#101626';
   for (let i = 0; i < BUILD.length; i++) {
     const bh = winH * BUILD[i][1];
-    ctx.fillRect(wx + BUILD[i][0] * winW, wy + breath + winH - bh, winW * 0.13, bh);
+    ctx.fillRect(wx + BUILD[i][0] * winW, wy + winH - bh, winW * 0.13, bh);
   }
-
-  // Grade treliçada (jali) da burca afegã sobre a janela de visão
-  ctx.strokeStyle = 'rgba(23, 74, 120, 0.65)';
-  ctx.lineWidth = 2;
-  const stepX = winW / 12;
-  const stepY = winH / 10;
-  ctx.beginPath();
-  for (let gx = wx + stepX; gx < wx + winW; gx += stepX) {
-    ctx.moveTo(gx, wy + breath);
-    ctx.lineTo(gx, wy + breath + winH);
-  }
-  for (let gy = wy + breath + stepY; gy < wy + breath + winH; gy += stepY) {
-    ctx.moveTo(wx, gy);
-    ctx.lineTo(wx + winW, gy);
-  }
-  ctx.stroke();
   ctx.restore();
 
-  // Dobras drapeadas azuis ao redor da abertura (paleta Fiona Staples)
-  ctx.strokeStyle = '#2f8fd1';
-  ctx.lineWidth = 10;
-  ctx.beginPath();
-  ctx.roundRect(wx - 4, wy + breath - 4, winW + 8, winH + 8, 16);
-  ctx.stroke();
-
-  ctx.strokeStyle = '#174a78';
-  ctx.lineWidth = 4;
-  ctx.beginPath();
-  ctx.roundRect(wx - 12, wy + breath - 12, winW + 24, winH + 24, 22);
-  ctx.stroke();
+  // Arte real da burca desenhada à mão por cima (buracos da tela jali são 100% transparentes!)
+  const idx = cellAtStep(s, t);
+  const img = getAsset(s.sheet);
+  if (img && img._ready) {
+    ctx.drawImage(img, (idx % 4) * CELL, ((idx / 4) | 0) * CELL, CELL, CELL, sx, sy, spriteSize, spriteSize);
+  }
 }
 
-function cover(ctx, img, cw, ch, zoom = 1) {
-  if (!img || !img._ready) return;
-  const s = Math.max(cw / img.naturalWidth, ch / img.naturalHeight) * zoom;
-  const w = img.naturalWidth * s;
-  const h = img.naturalHeight * s;
-  ctx.drawImage(img, (cw - w) * 0.5, (ch - h) * 0.5, w, h);
+// ---- Bíblia de Identidade Visual 3D Extrudada Chapada (zero borda preta, zero sombra, zero itálico)
+const BPR_PALETTES = {
+  red: ['#FD0002', '#D70101', '#BE0000', '#FFFFFF'],
+  yellow: ['#FED501', '#F1B600', '#DF9A00', '#FD0002'],
+  green: ['#01B51E', '#009A1F', '#007F16', '#FFFFFF'],
+  blue: ['#0034D0', '#002EB2', '#002497', '#FFFFFF']
+};
+
+function drawBpr3D(ctx, x, y, w, h, dx, dy, frontCol, rightCol, botCol, slope) {
+  const tlx = x;
+  const tly = y;
+  const trx = x + w;
+  const try_ = y + w * slope;
+  const brx = trx;
+  const bry = try_ + h;
+  const blx = x;
+  const bly = y + h;
+
+  ctx.fillStyle = botCol;
+  ctx.beginPath();
+  ctx.moveTo(blx, bly);
+  ctx.lineTo(brx, bry);
+  ctx.lineTo(brx + dx, bry + dy);
+  ctx.lineTo(blx + dx, bly + dy);
+  ctx.closePath();
+  ctx.fill();
+
+  ctx.fillStyle = rightCol;
+  ctx.beginPath();
+  ctx.moveTo(trx, try_);
+  ctx.lineTo(trx + dx, try_ + dy);
+  ctx.lineTo(brx + dx, bry + dy);
+  ctx.lineTo(brx, bry);
+  ctx.closePath();
+  ctx.fill();
+
+  ctx.fillStyle = frontCol;
+  ctx.beginPath();
+  ctx.moveTo(tlx, tly);
+  ctx.lineTo(trx, try_);
+  ctx.lineTo(brx, bry);
+  ctx.lineTo(blx, bly);
+  ctx.closePath();
+  ctx.fill();
 }
 
 function drawExplodeCaption(ctx, cw, ch, s, t) {
-  const dur = Math.max(1, s.t1 - s.t0);
   const el = t - s.t0;
   const rem = s.t1 - t;
   const alpha = el < 7 ? el / 7 : (rem < 10 ? rem / 10 : 1);
-  const slideX = el < 7 ? -(1 - el / 7) * cw * 0.16 : 0;
+  const ease = el < 8 ? (1 - Math.pow(1 - el / 8, 3)) : 1;
+  const slideX = -(1 - ease) * cw * 0.18;
 
+  const fontStack = '"Barlow Condensed", "Impact", "Arial Narrow", sans-serif';
+  const pal = BPR_PALETTES[s.palette] || BPR_PALETTES.red;
+  const compact = Boolean(s.compact);
+  const slope = -0.075;
+
+  const titleSize = compact
+    ? Math.max(18, Math.round(ch * 0.056))
+    : Math.max(24, Math.round(ch * 0.078));
   ctx.save();
   ctx.globalAlpha = Math.max(0, Math.min(1, alpha));
-  const y = ch * (s.yRatio || 0.80);
-  const h = Math.max(46, Math.round(ch * 0.13));
-  ctx.translate(cw * 0.5 + slideX, y);
-  ctx.rotate(-0.025);
+  ctx.font = `900 ${titleSize}px ${fontStack}`;
+  const measuredW = ctx.measureText(s.text).width;
+  const bandW = Math.min(cw * 0.84, Math.max(compact ? 220 : 280, measuredW + 52));
+  const bandH = compact ? Math.max(38, Math.round(ch * 0.105)) : Math.max(48, Math.round(ch * 0.135));
+  const extX = compact ? 6 : 9;
+  const extY = compact ? 5 : 7;
 
-  ctx.fillStyle = '#151824';
-  ctx.fillRect(-cw * 0.6, -h * 0.5 - 3, cw * 1.2, h + 8);
-  ctx.fillStyle = s.bg || '#d62234';
-  ctx.fillRect(-cw * 0.6, -h * 0.5, cw * 1.2, h);
-  ctx.fillStyle = '#f5c138';
-  ctx.fillRect(-cw * 0.6, -h * 0.5, cw * 1.2, 4);
-  ctx.fillRect(-cw * 0.6, h * 0.5 - 4, cw * 1.2, 4);
+  ctx.translate(cw * 0.5 + slideX, ch * (s.yRatio || 0.84));
 
+  // Bloco 3D principal centrado matematicamente em (0, 0) com slope ascendente
+  const bx = -bandW * 0.5;
+  const by = -bandH * 0.5 - (bandW * 0.5) * slope;
+  drawBpr3D(ctx, bx, by, bandW, bandH, extX, extY, pal[0], pal[1], pal[2], slope);
+
+  // Kicker superior amarelo 3D chapado
   if (s.kicker) {
-    const ks = Math.max(9, Math.round(ch * 0.026));
-    ctx.font = `900 italic ${ks}px system-ui, sans-serif`;
+    const kSize = Math.max(10, Math.round(ch * 0.028));
+    ctx.font = `900 ${kSize}px ${fontStack}`;
+    const kw = Math.min(bandW * 0.82, ctx.measureText(s.kicker).width + 20);
+    const kh = Math.max(16, Math.round(kSize * 1.35));
+    const kx = bx + 10;
+    const ky = by - kh + 2 + 10 * slope;
+    const kPal = s.palette === 'yellow' ? BPR_PALETTES.red : BPR_PALETTES.yellow;
+    drawBpr3D(ctx, kx, ky, kw, kh, 4, 3.5, kPal[0], kPal[1], kPal[2], slope);
+    ctx.save();
+    ctx.translate(kx + kw * 0.5, ky + kw * 0.5 * slope + kh * 0.5);
+    ctx.transform(1, slope, 0, 1, 0, 0);
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
-    ctx.fillStyle = '#f5c138';
-    ctx.fillText(s.kicker, 0, -h * 0.25, cw * 0.86);
+    ctx.fillStyle = kPal[3];
+    ctx.fillText(s.kicker, 0, 1, kw - 10);
+    ctx.restore();
   }
 
-  const ts = Math.max(20, Math.round(ch * 0.068));
-  ctx.font = `900 italic ${ts}px system-ui, sans-serif`;
+  // Manchete principal vertical reta centrada exatamente na face frontal
+  ctx.save();
+  ctx.transform(1, slope, 0, 1, 0, 0);
+  ctx.font = `900 ${titleSize}px ${fontStack}`;
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
-  ctx.lineJoin = 'round';
-  ctx.lineWidth = Math.max(4, Math.round(ts * 0.16));
-  ctx.strokeStyle = '#151824';
-  ctx.strokeText(s.text, 0, s.kicker ? h * 0.14 : 0, cw * 0.86);
-  ctx.fillStyle = s.fg || '#f2ede2';
-  ctx.fillText(s.text, 0, s.kicker ? h * 0.14 : 0, cw * 0.86);
+  ctx.fillStyle = pal[3];
+  ctx.fillText(s.text, 0, 1, bandW - 24);
+  ctx.restore();
+
   ctx.restore();
 }
 
-// ---- Camada de TELA (POV, imagens cheias, letreiros, flash). Chamar em coordenadas de tela.
+// ---- Camada de TELA (screenSeq, burkaPov, letreiros 3D, flash). Chamar em coordenadas de tela.
 export function drawExplodeScreen(ctx, cw, ch, ex, reduceFlash = false) {
   const tl = EXPLODE_TIMELINES[ex.pid];
   if (!tl) return;
@@ -449,39 +394,40 @@ export function drawExplodeScreen(ctx, cw, ch, ex, reduceFlash = false) {
     const s = tl.steps[i];
     if (t < s.t0 || t >= s.t1) continue;
     const p = (t - s.t0) / Math.max(1, s.t1 - s.t0);
-    if (s.act === 'pov') {
-      // Fundo temático limpo (sem quadrado roxo vazio ou speedlines vermelhas brigando com a arte!)
-      ctx.fillStyle = s.bg || 'rgba(14, 10, 24, 0.82)';
-      ctx.fillRect(0, 0, cw, ch);
+    if (s.act === 'screenSeq') {
+      if (s.bg) {
+        ctx.fillStyle = s.bg;
+        ctx.fillRect(0, 0, cw, ch);
+      }
       const idx = cellAtStep(s, t);
-      const baseSize = Math.min(cw, ch) * 0.90;
-      const grow = s.zoom === 0 ? 1 : (0.90 + p * 0.14 + Math.sin(t * 2.1) * 0.01);
+      const baseSize = Math.min(cw, ch) * (s.sizeRatio || 0.94);
+      const grow = s.zoomGrow ? (1 - s.zoomGrow * 0.5 + p * s.zoomGrow) : 1;
       const size = baseSize * grow;
+      const shaking = s.shakeCells && s.shakeCells.indexOf(idx) !== -1;
+      const shX = shaking ? Math.sin(t * 2.4) * (s.shakeAmt || 4) : 0;
       const img = getAsset(s.sheet);
       if (img && img._ready) {
-        ctx.drawImage(img, (idx % 4) * CELL, ((idx / 4) | 0) * CELL, CELL, CELL, (cw - size) * 0.5, (ch - size) * 0.5, size, size);
+        ctx.drawImage(
+          img,
+          (idx % 4) * CELL,
+          ((idx / 4) | 0) * CELL,
+          CELL,
+          CELL,
+          (cw - size) * 0.5 + shX,
+          (ch - size) * 0.5,
+          size,
+          size
+        );
       }
-    } else if (s.act === 'sky') {
-      drawSky(ctx, cw, ch, t, s.t0);
-    } else if (s.act === 'fullimg') {
-      ctx.fillStyle = '#0d0914';
-      ctx.fillRect(0, 0, cw, ch);
-      cover(ctx, getAsset(s.img), cw, ch, s.zoom ? 1 + p * 0.08 : 1);
-      if (s.sparkles) {
-        const spImg = getAsset('abajur');
-        if (spImg && spImg._ready && (t % 14 < 10)) {
-          const sp = Math.min(cw, ch) * 0.14;
-          ctx.drawImage(spImg, 3 * CELL, 3 * CELL, CELL, CELL, cw * 0.10, ch * 0.08, sp, sp);
-          ctx.drawImage(spImg, 3 * CELL, 3 * CELL, CELL, CELL, cw * 0.78, ch * 0.10, sp * 0.85, sp * 0.85);
-        }
-      }
+    } else if (s.act === 'burkaPov') {
+      drawBurkaPov(ctx, cw, ch, s, t);
     } else if (s.act === 'caption') {
       drawExplodeCaption(ctx, cw, ch, s, t);
     }
   }
   if (ex.flash > 0.03) {
     const maxAlpha = reduceFlash ? 0.22 : 1;
-    ctx.fillStyle = `rgba(255,252,240,${(ex.flash * maxAlpha).toFixed(2)})`;
+    ctx.fillStyle = `rgba(255,255,255,${(ex.flash * maxAlpha).toFixed(2)})`;
     ctx.fillRect(0, 0, cw, ch);
   }
 }
