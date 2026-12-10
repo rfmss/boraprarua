@@ -1,4 +1,4 @@
-const CACHE_NAME = 'bora-pra-rua-v0.51.9';
+const CACHE_NAME = 'bora-pra-rua-v0.52.1';
 const CORE_ASSETS = [
   './',
   './index.html',
@@ -14,8 +14,8 @@ const CORE_ASSETS = [
   './assets/panama-hat.webp',
   './assets/sprites/logo-vfx-sheet.webp',
   './assets/logo-bone.webp',
-  './styles/main.css?v=0.51.9',
-  './src/main.js?v=0.51.9',
+  './styles/main.css?v=0.52.1',
+  './src/main.js?v=0.52.1',
   './src/constants.js',
   './src/audio.js',
   './src/hud-editor.js',
@@ -135,6 +135,8 @@ const MEDIA_ASSETS = [
   './assets/sfx/hit_counter.ogg',
   './assets/sfx/hit_ground_slam.ogg',
   './assets/sfx/hit_heavy.ogg',
+  './assets/sfx/hit_snap_light.ogg',
+  './assets/sfx/hit_snap_heavy.ogg',
   './assets/sfx/hit_launcher.ogg',
   './assets/sfx/hit_light.ogg',
   './assets/sfx/hit_medium.ogg',
@@ -164,8 +166,6 @@ const MEDIA_ASSETS = [
   './assets/sfx/special_dogs_orig.ogg',
   './assets/sfx/special_fatima_march.ogg',
   './assets/sfx/special_fatima_speech.ogg',
-  './assets/sfx/special_coringa_trabalhador.ogg',
-  './assets/sfx/special_coringa_hino.ogg',
   './assets/sfx/special_mallipe_80s.ogg',
   './assets/sfx/special_mallipe_explode.ogg',
   './assets/sfx/special_namastreze_zen.ogg',

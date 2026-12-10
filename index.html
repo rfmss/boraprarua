@@ -56,16 +56,16 @@
   }
   </script>
 
-  <link rel="manifest" href="./manifest.webmanifest?v=0.51.9" />
-  <link rel="icon" type="image/png" sizes="48x48" href="./assets/favicon-48.png?v=0.51.9" />
-  <link rel="icon" type="image/png" sizes="32x32" href="./assets/favicon-32.png?v=0.51.9" />
-  <link rel="icon" type="image/png" sizes="192x192" href="./assets/icon-192.png?v=0.51.9" />
-  <link rel="shortcut icon" href="./favicon.ico?v=0.51.9" />
-  <link rel="apple-touch-icon" sizes="180x180" href="./assets/apple-touch-icon.png?v=0.51.9" />
+  <link rel="manifest" href="./manifest.webmanifest?v=0.52.1" />
+  <link rel="icon" type="image/png" sizes="48x48" href="./assets/favicon-48.png?v=0.52.1" />
+  <link rel="icon" type="image/png" sizes="32x32" href="./assets/favicon-32.png?v=0.52.1" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./assets/icon-192.png?v=0.52.1" />
+  <link rel="shortcut icon" href="./favicon.ico?v=0.52.1" />
+  <link rel="apple-touch-icon" sizes="180x180" href="./assets/apple-touch-icon.png?v=0.52.1" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@300;700;900&display=swap" />
-  <link rel="stylesheet" href="./styles/main.css?v=0.51.9" />
+  <link rel="stylesheet" href="./styles/main.css?v=0.52.1" />
   <style>
     /* Pré-carregamento minimalista 3D extrudado — barra e texto no MESMO ângulo diagonal (-6deg)! */
     #boot-loader {
@@ -207,6 +207,10 @@
       </div>
       <div class="utility-group utility-right">
         <button id="btn-sound" class="util-btn active" type="button" aria-pressed="true" title="Ligar/Desligar som">SOM</button>
+        <button id="btn-edit-hud-top" class="util-btn" type="button" title="Mover e redimensionar botões na tela">
+          <svg class="ui-ico" viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M2 3.5h12v1.8H2zm0 3.6h12v1.8H2zm0 3.6h12v1.8H2z"/><rect x="4" y="2.4" width="2.6" height="4" fill="currentColor"/><rect x="9.6" y="6" width="2.6" height="4" fill="currentColor"/><rect x="5.4" y="9.6" width="2.6" height="4" fill="currentColor"/></svg>
+          <strong>BOTÕES</strong>
+        </button>
         <button id="btn-fullscreen" class="util-btn" type="button" aria-pressed="false" title="Tela cheia (vertical ou horizontal)">
           <span id="fullscreen-label">⤢ TELA</span>
         </button>
@@ -222,7 +226,7 @@
         <span class="editor-title">OPÇÕES • ARRASTE OS BOTÕES</span>
         <div class="preset-pills">
           <button id="preset-arcade" class="preset-btn active" data-preset="arcade" type="button">ARCADE</button>
-          <button id="preset-kofas" class="preset-btn" data-preset="kofas" type="button">KOF</button>
+          <button id="preset-kofas" class="preset-btn" data-preset="kofas" type="button">COMBO</button>
         </div>
       </div>
 
@@ -266,7 +270,7 @@
       <div class="editor-section editor-row editor-haptics">
         <span class="editor-title">ACESSIBILIDADE</span>
         <div class="preset-pills haptics-pills">
-          <button id="btn-reduce-flash" class="preset-btn" type="button" aria-pressed="false" title="Suaviza flashes brancos e tremores fortes">⚡ FLASH: NORMAL</button>
+          <button id="btn-reduce-flash" class="preset-btn" type="button" aria-pressed="false" title="Suaviza flashes brancos e tremores fortes">FLASH: NORMAL</button>
         </div>
       </div>
 
@@ -282,7 +286,7 @@
     <!-- Camada de Controles: impressos no plástico do Game Boy (cova + relevo + botões pastéis realistas!) -->
     <div id="controls-layer" class="controls-layer" aria-label="Controles">
       <!-- D-PAD NINTENDO GAME BOY REALISTA -->
-      <div id="dpad-zone" class="hud-control dpad-zone" data-control-id="dpad" data-label="D-PAD GAME BOY" role="application" aria-label="Direcional Game Boy">
+      <div id="dpad-zone" class="hud-control dpad-zone" data-control-id="dpad" data-label="DIRECIONAL" role="application" aria-label="Direcional">
         <div class="snes-plate">
           <div class="snes-dpad">
             <div class="dpad-shadow-v"></div>
@@ -426,16 +430,21 @@
               <span class="cmb-text"><strong id="title-fullscreen-label">TELA CHEIA</strong><small id="title-fullscreen-sub">MODO ARCADE SEM BORDAS</small></span>
               <span class="cmb-arrow">⤢</span>
             </button>
+            <button id="btn-title-install" class="comic-menu-btn install-btn" type="button" title="Instalar como aplicativo para jogar sem internet">
+              <span class="cmb-tag">APP</span>
+              <span class="cmb-text"><strong>INSTALAR OFFLINE</strong><small id="title-install-sub">BAIXAR APP NO CELULAR / PC</small></span>
+              <span class="cmb-arrow"><svg class="ui-ico" viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M7 2h2v6.6l2.3-2.3 1.4 1.4L8 12.4 3.3 7.7l1.4-1.4L7 8.6V2zm-4 11h10v1.8H3V13z"/></svg></span>
+            </button>
           </nav>
           <aside id="input-hint" class="input-hint" aria-label="Como jogar">
             <div class="ih-desktop">
               <div class="ih-col">
-                <strong>⌨ MOVER</strong>
+                <strong><svg class="ui-ico" viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M6.5 2h3v4.5H14v3H9.5V14h-3V9.5H2v-3h4.5V2z"/></svg> MOVER</strong>
                 <span><kbd>A</kbd><kbd>D</kbd> / <em class="dir-arrow">←</em><em class="dir-arrow">→</em> andar</span>
                 <span><kbd>W</kbd> / <em class="dir-arrow">↑</em> pular · <kbd>S</kbd> / <em class="dir-arrow">↓</em> agachar</span>
               </div>
               <div class="ih-col">
-                <strong>🥊 GOLPES</strong>
+                <strong><svg class="ui-ico" viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M8 1l2.1 4.4L15 6l-3.6 3.3.9 4.7L8 11.7 3.7 14l.9-4.7L1 6l4.9-.6L8 1z"/></svg> GOLPES</strong>
                 <span><kbd>U</kbd> soco fraco · <kbd>I</kbd> soco forte</span>
                 <span><kbd>J</kbd> chute fraco · <kbd>K</kbd> chute forte</span>
               </div>
@@ -447,7 +456,7 @@
             </div>
             <div class="ih-pad">
               <div class="ih-col">
-                <strong>🎮 CONTROLE BLUETOOTH</strong>
+                <strong><svg class="ui-ico" viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M3 4.5h10a2.5 2.5 0 012.5 2.5v3.2a2.3 2.3 0 01-3.9 1.6L10.3 10.5H5.7l-1.3 1.3A2.3 2.3 0 01.5 10.2V7A2.5 2.5 0 013 4.5zm2 2v1H4v1h1v1h1v-1h1v-1H6v-1H5zm6.5.5a.9.9 0 100 1.8.9.9 0 000-1.8zm-1.8 1.4a.9.9 0 100 1.8.9.9 0 000-1.8z"/></svg> CONTROLE BLUETOOTH</strong>
                 <span id="ih-pad-status">Pareie o controle e aperte qualquer botão.</span>
               </div>
               <div class="ih-col">
@@ -473,9 +482,9 @@
         </div>
 
         <div class="suggest-tabs" role="tablist" aria-label="Tipo de feedback">
-          <button type="button" class="suggest-tab is-active" data-fb-tab="idea" role="tab" aria-selected="true">★ IDEIAS</button>
-          <button type="button" class="suggest-tab" data-fb-tab="bug" role="tab" aria-selected="false">🐞 BUG</button>
-          <button type="button" class="suggest-tab" data-fb-tab="pulse" role="tab" aria-selected="false">💬 NOTA</button>
+          <button type="button" class="suggest-tab is-active" data-fb-tab="idea" role="tab" aria-selected="true"><svg class="ui-ico" viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M8 1l2.1 4.4L15 6l-3.6 3.3.9 4.7L8 11.7 3.7 14l.9-4.7L1 6l4.9-.6L8 1z"/></svg> IDEIAS</button>
+          <button type="button" class="suggest-tab" data-fb-tab="bug" role="tab" aria-selected="false"><svg class="ui-ico" viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M13.5 3.6l-2.3 2.3-1.1-1.1 2.3-2.3a3.6 3.6 0 00-4.9 4.5L2.3 12.2a1.3 1.3 0 101.8 1.8l5.2-5.2a3.6 3.6 0 004.2-5.2z"/></svg> BUG</button>
+          <button type="button" class="suggest-tab" data-fb-tab="pulse" role="tab" aria-selected="false"><svg class="ui-ico" viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M2 2.5h12a1 1 0 011 1v7.5a1 1 0 01-1 1H6.2L2.8 14.8V12H2a1 1 0 01-1-1V3.5a1 1 0 011-1z"/></svg> NOTA</button>
         </div>
 
         <div id="suggest-chips" class="suggest-chips" role="radiogroup" aria-label="Categoria do envio"></div>
@@ -503,11 +512,12 @@
 
         <div class="suggest-pix-bar" aria-label="Doação voluntária via PIX para infraestrutura">
           <div class="suggest-pix-info">
-            <strong>☕ DOAÇÃO P/ ESTRUTURA • PIX DE R$ 13</strong>
+            <strong><svg class="ui-ico" viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M8 14.2l-1-.9C3.4 10.1 1.2 8 1.2 5.4A3.6 3.6 0 014.8 1.8c1.3 0 2.5.6 3.2 1.6.7-1 1.9-1.6 3.2-1.6a3.6 3.6 0 013.6 3.6c0 2.6-2.2 4.7-5.8 7.9l-1 .9z"/></svg> DOAÇÃO P/ ESTRUTURA • PIX DE R$ 13</strong>
             <small>Ajuda com domínio, hospedagem e manutenção do site gratuito (prestação de contas em @xrafamass). <em>Doação civil espontânea sem contraprestação (CC, Lei 10.406/02, arts. 538 e 541, p. único).</em></small>
           </div>
           <button id="btn-copy-pix" class="suggest-pix-btn" type="button" title="Copiar chave PIX rafamass@proton.me">
-            📋 COPIAR PIX
+            <svg class="ui-ico" viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M5.5 2h7A1.5 1.5 0 0114 3.5v7a1.5 1.5 0 01-1.5 1.5H11v-1.6h1.4V3.6H5.6V5H4V3.5A1.5 1.5 0 015.5 2zM3.5 5.5h6A1.5 1.5 0 0111 7v5.5A1.5 1.5 0 019.5 14h-6A1.5 1.5 0 012 12.5V7a1.5 1.5 0 011.5-1.5z"/></svg>
+            <span id="copy-pix-label">COPIAR PIX</span>
           </button>
         </div>
       </form>
@@ -529,8 +539,8 @@
           </div>
           <div class="roster-header-right">
             <button id="btn-roster-stage" class="roster-stage-pill" type="button" title="Trocar cenário da luta">
-              <span class="stage-tag">📍 CENÁRIO</span>
-              <strong id="roster-stage-label">🎲 ALEATÓRIO (5)</strong>
+              <span class="stage-tag"><svg class="ui-ico" viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M8 1.5A4.7 4.7 0 003.3 6.2C3.3 9.7 8 14.6 8 14.6s4.7-4.9 4.7-8.4A4.7 4.7 0 008 1.5zm0 6.4a1.7 1.7 0 110-3.4 1.7 1.7 0 010 3.4z"/></svg> CENÁRIO</span>
+              <strong id="roster-stage-label">↻ ALEATÓRIO (5)</strong>
             </button>
             <div class="roster-vs-pill" aria-label="Oponente fixo do Beta: Biro">
               <span class="vs-tag">VS</span>
@@ -611,7 +621,7 @@
             <div class="guide-moves-list">
               <div class="guide-move-row">
                 <div class="cmd-seq"><span class="mini-cap cap-sp">SP</span></div>
-                <div class="move-info"><strong id="guide-sp-name">RAJADA ESTRELA</strong><small id="guide-sp-desc">Estrela Vermelha • Granada • Shoryuken • Tatsumaki (funciona no ar!)</small></div>
+                <div class="move-info"><strong id="guide-sp-name">RAJADA ESTRELA</strong><small id="guide-sp-desc">Estrela Vermelha • Granada • Gancho Aéreo • Chute Furacão (funciona no ar!)</small></div>
               </div>
               <div class="guide-move-row">
                 <div class="cmd-seq"><span class="mini-dir">↓</span><span class="cmd-plus">+</span><span class="mini-cap cap-sp">SP</span></div>
@@ -619,11 +629,11 @@
               </div>
               <div class="guide-move-row">
                 <div class="cmd-seq"><span class="mini-dir">→</span><span class="cmd-plus">+</span><span class="mini-cap cap-sp">SP</span></div>
-                <div class="move-info"><strong>SHORYUKEN!</strong><small>Gancho anti-aéreo subindo pro céu</small></div>
+                <div class="move-info"><strong>GANCHO AÉREO!</strong><small>Gancho anti-aéreo subindo pro céu</small></div>
               </div>
               <div class="guide-move-row">
                 <div class="cmd-seq"><span class="mini-dir">←</span><span class="cmd-plus">+</span><span class="mini-cap cap-sp">SP</span></div>
-                <div class="move-info"><strong>TATSUMAKI!</strong><small>Chute furacão giratório (3 hits)</small></div>
+                <div class="move-info"><strong>CHUTE FURACÃO!</strong><small>Chute giratório multi-hit (3 hits)</small></div>
               </div>
               <div class="guide-move-row move-super-row">
                 <div class="cmd-seq"><span class="mini-cap cap-super">★</span></div>
@@ -699,29 +709,39 @@
           <button id="btn-pause-resume" class="pause-btn primary" type="button">▶ CONTINUAR</button>
           <button id="btn-round-reset" class="pause-btn" type="button">↻ REINICIAR ROUND (90s)</button>
           <button id="btn-pause-roster" class="pause-btn secondary" type="button">★ TROCAR LUTADOR</button>
-          <button id="btn-pause-stage" class="pause-btn" type="button">📍 CENÁRIO: <strong id="pause-stage-label">RUA BRASILEIRA</strong></button>
+          <button id="btn-pause-stage" class="pause-btn" type="button"><svg class="ui-ico" viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M8 1.5A4.7 4.7 0 003.3 6.2C3.3 9.7 8 14.6 8 14.6s4.7-4.9 4.7-8.4A4.7 4.7 0 008 1.5zm0 6.4a1.7 1.7 0 110-3.4 1.7 1.7 0 010 3.4z"/></svg> CENÁRIO: <strong id="pause-stage-label">RUA BRASILEIRA</strong></button>
           <button id="btn-pause-guide" class="pause-btn" type="button">? GOLPES &amp; COMBOS</button>
           <button id="btn-dummy-mode" class="pause-btn" type="button">BIRO: <strong id="dummy-mode-label">PARADO</strong></button>
           <button id="btn-theme" class="pause-btn" type="button" aria-pressed="false"><span id="theme-icon" aria-hidden="true">☀</span> TEMA: <strong id="theme-label">DIA</strong></button>
-          <button id="btn-edit-hud" class="pause-btn" type="button">⚙ CONTROLES &amp; OPÇÕES</button>
-          <button id="btn-pause-feedback" class="pause-btn secondary" type="button">💬 FEEDBACK / BUG</button>
+          <button id="btn-edit-hud" class="pause-btn" type="button"><svg class="ui-ico" viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M2 3.5h12v1.8H2zm0 3.6h12v1.8H2zm0 3.6h12v1.8H2z"/><rect x="4" y="2.4" width="2.6" height="4" fill="currentColor"/><rect x="9.6" y="6" width="2.6" height="4" fill="currentColor"/><rect x="5.4" y="9.6" width="2.6" height="4" fill="currentColor"/></svg> CONTROLES &amp; OPÇÕES</button>
+          <button id="btn-pause-install" class="pause-btn accent" type="button"><svg class="ui-ico" viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M7 2h2v6.6l2.3-2.3 1.4 1.4L8 12.4 3.3 7.7l1.4-1.4L7 8.6V2zm-4 11h10v1.8H3V13z"/></svg> INSTALAR OFFLINE</button>
+          <button id="btn-pause-feedback" class="pause-btn secondary" type="button"><svg class="ui-ico" viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M2 2.5h12a1 1 0 011 1v7.5a1 1 0 01-1 1H6.2L2.8 14.8V12H2a1 1 0 01-1-1V3.5a1 1 0 011-1z"/></svg> FEEDBACK / BUG</button>
           <button id="btn-pause-title" class="pause-btn" type="button">← CAPA INICIAL</button>
         </div>
       </div>
     </div>
 
-    <!-- Aviso suave para modo retrato (no acabamento fosco do Game Boy) -->
+    <!-- Toast leve para dicas de instalação offline (iOS/manual) -->
+    <div id="install-tip-toast" class="install-tip-toast" hidden role="status" aria-live="polite">
+      <div class="install-tip-card">
+        <strong id="install-tip-title">INSTALAR OFFLINE</strong>
+        <p id="install-tip-body"></p>
+        <button id="btn-install-tip-close" class="editor-action-btn primary" type="button">ENTENDI</button>
+      </div>
+    </div>
+
+    <!-- Aviso suave para modo retrato -->
     <div id="portrait-guard" class="portrait-guard" hidden>
       <div class="portrait-card">
-        <div class="rotate-icon">📱↻</div>
+        <div class="rotate-icon"><svg class="ui-ico ui-ico-lg" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M7 2h10a2 2 0 012 2v16a2 2 0 01-2 2H7a2 2 0 01-2-2V4a2 2 0 012-2zm0 3v12h10V5H7zm4 14h2v1.5h-2V19z"/></svg></div>
         <h2>Gire o celular para Paisagem</h2>
-        <p>O <strong>Bora Pra Rua</strong> foi feito para jogar na horizontal segurando o console com controles Game Boy configuráveis.</p>
+        <p>O <strong>Bora Pra Rua</strong> foi feito para jogar na horizontal ou vertical segurando o aparelho com controles arcade configuráveis.</p>
         <button id="btn-dismiss-portrait" class="portrait-btn" type="button">Jogar assim mesmo</button>
       </div>
     </div>
   </div>
 
-  <script type="module" src="./src/main.js?v=0.51.9"></script>
+  <script type="module" src="./src/main.js?v=0.52.1"></script>
   <script data-goatcounter="https://boraprarua.goatcounter.com/count"
           async src="//gc.zgo.at/count.js"></script>
 </body>

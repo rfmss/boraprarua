@@ -3614,7 +3614,7 @@ export class GameRenderer {
     } else {
       const biroEntry = this.spriteSheets && this.spriteSheets.sheets && this.spriteSheets.sheets.BIRO;
       const imgs = biroEntry && biroEntry.imgs;
-      const painImg = imgs && imgs[2] && imgs[2]._ready ? imgs[2] : null;
+      const painImg = imgs && imgs[3] && imgs[3]._ready ? imgs[3] : (imgs && imgs[2] && imgs[2]._ready ? imgs[2] : null);
       const normImg = imgs && imgs[0] && imgs[0]._ready ? imgs[0] : null;
       ctx.save();
       ctx.translate(x + size * 0.5, y + size * 0.5);
@@ -4082,10 +4082,10 @@ export class GameRenderer {
     const innerY = y + 2;
     const innerW = w - 4;
     const innerH = h - 4;
-    ctx.fillStyle = '#002497';
+    ctx.fillStyle = '#0b1124';
     ctx.fillRect(innerX, innerY, innerW, innerH);
 
-    // 3. Trilha de dano amarela + vida chapada vermelha (P1) / azul (Biro)
+    // 3. Trilha de dano amarela + vida chapada vermelha (P1) / azul vibrante (Biro) com alto contraste sobre fundo vazio
     if (trailPct > 0.005) {
       const tw = innerW * trailPct;
       const tx = flipRight ? innerX : innerX + (innerW - tw);
@@ -4094,9 +4094,9 @@ export class GameRenderer {
     }
 
     if (pct > 0.005) {
-      const fw = innerW * pct;
+      const fw = Math.max(3, innerW * pct);
       const fx = flipRight ? innerX : innerX + (innerW - fw);
-      ctx.fillStyle = fighter.isDummy ? '#0034D0' : '#FD0002';
+      ctx.fillStyle = fighter.isDummy ? '#2ea0ff' : '#FD0002';
       ctx.fillRect(fx, innerY, fw, innerH);
     }
   }
