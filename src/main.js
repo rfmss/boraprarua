@@ -39,7 +39,9 @@ const btnRoundReset = document.getElementById('btn-round-reset');
 const btnRoster = document.getElementById('btn-roster');
 const splashModal = document.getElementById('splash-modal');
 const splashCanvas = document.getElementById('splash-canvas');
+const splashIntroVideo = document.getElementById('splash-intro-video');
 const btnSplashGate = document.getElementById('btn-splash-gate');
+const btnSplashSkip = document.getElementById('btn-splash-skip');
 const splashGateLabel = document.getElementById('splash-gate-label');
 const splashCtaWrap = document.getElementById('splash-cta-wrap');
 const btnSplashStart = document.getElementById('btn-splash-start');
@@ -3055,27 +3057,13 @@ function startSplashGate() {
   }
 }
 
-function startSplashIntroWithAudio() {
-  if (!splashOpen || splashStage !== 'gate') return;
-  splashStage = 'playing';
-  enterFullscreenOnGesture();
-  if (splashModal) splashModal.classList.remove('is-gate');
-  if (btnSplashGate) btnSplashGate.hidden = true;
-  if (splashCtaWrap) {
-    splashCtaWrap.hidden = true;
-    splashCtaWrap.classList.remove('is-ready');
+let splashVideoActive = false;
+function startCanvasSplashFallback() {
+  splashVideoActive = false;
+  if (splashIntroVideo) {
+    try { splashIntroVideo.pause(); } catch (_) {}
+    splashIntroVideo.hidden = true;
   }
-  updateSplashPromptCopy();
-
-  sound.unlock();
-  splashPlayedAt = performance.now();
-  splashClockStart = splashPlayedAt;
-  splashLastElapsed = 0;
-  splashDropFired = false;
-  splashClimaxFired = false;
-  splashShakeUntil = 0;
-  splashShockRing = 0;
-
   if (!splashAudio && typeof Audio !== 'undefined') {
     splashAudio = new Audio('./assets/bgm/logo-intro.mp3');
     splashAudio.preload = 'auto';
@@ -3100,14 +3088,80 @@ function startSplashIntroWithAudio() {
   }
 }
 
+function startSplashIntroWithAudio() {
+  if (!splashOpen || splashStage !== 'gate') return;
+  splashStage = 'playing';
+  enterFullscreenOnGesture();
+  if (splashModal) splashModal.classList.remove('is-gate');
+  if (btnSplashGate) btnSplashGate.hidden = true;
+  if (splashCtaWrap) {
+    splashCtaWrap.hidden = true;
+    splashCtaWrap.classList.remove('is-ready');
+  }
+  updateSplashPromptCopy();
+
+  sound.unlock();
+  splashPlayedAt = performance.now();
+  splashClockStart = splashPlayedAt;
+  splashLastElapsed = 0;
+  splashDropFired = false;
+  splashClimaxFired = false;
+  splashShakeUntil = 0;
+  splashShockRing = 0;
+
+  // Toca a abertura cinematográfica oficial em MP4 (com áudio completo + botão PULAR ⏭; fallback automático pro canvas!)
+  if (splashIntroVideo) {
+    splashVideoActive = true;
+    splashIntroVideo.hidden = false;
+    splashIntroVideo.currentTime = 0;
+    splashIntroVideo.muted = !sound.enabled;
+    if (btnSplashSkip) {
+      window.setTimeout(() => {
+        if (splashOpen && splashStage === 'playing' && btnSplashSkip) btnSplashSkip.hidden = false;
+      }, 550);
+    }
+    if (splashRafId) {
+      cancelAnimationFrame(splashRafId);
+      splashRafId = 0;
+    }
+    const onEnded = () => {
+      if (splashOpen && splashStage === 'playing') enterFromSplash();
+    };
+    const onError = () => {
+      if (splashOpen && splashStage === 'playing' && splashVideoActive) startCanvasSplashFallback();
+    };
+    splashIntroVideo.addEventListener('ended', onEnded, { once: true });
+    splashIntroVideo.addEventListener('error', onError, { once: true });
+    try {
+      const p = splashIntroVideo.play();
+      if (p && typeof p.catch === 'function') {
+        p.catch(() => {
+          if (splashOpen && splashStage === 'playing' && splashVideoActive) startCanvasSplashFallback();
+        });
+      }
+      return;
+    } catch (_) {
+      startCanvasSplashFallback();
+      return;
+    }
+  }
+  startCanvasSplashFallback();
+}
+
 function enterFromSplash() {
   if (!splashOpen || splashStage !== 'playing') return;
   splashStage = 'done';
   splashOpen = false;
+  splashVideoActive = false;
   if (splashRafId) {
     cancelAnimationFrame(splashRafId);
     splashRafId = 0;
   }
+  if (splashIntroVideo) {
+    try { splashIntroVideo.pause(); } catch (_) {}
+    splashIntroVideo.hidden = true;
+  }
+  if (btnSplashSkip) btnSplashSkip.hidden = true;
   if (splashAudio) {
     try { splashAudio.pause(); } catch (_) {}
   }
@@ -3122,6 +3176,12 @@ if (btnSplashGate) {
   btnSplashGate.addEventListener('click', (e) => {
     e.stopPropagation();
     startSplashIntroWithAudio();
+  });
+}
+if (btnSplashSkip) {
+  btnSplashSkip.addEventListener('click', (e) => {
+    e.stopPropagation();
+    enterFromSplash();
   });
 }
 if (btnSplashStart) {

@@ -56,16 +56,16 @@
   }
   </script>
 
-  <link rel="manifest" href="./manifest.webmanifest?v=0.50.10" />
-  <link rel="icon" type="image/png" sizes="48x48" href="./assets/favicon-48.png?v=0.50.10" />
-  <link rel="icon" type="image/png" sizes="32x32" href="./assets/favicon-32.png?v=0.50.10" />
-  <link rel="icon" type="image/png" sizes="192x192" href="./assets/icon-192.png?v=0.50.10" />
-  <link rel="shortcut icon" href="./favicon.ico?v=0.50.10" />
-  <link rel="apple-touch-icon" sizes="180x180" href="./assets/apple-touch-icon.png?v=0.50.10" />
+  <link rel="manifest" href="./manifest.webmanifest?v=0.51.0" />
+  <link rel="icon" type="image/png" sizes="48x48" href="./assets/favicon-48.png?v=0.51.0" />
+  <link rel="icon" type="image/png" sizes="32x32" href="./assets/favicon-32.png?v=0.51.0" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./assets/icon-192.png?v=0.51.0" />
+  <link rel="shortcut icon" href="./favicon.ico?v=0.51.0" />
+  <link rel="apple-touch-icon" sizes="180x180" href="./assets/apple-touch-icon.png?v=0.51.0" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@300;700;900&display=swap" />
-  <link rel="stylesheet" href="./styles/main.css?v=0.50.10" />
+  <link rel="stylesheet" href="./styles/main.css?v=0.51.0" />
   <style>
     /* Pré-carregamento minimalista 3D extrudado — barra e texto no MESMO ângulo diagonal (-6deg)! */
     #boot-loader {
@@ -372,9 +372,11 @@
     <!-- Tela de Abertura Arcade: Portão CLIQUE -> Logo Animado Warp + Meteoros + Raios Thor -->
     <div id="splash-modal" class="splash-modal is-gate" role="dialog" aria-modal="true" aria-label="Bora Pra Rua — Abertura">
       <canvas id="splash-canvas" class="splash-canvas" aria-label="Abertura animada Bora Pra Rua"></canvas>
+      <video id="splash-intro-video" class="splash-intro-video" playsinline preload="metadata" hidden src="./assets/bgm/intro-arcade.mp4?v=0.51.0"></video>
       <button id="btn-splash-gate" class="splash-gate-btn primary" type="button" hidden>
         <span id="splash-gate-label">TOQUE</span>
       </button>
+      <button id="btn-splash-skip" class="splash-skip-btn" type="button" hidden>PULAR ⏭</button>
       <div id="splash-cta-wrap" class="splash-cta-wrap" hidden>
         <button id="btn-splash-start" class="splash-start-btn primary" type="button">
           <span id="splash-start-label">APERTE START</span>
@@ -721,7 +723,7 @@
     </div>
   </div>
 
-  <script type="module" src="./src/main.js?v=0.50.10"></script>
+  <script type="module" src="./src/main.js?v=0.51.0"></script>
   <script data-goatcounter="https://boraprarua.goatcounter.com/count"
           async src="//gc.zgo.at/count.js"></script>
 </body>
