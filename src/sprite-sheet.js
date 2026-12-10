@@ -320,11 +320,12 @@ export const SPRITE_SHEET_REGISTRY = {
     offsetX: 0
   },
   FATIMA_REVEAL: {
-    layout: 'ask48',
+    layout: 'ask64',
     sheets: [
       './assets/sprites/fatima-sheet-1.webp',
       './assets/sprites/fatima-sheet-2.webp',
-      './assets/sprites/fatima-sheet-3.webp'
+      './assets/sprites/fatima-sheet-3.webp',
+      './assets/sprites/fatima-sheet-4.webp'
     ],
     cols: 4,
     rows: 4,
