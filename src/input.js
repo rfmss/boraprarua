@@ -514,16 +514,25 @@ export class InputController {
       ShiftRight: 'ROLL'
     };
 
-    const combatNavKeys = new Set(['Space', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight']);
+    const combatNavKeys = new Set([
+      'Space', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight',
+      'KeyW', 'KeyA', 'KeyS', 'KeyD', 'KeyU', 'KeyI', 'KeyO', 'KeyJ', 'KeyK', 'KeyL', 'KeyP',
+      'Slash', 'Quote', 'F3'
+    ]);
 
     window.addEventListener('keydown', (e) => {
-      if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA')) return;
-      if (this.isEditing()) return;
-      if (this.isUiBlocked && this.isUiBlocked()) return;
-      if (combatNavKeys.has(e.code)) {
-        // Impede Espaço/Setas de rolar a página ou clicar em botões da barra superior que ficaram com foco!
+      const isEditable = e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA' || e.target.isContentEditable);
+      if (isEditable) return;
+
+      // Bloqueia busca automática ("Find as you type" do Firefox), Ctrl+F e F3 para NUNCA sair do modo fullscreen!
+      const isFindShortcut = ((e.ctrlKey || e.metaKey) && String(e.key || '').toLowerCase() === 'f') || e.code === 'F3';
+      const isPlainTypingKey = !e.ctrlKey && !e.metaKey && !e.altKey && typeof e.key === 'string' && e.key.length === 1;
+      if (isFindShortcut || isPlainTypingKey || combatNavKeys.has(e.code)) {
         e.preventDefault();
       }
+
+      if (this.isEditing()) return;
+      if (this.isUiBlocked && this.isUiBlocked()) return;
       if (e.repeat) return;
       this.sound.unlock();
       this.keys.add(e.code);

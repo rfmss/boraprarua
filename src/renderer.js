@@ -784,6 +784,9 @@ export class GameRenderer {
     this.crowdRightImg = this._loadImage('./assets/crowd-right.webp');
     this.crowdRightArmImg = this._loadImage('./assets/crowd-right-arm.webp');
     this.barTableImg = this._loadImage('./assets/bar-table.webp');
+    // Folhas opcionais desenhadas à mão (Fiona props 4x2 + Raios MvSF 4x2 para o Boss Stage Quântico PB!)
+    this.stagePropsImg = this._loadImage('./assets/sprites/stage-props-sheet.webp');
+    this.teslaLightningImg = this._loadImage('./assets/sprites/tesla-lightning-sheet.webp');
 
     // 3. Motor de Lutadores Mo.co × Mega Man (Gostoso, Luly, Janeral, Mallipe, Fatima & Biro — Zero-GC)
     this.charRig = new CharacterRigRenderer();
@@ -1204,8 +1207,22 @@ export class GameRenderer {
     }
   }
 
+  // Helper Zero-GC para desenhar célula da folha Fiona 4x2 (assets/sprites/stage-props-sheet.webp) quando existir
+  _drawStagePropCell(ctx, col, row, x, y, drawW, drawH, flipX = false) {
+    const img = this.stagePropsImg;
+    if (!img || !img._ready || !img.naturalWidth) return false;
+    const cw = img.naturalWidth / 4;
+    const ch = img.naturalHeight / 2;
+    ctx.save();
+    ctx.translate(x, y);
+    if (flipX) ctx.scale(-1, 1);
+    ctx.drawImage(img, col * cw, row * ch, cw, ch, -drawW * 0.5, -drawH, drawW, drawH);
+    ctx.restore();
+    return true;
+  }
+
   _drawPaulistaAmbient(ctx, tick, stageX, stageY, stageW, stageH) {
-    // 1. Semáforos da Avenida Paulista piscando em ciclo realista (verde -> amarelo -> vermelho)
+    // 1. Semáforo da Avenida Paulista alternando verde -> amarelo -> vermelho no poste real
     const phase = Math.floor(tick / 150) % 3;
     const tlX = stageX + stageW * 0.417;
     const tlBaseY = stageY + stageH * 0.606;
@@ -1217,61 +1234,48 @@ export class GameRenderer {
     ctx.beginPath();
     ctx.arc(tlX, tlBaseY + glowOffsetY, 3.2, 0, Math.PI * 2);
     ctx.fill();
-    ctx.globalAlpha = 0.28;
+    ctx.globalAlpha = 0.26;
     ctx.beginPath();
-    ctx.arc(tlX, tlBaseY + glowOffsetY, 8.5, 0, Math.PI * 2);
+    ctx.arc(tlX, tlBaseY + glowOffsetY, 8.2, 0, Math.PI * 2);
     ctx.fill();
 
-    // 2. Fluxo suave de carros / ônibus estilizados lá no fundo da avenida (atrás da calçada!)
-    const roadY = stageY + stageH * 0.752;
-    const busX = stageX + stageW + 140 - ((tick * 1.45) % (stageW + 340));
-    ctx.globalAlpha = 0.78;
-    ctx.fillStyle = '#d9382e';
-    ctx.fillRect(busX, roadY - 19, 62, 16);
-    ctx.fillStyle = '#f5e8c8';
-    ctx.fillRect(busX + 4, roadY - 16, 12, 6);
-    ctx.fillRect(busX + 20, roadY - 16, 14, 6);
-    ctx.fillRect(busX + 38, roadY - 16, 14, 6);
-    ctx.fillStyle = '#2d292a';
+    // 2. Objetos vivos desenhados pela Fiona (só aparecem quando stage-props-sheet.webp estiver presente — ZERO blocos geométricos!)
+    if (this.stagePropsImg && this.stagePropsImg._ready) {
+      const roadY = stageY + stageH * 0.748;
+      const busX = stageX + stageW + 140 - ((tick * 1.15) % (stageW + 340));
+      this._drawStagePropCell(ctx, 0, 0, busX, roadY, 92, 46, false);
+      const carX = stageX - 110 + ((tick * 1.75 + 280) % (stageW + 260));
+      this._drawStagePropCell(ctx, 1, 0, carX, roadY + 2, 58, 32, false);
+      const bikeX = stageX + stageW + 80 - ((tick * 0.82 + 460) % (stageW + 220));
+      this._drawStagePropCell(ctx, 2, 0, bikeX, roadY + 5, 36, 36, false);
+      // Ave desenhada pela Fiona cruzando o céu
+      const wingRow = 1;
+      const wingCol = Math.floor(tick / 10) % 2 === 0 ? 1 : 2;
+      const bx = stageX - 60 + ((tick * 0.95) % (stageW + 160));
+      const by = 44 + Math.sin(tick * 0.08) * 7;
+      this._drawStagePropCell(ctx, wingCol, wingRow, bx, by, 30, 22, false);
+    }
+
+    // 3. Reflexo solar suave RECORTADO exatamente no trapézio em perspectiva da vidraça do MASP!
+    ctx.save();
     ctx.beginPath();
-    ctx.arc(busX + 12, roadY - 2, 3.4, 0, Math.PI * 2);
-    ctx.arc(busX + 48, roadY - 2, 3.4, 0, Math.PI * 2);
-    ctx.fill();
-
-    const carX = stageX - 100 + ((tick * 2.15 + 320) % (stageW + 260));
-    ctx.fillStyle = '#3b6ea5';
-    ctx.fillRect(carX, roadY - 10, 32, 8);
-    ctx.fillStyle = '#cfe7f5';
-    ctx.fillRect(carX + 7, roadY - 15, 16, 6);
-    ctx.fillStyle = '#fff0a6';
-    ctx.fillRect(carX + 30, roadY - 8, 4, 3);
-
-    // 3. Reflexo dourado cintilando na fachada de vidro do MASP + aves urbanas no céu
-    const glintX = stageX + stageW * (0.35 + ((tick * 0.0014) % 0.25));
-    ctx.globalAlpha = 0.16;
+    ctx.moveTo(stageX + stageW * 0.356, stageY + stageH * 0.425);
+    ctx.lineTo(stageX + stageW * 0.605, stageY + stageH * 0.503);
+    ctx.lineTo(stageX + stageW * 0.605, stageY + stageH * 0.588);
+    ctx.lineTo(stageX + stageW * 0.356, stageY + stageH * 0.558);
+    ctx.closePath();
+    ctx.clip();
+    const glintX = stageX + stageW * (0.34 + ((tick * 0.0011) % 0.30));
+    ctx.globalAlpha = 0.13;
     ctx.fillStyle = '#fff5cc';
     ctx.beginPath();
-    ctx.moveTo(glintX, stageY + stageH * 0.42);
-    ctx.lineTo(glintX + 18, stageY + stageH * 0.42);
-    ctx.lineTo(glintX + 2, stageY + stageH * 0.61);
-    ctx.lineTo(glintX - 16, stageY + stageH * 0.61);
+    ctx.moveTo(glintX, stageY + stageH * 0.40);
+    ctx.lineTo(glintX + 18, stageY + stageH * 0.40);
+    ctx.lineTo(glintX + 4, stageY + stageH * 0.61);
+    ctx.lineTo(glintX - 14, stageY + stageH * 0.61);
     ctx.closePath();
     ctx.fill();
-
-    ctx.globalAlpha = 0.72;
-    ctx.strokeStyle = '#36323e';
-    ctx.lineWidth = 2.2;
-    ctx.lineCap = 'round';
-    for (let b = 0; b < 2; b++) {
-      const bx = stageX + ((tick * (1.1 + b * 0.25) + b * 240) % (stageW + 140)) - 60;
-      const by = 18 + b * 24 + Math.sin(tick * 0.09 + b * 2.1) * 6;
-      const w = Math.sin(tick * 0.34 + b * 1.4) * 4.5;
-      ctx.beginPath();
-      ctx.moveTo(bx - 7, by - w);
-      ctx.lineTo(bx, by);
-      ctx.lineTo(bx + 7, by - w);
-      ctx.stroke();
-    }
+    ctx.restore();
     ctx.restore();
   }
 
@@ -1281,350 +1285,120 @@ export class GameRenderer {
     const poolY = stageY + stageH * 0.708;
     ctx.fillStyle = '#e8fbff';
     for (let i = 0; i < 11; i++) {
-      const rx = stageX + stageW * (0.14 + ((i * 0.077 + tick * 0.00055) % 0.74));
-      const ry = poolY + (i % 3) * 4.5;
-      const rw = 14 + Math.sin(tick * 0.08 + i * 1.7) * 8;
-      ctx.globalAlpha = 0.22 + 0.22 * Math.sin(tick * 0.09 + i * 1.3);
-      ctx.fillRect(rx, ry, rw, 2);
+      const rx = stageX + stageW * (0.14 + ((i * 0.077 + tick * 0.0005) % 0.74));
+      const ry = poolY + (i % 3) * 4.2;
+      const rw = 12 + Math.sin(tick * 0.08 + i * 1.7) * 6;
+      ctx.globalAlpha = 0.20 + 0.18 * Math.sin(tick * 0.09 + i * 1.3);
+      ctx.fillRect(rx, ry, rw, 1.8);
     }
 
-    // 2. Brilho solar suave percorrendo a Rampa do Planalto
-    const rampT = (tick * 0.0045) % 1;
-    const rampX = stageX + stageW * (0.76 - rampT * 0.23);
-    const rampY = stageY + stageH * (0.715 - rampT * 0.11);
-    ctx.globalAlpha = 0.20 * Math.sin(rampT * Math.PI);
-    ctx.fillStyle = '#fff6cf';
-    ctx.beginPath();
-    ctx.ellipse(rampX, rampY, 34, 8, -0.35, 0, Math.PI * 2);
-    ctx.fill();
-
-    // 3. Ondulação luminosa sutil na Bandeira do Brasil + aves planando no céu do Cerrado
-    const flagX = stageX + stageW * 0.405;
-    const flagY = stageY + stageH * 0.255;
-    ctx.globalAlpha = 0.16 + 0.08 * Math.sin(tick * 0.14);
-    ctx.fillStyle = '#fff5b8';
-    ctx.beginPath();
-    ctx.ellipse(flagX + Math.sin(tick * 0.12) * 14, flagY, 16, 26, 0.2, 0, Math.PI * 2);
-    ctx.fill();
-
-    ctx.globalAlpha = 0.65;
-    ctx.strokeStyle = '#2d474a';
-    ctx.lineWidth = 2.2;
-    ctx.lineCap = 'round';
-    for (let b = 0; b < 2; b++) {
-      const bx = stageX + stageW + 60 - ((tick * (0.95 + b * 0.2) + b * 360) % (stageW + 180));
-      const by = 24 + b * 30 + Math.sin(tick * 0.07 + b * 1.9) * 7;
-      const w = Math.sin(tick * 0.28 + b * 1.2) * 5;
-      ctx.beginPath();
-      ctx.moveTo(bx - 8, by - w);
-      ctx.lineTo(bx, by);
-      ctx.lineTo(bx + 8, by - w);
-      ctx.stroke();
+    // 2. Bem-te-vi / ave desenhada pela Fiona (quando stage-props-sheet.webp estiver carregado)
+    if (this.stagePropsImg && this.stagePropsImg._ready) {
+      const bx = stageX + stageW + 60 - ((tick * 0.92) % (stageW + 180));
+      const by = 48 + Math.sin(tick * 0.07) * 8;
+      this._drawStagePropCell(ctx, 3, 1, bx, by, 30, 22, true);
     }
     ctx.restore();
   }
 
   _drawPraiaNordesteAmbient(ctx, tick, stageX, stageY, stageW, stageH) {
     ctx.save();
-    // 1. Espuma das ondas avançando e recuando suavemente na areia dourada
-    const waveShift = Math.sin(tick * 0.045) * 6.5;
-    const shoreY = stageY + stageH * 0.625 + waveShift * 0.45;
-    ctx.strokeStyle = '#f5fffd';
-    ctx.lineCap = 'round';
-    ctx.lineWidth = 3.2;
-    ctx.globalAlpha = 0.42 + 0.20 * Math.sin(tick * 0.045);
-    ctx.beginPath();
-    for (let i = 0; i <= 14; i++) {
-      const wx = stageX + stageW * (0.24 + (i / 14) * 0.54);
-      const wy = shoreY + Math.sin(i * 0.9 + tick * 0.08) * 3.5;
-      if (i === 0) ctx.moveTo(wx, wy);
-      else ctx.lineTo(wx, wy);
-    }
-    ctx.stroke();
-
-    // 2. Cintilação do sol no mar verde-esmeralda
+    // 1. Cintilação sutil do sol no mar verde-esmeralda (SEM traço feio de vento/onda!)
     ctx.fillStyle = '#fff9d6';
     for (let i = 0; i < 12; i++) {
       const sx = stageX + stageW * (0.29 + (i * 0.043));
       const sy = stageY + stageH * (0.525 + (i % 4) * 0.021);
-      const twinkle = Math.max(0, Math.sin(tick * 0.11 + i * 2.3));
-      if (twinkle > 0.35) {
-        ctx.globalAlpha = twinkle * 0.65;
-        ctx.fillRect(sx, sy, 6 + twinkle * 8, 2);
+      const twinkle = Math.max(0, Math.sin(tick * 0.10 + i * 2.3));
+      if (twinkle > 0.40) {
+        ctx.globalAlpha = twinkle * 0.55;
+        ctx.fillRect(sx, sy, 5 + twinkle * 7, 1.8);
       }
     }
 
-    // 3. Gaivotas brancas planando sobre o mar do Nordeste
-    ctx.globalAlpha = 0.86;
-    ctx.strokeStyle = '#fffdf5';
-    ctx.lineWidth = 2.6;
-    ctx.lineCap = 'round';
-    for (let g = 0; g < 3; g++) {
-      const gx = stageX - 70 + ((tick * (1.05 + g * 0.18) + g * 290) % (stageW + 180));
-      const gy = 14 + g * 26 + Math.sin(tick * 0.075 + g * 2.0) * 8;
-      const flap = Math.sin(tick * 0.24 + g * 1.5) * 5.5;
-      ctx.beginPath();
-      ctx.moveTo(gx - 9, gy - flap);
-      ctx.quadraticCurveTo(gx - 4, gy - 3, gx, gy);
-      ctx.quadraticCurveTo(gx + 4, gy - 3, gx + 9, gy - flap);
-      ctx.stroke();
+    // 2. Barquinho/jangada + gaivota desenhados pela Fiona navegando lá no fundo do horizonte!
+    if (this.stagePropsImg && this.stagePropsImg._ready) {
+      const boat1X = stageX + stageW * (0.26 + ((tick * 0.00028) % 0.56));
+      const boat1Y = stageY + stageH * 0.525 + Math.sin(tick * 0.06) * 2.2;
+      this._drawStagePropCell(ctx, 3, 0, boat1X, boat1Y, 54, 44, false);
+
+      const boat2X = stageX + stageW * (0.80 - ((tick * 0.00019 + 0.25) % 0.52));
+      const boat2Y = stageY + stageH * 0.508 + Math.cos(tick * 0.055) * 1.8;
+      this._drawStagePropCell(ctx, 0, 1, boat2X, boat2Y, 36, 30, true);
+
+      const wingCol = Math.floor(tick / 11) % 2 === 0 ? 1 : 2;
+      const gx = stageX - 60 + ((tick * 0.85) % (stageW + 160));
+      const gy = 38 + Math.sin(tick * 0.07) * 7;
+      this._drawStagePropCell(ctx, wingCol, 1, gx, gy, 32, 22, false);
     }
     ctx.restore();
   }
 
-  // Helper Zero-GC para desenhar arcos elétricos de Bobina de Tesla (determinísticos por seed/tick!)
-  _drawTeslaArc(ctx, x1, y1, x2, y2, seed, amp, segments, coreWidth, glowWidth, glowColor, coreColor) {
-    const dx = x2 - x1;
-    const dy = y2 - y1;
-    const len = Math.hypot(dx, dy) || 1;
-    const nx = -dy / len;
-    const ny = dx / len;
-
-    // Passada 1: Aura elétrica larga
-    ctx.strokeStyle = glowColor;
-    ctx.lineWidth = glowWidth;
-    ctx.beginPath();
-    ctx.moveTo(x1, y1);
-    for (let i = 1; i < segments; i++) {
-      const t = i / segments;
-      const env = Math.sin(t * Math.PI);
-      const jitter = (Math.sin(seed * 13.7 + i * 19.3) * 0.65 + Math.cos(seed * 7.1 + i * 31.7) * 0.35) * amp * env;
-      ctx.lineTo(x1 + dx * t + nx * jitter, y1 + dy * t + ny * jitter);
-    }
-    ctx.lineTo(x2, y2);
-    ctx.stroke();
-
-    // Passada 2: Núcleo branco-ciano incandescente
-    ctx.strokeStyle = coreColor;
-    ctx.lineWidth = coreWidth;
-    ctx.stroke();
+  // Helper Zero-GC para desenhar raios desenhados à mão (4x2 estilo Marvel vs Street Fighter, blend aditivo 'lighter'!)
+  _drawTeslaSpriteCell(ctx, col, row, x, y, drawW, drawH, rot = 0, alpha = 0.95, flipX = false) {
+    const img = this.teslaLightningImg;
+    if (!img || !img._ready || !img.naturalWidth) return false;
+    const cw = img.naturalWidth / 4;
+    const ch = img.naturalHeight / 2;
+    ctx.save();
+    ctx.globalCompositeOperation = 'lighter';
+    ctx.globalAlpha = alpha;
+    ctx.translate(x, y);
+    if (rot) ctx.rotate(rot);
+    if (flipX) ctx.scale(-1, 1);
+    ctx.drawImage(img, col * cw, row * ch, cw, ch, -drawW * 0.5, -drawH * 0.5, drawW, drawH);
+    ctx.restore();
+    return true;
   }
 
   _drawQuanticoTeslaAmbient(ctx, state, tick, stageX, stageY, stageW, stageH) {
     const coreX = stageX + stageW * 0.50;
     const coreY = stageY + stageH * 0.455;
-    const leftPillarX = stageX + stageW * 0.238;
-    const rightPillarX = stageX + stageW * 0.762;
-    const pillarY = stageY + stageH * 0.47;
-    const topRingY = stageY + stageH * 0.255;
-    const basePedY = stageY + stageH * 0.745;
+    const leftPillarX = stageX + stageW * 0.285;
+    const rightPillarX = stageX + stageW * 0.715;
+    const pillarY = stageY + stageH * 0.46;
 
-    // Surto exagerado de Bobina de Tesla toda vez que rola pancada/combo ou especial!
     const impactBoost = state.tableShake > 0
       ? Math.min(1.6, state.tableShakeStrength * Math.min(1, state.tableShake / 8))
       : 0;
-    const surge = 1 + impactBoost * 1.15 + (state.superBannerTimer > 0 ? 0.9 : 0);
-    const pulse = 0.5 + 0.5 * Math.sin(tick * 0.16);
-    const boltFrame = Math.floor(tick / 2);
+    const surge = 1 + impactBoost * 1.1 + (state.superBannerTimer > 0 ? 0.85 : 0);
+    const pulse = 0.5 + 0.5 * Math.sin(tick * 0.14);
 
     ctx.save();
-    ctx.lineCap = 'round';
-    ctx.lineJoin = 'round';
-
-    // 1. Halo de plasma ciano-esmeralda atrás/dentro da câmara quântica
-    const auraGrad = ctx.createRadialGradient(coreX, coreY, 14, coreX, coreY, 150 * (0.94 + pulse * 0.14 * surge));
-    auraGrad.addColorStop(0, 'rgba(90, 252, 255, 0.34)');
-    auraGrad.addColorStop(0.45, 'rgba(24, 218, 224, 0.15)');
+    // 1. Halo luminoso sutil dentro da câmara quântica (limpo, sem linhas vetoriais finas!)
+    const auraGrad = ctx.createRadialGradient(coreX, coreY, 16, coreX, coreY, 138 * (0.94 + pulse * 0.10 * surge));
+    auraGrad.addColorStop(0, 'rgba(90, 252, 255, 0.24)');
+    auraGrad.addColorStop(0.5, 'rgba(24, 218, 224, 0.10)');
     auraGrad.addColorStop(1, 'rgba(24, 218, 224, 0)');
     ctx.fillStyle = auraGrad;
     ctx.beginPath();
-    ctx.arc(coreX, coreY, 165 * surge, 0, Math.PI * 2);
+    ctx.arc(coreX, coreY, 155 * surge, 0, Math.PI * 2);
     ctx.fill();
 
-    // 2. Anéis orbitais 3D de Qubits girando em volta do lustre dourado!
-    for (let r = 0; r < 2; r++) {
-      const rx = 112 + r * 26;
-      const ry = 28 + r * 8;
-      const rot = (r === 0 ? 0.22 : -0.24) + Math.sin(tick * 0.04 + r * 2) * 0.08;
-      ctx.save();
-      ctx.translate(coreX, coreY + (r === 0 ? -10 : 18));
-      ctx.rotate(rot);
-      ctx.strokeStyle = r === 0 ? 'rgba(64, 248, 255, 0.58)' : 'rgba(255, 219, 92, 0.52)';
-      ctx.lineWidth = 2.4;
-      ctx.beginPath();
-      ctx.ellipse(0, 0, rx, ry, 0, 0, Math.PI * 2);
-      ctx.stroke();
-
-      // 3 partículas qubit brilhantes correndo na órbita
-      for (let q = 0; q < 3; q++) {
-        const ang = tick * (r === 0 ? 0.075 : -0.09) + q * 2.094;
-        const qx = Math.cos(ang) * rx;
-        const qy = Math.sin(ang) * ry;
-        ctx.fillStyle = r === 0 ? '#9affff' : '#ffe885';
-        ctx.beginPath();
-        ctx.arc(qx, qy, 4.2 + surge * 1.1, 0, Math.PI * 2);
-        ctx.fill();
+    // 2. SHOW DE RAIOS ESTILO MARVEL VS STREET FIGHTER (quando assets/sprites/tesla-lightning-sheet.webp for plugado!)
+    // Layout 4x2 esperado da folha MvSF:
+    // Row 0: [0] arco horizontal longo A | [1] arco horizontal longo B | [2] descarga vertical A | [3] descarga vertical B
+    // Row 1: [0] anel elétrico ao redor do núcleo | [1] explosão de raios ramificados (surto!) | [2] faísca diagonal A | [3] faísca diagonal B
+    if (this.teslaLightningImg && this.teslaLightningImg._ready) {
+      const f = Math.floor(tick / 3);
+      // Anel/aura elétrica permanente no lustre dourado
+      this._drawTeslaSpriteCell(ctx, 0, 1, coreX, coreY, 260 * surge, 220 * surge, (tick * 0.02) % (Math.PI * 2), 0.72 + pulse * 0.22);
+      // Descarga vertical subindo/descendo dentro da câmara
+      this._drawTeslaSpriteCell(ctx, 2 + (f % 2), 0, coreX + Math.sin(f * 1.7) * 24, coreY, 160, 290, 0, 0.82, f % 4 >= 2);
+      // Raios horizontais disparando para JOÃO PESSOA - PB (esq) e 100 QUBITS (dir)
+      if ((tick % 16) < 10 || surge > 1.2) {
+        this._drawTeslaSpriteCell(ctx, f % 2, 0, (coreX + leftPillarX) * 0.5, pillarY + Math.sin(f) * 28, 250 * surge, 120 * surge, -0.08, 0.92, true);
       }
-      ctx.restore();
-    }
-
-    // 3. SHOW EXAGERADO DE RAIOS BOBINA DE TESLA!!
-    // 3a. Arcos internos constantes disparando do núcleo dourado para o topo e a base da câmara
-    ctx.globalAlpha = Math.min(1, 0.78 + pulse * 0.22);
-    this._drawTeslaArc(
-      ctx,
-      coreX - 24 + Math.sin(boltFrame * 1.7) * 18,
-      coreY - 46,
-      coreX + Math.cos(boltFrame * 2.3) * 76,
-      topRingY + 8,
-      boltFrame + 1,
-      18 * surge,
-      8,
-      2.0,
-      6.2,
-      'rgba(44, 242, 255, 0.65)',
-      '#f0ffff'
-    );
-    this._drawTeslaArc(
-      ctx,
-      coreX + Math.sin(boltFrame * 2.1) * 20,
-      coreY + 56,
-      coreX + Math.cos(boltFrame * 1.9) * 64,
-      basePedY,
-      boltFrame + 17,
-      20 * surge,
-      8,
-      2.2,
-      6.8,
-      'rgba(44, 242, 255, 0.70)',
-      '#ffffff'
-    );
-
-    // 3b. Descargas gigantes estilo Tesla cruzando a câmara até as colunas JOÃO PESSOA - PB e 100 QUBITS!
-    const leftFire = ((tick % 24) < 13) || surge > 1.25;
-    const rightFire = (((tick + 11) % 24) < 13) || surge > 1.25;
-    if (leftFire) {
-      const targetLY = pillarY + Math.sin(boltFrame * 1.3) * 42;
-      this._drawTeslaArc(
-        ctx,
-        coreX - 68,
-        coreY + Math.sin(boltFrame * 0.9) * 26,
-        leftPillarX + 42,
-        targetLY,
-        boltFrame + 31,
-        26 * surge,
-        10,
-        2.3,
-        7.5,
-        'rgba(32, 236, 255, 0.68)',
-        '#ebffff'
-      );
-      // Raio dourado secundário em surtos fortes
-      if (surge > 1.25 || (tick % 18) < 5) {
-        this._drawTeslaArc(
-          ctx,
-          coreX - 52,
-          coreY - 18,
-          leftPillarX + 34,
-          targetLY - 22,
-          boltFrame + 53,
-          20 * surge,
-          8,
-          1.6,
-          5.0,
-          'rgba(255, 214, 72, 0.68)',
-          '#fff9d4'
-        );
+      if (((tick + 7) % 16) < 10 || surge > 1.2) {
+        this._drawTeslaSpriteCell(ctx, (f + 1) % 2, 0, (coreX + rightPillarX) * 0.5, pillarY + Math.cos(f) * 28, 250 * surge, 120 * surge, 0.08, 0.92, false);
+      }
+      // Faíscas diagonais no teto/laterais
+      this._drawTeslaSpriteCell(ctx, 2 + (f % 2), 1, coreX - 110, coreY - 68, 175, 130, -0.3, 0.78, false);
+      this._drawTeslaSpriteCell(ctx, 2 + ((f + 1) % 2), 1, coreX + 110, coreY - 68, 175, 130, 0.3, 0.78, true);
+      // Explosão brutal de raios MvSF a cada pancada/combo ou especial!
+      if (surge > 1.2) {
+        this._drawTeslaSpriteCell(ctx, 1, 1, coreX, coreY, 440 * surge, 310 * surge, Math.sin(tick) * 0.12, 0.98, f % 2 === 1);
       }
     }
-    if (rightFire) {
-      const targetRY = pillarY + Math.cos(boltFrame * 1.5) * 42;
-      this._drawTeslaArc(
-        ctx,
-        coreX + 68,
-        coreY + Math.cos(boltFrame * 1.1) * 26,
-        rightPillarX - 42,
-        targetRY,
-        boltFrame + 79,
-        26 * surge,
-        10,
-        2.3,
-        7.5,
-        'rgba(32, 236, 255, 0.68)',
-        '#ebffff'
-      );
-      if (surge > 1.25 || ((tick + 9) % 18) < 5) {
-        this._drawTeslaArc(
-          ctx,
-          coreX + 52,
-          coreY - 18,
-          rightPillarX - 34,
-          targetRY - 22,
-          boltFrame + 97,
-          20 * surge,
-          8,
-          1.6,
-          5.0,
-          'rgba(255, 214, 72, 0.68)',
-          '#fff9d4'
-        );
-      }
-    }
-
-    // 3c. Arco de teto dramático nos impactos fortes (combo/especial!)
-    if (surge > 1.25) {
-      this._drawTeslaArc(
-        ctx,
-        leftPillarX + 20,
-        stageY + stageH * 0.27,
-        rightPillarX - 20,
-        stageY + stageH * 0.27,
-        boltFrame + 131,
-        24 * surge,
-        12,
-        2.6,
-        8.5,
-        'rgba(58, 248, 255, 0.78)',
-        '#ffffff'
-      );
-    }
-
-    // 4. Faíscas quânticas voando ao redor do núcleo e nos condutores do piso
-    for (let s = 0; s < 10; s++) {
-      const ang = tick * 0.055 + s * 0.628;
-      const dist = 76 + ((tick * 1.9 + s * 29) % 88);
-      const sx = coreX + Math.cos(ang) * dist;
-      const sy = coreY + Math.sin(ang * 1.3) * (dist * 0.58);
-      const alpha = Math.max(0, 1 - (dist - 76) / 88);
-      ctx.globalAlpha = alpha * 0.9;
-      ctx.fillStyle = s % 3 === 0 ? '#ffe066' : '#7cfaff';
-      ctx.beginPath();
-      ctx.arc(sx, sy, 2.2 + (s % 2) * 1.3, 0, Math.PI * 2);
-      ctx.fill();
-    }
-
-    // 5. Pulsos luminosos correndo pelas linhas ciano do piso metálico de Boss Stage!
-    const floorPulse = ((tick * 0.025) % 1);
-    const floorY = stageY + stageH * 0.865;
-    ctx.globalAlpha = (0.35 + impactBoost * 0.4) * Math.sin(floorPulse * Math.PI);
-    ctx.fillStyle = '#5cf8ff';
-    ctx.fillRect(coreX - 160 - floorPulse * 240, floorY, 54, 4);
-    ctx.fillRect(coreX + 106 + floorPulse * 240, floorY, 54, 4);
-
-    // 6. Ondas pulsando ao vivo nos monitores laterais (JOÃO PESSOA - PB e 100 QUBITS)
-    ctx.globalAlpha = 0.75;
-    ctx.strokeStyle = '#5efaff';
-    ctx.lineWidth = 2;
-    const monLY = stageY + stageH * 0.388;
-    ctx.beginPath();
-    for (let i = 0; i <= 12; i++) {
-      const mx = stageX + stageW * (0.194 + (i / 12) * 0.095);
-      const my = monLY + Math.sin(i * 1.15 + tick * 0.24) * (5 + impactBoost * 4);
-      if (i === 0) ctx.moveTo(mx, my);
-      else ctx.lineTo(mx, my);
-    }
-    ctx.stroke();
-
-    const monRY = stageY + stageH * 0.595;
-    ctx.beginPath();
-    for (let i = 0; i <= 14; i++) {
-      const mx = stageX + stageW * (0.718 + (i / 14) * 0.095);
-      const my = monRY + Math.sin(i * 0.95 - tick * 0.22) * (6 + impactBoost * 5);
-      if (i === 0) ctx.moveTo(mx, my);
-      else ctx.lineTo(mx, my);
-    }
-    ctx.stroke();
-
     ctx.restore();
   }
 

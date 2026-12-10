@@ -1,6 +1,6 @@
 # Plano de Lançamento Beta & Minimanual de Publicação — *Bora Pra Rua* (`v0.50.0`)
 
-> **Desenvolvido por `@xrafamass`** • **Site:** `https://rafa.pro.br/boraprarua/`  
+> **Desenvolvido por `@xrafamass`** • **Site:** `https://boraprarua.games/`  
 > **Status:** **Aprovado por Pares (Marca/Copy + Comunidade/Growth + Revisor Sênior de Risco & Cauda Longa)**  
 > **Pôster Oficial:** [`assets/poster-bora-pra-rua.png`](../assets/poster-bora-pra-rua.png) / [`assets/poster-bora-pra-rua.webp`](../assets/poster-bora-pra-rua.webp)  
 > **Card SEO / Open Graph (`1200×630`):** [`assets/og-bora-pra-rua.jpg`](../assets/og-bora-pra-rua.jpg)  
@@ -39,7 +39,7 @@ Nesta primeira fase de testes, todo mundo encara o **Biro** (oponente caricatura
 > • Combos aéreos e finais especiais
 >
 > Jogue agora sem baixar nada:
-> 👉 https://rafa.pro.br/boraprarua
+> 👉 https://boraprarua.games
 
 **Reply 1 (Os 5 cenários + espírito do projeto):**
 > A ideia é cultura pop, humor gráfico de gibi e pautas que importam servidas em 60fps — leve, divertido e zero palestrinha.
@@ -70,7 +70,7 @@ Nesta primeira fase de testes, todo mundo encara o **Biro** (oponente caricatura
 >
 > É Beta Aberto pra se divertir, aliviar a cabeça e construir juntos rumo a 2027 — dá pra sugerir lutadores, cenários e avisar bugs dentro do próprio jogo.
 >
-> 🔗 Link na bio (ou acessa: rafa.pro.br/boraprarua)
+> 🔗 Link na bio (ou acessa: boraprarua.games)
 > ☕ Apoio voluntário da comunidade: PIX fixo de R$ 13 (`rafamass@proton.me`) com prestação de contas aberta.
 >
 > Qual lutador + cenário você vai testar primeiro? Comenta aí 👇
@@ -90,7 +90,7 @@ Nesta primeira fase de testes, todo mundo encara o **Biro** (oponente caricatura
 > É projeto independente construído com a comunidade rumo a 2027 (tem até botão dentro do jogo pra mandar ideias e bugs, além de apoio voluntário via PIX fixo de R$ 13 com prestação de contas).
 >
 > Abre e testa um round:
-> 👉 https://rafa.pro.br/boraprarua
+> 👉 https://boraprarua.games
 
 ---
 
@@ -109,7 +109,7 @@ Nesta primeira fase de testes, todo mundo encara o **Biro** (oponente caricatura
 ### Vídeo 1 — "Presente de Natal no Fliperama" (12s • 9:16 • Dia D)
 - **0s–3.5s (IA):** Caixa de presente vermelha com laço dourado vibrando sob pisca-pisca abre num estouro arcade revelando um console portátil brilhando.
 - **3.5s–10s (Gameplay Real):** Corte seco de `01-gostoso-paulista-fazol.mp4` (Especial na Paulista!) + `04-boss-quantico-pb-tesla.mp4` (raios de Tesla na Paraíba!).
-- **10s–12s (Cartela):** `assets/poster-bora-pra-rua.png` + `RAFA.PRO.BR/BORAPRARUA`.
+- **10s–12s (Cartela):** `assets/poster-bora-pra-rua.png` + `BORAPRARUA.GAMES`.
 - **Texto na tela (GC):** `SEU PRESENTE DE FIM DE ANO` → `7 LUTADORES • 5 CENÁRIOS DO BRASIL` → `GRÁTIS NO NAVEGADOR • RUMO A 2027`.
 - **Prompt IA (0s–3.5s):**
   > `Vertical 9:16 stylized 2D comic-book and painterly animation blending 1990s arcade aesthetics with Fiona Staples illustration style. A warm Brazilian living room at night lit by golden holiday string lights. On a wooden table sits a vibrant red gift box with a gold ribbon shaking with cyan arcade sparks. The lid pops open in a burst of golden light, revealing a glowing retro handheld game console floating upward. Dynamic smooth camera push-in straight into the glowing screen with colorful comic speedlines, energetic 24fps hand-drawn animation feel, no text.`
@@ -131,7 +131,7 @@ Nesta primeira fase de testes, todo mundo encara o **Biro** (oponente caricatura
 ### Vídeo 4 — "Viradas ao Vivo & Cultura Pop com Leveza" (12s • 9:16)
 - **0s–4s (Gameplay Real):** `03-fatima-praia-nordeste.mp4` (Fátima virando no 1º Especial na Praia do Nordeste!).
 - **4s–8s (Gameplay Real):** `04-boss-quantico-pb-tesla.mp4` (Mallipe virando Patins Anos 80 no laboratório quântico!).
-- **8s–12s (Gameplay Real + CTA):** `01-gostoso-paulista-fazol.mp4` (Especial FAZ O L na Paulista + link `rafa.pro.br/boraprarua`).
+- **8s–12s (Gameplay Real + CTA):** `01-gostoso-paulista-fazol.mp4` (Especial FAZ O L na Paulista + link `boraprarua.games`).
 - **Texto na tela (GC):** `OS LUTADORES MUDAM DE VISUAL NO MEIO DA LUTA` → `HUMOR GRÁFICO • ZERO SERMÃO` → `JOGUE GRÁTIS • BETA ABERTO`.
 
 ---
@@ -146,7 +146,7 @@ Nesta primeira fase de testes, todo mundo encara o **Biro** (oponente caricatura
 | **Bluesky** | **Pôster + vídeo curto** + link direto (o **Card OG `1200×630`** já aparece gigante e clicável!) | **12h00–13h30** e **20h00–22h30** | Bluesky **NÃO penaliza link externo** e valoriza muito **reposts + feeds temáticos** (`#IndieGame`, `#Brasil`, `#GamesBR`). Sempre colocar **ALT text descritivo** nas imagens/vídeos (a comunidade do Bluesky reposta muito mais posts acessíveis!). | Evitar excesso de hashtags (use 2–3 limpas). |
 | **Instagram (Reels + Stories)** | **Reels 9:16** (10–15s, ritmo rápido a cada 2s) + **Stories com sticker de Link** | **12h00–13h00** e **18h30–20h30** | **Retenção nos primeiros 1.5s + Replays + Envios por DM (Aviãozinho)** valem mais que likes! Comece o vídeo JÁ no golpe/raios de Tesla (nunca em tela parada). Coloque o link na Bio + Story fixo no Destaque `BORA PRA RUA`. | **Nunca** colocar palavras como *"porradaria"*, *"bater em fascista"*, *"explode"* na legenda ou texto em tela do Reels (OCR do IG derruba entrega!). Use *"combos"*, *"finais especiais"*, *"fliperama"*. |
 | **TikTok** | **Vídeo 9:16** (9–14s, loop limpo) com legenda curta e pergunta no final | **12h00–14h00**, **18h00–20h00** e **21h30–23h00** | TikTok testa em lotes (200 → 1k → 10k) baseado em **taxa de conclusão (%)** e **comentários**. Vídeos de **10–12s** com texto grande centralizado (*"Fiz um fliperama do Brasil de presente de Natal — tem até o Computador Quântico da Paraíba!"*) batem >80% de conclusão. | **Regra estrita dos 2s:** abrir com os cenários brasileiros / Mallipe / Pyx & Karamelo / Quântico PB; jamais abrir no frame 0 com símbolos geopolíticos sensíveis. |
-| **WhatsApp & Telegram** | **Link limpo** (`https://rafa.pro.br/boraprarua/`) — puxa automaticamente nosso **Card OG 1200×630**! + **1 clipe leve (<4 MB)** | **11h00–13h00** e **19h00–21h00** (e **24–25/12** no sofá!) | Mensagem curta (máx. 4 parágrafos curtos) pronta para **Encaminhar**. Quem joga 1 round no celular encaminha o link pro grupo da família/amigos na hora. | Evitar textão bloco único ou múltiplos links na mesma mensagem. |
+| **WhatsApp & Telegram** | **Link limpo** (`https://boraprarua.games/`) — puxa automaticamente nosso **Card OG 1200×630**! + **1 clipe leve (<4 MB)** | **11h00–13h00** e **19h00–21h00** (e **24–25/12** no sofá!) | Mensagem curta (máx. 4 parágrafos curtos) pronta para **Encaminhar**. Quem joga 1 round no celular encaminha o link pro grupo da família/amigos na hora. | Evitar textão bloco único ou múltiplos links na mesma mensagem. |
 | **Reddit** | **Vídeo nativo direto no post** (`01` ou `04`) + link nos comentários / corpo | **09h30–11h30** e **18h00–20h00** | Postar como **Dev Indie brasileiro** mostrando conquista técnica/artística (*"64–128 poses desenhadas à mão, 5 cenários do Brasil, 60fps no navegador"*). Responder dúvidas técnicas nos comentários. | Jamais fazer spam em 10 subs no mesmo minuto; respeitar regras de auto-promoção de cada sub (ex.: `r/jogatina`, `r/gamedevbrasil`, `r/brasil`). |
 
 ---
@@ -183,6 +183,6 @@ Abordar **10 a 15 perfis por semana** via DM personalizada e educada (*"sem pres
 ### 4.4. Proteção do Código ("Esconder o Ouro") — Guia Prático
 
 - Já criamos [`tools/build_release.mjs`](../tools/build_release.mjs): rode `node tools/build_release.mjs --obfuscate` para gerar uma pasta **`dist/`** contendo um único bundle minificado e ofuscado (`app.min.js`), CSS minificado, sem `src/`, sem `docs/` e sem `tools/`.
-- **Transparência técnica:** hoje o repositório `rfmss/boraprarua` é público no GitHub Pages servindo a raiz. Para ocultar o código-fonte de fato (mantendo o site no ar de graça em `rafa.pro.br/boraprarua/`):
+- **Transparência técnica:** hoje o repositório `rfmss/boraprarua` é público no GitHub Pages servindo a raiz. Para ocultar o código-fonte de fato (mantendo o site no ar de graça em `boraprarua.games/`):
   1. Deixar o repositório fonte **privado** (ou mover para um repo privado);
   2. Publicar apenas a pasta `dist/` ofuscada gerada por `tools/build_release.mjs --obfuscate` (via GitHub Actions → `gh-pages` de um repo público de deploy ou Cloudflare Pages / Netlify gratuitos).

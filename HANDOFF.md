@@ -10,7 +10,7 @@
 ## 1. Snapshot Atual (10/12/2026)
 
 - **Repositório:** `rfmss/boraprarua` (branch `main`, trabalhar direto na `main`)
-- **Site ao vivo (GitHub Pages):** `https://rafa.pro.br/boraprarua/`
+- **Site ao vivo (GitHub Pages):** `https://boraprarua.games/`
 - **Versão atual:** **`v0.50.0`** (**Lançamento Beta Aberto Completo — 5 Cenários Vivos + Arremate Final de Sound Engineering + Oficina do Beta + SEO + Pôster + Clipes MP4!**
   - **5 Cenários Brasileiros animados em 60fps** (`src/constants.js`, `src/renderer.js`): *Rua Brasileira* (`stage-barzinho.webp`), *Avenida Paulista* (`stage-paulista.webp` com MASP/semáforos/trânsito), *Brasília — A Rampa* (`stage-brasilia.webp` com espelho d'água/bandeira), *Praia do Nordeste* (`stage-praia-nordeste.webp` com ondas/gaivotas) e **Boss Stage Quântico PB — 100 Qubits (`stage-quantico-ne.webp` com show exagerado de Bobina de Tesla reativo aos impactos!)**, com seletor na Seleção (`🎲 ALEATÓRIO (5)` ou fixo) e troca ao vivo na Pausa.
   - **Sound Engineering Final (CC0 reais normalizados):** impactos estalados em camadas estilo *MvC1*, vozes femininas reais para Fátima (`voice_female_*`), latidos para Pyx & Karamelo (`voice_dog_*`), estalo elétrico `tesla_zap.ogg` no Boss Stage e trilhas 8-bit dedicadas para os 5 cenários (`stage-paulista.mp3`, `stage-brasilia.mp3`, `stage-praia-nordeste.mp3`, `stage-quantico-boss.mp3` + Suno na Rua Brasileira).

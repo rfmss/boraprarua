@@ -1,6 +1,6 @@
 # Bora Pra Rua — Guia de Continuidade & Regras Ativas
 
-Repositório: **`rfmss/boraprarua`** (branch `main`, publicação direta em `https://rafa.pro.br/boraprarua/`).
+Repositório: **`rfmss/boraprarua`** (branch `main`, publicação direta em `https://boraprarua.games/`).
 
 ## Protocolo da Palavra-Chave `bora pra rua`
 

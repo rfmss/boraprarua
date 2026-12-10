@@ -11,7 +11,7 @@
   <meta name="description" content="Jogo de luta arcade 2D brasileiro, gratuito e desenhado à mão direto no navegador. 7 lutadores, 5 cenários do Brasil (incluindo o Boss Stage Quântico do Nordeste), combos aéreos e finais especiais. Desenvolvido por @xrafamass." />
   <meta name="author" content="@xrafamass" />
   <meta name="robots" content="index, follow, max-image-preview:large" />
-  <link rel="canonical" href="https://rafa.pro.br/boraprarua/" />
+  <link rel="canonical" href="https://boraprarua.games/" />
 
   <!-- Open Graph (WhatsApp, Telegram, Bluesky, Facebook, LinkedIn) -->
   <meta property="og:type" content="website" />
@@ -19,8 +19,8 @@
   <meta property="og:site_name" content="Bora Pra Rua" />
   <meta property="og:title" content="Bora Pra Rua — Fliperama Arcade 2D Brasileiro (Beta Aberto)" />
   <meta property="og:description" content="A rua entrou no fliperama. 7 lutadores desenhados à mão, 5 cenários icônicos do Brasil e combos aéreos — grátis no navegador, sem cadastro. Desenvolvido por @xrafamass." />
-  <meta property="og:url" content="https://rafa.pro.br/boraprarua/" />
-  <meta property="og:image" content="https://rafa.pro.br/boraprarua/assets/og-bora-pra-rua.jpg" />
+  <meta property="og:url" content="https://boraprarua.games/" />
+  <meta property="og:image" content="https://boraprarua.games/assets/og-bora-pra-rua.jpg" />
   <meta property="og:image:width" content="1200" />
   <meta property="og:image:height" content="630" />
   <meta property="og:image:alt" content="Pôster promocional do Beta Aberto de Bora Pra Rua — Fliperama Arcade 2D Brasileiro desenvolvido por @xrafamass" />
@@ -31,7 +31,7 @@
   <meta name="twitter:creator" content="@xrafamass" />
   <meta name="twitter:title" content="Bora Pra Rua — Fliperama Arcade 2D (Beta Aberto)" />
   <meta name="twitter:description" content="Presente de fim de ano direto no navegador: 7 lutadores desenhados à mão, 5 cenários do Brasil e finais especiais. Desenvolvido por @xrafamass." />
-  <meta name="twitter:image" content="https://rafa.pro.br/boraprarua/assets/og-bora-pra-rua.jpg" />
+  <meta name="twitter:image" content="https://boraprarua.games/assets/og-bora-pra-rua.jpg" />
 
   <!-- Dados Estruturados (Schema.org VideoGame) -->
   <script type="application/ld+json">
@@ -39,8 +39,8 @@
     "@context": "https://schema.org",
     "@type": "VideoGame",
     "name": "Bora Pra Rua",
-    "url": "https://rafa.pro.br/boraprarua/",
-    "image": "https://rafa.pro.br/boraprarua/assets/og-bora-pra-rua.jpg",
+    "url": "https://boraprarua.games/",
+    "image": "https://boraprarua.games/assets/og-bora-pra-rua.jpg",
     "description": "Jogo de luta arcade 2D independente brasileiro, gratuito e jogável direto no navegador, com 7 lutadores desenhados à mão e 5 cenários icônicos do Brasil.",
     "genre": ["Fighting", "Arcade", "2D Action"],
     "inLanguage": "pt-BR",
@@ -61,7 +61,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@300;700;900&display=swap" />
-  <link rel="stylesheet" href="./styles/main.css?v=0.50.0" />
+  <link rel="stylesheet" href="./styles/main.css?v=0.50.1" />
   <style>
     /* Pré-carregamento minimalista 3D extrudado — barra e texto no MESMO ângulo diagonal (-6deg)! */
     #boot-loader {
@@ -423,16 +423,35 @@
           </nav>
           <aside id="input-hint" class="input-hint" aria-label="Como jogar">
             <div class="ih-desktop">
-              <strong>⌨ TECLADO</strong>
-              <span><kbd>A</kbd><kbd>D</kbd> / <kbd>←</kbd><kbd>→</kbd> mover · <kbd>W</kbd>/<kbd>↑</kbd> pular · <kbd>S</kbd>/<kbd>↓</kbd> agachar</span>
-              <span><kbd>U</kbd> soco fraco · <kbd>I</kbd> soco forte · <kbd>J</kbd> chute fraco · <kbd>K</kbd> chute forte</span>
-              <span><kbd>O</kbd> especial (SP) · <kbd>L</kbd>/<kbd>P</kbd> ★ Rajadão · <kbd>Espaço</kbd> defesa · <kbd>Shift</kbd> rolar</span>
+              <div class="ih-col">
+                <strong>⌨ MOVER</strong>
+                <span><kbd>A</kbd><kbd>D</kbd> / <em class="dir-arrow">←</em><em class="dir-arrow">→</em> andar</span>
+                <span><kbd>W</kbd> / <em class="dir-arrow">↑</em> pular · <kbd>S</kbd> / <em class="dir-arrow">↓</em> agachar</span>
+              </div>
+              <div class="ih-col">
+                <strong>🥊 GOLPES</strong>
+                <span><kbd>U</kbd> soco fraco · <kbd>I</kbd> soco forte</span>
+                <span><kbd>J</kbd> chute fraco · <kbd>K</kbd> chute forte</span>
+              </div>
+              <div class="ih-col">
+                <strong>★ ESPECIAIS &amp; DEFESA</strong>
+                <span><kbd>O</kbd> SP · <kbd>L</kbd>/<kbd>P</kbd> ★ Rajadão</span>
+                <span><kbd>Espaço</kbd> defesa · <kbd>Shift</kbd> rolar</span>
+              </div>
             </div>
             <div class="ih-pad">
-              <strong>🎮 CONTROLE BLUETOOTH</strong>
-              <span id="ih-pad-status">Pareie o controle e aperte qualquer botão.</span>
-              <span>Nos menus: D-Pad move · <kbd>A</kbd> confirma · <kbd>B</kbd> volta · <kbd>Start</kbd> jogar</span>
-              <span>D-Pad/analógico mover · <kbd>X</kbd> <kbd>Y</kbd> socos · <kbd>A</kbd> <kbd>B</kbd> chutes · <kbd>RB</kbd> SP · <kbd>RT</kbd> ★ · <kbd>LB</kbd> defesa · <kbd>LT</kbd> rolar</span>
+              <div class="ih-col">
+                <strong>🎮 CONTROLE BLUETOOTH</strong>
+                <span id="ih-pad-status">Pareie o controle e aperte qualquer botão.</span>
+              </div>
+              <div class="ih-col">
+                <strong>MENUS</strong>
+                <span>D-Pad move · <kbd>A</kbd> ok · <kbd>B</kbd> volta · <kbd>Start</kbd> jogar</span>
+              </div>
+              <div class="ih-col">
+                <strong>COMBATE</strong>
+                <span><kbd>X</kbd><kbd>Y</kbd> socos · <kbd>A</kbd><kbd>B</kbd> chutes · <kbd>RB</kbd> SP · <kbd>RT</kbd> ★ · <kbd>LB</kbd> defesa</span>
+              </div>
             </div>
           </aside>
         </div>
@@ -693,7 +712,7 @@
     </div>
   </div>
 
-  <script type="module" src="./src/main.js?v=0.50.0"></script>
+  <script type="module" src="./src/main.js?v=0.50.1"></script>
   <script data-goatcounter="https://boraprarua.goatcounter.com/count"
           async src="//gc.zgo.at/count.js"></script>
 </body>

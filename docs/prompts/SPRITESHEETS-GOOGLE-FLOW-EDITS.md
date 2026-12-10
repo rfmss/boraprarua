@@ -179,4 +179,4 @@ O **Google Flow** brilha quando você sobe nossos **assets reais já prontos com
    - `02-luly-brasilia-rampa.mp4` (Rampa de Brasília + Urna)
    - `03-fatima-praia-nordeste.mp4` (Praia do Nordeste + Reveal)
    - `04-boss-quantico-pb-tesla.mp4` (Quântico PB + Mallipe)
-3. **11s–14s (Logo + CTA):** `media/logo-bora-pra-rua-animado.gif` ou `assets/poster-bora-pra-rua.png` + texto em tela **`GRÁTIS NO NAVEGADOR • RAFA.PRO.BR/BORAPRARUA • @XRAFAMASS`**.
+3. **11s–14s (Logo + CTA):** `media/logo-bora-pra-rua-animado.gif` ou `assets/poster-bora-pra-rua.png` + texto em tela **`GRÁTIS NO NAVEGADOR • BORAPRARUA.GAMES • @XRAFAMASS`**.

@@ -4,4 +4,4 @@ Disallow: /docs/
 Disallow: /tools/
 Disallow: /scratch/
 
-Sitemap: https://rafa.pro.br/boraprarua/sitemap.xml
+Sitemap: https://boraprarua.games/sitemap.xml

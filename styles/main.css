@@ -1509,15 +1509,16 @@ body {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-width: 24px;
-  height: 24px;
-  padding: 0 5px;
-  border-radius: 6px;
-  background: var(--dpad-cross);
-  color: #eef1ea;
-  font-size: 12px;
+  min-width: 16px;
+  padding: 0 2px;
+  background: transparent;
+  border: none;
+  box-shadow: none;
+  color: var(--bpr-red);
+  font-size: 18px;
   font-weight: 900;
-  box-shadow: 0 2px 0 var(--dpad-cross-side);
+  line-height: 1;
+  transform: skewY(-5deg);
 }
 
 .mini-pill {
@@ -2719,18 +2720,17 @@ body {
   }
 }
 
-/* Dicas de entrada — Bloco 3D Azul da Bíblia (zero preto!) */
+/* Dicas de entrada — Bloco 3D Azul na MESMA perspectiva inclinada das caixas coloridas! */
 .input-hint {
   grid-column: 1 / -1;
-  margin-top: 2px;
-  padding: 9px 12px;
+  margin-top: 6px;
+  padding: 10px 14px;
   background: var(--bpr-blue);
   color: var(--bpr-white);
   border: none;
-  box-shadow: 1px 1px 0 var(--bpr-blue-r), 2px 2px 0 var(--bpr-blue-r), 3px 3px 0 var(--bpr-blue-b), 4px 4px 0 var(--bpr-blue-b);
+  transform: skewY(-4.5deg);
+  box-shadow: 1px 1px 0 var(--bpr-blue-r), 2px 2px 0 var(--bpr-blue-r), 3px 3px 0 var(--bpr-blue-r), 4px 4px 0 var(--bpr-blue-b), 5px 5px 0 var(--bpr-blue-b), 6px 6px 0 var(--bpr-blue-b);
   font: 600 11px/1.55 var(--ui-font);
-  display: grid;
-  gap: 5px;
 }
 .input-hint strong {
   font-family: var(--bpr-font);
@@ -2738,8 +2738,20 @@ body {
   color: var(--bpr-yellow);
   display: block;
   letter-spacing: 0.06em;
+  margin-bottom: 2px;
 }
 .input-hint span { display: block; }
+.input-hint .ih-col {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding-right: 10px;
+  border-right: 1px solid rgba(242, 237, 226, 0.22);
+}
+.input-hint .ih-col:last-child {
+  padding-right: 0;
+  border-right: none;
+}
 .input-hint kbd {
   display: inline-block;
   min-width: 1.5em;
@@ -2749,15 +2761,44 @@ body {
   background: var(--bpr-yellow);
   color: var(--bpr-red);
   border-radius: 0;
-  font: 900 10.5px/1.6 var(--ui-font);
+  font: 900 10.5px/1.55 var(--ui-font);
+}
+/* Setas puras sem fundo e sem bloco, acompanhando a perspectiva das caixas! */
+.input-hint .dir-arrow {
+  display: inline-block;
+  font-style: normal;
+  font-weight: 900;
+  font-size: 14px;
+  line-height: 1;
+  color: var(--bpr-yellow);
+  padding: 0 1px;
+  vertical-align: -1px;
 }
 .input-hint .ih-desktop,
 .input-hint .ih-pad { display: none; }
-html.is-desktop-input .input-hint .ih-desktop { display: block; }
-html.has-gamepad .input-hint .ih-pad { display: block; }
+html.is-desktop-input .input-hint .ih-desktop {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  align-items: start;
+}
+html.has-gamepad .input-hint .ih-pad {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  align-items: start;
+}
 html:not(.is-desktop-input):not(.has-gamepad) .input-hint { display: none; }
 html.has-gamepad .input-hint #ih-pad-status { color: var(--bpr-yellow); }
-@media (max-height: 420px) { .input-hint { font-size: 9.5px; padding: 6px 8px; } }
+@media (max-width: 680px) {
+  html.is-desktop-input .input-hint .ih-desktop,
+  html.has-gamepad .input-hint .ih-pad {
+    grid-template-columns: 1fr;
+    gap: 6px;
+  }
+  .input-hint .ih-col { border-right: none; padding-right: 0; }
+}
+@media (max-height: 420px) { .input-hint { font-size: 9.5px; padding: 6px 10px; } }
 
 /* Modal de Pausa Real (II) — Bíblia 3D Extrudada (zero bege, zero borda preta!) */
 .pause-modal {
