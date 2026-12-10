@@ -1,4 +1,4 @@
-const CACHE_NAME = 'bora-pra-rua-v0.51.0';
+const CACHE_NAME = 'bora-pra-rua-v0.51.1';
 const CORE_ASSETS = [
   './',
   './index.html',
@@ -102,6 +102,7 @@ const MEDIA_ASSETS = [
   './assets/sprites/fatima-sheet-1.webp',
   './assets/sprites/fatima-sheet-2.webp',
   './assets/sprites/fatima-sheet-3.webp',
+  './assets/sprites/fatima-sheet-4.webp',
   './assets/sprites/mallipe-salao-sheet-1.webp',
   './assets/sprites/mallipe-salao-sheet-2.webp',
   './assets/sprites/mallipe-salao-sheet-3.webp',
