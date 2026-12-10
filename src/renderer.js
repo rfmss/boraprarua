@@ -1353,127 +1353,149 @@ export class GameRenderer {
 
   _drawQuanticoTeslaAmbient(ctx, state, tick, stageX, stageY, stageW, stageH) {
     const coreX = stageX + stageW * 0.50;
-    const coreY = stageY + stageH * 0.455;
-    const leftPillarX = stageX + stageW * 0.285;
-    const rightPillarX = stageX + stageW * 0.715;
-    const pillarY = stageY + stageH * 0.46;
+    const coreY = stageY + stageH * 0.485;
+    const leftAnchorX = stageX + stageW * 0.295;
+    const rightAnchorX = stageX + stageW * 0.705;
+    const panelY = stageY + stageH * 0.485;
 
     const impactBoost = state.tableShake > 0
-      ? Math.min(1.6, state.tableShakeStrength * Math.min(1, state.tableShake / 8))
+      ? Math.min(1.4, state.tableShakeStrength * Math.min(1, state.tableShake / 8))
       : 0;
-    const surge = 1 + impactBoost * 1.1 + (state.superBannerTimer > 0 ? 0.85 : 0);
+    const isSurging = impactBoost > 0.25 || state.superBannerTimer > 0;
     const pulse = 0.5 + 0.5 * Math.sin(tick * 0.14);
 
     ctx.save();
-    // 1. Halo luminoso sutil dentro da câmara quântica (limpo, sem linhas vetoriais finas!)
-    const auraGrad = ctx.createRadialGradient(coreX, coreY, 16, coreX, coreY, 138 * (0.94 + pulse * 0.10 * surge));
-    auraGrad.addColorStop(0, 'rgba(90, 252, 255, 0.24)');
-    auraGrad.addColorStop(0.5, 'rgba(24, 218, 224, 0.10)');
+    // 1. Halo luminoso suave dentro da câmara quântica (limpo, sem linhas vetoriais finas!)
+    const auraRadius = 128 * (0.94 + pulse * 0.08 + impactBoost * 0.18);
+    const auraGrad = ctx.createRadialGradient(coreX, coreY, 14, coreX, coreY, auraRadius);
+    auraGrad.addColorStop(0, isSurging ? 'rgba(130, 255, 255, 0.34)' : 'rgba(90, 252, 255, 0.20)');
+    auraGrad.addColorStop(0.55, 'rgba(24, 218, 224, 0.08)');
     auraGrad.addColorStop(1, 'rgba(24, 218, 224, 0)');
     ctx.fillStyle = auraGrad;
     ctx.beginPath();
-    ctx.arc(coreX, coreY, 155 * surge, 0, Math.PI * 2);
+    ctx.arc(coreX, coreY, auraRadius, 0, Math.PI * 2);
     ctx.fill();
 
-    // 2. SHOW DE RAIOS ESTILO MARVEL VS STREET FIGHTER (quando assets/sprites/tesla-lightning-sheet.webp for plugado!)
-    // Layout 4x2 esperado da folha MvSF:
-    // Row 0: [0] arco horizontal longo A | [1] arco horizontal longo B | [2] descarga vertical A | [3] descarga vertical B
-    // Row 1: [0] anel elétrico ao redor do núcleo | [1] explosão de raios ramificados (surto!) | [2] faísca diagonal A | [3] faísca diagonal B
+    // 2. SHOW DE RAIOS TESLA COREOGRAFADO — 1 DESCARGA POR VEZ (spritesheet 4x2 MvSF, ZERO anel girando, ZERO empilhamento!)
     if (this.teslaLightningImg && this.teslaLightningImg._ready) {
       const f = Math.floor(tick / 3);
-      // Anel/aura elétrica permanente no lustre dourado
-      this._drawTeslaSpriteCell(ctx, 0, 1, coreX, coreY, 260 * surge, 220 * surge, (tick * 0.02) % (Math.PI * 2), 0.72 + pulse * 0.22);
-      // Descarga vertical subindo/descendo dentro da câmara
-      this._drawTeslaSpriteCell(ctx, 2 + (f % 2), 0, coreX + Math.sin(f * 1.7) * 24, coreY, 160, 290, 0, 0.82, f % 4 >= 2);
-      // Raios horizontais disparando para JOÃO PESSOA - PB (esq) e 100 QUBITS (dir)
-      if ((tick % 16) < 10 || surge > 1.2) {
-        this._drawTeslaSpriteCell(ctx, f % 2, 0, (coreX + leftPillarX) * 0.5, pillarY + Math.sin(f) * 28, 250 * surge, 120 * surge, -0.08, 0.92, true);
+
+      if (isSurging) {
+        // Em pancada pesada / combo / especial: 1 único surto radial (bordas suavizadas) no núcleo quântico!
+        const sAlpha = Math.min(0.95, 0.58 + impactBoost * 0.34);
+        this._drawTeslaSpriteCell(ctx, 1, 1, coreX, coreY, 340, 260, 0, sAlpha, f % 2 === 1);
+      } else {
+        // Em regime normal: eletricidade viva saltando 1 DESCARGA POR VEZ (13 frames ativa + 5 frames respiro!)
+        const slotLen = 18;
+        const phase = tick % slotLen;
+        const slot = Math.floor(tick / slotLen) % 5;
+        const activeDur = 13;
+
+        if (phase < activeDur) {
+          const env = Math.sin(((phase + 0.5) / activeDur) * Math.PI);
+          if (slot === 0) {
+            // Slot 0: Descarga vertical RECORTADA exatamente dentro do cilindro de vidro do computador quântico!
+            ctx.save();
+            ctx.beginPath();
+            ctx.rect(stageX + stageW * 0.402, stageY + stageH * 0.282, stageW * 0.196, stageH * 0.456);
+            ctx.clip();
+            this._drawTeslaSpriteCell(ctx, 2 + (f % 2), 0, coreX + (f % 2 === 0 ? -8 : 8), stageY + stageH * 0.51, 152, stageH * 0.47, 0, 0.94 * env, f % 4 >= 2);
+            ctx.restore();
+          } else if (slot === 1) {
+            // Slot 1: Arco horizontal conectando o lustre dourado ao painel esquerdo (JOÃO PESSOA - PB)
+            const spanW = (coreX - stageW * 0.042) - leftAnchorX;
+            const midX = (leftAnchorX + (coreX - stageW * 0.042)) * 0.5;
+            this._drawTeslaSpriteCell(ctx, f % 2, 0, midX, panelY - 4, spanW * 1.18, 98, -0.04, 0.94 * env, true);
+          } else if (slot === 2) {
+            // Slot 2: Faísca diagonal superior esquerda saindo do topo da câmara
+            this._drawTeslaSpriteCell(ctx, 2 + (f % 2), 1, coreX - stageW * 0.095, stageY + stageH * 0.345, 158, 118, -0.22, 0.88 * env, false);
+          } else if (slot === 3) {
+            // Slot 3: Arco horizontal conectando o lustre dourado ao painel direito (100 QUBITS)
+            const startX = coreX + stageW * 0.042;
+            const spanW = rightAnchorX - startX;
+            const midX = (startX + rightAnchorX) * 0.5;
+            this._drawTeslaSpriteCell(ctx, f % 2, 0, midX, panelY - 4, spanW * 1.18, 98, 0.04, 0.94 * env, false);
+          } else {
+            // Slot 4: Faísca diagonal superior direita saindo do topo da câmara
+            this._drawTeslaSpriteCell(ctx, 2 + (f % 2), 1, coreX + stageW * 0.095, stageY + stageH * 0.345, 158, 118, 0.22, 0.88 * env, true);
+          }
+        }
       }
-      if (((tick + 7) % 16) < 10 || surge > 1.2) {
-        this._drawTeslaSpriteCell(ctx, (f + 1) % 2, 0, (coreX + rightPillarX) * 0.5, pillarY + Math.cos(f) * 28, 250 * surge, 120 * surge, 0.08, 0.92, false);
-      }
-      // Faíscas diagonais no teto/laterais
-      this._drawTeslaSpriteCell(ctx, 2 + (f % 2), 1, coreX - 110, coreY - 68, 175, 130, -0.3, 0.78, false);
-      this._drawTeslaSpriteCell(ctx, 2 + ((f + 1) % 2), 1, coreX + 110, coreY - 68, 175, 130, 0.3, 0.78, true);
-      // Explosão brutal de raios MvSF a cada pancada/combo ou especial!
-      if (surge > 1.2) {
-        this._drawTeslaSpriteCell(ctx, 1, 1, coreX, coreY, 440 * surge, 310 * surge, Math.sin(tick) * 0.12, 0.98, f % 2 === 1);
-      }
+    }
+    ctx.restore();
+  }
+
+  // Helper reutilizável Zero-GC para desenhar grupo de torcida com braço animado e pés cravados no chão!
+  _drawCrowdGroup(ctx, img, armImg, x, yBase, w, h, armCfg, tick, phaseOffset, shadowAlpha = 0.20, shadowH = 6.5) {
+    if (!img || !img._ready) return;
+    const waveSpeed = 0.085;
+    const waveAmp = 0.10;
+    const breathScaleY = 1 + Math.sin(tick * 0.055 + phaseOffset) * 0.013;
+
+    // Sombra de contato firme no chão sob os pés (garante que nunca pareçam flutuando!)
+    ctx.fillStyle = `rgba(30, 20, 15, ${shadowAlpha})`;
+    ctx.beginPath();
+    ctx.ellipse(x + w * 0.50, yBase - 1.5, w * 0.45, shadowH, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.save();
+    ctx.translate(x + w * 0.5, yBase);
+    ctx.scale(1, breathScaleY);
+    ctx.drawImage(img, -w * 0.5, -h, w, h);
+
+    if (armImg && armImg._ready && armCfg) {
+      const px = -w * 0.5 + armCfg.pivotBaseX * w;
+      const py = -h + armCfg.pivotBaseY * h;
+      const aw = armCfg.rectW * w;
+      const ah = armCfg.rectH * h;
+      ctx.save();
+      ctx.translate(px, py);
+      ctx.rotate(Math.sin(tick * waveSpeed + phaseOffset * 0.76) * waveAmp);
+      ctx.drawImage(armImg, -armCfg.pivotPartX * aw, -armCfg.pivotPartY * ah, aw, ah);
+      ctx.restore();
     }
     ctx.restore();
   }
 
   /**
    * Camada Acetato "Teatrinho de Papel" (estilo Fiona Staples):
-   * - Torcida esquerda e direita: PÉS CRAVADOS NO CHÃO (zero pulinho nas colisões!), apenas respiração suave + 1 braço se mexendo
-   * - Mesa de Bar com cerveja e bolinhos de feijoada: CHACOALHA E TREPIDA a cada pancada/impacto da luta!
-   * - Caramelo brasileiro: firme na calçada abanando o rabo!
+   * - Rua Brasileira: torcida esquerda/direita em primeiro plano + mesa de bar que chacoalha nas pancadas!
+   * - Brasília (A Rampa): a mesma torcida lá atrás na esplanada (menor, pés firmes no piso de concreto + sombra de contato!).
    */
   _drawAcetateCrowdLayer(ctx, state) {
     const stageCfg = STAGE_BY_ID[state.stageId] || STAGE_BY_ID[DEFAULT_STAGE_ID];
-    if (!stageCfg.hasBarProps) return;
     const tick = state.tick;
-    const waveSpeed = 0.085;
-    const waveAmp = 0.10;
+
+    // Brasília (A Rampa): mesma torcida do 1º cenário lá atrás na esplanada, menor e cravada no piso claro!
+    if (stageCfg.ambientKind === 'brasilia') {
+      const cl = ACETATE_PARTS.crowdLeft;
+      const cr = ACETATE_PARTS.crowdRight;
+      const distScale = 0.48;
+      this._drawCrowdGroup(
+        ctx, this.crowdLeftImg, this.crowdLeftArmImg,
+        88, 336, cl.w * distScale, cl.h * distScale, cl.arm,
+        tick, 0, 0.27, 3.8
+      );
+      this._drawCrowdGroup(
+        ctx, this.crowdRightImg, this.crowdRightArmImg,
+        616, 336, cr.w * distScale, cr.h * distScale, cr.arm,
+        tick, 2.1, 0.27, 3.8
+      );
+      return;
+    }
+
+    if (!stageCfg.hasBarProps) return;
 
     // 1. Torcida Esquerda (Verde e Amarelo — Seleção) — SEM PULAR!
-    if (this.crowdLeftImg._ready) {
+    {
       const cfg = ACETATE_PARTS.crowdLeft;
-      const breathScaleY = 1 + Math.sin(tick * 0.055) * 0.013;
-
-      ctx.fillStyle = 'rgba(30, 20, 15, 0.20)';
-      ctx.beginPath();
-      ctx.ellipse(cfg.x + cfg.w * 0.49, cfg.yBase - 2, cfg.w * 0.44, 6.5, 0, 0, Math.PI * 2);
-      ctx.fill();
-
-      ctx.save();
-      ctx.translate(cfg.x + cfg.w * 0.5, cfg.yBase);
-      ctx.scale(1, breathScaleY);
-      ctx.drawImage(this.crowdLeftImg, -cfg.w * 0.5, -cfg.h, cfg.w, cfg.h);
-
-      if (this.crowdLeftArmImg._ready) {
-        const a = cfg.arm;
-        const px = -cfg.w * 0.5 + a.pivotBaseX * cfg.w;
-        const py = -cfg.h + a.pivotBaseY * cfg.h;
-        const aw = a.rectW * cfg.w;
-        const ah = a.rectH * cfg.h;
-        ctx.save();
-        ctx.translate(px, py);
-        ctx.rotate(Math.sin(tick * waveSpeed) * waveAmp);
-        ctx.drawImage(this.crowdLeftArmImg, -a.pivotPartX * aw, -a.pivotPartY * ah, aw, ah);
-        ctx.restore();
-      }
-      ctx.restore();
+      this._drawCrowdGroup(ctx, this.crowdLeftImg, this.crowdLeftArmImg, cfg.x, cfg.yBase, cfg.w, cfg.h, cfg.arm, tick, 0, 0.20, 6.5);
     }
 
     // 2. Torcida Direita (Vermelho com Estrela Branca) — SEM PULAR!
-    if (this.crowdRightImg._ready) {
+    {
       const cfg = ACETATE_PARTS.crowdRight;
-      const breathScaleY = 1 + Math.sin(tick * 0.055 + 2.1) * 0.013;
-
-      ctx.fillStyle = 'rgba(30, 20, 15, 0.20)';
-      ctx.beginPath();
-      ctx.ellipse(cfg.x + cfg.w * 0.51, cfg.yBase - 2, cfg.w * 0.44, 6.5, 0, 0, Math.PI * 2);
-      ctx.fill();
-
-      ctx.save();
-      ctx.translate(cfg.x + cfg.w * 0.5, cfg.yBase);
-      ctx.scale(1, breathScaleY);
-      ctx.drawImage(this.crowdRightImg, -cfg.w * 0.5, -cfg.h, cfg.w, cfg.h);
-
-      if (this.crowdRightArmImg._ready) {
-        const a = cfg.arm;
-        const px = -cfg.w * 0.5 + a.pivotBaseX * cfg.w;
-        const py = -cfg.h + a.pivotBaseY * cfg.h;
-        const aw = a.rectW * cfg.w;
-        const ah = a.rectH * cfg.h;
-        ctx.save();
-        ctx.translate(px, py);
-        ctx.rotate(Math.sin(tick * waveSpeed + 1.6) * waveAmp);
-        ctx.drawImage(this.crowdRightArmImg, -a.pivotPartX * aw, -a.pivotPartY * ah, aw, ah);
-        ctx.restore();
-      }
-      ctx.restore();
+      this._drawCrowdGroup(ctx, this.crowdRightImg, this.crowdRightArmImg, cfg.x, cfg.yBase, cfg.w, cfg.h, cfg.arm, tick, 2.1, 0.20, 6.5);
     }
 
     // 3. MESA DE BAR (Cerveja 600ml + Copos Americanos + Bolinhos de Feijoada) — CHACOALHA NAS PANCADAS!!

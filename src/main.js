@@ -2911,37 +2911,54 @@ function renderSplashFrame() {
           sound.playSplashThunder(0.40);
         }
 
-        if (elapsed > 0.20 && elapsed < 2.55) {
-          // Explosão elétrica de formação ao redor do logo!
-          drawMvSfBolt(0, 1, cx, cy, logoSize * 1.12, logoSize * 0.92, (splashBoltTick * 0.03) % (Math.PI * 2), 0.72);
-          drawMvSfBolt(bf % 2, 0, cx - logoSize * 0.42, cy + Math.sin(bf) * 28 * dpr, logoSize * 0.72, logoSize * 0.34, -0.1, 0.90, true);
-          drawMvSfBolt((bf + 1) % 2, 0, cx + logoSize * 0.42, cy + Math.cos(bf) * 28 * dpr, logoSize * 0.72, logoSize * 0.34, 0.1, 0.90, false);
-          if (isClimaxPeak) {
-            drawMvSfBolt(1, 1, cx, cy, logoSize * 1.48, logoSize * 1.08, 0, 0.96, bf % 2 === 1);
+        // Coreografia limpa (ZERO anel girando, ZERO empilhamento!):
+        // Apenas 1 descarga elétrica por vez alternando par de frames A->B!
+        if (elapsed >= 0.42 && elapsed < 2.38) {
+          if (elapsed < 0.82) {
+            const p = (elapsed - 0.42) / 0.40;
+            const env = Math.sin(p * Math.PI);
+            drawMvSfBolt(2 + (bf % 2), 1, cx - logoSize * 0.44, cy - logoSize * 0.24, logoSize * 0.72, logoSize * 0.52, -0.18, 0.86 * env, false);
+          } else if (elapsed >= 1.08 && elapsed < 1.48) {
+            const p = (elapsed - 1.08) / 0.40;
+            const env = Math.sin(p * Math.PI);
+            drawMvSfBolt(bf % 2, 0, cx + logoSize * 0.48, cy + logoSize * 0.02, logoSize * 0.86, logoSize * 0.34, 0.06, 0.88 * env, false);
+          } else if (elapsed >= 1.72 && elapsed < 2.12) {
+            const p = (elapsed - 1.72) / 0.40;
+            const env = Math.sin(p * Math.PI);
+            drawMvSfBolt(2 + (bf % 2), 1, cx + logoSize * 0.42, cy - logoSize * 0.22, logoSize * 0.70, logoSize * 0.50, 0.16, 0.84 * env, true);
           }
-          if (now - splashLastZipAt > 560) {
+          if (now - splashLastZipAt > 620) {
             splashLastZipAt = now;
-            sound.playTeslaZap(STAGE.width * (0.3 + Math.random() * 0.4), 0.26);
+            sound.playTeslaZap(STAGE.width * (0.3 + Math.random() * 0.4), 0.24);
           }
-        } else if (elapsed >= 2.55) {
-          // Loop vivo na tela inicial: raios esporádicos estilo MvSF + zips elétricos suaves e trovão distante!
-          const cycle = splashBoltTick % 72;
-          if (cycle < 11) {
-            const side = (Math.floor(splashBoltTick / 72) % 2 === 0) ? -1 : 1;
-            drawMvSfBolt(bf % 2, 0, cx + side * logoSize * 0.46, cy - logoSize * 0.05, logoSize * 0.78, logoSize * 0.36, side * 0.12, 0.88, side < 0);
-            drawMvSfBolt(2 + (bf % 2), 1, cx - side * logoSize * 0.34, cy - logoSize * 0.26, logoSize * 0.56, logoSize * 0.40, -side * 0.22, 0.78, side > 0);
-            if (cycle === 0 && now - splashLastZipAt > 900) {
-              splashLastZipAt = now;
-              sound.playTeslaZap(STAGE.width * (side < 0 ? 0.28 : 0.72), 0.22);
-              if (Math.floor(splashBoltTick / 72) % 3 === 0) {
-                sound.playSplashThunder(0.24);
-              }
+        } else if (isClimaxPeak) {
+          // Clímax único: 1 surto elétrico radial (sem bordas retas) atrás do logo com decaimento rápido
+          const cp = Math.max(0, Math.min(1, (elapsed - 2.42) / 0.23));
+          const env = Math.sin(cp * Math.PI);
+          const burstSpan = Math.max(w, h) * 0.92;
+          drawMvSfBolt(1, 1, cx, cy, burstSpan, burstSpan * 0.76, 0, 0.92 * env, bf % 2 === 1);
+        } else if (elapsed >= 2.75) {
+          // Loop vivo na tela inicial: 1 descarga elétrica isolada por vez, alternando lados e direções!
+          const cycleLen = 84;
+          const phase = splashBoltTick % cycleLen;
+          const slot = Math.floor(splashBoltTick / cycleLen) % 4;
+          if (phase < 12) {
+            const env = Math.sin((phase / 12) * Math.PI);
+            if (slot === 0) {
+              drawMvSfBolt(bf % 2, 0, cx - logoSize * 0.48, cy - logoSize * 0.02, logoSize * 0.84, logoSize * 0.34, -0.08, 0.86 * env, true);
+            } else if (slot === 1) {
+              drawMvSfBolt(2 + (bf % 2), 1, cx + logoSize * 0.42, cy - logoSize * 0.24, logoSize * 0.68, logoSize * 0.48, 0.14, 0.82 * env, true);
+            } else if (slot === 2) {
+              drawMvSfBolt(bf % 2, 0, cx + logoSize * 0.48, cy + logoSize * 0.04, logoSize * 0.84, logoSize * 0.34, 0.08, 0.86 * env, false);
+            } else {
+              drawMvSfBolt(2 + (bf % 2), 1, cx - logoSize * 0.42, cy - logoSize * 0.22, logoSize * 0.68, logoSize * 0.48, -0.14, 0.82 * env, false);
             }
-          } else if (cycle >= 34 && cycle < 42) {
-            drawMvSfBolt(2 + (bf % 2), 0, cx + Math.sin(bf * 1.9) * logoSize * 0.35, cy, logoSize * 0.42, logoSize * 0.95, 0, 0.76, bf % 2 === 1);
-            if (cycle === 34 && now - splashLastZipAt > 900) {
+            if (phase === 0 && now - splashLastZipAt > 950) {
               splashLastZipAt = now;
-              sound.playTeslaZap(STAGE.width * 0.5, 0.20);
+              sound.playTeslaZap(STAGE.width * (slot % 2 === 0 ? 0.28 : 0.72), 0.22);
+              if (slot === 0) {
+                sound.playSplashThunder(0.22);
+              }
             }
           }
         }
@@ -2983,16 +3000,24 @@ function renderSplashFrame() {
       }
 
       // Layer 2: Folha VFX 4x4 em modo aditivo (screen/lighter) por cima do Logo SVG!
+      // Células 1 e 2 (clímax) já têm feather radial na arte e expandem generosamente para zero borda visível!
       if (vfxCell >= 0 && splashVfxImg._ready && splashVfxImg.naturalWidth > 0) {
         const col = vfxCell % 4;
         const row = (vfxCell / 4) | 0;
         const cw = splashVfxImg.naturalWidth / 4;
         const ch = splashVfxImg.naturalHeight / 4;
-        const vfxScale = vfxCell === 1 || vfxCell === 2 ? 1.18 : 1.06;
+        const isClimaxVfx = vfxCell === 1 || vfxCell === 2;
+        const vfxScale = vfxCell === 1 ? 1.56 : (vfxCell === 2 ? 1.44 : 1.06);
         const vw = dw * vfxScale;
         const vh = dh * vfxScale;
         sctx.save();
         sctx.globalCompositeOperation = vfxCell === 1 ? 'lighter' : 'screen';
+        if (isClimaxVfx) {
+          const fadeOut = vfxCell === 1
+            ? Math.max(0.25, 1 - Math.max(0, elapsed - 2.42) / 0.16 * 0.35)
+            : Math.max(0.15, 1 - Math.max(0, elapsed - 2.56) / 0.18 * 0.55);
+          sctx.globalAlpha = fadeOut;
+        }
         sctx.drawImage(splashVfxImg, col * cw, row * ch, cw, ch, cx - vw * 0.5 + sx, cy - vh * 0.5 + sy, vw, vh);
         sctx.restore();
       }
