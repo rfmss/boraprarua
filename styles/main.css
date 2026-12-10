@@ -1783,46 +1783,6 @@ body {
   -webkit-tap-highlight-color: transparent;
 }
 
-.splash-intro-video {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: contain;
-  background: #040714;
-  z-index: 3;
-}
-
-.splash-intro-video[hidden],
-.splash-skip-btn[hidden] {
-  display: none !important;
-}
-
-.splash-skip-btn {
-  position: absolute;
-  right: max(14px, env(safe-area-inset-right));
-  bottom: max(14px, env(safe-area-inset-bottom));
-  z-index: 6;
-  border: none;
-  border-radius: 0;
-  padding: 7px 16px;
-  font-family: var(--bpr-font);
-  font-size: clamp(13px, 1.8vw, 16px);
-  font-weight: 900;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  background: rgba(16, 73, 201, 0.90);
-  color: var(--bpr-white);
-  transform: skewY(-5deg);
-  box-shadow: 2px 2px 0 #0a308a, 4px 4px 0 #061c54;
-  cursor: pointer;
-  opacity: 0.88;
-}
-
-.splash-skip-btn:hover {
-  opacity: 1;
-}
-
 .splash-canvas {
   position: absolute;
   inset: 0;
