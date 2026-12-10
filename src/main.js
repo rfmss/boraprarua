@@ -4701,6 +4701,7 @@ if (canvas) {
   const btnRec = document.getElementById('btn-secret-rec');
   const recLabel = document.getElementById('secret-rec-label');
   const lensBar = document.querySelector('.gb-lens-bar');
+  const battToggle = document.getElementById('gb-battery-toggle');
   if (!btnRec || !recLabel || !canvas) return;
 
   const SECRET_SEQ = ['r', 'e', 'c'];
@@ -4720,9 +4721,10 @@ if (canvas) {
     if (typeof MediaRecorder === 'undefined' || typeof MediaRecorder.isTypeSupported !== 'function') return '';
     const candidates = [
       'video/mp4;codecs=avc1.42E01E,mp4a.40.2',
+      'video/mp4;codecs=avc1,mp4a.40.2',
       'video/mp4',
-      'video/webm;codecs=vp9,opus',
       'video/webm;codecs=vp8,opus',
+      'video/webm;codecs=vp9,opus',
       'video/webm'
     ];
     for (let i = 0; i < candidates.length; i++) {
@@ -4766,7 +4768,9 @@ if (canvas) {
       const audioStream = sound && typeof sound.getRecordAudioStream === 'function' ? sound.getRecordAudioStream() : null;
       if (audioStream) {
         const aTracks = audioStream.getAudioTracks();
-        for (let i = 0; i < aTracks.length; i++) tracks.push(aTracks[i]);
+        for (let i = 0; i < aTracks.length; i++) {
+          if (aTracks[i] && aTracks[i].readyState === 'live') tracks.push(aTracks[i]);
+        }
       }
       const combined = new MediaStream(tracks);
       const chosen = pickMimeType();
@@ -4779,22 +4783,43 @@ if (canvas) {
       };
       recorder.onstop = () => {
         if (!recordedChunks.length) return;
-        const ext = recMime.includes('mp4') ? 'mp4' : 'webm';
-        const blob = new Blob(recordedChunks, { type: recMime });
+        const isMp4 = recMime.includes('mp4');
+        const ext = isMp4 ? 'mp4' : 'webm';
+        const cleanMime = isMp4 ? 'video/mp4' : 'video/webm';
+        const blob = new Blob(recordedChunks, { type: cleanMime });
         recordedChunks = [];
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement('a');
         const charSlug = (hero && hero.profile ? hero.profile.id : 'luta').toLowerCase().replace(/[^a-z0-9]+/g, '-');
         const stageSlug = (state && state.stageId ? state.stageId : 'arena').toLowerCase().replace(/[^a-z0-9]+/g, '-');
         const stamp = new Date().toISOString().slice(11, 19).replace(/:/g, '');
-        a.href = url;
-        a.download = `bora-pra-rua-${charSlug}-${stageSlug}-${stamp}.${ext}`;
-        document.body.appendChild(a);
-        a.click();
-        a.remove();
-        window.setTimeout(() => URL.revokeObjectURL(url), 4000);
+        const filename = `bora-pra-rua-${charSlug}-${stageSlug}-${stamp}.${ext}`;
+
+        const triggerDownload = () => {
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = filename;
+          document.body.appendChild(a);
+          a.click();
+          a.remove();
+          window.setTimeout(() => URL.revokeObjectURL(url), 60000);
+        };
+
+        // No mobile (Android/iOS), tenta Web Share API com File para salvar direto na Galeria/Fotos!
+        const isTouchDevice = ('ontouchstart' in window) || (navigator.maxTouchPoints > 0);
+        if (isTouchDevice && typeof File !== 'undefined' && navigator.share && navigator.canShare) {
+          try {
+            const file = new File([blob], filename, { type: cleanMime });
+            if (navigator.canShare({ files: [file] })) {
+              navigator.share({ files: [file], title: filename }).catch(() => {
+                triggerDownload();
+              });
+              return;
+            }
+          } catch (_) {}
+        }
+        triggerDownload();
       };
-      recorder.start(250);
+      recorder.start(1000);
       isRecording = true;
       recordStartAt = performance.now();
       btnRec.classList.add('is-recording');
@@ -4808,13 +4833,24 @@ if (canvas) {
     }
   };
 
-  const toggleSecretButton = () => {
+  const toggleSecretButton = (silent = false) => {
     const willShow = btnRec.hidden;
     if (!willShow && isRecording) stopRecording();
     btnRec.hidden = !willShow;
-    sound.unlock();
-    sound.playUiConfirm();
+    if (battToggle) battToggle.classList.toggle('is-rec-unlocked', willShow);
+    if (!silent) {
+      sound.unlock();
+      sound.playUiConfirm();
+    }
   };
+
+  // 0) Clique silencioso na bolinha vermelha BATT da moldura libera/esconde o botão ● REC!
+  if (battToggle) {
+    battToggle.addEventListener('click', (e) => {
+      e.stopPropagation();
+      toggleSecretButton(true);
+    });
+  }
 
   btnRec.addEventListener('click', () => {
     sound.unlock();

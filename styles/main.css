@@ -454,6 +454,9 @@ body {
   justify-content: center;
   gap: 4px;
   padding-bottom: 18%;
+  cursor: pointer;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
 }
 
 .gb-battery-led {
@@ -462,6 +465,13 @@ body {
   border-radius: 50%;
   background: var(--gb-led);
   border: 1.5px solid var(--gb-led-ring);
+  transition: background 0.18s ease, box-shadow 0.18s ease;
+}
+
+.gb-battery-col.is-rec-unlocked .gb-battery-led {
+  background: #22d36b;
+  border-color: #0e6b36;
+  box-shadow: 0 0 6px rgba(34, 211, 107, 0.72);
 }
 
 .gb-battery-text {
