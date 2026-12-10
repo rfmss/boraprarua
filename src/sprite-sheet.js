@@ -322,10 +322,10 @@ export const SPRITE_SHEET_REGISTRY = {
   FATIMA_REVEAL: {
     layout: 'ask64',
     sheets: [
-      './assets/sprites/fatima-sheet-1.webp',
-      './assets/sprites/fatima-sheet-2.webp',
-      './assets/sprites/fatima-sheet-3.webp',
-      './assets/sprites/fatima-sheet-4.webp'
+      './assets/sprites/fatima-sheet-1.webp?v=0.51.4',
+      './assets/sprites/fatima-sheet-2.webp?v=0.51.4',
+      './assets/sprites/fatima-sheet-3.webp?v=0.51.4',
+      './assets/sprites/fatima-sheet-4.webp?v=0.51.4'
     ],
     cols: 4,
     rows: 4,

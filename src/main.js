@@ -1012,13 +1012,20 @@ function registerHitOnDummy(hitSpec, impactX, impactY, moveTag) {
   if (result.blocked) {
     spawnCombatTag('BLOCK!', impactX, impactY - 44, '#48b8e0', '#151824');
     if (!hitSpec.quietAudio) {
-      sound.playBlock(heavy || Boolean(hitSpec.isProjectile), impactX);
+      const bTier = (heavy || Boolean(hitSpec.isProjectile)) ? 'heavy' : medium ? 'medium' : 'light';
+      sound.playBlock(bTier, impactX);
     }
     hero.superMeter = Math.min(100, hero.superMeter + (hitSpec.meterGain || 6) * 0.45);
   } else {
+    const nextCombo = state.combo.hits + 1;
+    const mid = String(hitSpec.id || '');
+    const limb = (mid.includes('K') || hitSpec.pose === 'sweep' || mid === 'SP_TATSUMAKI') ? 'kick' : 'punch';
+    const airborne = Boolean(!hero.grounded || mid.startsWith('AIR_'));
+    const isSlam = Boolean(hitSpec.slamY && airborne);
+
     if (hitSpec.isLauncher) {
       spawnCombatTag('AIR LAUNCH!', impactX, impactY - 48, '#151824', '#f5c138');
-      sound.playLauncher(impactX);
+      sound.playLauncher(impactX, limb);
       if (state.stageId === 'QUANTICO_NE') sound.playTeslaZap(impactX);
       sound.playVoice('voice_hurt_heavy', impactX, 'BIRO');
       hero.canSuperJumpCancel = true;
@@ -1028,23 +1035,29 @@ function registerHitOnDummy(hitSpec, impactX, impactY, moveTag) {
       sound.playHyperFinish(impactX);
       if (state.stageId === 'QUANTICO_NE') sound.playTeslaZap(impactX);
       sound.playVoice('voice_hurt_heavy', impactX, 'BIRO');
+    } else if (hitSpec.superCrowdPid) {
+      if (!hitSpec.quietAudio) {
+        sound.playSuperCrowdHit(hitSpec.superCrowdPid, impactX, nextCombo);
+      }
     } else if (hitSpec.isBeamTick) {
       if (!hitSpec.quietAudio) {
-        sound.playBeamTick(impactX);
+        sound.playBeamTick(impactX, nextCombo);
       }
     } else if (hitSpec.isProjectile && !hitSpec.isSuper) {
-      sound.playFireballHit(impactX);
+      sound.playSpImpact(hitSpec.projKind || 'star', impactX, nextCombo);
       sound.playVoice('voice_hurt_heavy', impactX, 'BIRO');
     } else if (hitSpec.id === 'CROUCH_HK' || hitSpec.pose === 'sweep') {
-      sound.playHit('sweep', impactX);
+      sound.playHit('sweep', impactX, nextCombo, { limb: 'kick', airborne });
       sound.playVoice('voice_hurt_heavy', impactX, 'BIRO');
     } else {
       const dmg = hitSpec.damage || 0;
       const tier = heavy ? 'heavy' : dmg >= 48 ? 'medium' : 'light';
-      if (heavy && state.combo.hits === 0) {
+      // Counter real apenas se interromper ataque do oponente (não queima hit_heavy contra dummy ocioso!)
+      const isTrueCounter = Boolean(heavy && dummy.state === 'ATTACK');
+      if (isTrueCounter) {
         spawnCombatTag('COUNTER!', impactX, impactY - 48, '#f5c138', '#d62234');
       }
-      sound.playHit(heavy && state.combo.hits === 0 ? 'counter' : tier, impactX);
+      sound.playHit(isTrueCounter ? 'counter' : tier, impactX, nextCombo, { limb, airborne, isSlam });
       if (heavy && state.stageId === 'QUANTICO_NE') sound.playTeslaZap(impactX);
       sound.playVoice(tier === 'heavy' ? 'voice_hurt_heavy' : 'voice_hurt_light', impactX, 'BIRO');
     }
@@ -1068,10 +1081,6 @@ function registerHitOnDummy(hitSpec, impactX, impactY, moveTag) {
 
     state.victory.maxCombo = Math.max(state.victory.maxCombo, state.combo.hits);
     state.victory.totalDamage += result.damage;
-
-    if (state.combo.hits === 5) {
-      sound.playAnnouncer('announcer_amazing');
-    }
   }
 
   // Vitória Garantida + Janela EXPLODE: só abre quando todos estiverem no chão (nunca no ar!)
@@ -1103,19 +1112,24 @@ const fighterCallbacks = {
   },
   onJump: (fighter) => sound.playJump(fighter.x),
   onLand: (fighter, heavy) => sound.playLand(fighter.x, heavy),
+  onTeleport: (fighter) => sound.playTeleport(fighter.x),
+  onRoll: (fighter) => sound.playRoll(fighter.x),
   onKnockdown: (fighter) => {
     sound.playKnockdown(fighter.x);
     triggerTableShake(0.95, 16);
   },
   onGetup: (fighter) => sound.playGetup(fighter.x),
-  onWhiff: (tier, fighter) => {
+  onWhiff: (tier, fighter, move) => {
     const x = fighter ? fighter.x : STAGE.width * 0.5;
     const fid = fighter && fighter.profile ? fighter.profile.id : '';
-    sound.playWhiff(tier, x);
+    const duoTurn = fighter ? (fighter.duoTurn || 0) : 0;
+    const mid = move && move.id ? String(move.id) : '';
+    const limb = (mid.includes('K') || mid === 'SP_TATSUMAKI') ? 'kick' : 'punch';
+    sound.playWhiff(tier, x, limb);
     if (tier === 'heavy') {
-      sound.playVoice('voice_attack_heavy', x, fid);
+      sound.playVoice('voice_attack_heavy', x, fid, duoTurn);
     } else if ((tier === 'light' || tier === 'medium') && Math.random() < 0.52) {
-      sound.playVoice('voice_attack_light', x, fid);
+      sound.playVoice('voice_attack_light', x, fid, duoTurn);
     }
   },
   onSuperJump: (fighter) => {
@@ -1243,7 +1257,7 @@ const fighterCallbacks = {
     }
   },
   onShoryukenRise: (fighter) => {
-    sound.playShoryuken(fighter.x);
+    sound.playShoryuken(fighter.x, fighter.profile ? fighter.profile.id : 'GOSTOSO_DA_PAULISTA');
     state.shakeFrames = Math.max(state.shakeFrames, 6);
     state.shakeStrength = Math.max(state.shakeStrength, 5);
     for (let i = 0; i < 9; i++) {
@@ -1252,7 +1266,7 @@ const fighterCallbacks = {
     }
   },
   onTatsumakiSpin: (fighter) => {
-    sound.playTatsumakiSpin(fighter.x);
+    sound.playTatsumakiSpin(fighter.x, fighter.profile ? fighter.profile.id : 'GOSTOSO_DA_PAULISTA');
     for (let i = 0; i < 6; i++) {
       const isStar = i % 2 === 0;
       spawnParticle(isStar ? 'star5' : 'petal', fighter.x + (Math.random() - 0.5) * 64, fighter.y - 68 + (Math.random() - 0.5) * 32, -fighter.facing * (3.5 + Math.random() * 3), (Math.random() - 0.5) * 2, 9, 0, isStar ? '#ffffff' : '#e52432', 12);
@@ -1437,6 +1451,7 @@ function stepSimulation() {
           dummy.vy = 0;
         } else if (e.ev === 'heroReveal') {
           hero.outfit = 'reveal';
+          sound.playRevealChime(state.explode.pid, hero.x);
         } else if (e.ev === 'heroVictory') {
           hero.state = 'VICTORY';
           hero.stateFrame = 0;
@@ -1454,8 +1469,11 @@ function stepSimulation() {
             case 'fireballHit': sound.playFireballHit(sx); break;
             case 'guardCrush': sound.playGuardCrush(sx); break;
             case 'hitHeavy': sound.playHit('heavy', sx); break;
-            case 'voiceHurtLight': sound.playVoice('voice_hurt_light', sx); break;
-            case 'voiceKo': sound.playVoice('voice_ko', sx); break;
+            case 'lockSnap': sound.playLockSnap(sx); break;
+            case 'pixChime': sound.playPixChime(sx); break;
+            case 'teslaZap': sound.playTeslaZap(sx); break;
+            case 'voiceHurtLight': sound.playVoice('voice_hurt_light', sx, 'BIRO'); break;
+            case 'voiceKo': sound.playVoice('voice_ko', sx, 'BIRO'); break;
             case 'uiConfirm': sound.playUiConfirm(); break;
             default: break;
           }
@@ -1908,7 +1926,7 @@ function stepSimulation() {
               meterGain: 0,
               hitHeight: 'mid',
               isSuper: true,
-              isBeamTick: !isFinalHit,
+              superCrowdPid: !isFinalHit ? 'GOSTOSO_DA_PAULISTA' : '',
               isHyperFinish: isFinalHit,
               quietAudio: !isFinalHit && (hero.beamHitsDealt % 2 === 0)
             },
@@ -1948,6 +1966,7 @@ function stepSimulation() {
       if (ls.outfitSwapped) return;
       ls.outfitSwapped = true;
       hero.outfit = ls.nextOutfit;
+      sound.playRevealChime('LULY', hero.x);
       for (let i = 0; i < 12; i++) {
         const a = (Math.PI * 2 * i) / 12;
         spawnParticle('star5', hero.x, hero.y - 78, Math.cos(a) * 5.2, Math.sin(a) * 5.2 - 1.2, 11, a, i % 2 === 0 ? '#f7c33c' : '#ffffff', 20);
@@ -2195,9 +2214,9 @@ function stepSimulation() {
           meterGain: 0,
           hitHeight: 'mid',
           isSuper: true,
-          isBeamTick: !isFinal,
+          superCrowdPid: !isFinal ? rs.pid : '',
           isHyperFinish: isFinal,
-          quietAudio: !isFinal && (rs.hitsDealt % 2 === 0)
+          quietAudio: !isFinal && rs.pid !== 'MALLIPE' && (rs.hitsDealt % 2 === 0)
         },
         hitX,
         hitY,
@@ -2211,7 +2230,6 @@ function stepSimulation() {
     };
 
     if (rs.pid === 'JANERAL') {
-      // PESSOAL, URGENTE! (sincronizado ao áudio real de 8.7s: "Pessoal! Urgente!" no close -> avalanche -> "EXPLODE!!" no frame 314 com VÍDEO DA EXPLOSÃO + farda + selfie!)
       if (rs.frame >= 20 && rs.frame <= 308 && (rs.frame - 20) % 24 === 0) {
         dealSuperTick(22, false, rs.targetX + (Math.random() - 0.5) * 44, STAGE.floorY - 56);
       } else if (rs.frame === 314) {
@@ -2224,17 +2242,17 @@ function stepSimulation() {
           rs.outfitSwapped = true;
           hero.outfit = 'farda';
           rs.shutterFlash = 18;
-          sound.playCameraShutter(hero.x);
         }
+      } else if (rs.frame === 322) {
+        // Shutter atrasado 130ms após a explosão para NÃO mascarar o boom!
+        sound.playCameraShutter(hero.x);
       }
     } else if (rs.pid === 'NAMASTREZE') {
-      // ABRE O SIGILO: cenário escuro + fantasmas aterrorizando o Biro!
       if (rs.frame >= 16 && rs.frame <= 94 && rs.frame % 7 === 2) {
         const isFinal = rs.frame === 93;
         dealSuperTick(isFinal ? 90 : 28, isFinal, rs.targetX + (Math.random() - 0.5) * 34, STAGE.floorY - 78);
       }
     } else if (rs.pid === 'PYX_KARAMELO') {
-      // MEGA CACHORRO DE METAL + RAJADÃO VERDE E AMARELO (multi-hit feixe!)
       if (rs.frame === 16) sound.playOpticBeam(hero.x);
       if (rs.frame >= 18 && rs.frame <= 117 && rs.frame % 3 === 0) {
         const isFinal = rs.frame === 117;
@@ -2243,7 +2261,6 @@ function stepSimulation() {
         dealSuperTick(isFinal ? 68 : 10, isFinal, dummy.x, STAGE.floorY - 96 + (Math.random() - 0.5) * 30);
       }
     } else if (rs.pid === 'MALLIPE') {
-      // GLOBO ESPELHADO + 3 GOLPES COREOGRAFADOS + REVEAL AO VIVO (Salão -> Patins 80s!) + BEIJO NA PISTA EM 3 FRAMES!
       if (rs.frame === 16 || rs.frame === 28 || rs.frame === 40) {
         hero.x = Math.max(STAGE.leftWall + 24, Math.min(STAGE.rightWall - 24, rs.targetX - rs.facing * (76 - (rs.frame - 16) * 0.6)));
         rs.heroX = hero.x;
@@ -2258,10 +2275,9 @@ function stepSimulation() {
         rs.shutterFlash = 16;
         state.shakeFrames = Math.max(state.shakeFrames, 10);
         state.shakeStrength = Math.max(state.shakeStrength, 7);
-        sound.playCameraShutter(hero.x);
+        sound.playRevealChime('MALLIPE', hero.x);
       }
       if (rs.frame >= 46) {
-        // Posiciona no centro da pista para o Beijo em 3 frames (Início -> Intermediário -> Tango-Dip Clímax)!
         hero.x = Math.max(STAGE.leftWall + 64, Math.min(STAGE.rightWall - 64, (rs.heroX + rs.targetX) * 0.5 - rs.facing * 26));
         rs.heroX = hero.x;
       }
@@ -2269,13 +2285,13 @@ function stepSimulation() {
         dealSuperTick(200, true, rs.targetX, STAGE.floorY - 84);
       }
     } else if (rs.pid === 'FATIMA') {
-      // NÃO NOS CALARÃO!! Mostra 12 frames abrindo a burca -> FLASH -> REVEAL simbólico para FATIMA_REVEAL (rosto/cabelo/vestido afegão livres)!
       if (!rs.outfitSwapped && rs.frame >= m.startup + 12) {
         rs.outfitSwapped = true;
         hero.outfit = 'reveal';
         rs.shutterFlash = 16;
         state.shakeFrames = Math.max(state.shakeFrames, 10);
         state.shakeStrength = Math.max(state.shakeStrength, 7);
+        sound.playRevealChime('FATIMA', hero.x);
       }
       const p = Math.min(1, Math.max(0, (rs.frame - m.startup) / Math.max(1, m.active)));
       const startX = rs.facing === 1 ? -520 : STAGE.width + 80;
@@ -2394,6 +2410,7 @@ function stepSimulation() {
           meterGain: p.isSuper ? 0 : 8,
           hitHeight: 'mid',
           isProjectile: true,
+          projKind: p.kind,
           isSuper: p.isSuper,
           isHyperFinish: isLastHyperHit
         },
@@ -3100,7 +3117,7 @@ function startSplashIntroWithAudio() {
   }
   updateSplashPromptCopy();
 
-  sound.unlock();
+  sound.unlock({ startBgm: false });
   splashPlayedAt = performance.now();
   splashClockStart = splashPlayedAt;
   splashLastElapsed = 0;
@@ -4144,6 +4161,7 @@ if (btnPauseGuide) {
 if (btnPauseTitle) {
   btnPauseTitle.addEventListener('click', () => {
     sound.unlock();
+    sound.stopAllCinemaAudio(0.08);
     setPauseOpen(false);
     setTitleOpen(true);
     sound.playUiCursor();
@@ -4626,10 +4644,10 @@ if (canvas) {
     './assets/sprites/fatima-burca-sheet-2.webp',
     './assets/sprites/fatima-burca-sheet-3.webp',
     './assets/sprites/fatima-burca-sheet-4.webp',
-    './assets/sprites/fatima-sheet-1.webp',
-    './assets/sprites/fatima-sheet-2.webp',
-    './assets/sprites/fatima-sheet-3.webp',
-    './assets/sprites/fatima-sheet-4.webp',
+    './assets/sprites/fatima-sheet-1.webp?v=0.51.4',
+    './assets/sprites/fatima-sheet-2.webp?v=0.51.4',
+    './assets/sprites/fatima-sheet-3.webp?v=0.51.4',
+    './assets/sprites/fatima-sheet-4.webp?v=0.51.4',
     './assets/sprites/mallipe-salao-sheet-1.webp',
     './assets/sprites/mallipe-salao-sheet-2.webp',
     './assets/sprites/mallipe-salao-sheet-3.webp',
