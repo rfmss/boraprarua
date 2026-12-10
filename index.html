@@ -56,16 +56,16 @@
   }
   </script>
 
-  <link rel="manifest" href="./manifest.webmanifest?v=0.52.2" />
-  <link rel="icon" type="image/png" sizes="48x48" href="./assets/favicon-48.png?v=0.52.2" />
-  <link rel="icon" type="image/png" sizes="32x32" href="./assets/favicon-32.png?v=0.52.2" />
-  <link rel="icon" type="image/png" sizes="192x192" href="./assets/icon-192.png?v=0.52.2" />
-  <link rel="shortcut icon" href="./favicon.ico?v=0.52.2" />
-  <link rel="apple-touch-icon" sizes="180x180" href="./assets/apple-touch-icon.png?v=0.52.2" />
+  <link rel="manifest" href="./manifest.webmanifest?v=0.52.3" />
+  <link rel="icon" type="image/png" sizes="48x48" href="./assets/favicon-48.png?v=0.52.3" />
+  <link rel="icon" type="image/png" sizes="32x32" href="./assets/favicon-32.png?v=0.52.3" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./assets/icon-192.png?v=0.52.3" />
+  <link rel="shortcut icon" href="./favicon.ico?v=0.52.3" />
+  <link rel="apple-touch-icon" sizes="180x180" href="./assets/apple-touch-icon.png?v=0.52.3" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@300;700;900&display=swap" />
-  <link rel="stylesheet" href="./styles/main.css?v=0.52.2" />
+  <link rel="stylesheet" href="./styles/main.css?v=0.52.3" />
   <style>
     /* Pré-carregamento minimalista 3D extrudado — barra e texto no MESMO ângulo diagonal (-6deg)! */
     #boot-loader {
@@ -168,9 +168,8 @@
         </div>
 
         <div class="gb-bezel-body">
-          <div id="gb-battery-toggle" class="gb-battery-col" role="button" tabindex="-1" aria-label="BATT">
+          <div id="gb-battery-toggle" class="gb-battery-col" role="button" tabindex="-1" aria-label="LED">
             <span class="gb-battery-led"></span>
-            <span class="gb-battery-text">BATT</span>
           </div>
 
           <div id="arena-viewport" class="arena-viewport" aria-label="Arena Bora Pra Rua">
@@ -324,42 +323,42 @@
       </div>
 
       <!-- 6 BOTÕES NINTENDO / GAME BOY PASTÉIS REALISTAS (embutidos no plástico!) -->
-      <button id="btn-lp" class="hud-control fight-btn btn-lp" data-control-id="LP" data-action="LP" data-label="LP / ATK" type="button">
+      <button id="btn-lp" class="hud-control fight-btn btn-lp" data-control-id="LP" data-action="LP" data-label="SB / ATC" type="button">
         <span class="btn-cap">
           <span class="btn-glint"></span>
-          <span class="btn-code">LP</span>
+          <span class="btn-code">SB</span>
           <span class="btn-sub">SOCO ×2</span>
         </span>
       </button>
 
-      <button id="btn-hp" class="hud-control fight-btn btn-hp" data-control-id="HP" data-action="HP" data-label="HP / FORTE" type="button">
+      <button id="btn-hp" class="hud-control fight-btn btn-hp" data-control-id="HP" data-action="HP" data-label="SA / FORTE" type="button">
         <span class="btn-cap">
           <span class="btn-glint"></span>
-          <span class="btn-code">HP</span>
+          <span class="btn-code">SA</span>
           <span class="btn-sub">FORTE</span>
         </span>
       </button>
 
-      <button id="btn-sp" class="hud-control fight-btn btn-sp" data-control-id="SP" data-action="SP" data-label="SP / RAJADA" type="button">
+      <button id="btn-sp" class="hud-control fight-btn btn-sp" data-control-id="SP" data-action="SP" data-label="SM / RAJADA" type="button">
         <span class="btn-cap">
           <span class="btn-glint"></span>
-          <span class="btn-code">SP</span>
+          <span class="btn-code">SM</span>
           <span class="btn-sub">RAJADA</span>
         </span>
       </button>
 
-      <button id="btn-lk" class="hud-control fight-btn btn-lk" data-control-id="LK" data-action="LK" data-label="LK / ROLAR" type="button">
+      <button id="btn-lk" class="hud-control fight-btn btn-lk" data-control-id="LK" data-action="LK" data-label="CB / ROLAR" type="button">
         <span class="btn-cap">
           <span class="btn-glint"></span>
-          <span class="btn-code">LK</span>
+          <span class="btn-code">CB</span>
           <span class="btn-sub">CHUTE ×2</span>
         </span>
       </button>
 
-      <button id="btn-hk" class="hud-control fight-btn btn-hk" data-control-id="HK" data-action="HK" data-label="HK / SUBIR" type="button">
+      <button id="btn-hk" class="hud-control fight-btn btn-hk" data-control-id="HK" data-action="HK" data-label="CA / SUBIR" type="button">
         <span class="btn-cap">
           <span class="btn-glint"></span>
-          <span class="btn-code">HK</span>
+          <span class="btn-code">CA</span>
           <span class="btn-sub">SUBIR</span>
         </span>
       </button>
@@ -381,7 +380,7 @@
       </button>
       <div id="splash-cta-wrap" class="splash-cta-wrap" hidden>
         <button id="btn-splash-start" class="splash-start-btn primary" type="button">
-          <span id="splash-start-label">APERTE START</span>
+          <span id="splash-start-label">APERTE COMEÇAR</span>
         </button>
         <p id="splash-start-sub" class="splash-start-sub">OU TOQUE EM QUALQUER LUGAR</p>
       </div>
@@ -741,7 +740,7 @@
     </div>
   </div>
 
-  <script type="module" src="./src/main.js?v=0.52.2"></script>
+  <script type="module" src="./src/main.js?v=0.52.3"></script>
   <script data-goatcounter="https://boraprarua.goatcounter.com/count"
           async src="//gc.zgo.at/count.js"></script>
 </body>

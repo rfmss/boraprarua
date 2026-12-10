@@ -14,11 +14,11 @@ export const HUD_PRESETS_PORTRAIT = {
     name: 'ARCADE 6 BOTÕES',
     opacity: 96,
     labels: {
-      LP: { code: 'LP', sub: 'SOCO ×2' },
-      HP: { code: 'HP', sub: 'FORTE' },
-      SP: { code: 'SP', sub: 'RAJADA' },
-      LK: { code: 'LK', sub: 'CHUTE ×2' },
-      HK: { code: 'HK', sub: 'SUBIR' },
+      LP: { code: 'SB', sub: 'SOCO ×2' },
+      HP: { code: 'SA', sub: 'FORTE' },
+      SP: { code: 'SM', sub: 'RAJADA' },
+      LK: { code: 'CB', sub: 'CHUTE ×2' },
+      HK: { code: 'CA', sub: 'SUBIR' },
       SUPER: { code: '★', sub: 'RAJADÃO' }
     },
     controls: {
@@ -36,7 +36,7 @@ export const HUD_PRESETS_PORTRAIT = {
     name: 'COMBO RÁPIDO',
     opacity: 96,
     labels: {
-      LP: { code: 'ATK', sub: 'COMBO' },
+      LP: { code: 'ATC', sub: 'COMBO' },
       HP: { code: 'S2', sub: 'FORTE' },
       SP: { code: 'S1', sub: 'RAJADA' },
       LK: { code: 'DEF', sub: 'ROLAR' },
@@ -60,11 +60,11 @@ export const HUD_PRESETS = {
     name: 'ARCADE 6 BOTÕES',
     opacity: 96,
     labels: {
-      LP: { code: 'LP', sub: 'SOCO ×2' },
-      HP: { code: 'HP', sub: 'FORTE' },
-      SP: { code: 'SP', sub: 'RAJADA' },
-      LK: { code: 'LK', sub: 'CHUTE ×2' },
-      HK: { code: 'HK', sub: 'SUBIR' },
+      LP: { code: 'SB', sub: 'SOCO ×2' },
+      HP: { code: 'SA', sub: 'FORTE' },
+      SP: { code: 'SM', sub: 'RAJADA' },
+      LK: { code: 'CB', sub: 'CHUTE ×2' },
+      HK: { code: 'CA', sub: 'SUBIR' },
       SUPER: { code: '★', sub: 'RAJADÃO' }
     },
     controls: {
@@ -82,7 +82,7 @@ export const HUD_PRESETS = {
     name: 'COMBO RÁPIDO',
     opacity: 96,
     labels: {
-      LP: { code: 'ATK', sub: 'COMBO' },
+      LP: { code: 'ATC', sub: 'COMBO' },
       HP: { code: 'S2', sub: 'FORTE' },
       SP: { code: 'S1', sub: 'RAJADA' },
       LK: { code: 'DEF', sub: 'ROLAR' },

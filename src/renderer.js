@@ -3969,7 +3969,7 @@ export class GameRenderer {
     const v = state.victory;
     if (!v || !v.active) return;
 
-    const winnerLabel = `${(prof.shortName || prof.name || 'VITÓRIA').toUpperCase()} WINS`;
+    const winnerLabel = `${(prof.shortName || prof.name || 'VITÓRIA').toUpperCase()} GANHOU`;
     const pop = Math.min(1, v.timer / 10);
     const scalePop = 1 + (1 - pop) * 0.14;
 
@@ -4004,7 +4004,7 @@ export class GameRenderer {
     if (v.perfect && v.timer >= 14) {
       const perfSize = Math.max(12, Math.round(ch * 0.036));
       const perfColor = state.tick % 14 < 7 ? '#FFFFFF' : '#FA0404';
-      drawArcadeText('PERFECT!', cw * 0.5, titleY + titleSize * 0.68, perfSize, perfColor, 'center', 0.24);
+      drawArcadeText('ARRASOU!', cw * 0.5, titleY + titleSize * 0.68, perfSize, perfColor, 'center', 0.24);
     }
 
     // 2. Contagem clássica SF2 (TIME / VITAL / BONUS) sem nenhum fundo nem caixa!
@@ -4018,20 +4018,20 @@ export class GameRenderer {
 
       const fmtPts = (n) => String(Math.max(0, Math.round(n))).padStart(5, '0');
 
-      // Linha 1: TIME
-      drawArcadeText('TIME', leftX, startY, rowSize, '#FFFFFF', 'left', 0.24);
+      // Linha 1: TEMPO
+      drawArcadeText('TEMPO', leftX, startY, rowSize, '#FFFFFF', 'left', 0.24);
       drawArcadeText(fmtPts(v.timeShown), rightX, startY, rowSize, '#FBD401', 'right', 0.24);
 
-      // Linha 2: VITAL (entra após TIME terminar)
+      // Linha 2: VIDA (entra após TEMPO terminar)
       if (v.phase === 'vital' || v.phase === 'done') {
-        drawArcadeText('VITAL', leftX, startY + rowGap, rowSize, '#FFFFFF', 'left', 0.24);
+        drawArcadeText('VIDA', leftX, startY + rowGap, rowSize, '#FFFFFF', 'left', 0.24);
         drawArcadeText(fmtPts(v.vitalShown), rightX, startY + rowGap, rowSize, '#02B824', 'right', 0.24);
       }
 
-      // Linha 3: BONUS (total acumulado em amarelo ouro, igual SF2)
+      // Linha 3: BÔNUS (total acumulado em amarelo ouro, igual SF2)
       const bonusY = startY + rowGap * 2.15;
       const bonusFlash = v.phase === 'done' && v.phaseFrame < 24 && state.tick % 8 < 4;
-      drawArcadeText('BONUS', leftX, bonusY, rowSize, '#FBD401', 'left', 0.24);
+      drawArcadeText('BÔNUS', leftX, bonusY, rowSize, '#FBD401', 'left', 0.24);
       drawArcadeText(
         fmtPts(v.totalShown),
         rightX,

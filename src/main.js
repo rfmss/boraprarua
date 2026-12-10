@@ -1017,7 +1017,7 @@ function registerHitOnDummy(hitSpec, impactX, impactY, moveTag) {
   spawnImpact(impactX, impactY, result.blocked, heavy);
 
   if (result.blocked) {
-    spawnCombatTag('BLOCK!', impactX, impactY - 44, '#48b8e0', '#151824');
+    spawnCombatTag('BLOQUEIO!', impactX, impactY - 44, '#48b8e0', '#151824');
     if (!hitSpec.quietAudio) {
       const bTier = (heavy || Boolean(hitSpec.isProjectile)) ? 'heavy' : medium ? 'medium' : 'light';
       sound.playBlock(bTier, impactX);
@@ -1031,7 +1031,7 @@ function registerHitOnDummy(hitSpec, impactX, impactY, moveTag) {
     const isSlam = Boolean(hitSpec.slamY && airborne);
 
     if (hitSpec.isLauncher) {
-      spawnCombatTag('AIR LAUNCH!', impactX, impactY - 48, '#151824', '#f5c138');
+      spawnCombatTag('ARREMESSO!', impactX, impactY - 48, '#151824', '#f5c138');
       sound.playLauncher(impactX, limb);
       if (state.stageId === 'QUANTICO_NE') sound.playTeslaZap(impactX);
       sound.playVoice('voice_hurt_heavy', impactX, 'BIRO');
@@ -1062,7 +1062,7 @@ function registerHitOnDummy(hitSpec, impactX, impactY, moveTag) {
       // Counter real apenas se interromper ataque do oponente (não queima hit_heavy contra dummy ocioso!)
       const isTrueCounter = Boolean(heavy && dummy.state === 'ATTACK');
       if (isTrueCounter) {
-        spawnCombatTag('COUNTER!', impactX, impactY - 48, '#f5c138', '#d62234');
+        spawnCombatTag('TÁTICO!', impactX, impactY - 48, '#f5c138', '#d62234');
       }
       sound.playHit(isTrueCounter ? 'counter' : tier, impactX, nextCombo, { limb, airborne, isSlam });
       if (heavy && state.stageId === 'QUANTICO_NE') sound.playTeslaZap(impactX);
@@ -2714,7 +2714,7 @@ function updateSplashPromptCopy() {
   if (!splashStartLabel || !splashStartSub) return;
   const hasPad = document.documentElement.classList.contains('has-gamepad');
   if (hasPad) {
-    splashStartLabel.textContent = 'APERTE START';
+    splashStartLabel.textContent = 'APERTE COMEÇAR';
     splashStartSub.textContent = 'CONTROLE DETECTADO • OU APERTE A';
   } else if (isTouch) {
     splashStartLabel.textContent = 'TOQUE NA TELA';
