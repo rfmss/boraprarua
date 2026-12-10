@@ -56,12 +56,16 @@
   }
   </script>
 
-  <link rel="manifest" href="./manifest.webmanifest" />
-  <link rel="icon" type="image/svg+xml" href="./assets/icon.svg" />
+  <link rel="manifest" href="./manifest.webmanifest?v=0.50.7" />
+  <link rel="icon" type="image/png" sizes="48x48" href="./assets/favicon-48.png?v=0.50.7" />
+  <link rel="icon" type="image/png" sizes="32x32" href="./assets/favicon-32.png?v=0.50.7" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./assets/icon-192.png?v=0.50.7" />
+  <link rel="shortcut icon" href="./favicon.ico?v=0.50.7" />
+  <link rel="apple-touch-icon" sizes="180x180" href="./assets/apple-touch-icon.png?v=0.50.7" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@300;700;900&display=swap" />
-  <link rel="stylesheet" href="./styles/main.css?v=0.50.6" />
+  <link rel="stylesheet" href="./styles/main.css?v=0.50.7" />
   <style>
     /* Pré-carregamento minimalista 3D extrudado — barra e texto no MESMO ângulo diagonal (-6deg)! */
     #boot-loader {
@@ -506,6 +510,9 @@
       </form>
     </div>
 
+    <!-- Canvas de transição explosiva rápida (Bomba Atômica) ao abrir a Seleção de Personagens -->
+    <canvas id="roster-bomb-canvas" class="roster-bomb-canvas" hidden aria-hidden="true"></canvas>
+
     <!-- Tela de Seleção de Personagens — Bíblia 3D Extrudada -->
     <div id="roster-modal" class="roster-modal" hidden role="dialog" aria-modal="true" aria-labelledby="roster-title">
       <div class="roster-card">
@@ -711,7 +718,7 @@
     </div>
   </div>
 
-  <script type="module" src="./src/main.js?v=0.50.6"></script>
+  <script type="module" src="./src/main.js?v=0.50.7"></script>
   <script data-goatcounter="https://boraprarua.goatcounter.com/count"
           async src="//gc.zgo.at/count.js"></script>
 </body>

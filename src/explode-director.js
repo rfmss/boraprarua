@@ -724,27 +724,31 @@ export function drawExplodeCalloutOverlay(ctx, cw, ch, timer, introDur = 54, red
   ctx.restore();
 }
 
-// Plot twist surpresa após o fatality acabar: Bomba Atômica em TELA CHEIA sincronizada com explode_universal.ogg (2.26s)!
-export function drawExplodeNukeOutro(ctx, cw, ch, timer, total = 136, reduceFlash = false) {
+// Explosão rápida de Bomba Atômica em TELA CHEIA na transição para a Seleção de Personagens!
+export function drawExplodeNukeOutro(ctx, cw, ch, progress, reduceFlash = false) {
   const nukeImg = getAsset('explodeNuke');
-  const p = Math.min(0.999, Math.max(0, timer / Math.max(1, total)));
+  const p = Math.min(0.999, Math.max(0, progress));
   ctx.save();
-  const dimAlpha = p < 0.12 ? (p / 0.12) * 0.72 : (p > 0.85 ? 0.72 + ((p - 0.85) / 0.15) * 0.24 : 0.72);
-  ctx.fillStyle = `rgba(5, 7, 16, ${dimAlpha.toFixed(3)})`;
-  ctx.fillRect(0, 0, cw, ch);
+  ctx.clearRect(0, 0, cw, ch);
+  // Fundo escuro rápido no começo da detonação e transparente no fade-out para revelar o Elenco por baixo!
+  const dimAlpha = p < 0.14 ? (p / 0.14) * 0.72 : (p < 0.52 ? 0.72 : Math.max(0, (1 - p) / 0.48) * 0.72);
+  if (dimAlpha > 0.01) {
+    ctx.fillStyle = `rgba(5, 7, 16, ${dimAlpha.toFixed(3)})`;
+    ctx.fillRect(0, 0, cw, ch);
+  }
 
   if (nukeImg && nukeImg._ready && nukeImg.naturalWidth > 0) {
     const nf = Math.min(15, Math.floor(p * 16));
     const ncw = nukeImg.naturalWidth / 4;
     const nch = nukeImg.naturalHeight / 4;
-    // Escala TELA CHEIA (cover + 10% bleed) ancorada na base -> cogumelo gigante sem borda quadrada!
-    const coverScale = Math.max(cw / ncw, ch / nch) * 1.10;
+    const coverScale = Math.max(cw / ncw, ch / nch) * 1.12;
     const nw = ncw * coverScale;
     const nh = nch * coverScale;
-    const shakeX = timer >= 18 && timer <= 78 ? Math.sin(timer * 2.1) * 7 * (1 - (timer - 18) / 60) : 0;
-    const shakeY = timer >= 18 && timer <= 78 ? Math.cos(timer * 1.7) * 5 * (1 - (timer - 18) / 60) : 0;
+    const shakeAmp = p >= 0.15 && p <= 0.65 ? (1 - (p - 0.15) / 0.50) * 9 : 0;
+    const shakeX = shakeAmp ? Math.sin(p * 95) * shakeAmp : 0;
+    const shakeY = shakeAmp ? Math.cos(p * 78) * shakeAmp * 0.7 : 0;
     ctx.globalCompositeOperation = 'lighter';
-    ctx.globalAlpha = p > 0.88 ? Math.max(0, (1 - p) / 0.12) : 0.98;
+    ctx.globalAlpha = p > 0.76 ? Math.max(0, (1 - p) / 0.24) : 0.98;
     ctx.drawImage(
       nukeImg,
       (nf % 4) * ncw,
@@ -752,16 +756,17 @@ export function drawExplodeNukeOutro(ctx, cw, ch, timer, total = 136, reduceFlas
       ncw,
       nch,
       (cw - nw) * 0.5 + shakeX,
-      ch - nh * 0.96 + shakeY,
+      ch - nh * 0.89 + shakeY,
       nw,
       nh
     );
   }
 
-  if (!reduceFlash && timer >= 22 && timer <= 38) {
-    const fl = Math.sin(((timer - 22) / 16) * Math.PI) * 0.60;
+  // Clarão quente rápido no instante em que o Elenco aparece por baixo (p = 0.36..0.62)
+  if (!reduceFlash && p >= 0.34 && p <= 0.64) {
+    const fl = Math.sin(((p - 0.34) / 0.30) * Math.PI) * 0.70;
     ctx.globalCompositeOperation = 'source-over';
-    ctx.fillStyle = `rgba(255, 244, 210, ${fl.toFixed(3)})`;
+    ctx.fillStyle = `rgba(255, 244, 212, ${fl.toFixed(3)})`;
     ctx.fillRect(0, 0, cw, ch);
   }
   ctx.restore();

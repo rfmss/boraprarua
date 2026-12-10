@@ -1133,15 +1133,13 @@ export class AudioManager {
   }
 
   playExplodeCallout(x) {
-    // Chamada dramática em tela cheia "EXPLODE!" assim que o Biro zera a vida (antes do botão pequeno!)
-    this.stopSpecialAudio(0.06, false);
-    this.duckBgm(1.6, 0.28);
-    this.playVoice('voice_ko', x);
-    this._playSample('special_hyper_finish', { volume: 0.84, pitchMin: 0.99, pitchMax: 1.01, x });
+    // Chamada em tela cheia "EXPLODE!" (antes do botão pequeno): toca o grito oficial "EXPLODE!!" do meme!
+    this.stopSpecialAudio(0.05, false);
+    this._playProtectedTheme('explode_universal', 2.35, 1.16, 0.01, 'special');
   }
 
   playExplodeTheme(pid, x) {
-    // Ao apertar o botão, o fatality acontece DIRETO sem repetir o som/tela do EXPLODE que já passaram antes!
+    // Ao apertar o botão, o fatality acontece DIRETO sem repetir o grito/tela do EXPLODE que já passaram antes!
     this.stopSpecialAudio(0.06, false);
     if (pid === 'MALLIPE') {
       this._playProtectedTheme('special_mallipe_explode', 4.9, 1.08, 0.04, 'special');
@@ -1150,15 +1148,11 @@ export class AudioManager {
     }
   }
 
-  playExplodeNukeOutro(x) {
-    // Plot twist surpresa ao terminar o fatality: áudio oficial do meme "EXPLODE!!" (2.26s) + bomba atômica!
-    this.stopSpecialAudio(0.05, false);
-    this._playProtectedTheme('explode_universal', 2.4, 1.18, 0.01, 'special');
-    window.setTimeout(() => {
-      if (!this.muted) {
-        this._playSample('janeral_boom', { volume: 0.92, pitchMin: 0.94, pitchMax: 0.98, volMin: 1, volMax: 1, x });
-      }
-    }, 360);
+  playRosterBomb() {
+    // Explosão rápida com som pesado de bomba (sem fala!) na transição para a Tela de Seleção de Personagens!
+    this.stopSpecialAudio(0.04, false);
+    this._playSample('janeral_boom', { volume: 0.96, pitchMin: 0.95, pitchMax: 1.0, volMin: 1, volMax: 1 });
+    this._playSample('hit_ground_slam', { volume: 0.72, pitchMin: 0.85, pitchMax: 0.92, volMin: 1, volMax: 1 });
   }
 
   playJaneralBoom(x) {

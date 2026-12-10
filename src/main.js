@@ -22,7 +22,7 @@ import { InputController } from './input.js';
 import { HudEditor } from './hud-editor.js';
 import { Fighter, rectsOverlap } from './fighter.js';
 import { GameRenderer } from './renderer.js';
-import { hasExplode, explodeDuration, explodeTick, getExplodeAftermath, resolveExplodeId, preloadExplodeAssets } from './explode-director.js';
+import { hasExplode, explodeDuration, explodeTick, getExplodeAftermath, resolveExplodeId, preloadExplodeAssets, drawExplodeNukeOutro } from './explode-director.js';
 
 const appShell = document.getElementById('app');
 const canvas = document.getElementById('game-canvas');
@@ -70,6 +70,7 @@ const btnTitleFullscreen = document.getElementById('btn-title-fullscreen');
 const titleFullscreenLabel = document.getElementById('title-fullscreen-label');
 const titleFullscreenSub = document.getElementById('title-fullscreen-sub');
 const btnRosterBack = document.getElementById('btn-roster-back');
+const rosterBombCanvas = document.getElementById('roster-bomb-canvas');
 const rosterModal = document.getElementById('roster-modal');
 const rosterGrid = document.getElementById('roster-grid');
 const rosterSelName = document.getElementById('roster-sel-name');
@@ -273,7 +274,7 @@ const state = {
   finishWindow: {
     active: false,
     timer: 0,
-    introDur: 54
+    introDur: 66
   },
   explode: {
     active: false,
@@ -281,9 +282,6 @@ const state = {
     aftermathPid: '',
     timer: 0,
     maxTimer: 98,
-    nukeActive: false,
-    nukeTimer: 0,
-    nukeMax: 136,
     quote: 'EXPLODE!!'
   },
   showHitboxes: false,
@@ -467,7 +465,7 @@ function openFinishWindow() {
   sound.stopSpecialAudio(0.08, false);
   state.finishWindow.active = true;
   state.finishWindow.timer = 0;
-  state.finishWindow.introDur = 54;
+  state.finishWindow.introDur = 66;
   hero.y = STAGE.floorY;
   hero.vx = 0;
   hero.vy = 0;
@@ -581,9 +579,6 @@ function triggerExplodeFinisher() {
   state.explode.aftermathPid = '';
   state.explode.timer = 0;
   state.explode.maxTimer = hasExplode(prof.id) ? explodeDuration(prof.id) : 168;
-  state.explode.nukeActive = false;
-  state.explode.nukeTimer = 0;
-  state.explode.nukeMax = 136;
   state.explode.flash = 0;
   state.explode.camFocus = 'mid';
   state.explode.camZoom = 1;
@@ -769,8 +764,6 @@ function resetRound(playIntro = true) {
   state.explode.active = false;
   state.explode.aftermathPid = '';
   state.explode.timer = 0;
-  state.explode.nukeActive = false;
-  state.explode.nukeTimer = 0;
 
   state.combo.hits = 0;
   state.combo.damage = 0;
@@ -1421,25 +1414,8 @@ function stepSimulation() {
     }
   }
 
-  // Finalização EXPLODE cinematográfica -> Plot twist surpresa Bomba Atômica + áudio meme -> Tela de Personagens!
+  // Finalização EXPLODE cinematográfica -> termina mantendo o último frame do Biro derrotado + Vitória SF2!
   if (state.explode.active) {
-    if (state.explode.nukeActive) {
-      state.explode.nukeTimer++;
-      if (state.explode.nukeTimer === 24) {
-        state.shakeFrames = 26;
-        state.shakeStrength = 14;
-        triggerTableShake(1.4, 24);
-      }
-      if (state.explode.nukeTimer >= state.explode.nukeMax) {
-        const winCharSlug = (hero.profile?.id || 'gostoso').toLowerCase().replace(/[^a-z0-9]+/g, '-');
-        const winStageSlug = (state.stageId || DEFAULT_STAGE_ID).toLowerCase().replace(/[^a-z0-9]+/g, '-');
-        state.sessionWins++;
-        trackPlayOnce('finish', `play/finish/${winCharSlug}/${winStageSlug}`, `Finish: ${hero.profile?.shortName || winCharSlug} @ ${winStageSlug}`);
-        resetRound(false);
-        setRosterOpen(true);
-      }
-      return;
-    }
     if (state.explode.hitstop > 0) {
       state.explode.hitstop--;
       return;
@@ -1485,21 +1461,17 @@ function stepSimulation() {
       });
     }
     if (state.explode.timer >= state.explode.maxTimer) {
-      // Plot twist surpresa: quando o fatality termina, solta a bomba atômica + áudio oficial "EXPLODE!!"
-      state.explode.nukeActive = true;
-      state.explode.nukeTimer = 0;
-      state.explode.nukeMax = 136;
-      state.shakeFrames = 14;
-      state.shakeStrength = 8;
-      sound.playExplodeNukeOutro(hero.x);
+      state.explode.active = false;
+      state.explode.aftermathPid = hasExplode(state.explode.pid) ? state.explode.pid : '';
+      triggerVictory('EXPLODE!!');
     }
     return;
   }
 
-  // Pausa limpa de fim de round: 54f de "EXPLODE!" em tela cheia -> depois botão pequeno esperando ★ ou toque!
+  // Pausa limpa de fim de round: chamada "EXPLODE!" em tela cheia + grito -> depois botão pequeno esperando ★ ou toque!
   if (state.finishWindow.active) {
     state.finishWindow.timer++;
-    if (state.finishWindow.timer === (state.finishWindow.introDur || 54) - 4 && explodePrompt) {
+    if (state.finishWindow.timer === (state.finishWindow.introDur || 66) - 8 && explodePrompt) {
       explodePrompt.hidden = false;
     }
     dummy.state = 'HITSTUN';
@@ -3572,11 +3544,55 @@ function confirmRosterSelection() {
   resetRound();
 }
 
+let rosterBombRaf = 0;
+function openRosterWithBomb() {
+  if (!rosterBombCanvas) {
+    setRosterOpen(true);
+    return;
+  }
+  preloadExplodeAssets();
+  if (rosterBombRaf) {
+    cancelAnimationFrame(rosterBombRaf);
+    rosterBombRaf = 0;
+  }
+  const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+  const w = Math.max(1, Math.floor((window.innerWidth || 800) * dpr));
+  const h = Math.max(1, Math.floor((window.innerHeight || 600) * dpr));
+  if (rosterBombCanvas.width !== w || rosterBombCanvas.height !== h) {
+    rosterBombCanvas.width = w;
+    rosterBombCanvas.height = h;
+  }
+  const rctx = rosterBombCanvas.getContext('2d');
+  rosterBombCanvas.hidden = false;
+  sound.playRosterBomb();
+
+  const DURATION_MS = 680;
+  const startAt = performance.now();
+  let opened = false;
+
+  const tickBomb = (now) => {
+    const p = (now - startAt) / DURATION_MS;
+    if (!opened && p >= 0.44) {
+      opened = true;
+      setRosterOpen(true);
+    }
+    if (p >= 1) {
+      if (!opened) setRosterOpen(true);
+      rctx.clearRect(0, 0, w, h);
+      rosterBombCanvas.hidden = true;
+      rosterBombRaf = 0;
+      return;
+    }
+    drawExplodeNukeOutro(rctx, w, h, p, state.reduceFlash);
+    rosterBombRaf = requestAnimationFrame(tickBomb);
+  };
+  rosterBombRaf = requestAnimationFrame(tickBomb);
+}
+
 if (btnTitleRoster) {
   btnTitleRoster.addEventListener('click', () => {
     sound.unlock();
-    sound.playUiConfirm();
-    setRosterOpen(true);
+    openRosterWithBomb();
   });
 }
 
@@ -3945,8 +3961,12 @@ if (btnRosterBack) {
 if (btnRoster) {
   btnRoster.addEventListener('click', () => {
     sound.unlock();
-    setRosterOpen(!rosterOpen);
-    sound.playToggle(rosterOpen);
+    if (rosterOpen) {
+      setRosterOpen(false);
+      sound.playToggle(false);
+    } else {
+      openRosterWithBomb();
+    }
   });
 }
 
@@ -3977,8 +3997,7 @@ if (btnVictoryRoster) {
   btnVictoryRoster.addEventListener('click', () => {
     sound.unlock();
     sound.stopVictoryAudio(0.10, true);
-    sound.playUiCursor();
-    setRosterOpen(true);
+    openRosterWithBomb();
   });
 }
 
@@ -4051,8 +4070,7 @@ if (btnPauseRoster) {
   btnPauseRoster.addEventListener('click', () => {
     sound.unlock();
     setPauseOpen(false);
-    setRosterOpen(true);
-    sound.playUiCursor();
+    openRosterWithBomb();
   });
 }
 if (btnPauseGuide) {

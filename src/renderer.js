@@ -16,8 +16,7 @@ import {
   drawExplodeAftermathWorld,
   drawExplodeAftermathScreen,
   drawExplodeScreen,
-  drawExplodeCalloutOverlay,
-  drawExplodeNukeOutro
+  drawExplodeCalloutOverlay
 } from './explode-director.js';
 import {
   drawBiroBurningFx,
@@ -1117,11 +1116,9 @@ export class GameRenderer {
       ctx.fillRect(0, 0, cw, ch);
     }
 
-    // Finalização EXPLODE (Fatality do personagem -> Plot twist surpresa Bomba Atômica em tela cheia!)
+    // Finalização EXPLODE (Fatality do personagem direto e limpo!)
     if (state.explode && state.explode.active) {
-      if (state.explode.nukeActive) {
-        drawExplodeNukeOutro(ctx, cw, ch, state.explode.nukeTimer, state.explode.nukeMax || 136, this._reduceFlash);
-      } else if (hasExplode(state.explode.pid)) {
+      if (hasExplode(state.explode.pid)) {
         drawExplodeScreen(ctx, cw, ch, state.explode, this._reduceFlash);
       } else {
         drawExplodeFinisher(ctx, cw, ch, state.explode, state.tick, this);
