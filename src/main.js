@@ -272,7 +272,8 @@ const state = {
   },
   finishWindow: {
     active: false,
-    timer: 0
+    timer: 0,
+    introDur: 54
   },
   explode: {
     active: false,
@@ -280,6 +281,9 @@ const state = {
     aftermathPid: '',
     timer: 0,
     maxTimer: 98,
+    nukeActive: false,
+    nukeTimer: 0,
+    nukeMax: 136,
     quote: 'EXPLODE!!'
   },
   showHitboxes: false,
@@ -431,9 +435,9 @@ input.onAction = (action) => {
   if (state.victory && state.victory.pendingKo) {
     return;
   }
-  // Pausa de fim de round com botão único ★ EXPLODE!! (só ★ ou o botão da tela disparam — nunca pula sem querer!)
+  // Pausa de fim de round: primeiro roda "EXPLODE!" em tela cheia (54f), depois o botão pequeno espera ★ ou toque!
   if (state.finishWindow.active) {
-    if (action === 'SUPER') {
+    if (action === 'SUPER' && state.finishWindow.timer >= 36) {
       triggerExplodeFinisher();
     }
     return;
@@ -463,6 +467,7 @@ function openFinishWindow() {
   sound.stopSpecialAudio(0.08, false);
   state.finishWindow.active = true;
   state.finishWindow.timer = 0;
+  state.finishWindow.introDur = 54;
   hero.y = STAGE.floorY;
   hero.vx = 0;
   hero.vy = 0;
@@ -481,9 +486,9 @@ function openFinishWindow() {
   if (input && input.buffer) input.buffer.length = 0;
   input.updateSuperReadyUI(true);
   syncSuperButtonLabel();
-  if (explodePrompt) explodePrompt.hidden = false;
-  sound.playVoice('voice_ko', dummy.x);
-  sound.playHyperDrama(hero.x);
+  // O botão pequeno só aparece DEPOIS que a chamada "EXPLODE!" em tela cheia termina de bater!
+  if (explodePrompt) explodePrompt.hidden = true;
+  sound.playExplodeCallout(hero.x);
 }
 
 function hideFinishWindow() {
@@ -576,13 +581,16 @@ function triggerExplodeFinisher() {
   state.explode.aftermathPid = '';
   state.explode.timer = 0;
   state.explode.maxTimer = hasExplode(prof.id) ? explodeDuration(prof.id) : 168;
+  state.explode.nukeActive = false;
+  state.explode.nukeTimer = 0;
+  state.explode.nukeMax = 136;
   state.explode.flash = 0;
   state.explode.camFocus = 'mid';
   state.explode.camZoom = 1;
   state.explode.hitstop = 0;
   state.explode.quote = prof.explodeQuote || 'EXPLODE!!';
-  state.shakeFrames = 14;
-  state.shakeStrength = 8;
+  state.shakeFrames = 10;
+  state.shakeStrength = 6;
   sound.playExplodeTheme(prof.id, hero.x);
   syncSuperButtonLabel();
 }
@@ -694,7 +702,7 @@ function startRoundIntro() {
   }
 }
 
-function resetRound() {
+function resetRound(playIntro = true) {
   sound.stopAllCinemaAudio(0.08);
   hero.resetForRound(280, 1);
   dummy.resetForRound(560, -1);
@@ -761,6 +769,8 @@ function resetRound() {
   state.explode.active = false;
   state.explode.aftermathPid = '';
   state.explode.timer = 0;
+  state.explode.nukeActive = false;
+  state.explode.nukeTimer = 0;
 
   state.combo.hits = 0;
   state.combo.damage = 0;
@@ -794,7 +804,13 @@ function resetRound() {
   state.victory.pendingKo = false;
   hideVictoryActions();
 
-  startRoundIntro();
+  if (playIntro) {
+    startRoundIntro();
+  } else {
+    state.intro.phase = 'done';
+    state.intro.frame = 0;
+    state.intro.controlsLocked = false;
+  }
 
   if (input && input.buffer) {
     input.buffer.length = 0;
@@ -1405,8 +1421,25 @@ function stepSimulation() {
     }
   }
 
-  // Finalização EXPLODE cinematográfica
+  // Finalização EXPLODE cinematográfica -> Plot twist surpresa Bomba Atômica + áudio meme -> Tela de Personagens!
   if (state.explode.active) {
+    if (state.explode.nukeActive) {
+      state.explode.nukeTimer++;
+      if (state.explode.nukeTimer === 24) {
+        state.shakeFrames = 26;
+        state.shakeStrength = 14;
+        triggerTableShake(1.4, 24);
+      }
+      if (state.explode.nukeTimer >= state.explode.nukeMax) {
+        const winCharSlug = (hero.profile?.id || 'gostoso').toLowerCase().replace(/[^a-z0-9]+/g, '-');
+        const winStageSlug = (state.stageId || DEFAULT_STAGE_ID).toLowerCase().replace(/[^a-z0-9]+/g, '-');
+        state.sessionWins++;
+        trackPlayOnce('finish', `play/finish/${winCharSlug}/${winStageSlug}`, `Finish: ${hero.profile?.shortName || winCharSlug} @ ${winStageSlug}`);
+        resetRound(false);
+        setRosterOpen(true);
+      }
+      return;
+    }
     if (state.explode.hitstop > 0) {
       state.explode.hitstop--;
       return;
@@ -1452,16 +1485,23 @@ function stepSimulation() {
       });
     }
     if (state.explode.timer >= state.explode.maxTimer) {
-      state.explode.active = false;
-      state.explode.aftermathPid = hasExplode(state.explode.pid) ? state.explode.pid : '';
-      triggerVictory('EXPLODE!!');
+      // Plot twist surpresa: quando o fatality termina, solta a bomba atômica + áudio oficial "EXPLODE!!"
+      state.explode.nukeActive = true;
+      state.explode.nukeTimer = 0;
+      state.explode.nukeMax = 136;
+      state.shakeFrames = 14;
+      state.shakeStrength = 8;
+      sound.playExplodeNukeOutro(hero.x);
     }
     return;
   }
 
-  // Pausa limpa de fim de round: tela pausada só com o botão gigante ★ EXPLODE!! esperando o jogador curtir o teatrinho!
+  // Pausa limpa de fim de round: 54f de "EXPLODE!" em tela cheia -> depois botão pequeno esperando ★ ou toque!
   if (state.finishWindow.active) {
     state.finishWindow.timer++;
+    if (state.finishWindow.timer === (state.finishWindow.introDur || 54) - 4 && explodePrompt) {
+      explodePrompt.hidden = false;
+    }
     dummy.state = 'HITSTUN';
     dummy.stunFrames = 20;
     dummy.vx = 0;

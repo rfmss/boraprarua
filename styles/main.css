@@ -2513,7 +2513,7 @@ body {
 }
 
 /* =========================================================
-   PAUSA DRAMÁTICA DE FIM DE ROUND + BOTÃO 3D "★ EXPLODE!! ★"
+   BOTÃO COMPACTO "★ EXPLODE! ★" (APÓS A CHAMADA TELA CHEIA!)
    ========================================================= */
 .explode-prompt-overlay {
   position: absolute;
@@ -2522,10 +2522,10 @@ body {
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: center;
-  gap: 12px;
-  background: rgba(4, 9, 26, 0.74);
-  pointer-events: auto;
+  justify-content: flex-end;
+  padding-bottom: clamp(14px, 4.2vh, 30px);
+  background: transparent;
+  pointer-events: none;
   font-family: var(--bpr-font);
 }
 
@@ -2533,65 +2533,50 @@ body {
   display: none;
 }
 
-.explode-prompt-kicker {
-  background: var(--bpr-green);
-  color: var(--bpr-white);
-  border: none;
-  border-radius: 0;
-  padding: 4px 16px;
-  font-size: clamp(13px, 1.8vw, 17px);
-  font-weight: 900;
-  font-style: normal;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  transform: skewY(-8deg);
-  box-shadow: 1px 1px 0 var(--bpr-green-r), 2px 2px 0 var(--bpr-green-r), 3px 3px 0 var(--bpr-green-b), 4px 4px 0 var(--bpr-green-b);
-}
-
 .explode-cta-btn {
+  pointer-events: auto;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
   gap: 2px;
-  padding: clamp(12px, 2vw, 18px) clamp(26px, 4.4vw, 48px);
+  padding: clamp(7px, 1.2vw, 10px) clamp(16px, 2.4vw, 24px);
   border-radius: 0;
   border: none;
   background: var(--bpr-red);
   color: var(--bpr-white);
   font-family: var(--bpr-font);
   box-shadow:
-    1px 1px 0 var(--bpr-red-r), 2px 2px 0 var(--bpr-red-r), 3px 3px 0 var(--bpr-red-r), 4px 4px 0 var(--bpr-red-r),
-    5px 5px 0 var(--bpr-red-b), 6px 6px 0 var(--bpr-red-b), 7px 7px 0 var(--bpr-red-b), 8px 8px 0 var(--bpr-red-b);
-  transform: skewY(-8deg);
+    1px 1px 0 var(--bpr-red-r), 2px 2px 0 var(--bpr-red-r), 3px 3px 0 var(--bpr-red-b), 4px 4px 0 var(--bpr-red-b);
+  transform: skewY(-6deg);
   cursor: pointer;
   animation: explodeCtaPulse 650ms ease-in-out infinite alternate;
 }
 
 .explode-cta-btn:active {
-  transform: skewY(-8deg) translate(5px, 5px);
-  box-shadow: 1px 1px 0 var(--bpr-red-b), 2px 2px 0 var(--bpr-red-b);
+  transform: skewY(-6deg) translate(3px, 3px);
+  box-shadow: 1px 1px 0 var(--bpr-red-b);
 }
 
 .explode-cta-main {
-  font-size: clamp(28px, 4.8vw, 46px);
+  font-size: clamp(15px, 2.2vw, 21px);
   font-weight: 900;
   font-style: normal;
-  letter-spacing: 0.02em;
-  line-height: 0.92;
+  letter-spacing: 0.03em;
+  line-height: 0.96;
   text-shadow: none;
 }
 
 .explode-cta-sub {
-  font-size: clamp(12px, 1.6vw, 15px);
+  font-size: clamp(9px, 1.15vw, 11px);
   font-weight: 700;
   letter-spacing: 0.06em;
   color: var(--bpr-yellow);
 }
 
 @keyframes explodeCtaPulse {
-  from { transform: skewY(-8deg) scale(1); }
-  to { transform: skewY(-8deg) scale(1.05); }
+  from { transform: skewY(-6deg) scale(1); }
+  to { transform: skewY(-6deg) scale(1.05); }
 }
 
 /* =========================================================

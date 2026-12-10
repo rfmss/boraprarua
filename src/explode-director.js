@@ -667,60 +667,102 @@ export function drawExplodeScreen(ctx, cw, ch, ex, reduceFlash = false) {
       drawExplodeCaption(ctx, cw, ch, s, t);
     }
   }
-  // Abertura explosiva Marvel vs. Capcom (Cogumelo Atômico 16f + Letreiro EXPLODE! 16f em blend aditivo!)
-  if (t >= 0 && t < 56) {
-    const nukeImg = getAsset('explodeNuke');
-    if (nukeImg && nukeImg._ready && nukeImg.naturalWidth > 0) {
-      const nf = Math.min(15, Math.floor((t / 56) * 16));
-      const ncw = nukeImg.naturalWidth / 4;
-      const nch = nukeImg.naturalHeight / 4;
-      const nw = Math.min(cw * 0.88, ch * 1.15);
-      const nh = nw * (nch / ncw);
-      ctx.save();
-      ctx.globalCompositeOperation = 'lighter';
-      ctx.globalAlpha = t > 44 ? Math.max(0, 1 - (t - 44) / 12) * 0.88 : 0.88;
-      ctx.drawImage(
-        nukeImg,
-        (nf % 4) * ncw,
-        ((nf / 4) | 0) * nch,
-        ncw,
-        nch,
-        (cw - nw) * 0.5,
-        ch - nh * 0.94,
-        nw,
-        nh
-      );
-      ctx.restore();
-    }
-  }
-  if (t >= 0 && t < 48) {
-    const wordImg = getAsset('explodeWord');
-    if (wordImg && wordImg._ready && wordImg.naturalWidth > 0) {
-      const wf = Math.min(15, Math.floor((t / 48) * 16));
-      const wcw = wordImg.naturalWidth / 4;
-      const wch = wordImg.naturalHeight / 4;
-      const ww = Math.min(cw * 0.92, ch * 1.42);
-      const wh = ww * (wch / wcw);
-      ctx.save();
-      ctx.globalCompositeOperation = 'lighter';
-      ctx.globalAlpha = 0.98;
-      ctx.drawImage(
-        wordImg,
-        (wf % 4) * wcw,
-        ((wf / 4) | 0) * wch,
-        wcw,
-        wch,
-        (cw - ww) * 0.5,
-        ch * 0.44 - wh * 0.5,
-        ww,
-        wh
-      );
-      ctx.restore();
-    }
-  }
   if (ex.flash > 0.03) {
     const maxAlpha = reduceFlash ? 0.22 : 1;
     ctx.fillStyle = `rgba(255,255,255,${(ex.flash * maxAlpha).toFixed(2)})`;
     ctx.fillRect(0, 0, cw, ch);
   }
+}
+
+// Abertura "EXPLODE!" em TELA CHEIA antes do botão pequeno (estilo "FINISH HIM!", zero borda quadrada!)
+export function drawExplodeCalloutOverlay(ctx, cw, ch, timer, introDur = 54, reduceFlash = false) {
+  if (timer < 0 || timer >= introDur) return;
+  const wordImg = getAsset('explodeWord');
+  const p = timer / Math.max(1, introDur);
+  const bgAlpha = p < 0.14 ? (p / 0.14) * 0.56 : (p > 0.78 ? ((1 - p) / 0.22) * 0.56 : 0.56);
+  ctx.save();
+  ctx.fillStyle = `rgba(4, 9, 26, ${bgAlpha.toFixed(3)})`;
+  ctx.fillRect(0, 0, cw, ch);
+
+  if (wordImg && wordImg._ready && wordImg.naturalWidth > 0) {
+    // Mapeia os 16 frames segurando os quadros mais legíveis (4..12) no meio para dar perfeitamente pra ler "EXPLODE!"
+    let wf;
+    if (p < 0.16) {
+      wf = Math.min(3, Math.floor((p / 0.16) * 4));
+    } else if (p < 0.78) {
+      wf = 4 + Math.min(8, Math.floor(((p - 0.16) / 0.62) * 9));
+    } else {
+      wf = 13 + Math.min(2, Math.floor(((p - 0.78) / 0.22) * 3));
+    }
+    const wcw = wordImg.naturalWidth / 4;
+    const wch = wordImg.naturalHeight / 4;
+    // Escala TELA CHEIA (cover + 8% bleed) -> impossível ver qualquer quadrado de recorte!
+    const coverScale = Math.max(cw / wcw, ch / wch) * 1.08;
+    const ww = wcw * coverScale;
+    const wh = wch * coverScale;
+    const alpha = p > 0.80 ? Math.max(0, (1 - p) / 0.20) : 1;
+    ctx.globalCompositeOperation = 'lighter';
+    ctx.globalAlpha = alpha;
+    ctx.drawImage(
+      wordImg,
+      (wf % 4) * wcw,
+      ((wf / 4) | 0) * wch,
+      wcw,
+      wch,
+      (cw - ww) * 0.5,
+      (ch - wh) * 0.5,
+      ww,
+      wh
+    );
+  }
+  if (!reduceFlash && timer >= 8 && timer <= 14) {
+    const fAlpha = (1 - (timer - 8) / 6) * 0.40;
+    ctx.globalCompositeOperation = 'source-over';
+    ctx.fillStyle = `rgba(235, 250, 255, ${fAlpha.toFixed(3)})`;
+    ctx.fillRect(0, 0, cw, ch);
+  }
+  ctx.restore();
+}
+
+// Plot twist surpresa após o fatality acabar: Bomba Atômica em TELA CHEIA sincronizada com explode_universal.ogg (2.26s)!
+export function drawExplodeNukeOutro(ctx, cw, ch, timer, total = 136, reduceFlash = false) {
+  const nukeImg = getAsset('explodeNuke');
+  const p = Math.min(0.999, Math.max(0, timer / Math.max(1, total)));
+  ctx.save();
+  const dimAlpha = p < 0.12 ? (p / 0.12) * 0.72 : (p > 0.85 ? 0.72 + ((p - 0.85) / 0.15) * 0.24 : 0.72);
+  ctx.fillStyle = `rgba(5, 7, 16, ${dimAlpha.toFixed(3)})`;
+  ctx.fillRect(0, 0, cw, ch);
+
+  if (nukeImg && nukeImg._ready && nukeImg.naturalWidth > 0) {
+    const nf = Math.min(15, Math.floor(p * 16));
+    const ncw = nukeImg.naturalWidth / 4;
+    const nch = nukeImg.naturalHeight / 4;
+    // Escala TELA CHEIA (cover + 10% bleed) ancorada na base -> cogumelo gigante sem borda quadrada!
+    const coverScale = Math.max(cw / ncw, ch / nch) * 1.10;
+    const nw = ncw * coverScale;
+    const nh = nch * coverScale;
+    const shakeX = timer >= 18 && timer <= 78 ? Math.sin(timer * 2.1) * 7 * (1 - (timer - 18) / 60) : 0;
+    const shakeY = timer >= 18 && timer <= 78 ? Math.cos(timer * 1.7) * 5 * (1 - (timer - 18) / 60) : 0;
+    ctx.globalCompositeOperation = 'lighter';
+    ctx.globalAlpha = p > 0.88 ? Math.max(0, (1 - p) / 0.12) : 0.98;
+    ctx.drawImage(
+      nukeImg,
+      (nf % 4) * ncw,
+      ((nf / 4) | 0) * nch,
+      ncw,
+      nch,
+      (cw - nw) * 0.5 + shakeX,
+      ch - nh * 0.96 + shakeY,
+      nw,
+      nh
+    );
+  }
+
+  if (!reduceFlash && timer >= 22 && timer <= 38) {
+    const fl = Math.sin(((timer - 22) / 16) * Math.PI) * 0.60;
+    ctx.globalCompositeOperation = 'source-over';
+    ctx.fillStyle = `rgba(255, 244, 210, ${fl.toFixed(3)})`;
+    ctx.fillRect(0, 0, cw, ch);
+  }
+  ctx.restore();
 }

@@ -15,7 +15,9 @@ import {
   drawExplodeWorldFront,
   drawExplodeAftermathWorld,
   drawExplodeAftermathScreen,
-  drawExplodeScreen
+  drawExplodeScreen,
+  drawExplodeCalloutOverlay,
+  drawExplodeNukeOutro
 } from './explode-director.js';
 import {
   drawBiroBurningFx,
@@ -55,7 +57,7 @@ const BAR_BULBS = [
 // Geometria exata da Camada Acetato (Teatrinho de Papel — estilo Fiona Staples)
 const ACETATE_PARTS = {
   crowdLeft: {
-    x: 42, yBase: 365, w: 214, h: 158,
+    x: 42, yBase: 381, w: 214, h: 158,
     arm: {
       pivotBaseX: 0.8780, pivotBaseY: 0.2460,
       rectW: 0.1333, rectH: 0.2684,
@@ -1115,16 +1117,30 @@ export class GameRenderer {
       ctx.fillRect(0, 0, cw, ch);
     }
 
-    // Finalização EXPLODE (Fatality alto contraste vermelho/preto/ciano — tela cheia!)
+    // Finalização EXPLODE (Fatality do personagem -> Plot twist surpresa Bomba Atômica em tela cheia!)
     if (state.explode && state.explode.active) {
-      if (hasExplode(state.explode.pid)) drawExplodeScreen(ctx, cw, ch, state.explode, this._reduceFlash);
-      else drawExplodeFinisher(ctx, cw, ch, state.explode, state.tick, this);
+      if (state.explode.nukeActive) {
+        drawExplodeNukeOutro(ctx, cw, ch, state.explode.nukeTimer, state.explode.nukeMax || 136, this._reduceFlash);
+      } else if (hasExplode(state.explode.pid)) {
+        drawExplodeScreen(ctx, cw, ch, state.explode, this._reduceFlash);
+      } else {
+        drawExplodeFinisher(ctx, cw, ch, state.explode, state.tick, this);
+      }
     } else if (opaqueAftermath) {
       drawExplodeAftermathScreen(ctx, cw, ch, exAftermath, state.tick);
     }
 
-    // HUD limpa 100% chapada (oculta em overlays de tela cheia como Luly Selfie e Janeral Selfie)
+    // Abertura "EXPLODE!" em tela cheia ANTES do botão pequeno aparecer (estilo FINISH HIM!)
+    const finishCalloutRunning = Boolean(
+      state.finishWindow && state.finishWindow.active && state.finishWindow.timer < (state.finishWindow.introDur || 54)
+    );
+    if (finishCalloutRunning) {
+      drawExplodeCalloutOverlay(ctx, cw, ch, state.finishWindow.timer, state.finishWindow.introDur || 54, this._reduceFlash);
+    }
+
+    // HUD limpa 100% chapada (oculta em overlays de tela cheia como Luly Selfie, Janeral Selfie e chamada EXPLODE!)
     const fullScreenCinema =
+      finishCalloutRunning ||
       (state.lulySuper && state.lulySuper.active && state.lulySuper.kind === 3) ||
       (state.rosterSuper && state.rosterSuper.active && state.rosterSuper.pid === 'JANERAL' && state.rosterSuper.frame >= 314);
     if ((!state.explode || !state.explode.active) && !fullScreenCinema) {
