@@ -4629,7 +4629,6 @@ if (canvas) {
     './assets/sprites/fatima-sheet-1.webp',
     './assets/sprites/fatima-sheet-2.webp',
     './assets/sprites/fatima-sheet-3.webp',
-    './assets/sprites/fatima-sheet-4.webp',
     './assets/sprites/mallipe-salao-sheet-1.webp',
     './assets/sprites/mallipe-salao-sheet-2.webp',
     './assets/sprites/mallipe-salao-sheet-3.webp',
