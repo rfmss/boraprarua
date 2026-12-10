@@ -237,11 +237,12 @@ export const SPRITE_SHEET_REGISTRY = {
     victoryPalestineFlag: true
   },
   BIRO: {
-    layout: 'ask48',
+    layout: 'ask64',
     sheets: [
-      './assets/sprites/biro-sheet-1.webp',
-      './assets/sprites/biro-sheet-2.webp',
-      './assets/sprites/biro-sheet-3.webp'
+      './assets/sprites/biro-sheet-1.webp?v=0.51.6',
+      './assets/sprites/biro-sheet-2.webp?v=0.51.6',
+      './assets/sprites/biro-sheet-3.webp?v=0.51.6',
+      './assets/sprites/biro-sheet-4.webp?v=0.51.6'
     ],
     cols: 4,
     rows: 4,

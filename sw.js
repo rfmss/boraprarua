@@ -1,4 +1,4 @@
-const CACHE_NAME = 'bora-pra-rua-v0.51.5';
+const CACHE_NAME = 'bora-pra-rua-v0.51.6';
 const CORE_ASSETS = [
   './',
   './index.html',
@@ -14,8 +14,8 @@ const CORE_ASSETS = [
   './assets/panama-hat.webp',
   './assets/sprites/logo-vfx-sheet.webp',
   './assets/logo-bone.webp',
-  './styles/main.css?v=0.51.5',
-  './src/main.js?v=0.51.5',
+  './styles/main.css?v=0.51.6',
+  './src/main.js?v=0.51.6',
   './src/constants.js',
   './src/audio.js',
   './src/hud-editor.js',
@@ -76,9 +76,10 @@ const MEDIA_ASSETS = [
   './assets/sprites/gostoso-sheet-2.webp',
   './assets/sprites/gostoso-sheet-3.webp',
   './assets/sprites/gostoso-sheet-4.webp',
-  './assets/sprites/biro-sheet-1.webp',
-  './assets/sprites/biro-sheet-2.webp',
-  './assets/sprites/biro-sheet-3.webp',
+  './assets/sprites/biro-sheet-1.webp?v=0.51.6',
+  './assets/sprites/biro-sheet-2.webp?v=0.51.6',
+  './assets/sprites/biro-sheet-3.webp?v=0.51.6',
+  './assets/sprites/biro-sheet-4.webp?v=0.51.6',
   './assets/sprites/luly-sheet-1.webp',
   './assets/sprites/luly-sheet-2.webp',
   './assets/sprites/luly-sheet-3.webp',

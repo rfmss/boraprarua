@@ -17,7 +17,7 @@
   - **Boot Loader Rápido & 100% Completo:** barra e frase única no mesmo ângulo `-6deg` esperando 100% das imagens (`img.decode()`) + 100% dos SFX em RAM antes de liberar o jogo (zero pop-in e zero lag de som).
   - **`OFICINA DO BETA` (revisada por pares):** abas `★ IDEIAS` (Lutador/Cenário/Golpe), `🐞 BUG` (com metadados técnicos sem PII) e `💬 NOTA` + transporte GET corrigido no GoatCounter + anti-PII/anti-spam + botão 1-clique **`📋 COPIAR PIX`** (`rafamass@proton.me`, PIX fixo R$ 13 com prestação de contas aberta) + `desenvolvido por @xrafamass` padronizado em tudo.
   - **SEO, Proteção & Kit de Lançamento:** Open Graph (`assets/og-bora-pra-rua.jpg`), Twitter Card, JSON-LD `VideoGame`, `robots.txt`, `sitemap.xml`, `tools/build_release.mjs` (bundle minificado/ofuscado), Pôster Oficial (`assets/poster-bora-pra-rua.png`/`.webp`), 4 clipes reais de combos (`media/combos/*.mp4`) e Minimanual completo em `docs/PLANO-LANCAMENTO-BETA.md`.)
-- **Pendentes na fila `ask64` + *Smears*:** apenas **`BIRO`** (`ask48`) e **`FATIMA_REVEAL`** (Ato 2, `ask48`) — todos os outros 10 conjuntos já estão no padrão `ask64`.
+- **Pendentes na fila `ask64` + *Smears*:** **ZERO!** 100% dos 12 conjuntos (8/8 lutadores + 4 Reveals + Biro) no padrão ouro `ask64` (`v0.51.6`)!
 - **Fila de Arte / Próxima Cota Agendada:**
   - Upgrade `ask64` de `BIRO` e `FATIMA_REVEAL` (Ato 2);
   - Pôster Promocional *MSHvSF* + futura tela pré-luta no mesmo estilo (`docs/prompts/POSTER-PROMO-MSHVSF.md`).
