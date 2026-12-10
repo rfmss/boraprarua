@@ -16,15 +16,45 @@ const VOICE_POOL_SIZE = 4;
 export const BGM_TRACKS = [
   {
     id: 'rage_against_it_all',
-    title: 'Rage Against It All',
+    title: 'Rua Brasileira • Rage Against It All',
     url: './assets/bgm/rage-against-it-all.mp3',
+    stageId: 'RUA_BRASILEIRA',
     mainPool: true
   },
   {
     id: 'rage_against_it_all_2',
-    title: 'Rage Against It All 2.0',
+    title: 'Rua Brasileira • Rage Against It All 2.0',
     url: './assets/bgm/rage-against-it-all-2.mp3',
+    stageId: 'RUA_BRASILEIRA',
     mainPool: true
+  },
+  {
+    id: 'stage_paulista',
+    title: 'Av. Paulista • 8-Bit Rush',
+    url: './assets/bgm/stage-paulista.mp3',
+    stageId: 'PAULISTA',
+    mainPool: false
+  },
+  {
+    id: 'stage_brasilia',
+    title: 'Brasília • A Rampa 8-Bit',
+    url: './assets/bgm/stage-brasilia.mp3',
+    stageId: 'BRASILIA',
+    mainPool: false
+  },
+  {
+    id: 'stage_praia_nordeste',
+    title: 'Praia do Nordeste • Sol 8-Bit',
+    url: './assets/bgm/stage-praia-nordeste.mp3',
+    stageId: 'PRAIA_NORDESTE',
+    mainPool: false
+  },
+  {
+    id: 'stage_quantico_boss',
+    title: 'Boss Stage • Quântico PB (100 Qubits)',
+    url: './assets/bgm/stage-quantico-boss.mp3',
+    stageId: 'QUANTICO_NE',
+    mainPool: false
   }
 ];
 
@@ -87,13 +117,14 @@ export const SFX_MANIFEST = {
   explode_universal: './assets/sfx/explode_universal.ogg',
   victory_crowd: './assets/sfx/victory_crowd.ogg',
 
-  // Interface
+  // Interface & Cenários Especiais
+  tesla_zap: './assets/sfx/tesla_zap.ogg',
   ui_cursor: './assets/sfx/ui_cursor.ogg',
   ui_confirm: './assets/sfx/ui_confirm.ogg',
   ui_time_over: './assets/sfx/ui_time_over.ogg'
 };
 
-// Vozes de combate CC0 (esforço/ataque, dor/impacto, K.O.) + Locução
+// Vozes de combate CC0 (masculinas, femininas p/ Fátima, latidos p/ Pyx & Karamelo, K.O. & Locução)
 export const VOICE_MANIFEST = {
   voice_attack_light: './assets/sfx/voice_attack_light.ogg',
   voice_attack_light_02: './assets/sfx/voice_attack_light_02.ogg',
@@ -106,35 +137,36 @@ export const VOICE_MANIFEST = {
   voice_hurt_heavy: './assets/sfx/voice_hurt_heavy.ogg',
   voice_hurt_heavy_02: './assets/sfx/voice_hurt_heavy_02.ogg',
   voice_hurt_heavy_03: './assets/sfx/voice_hurt_heavy_03.ogg',
+  voice_female_attack_light: './assets/sfx/voice_female_attack_light.ogg',
+  voice_female_attack_light_02: './assets/sfx/voice_female_attack_light_02.ogg',
+  voice_female_attack_light_03: './assets/sfx/voice_female_attack_light_03.ogg',
+  voice_female_attack_heavy: './assets/sfx/voice_female_attack_heavy.ogg',
+  voice_female_attack_heavy_02: './assets/sfx/voice_female_attack_heavy_02.ogg',
+  voice_female_hurt_light: './assets/sfx/voice_female_hurt_light.ogg',
+  voice_female_hurt_light_02: './assets/sfx/voice_female_hurt_light_02.ogg',
+  voice_female_hurt_heavy: './assets/sfx/voice_female_hurt_heavy.ogg',
+  voice_female_special: './assets/sfx/voice_female_special.ogg',
+  voice_dog_attack_light: './assets/sfx/voice_dog_attack_light.ogg',
+  voice_dog_attack_heavy: './assets/sfx/voice_dog_attack_heavy.ogg',
   voice_ko: './assets/sfx/voice_ko.ogg',
   voice_special_fireball: './assets/sfx/voice_special_fireball.ogg',
   voice_super_start: './assets/sfx/voice_super_start.ogg',
   announcer_round1: './assets/sfx/announcer_round1.ogg'
 };
 
-const AVAILABLE_VOICE_SLOTS = [
-  'announcer_round1',
-  'voice_attack_light',
-  'voice_attack_light_02',
-  'voice_attack_light_03',
-  'voice_attack_heavy',
-  'voice_attack_heavy_02',
-  'voice_hurt_light',
-  'voice_hurt_light_02',
-  'voice_hurt_light_03',
-  'voice_hurt_heavy',
-  'voice_hurt_heavy_02',
-  'voice_hurt_heavy_03',
-  'voice_ko',
-  'voice_special_fireball',
-  'voice_super_start'
-];
+const AVAILABLE_VOICE_SLOTS = Object.keys(VOICE_MANIFEST);
 
 const VOICE_VARIANTS = {
   voice_attack_light: ['voice_attack_light', 'voice_attack_light_02', 'voice_attack_light_03'],
   voice_attack_heavy: ['voice_attack_heavy', 'voice_attack_heavy_02'],
   voice_hurt_light: ['voice_hurt_light', 'voice_hurt_light_02', 'voice_hurt_light_03'],
-  voice_hurt_heavy: ['voice_hurt_heavy', 'voice_hurt_heavy_02', 'voice_hurt_heavy_03']
+  voice_hurt_heavy: ['voice_hurt_heavy', 'voice_hurt_heavy_02', 'voice_hurt_heavy_03'],
+  voice_female_attack_light: ['voice_female_attack_light', 'voice_female_attack_light_02', 'voice_female_attack_light_03'],
+  voice_female_attack_heavy: ['voice_female_attack_heavy', 'voice_female_attack_heavy_02'],
+  voice_female_hurt_light: ['voice_female_hurt_light', 'voice_female_hurt_light_02'],
+  voice_female_hurt_heavy: ['voice_female_hurt_heavy'],
+  voice_dog_attack_light: ['voice_dog_attack_light'],
+  voice_dog_attack_heavy: ['voice_dog_attack_heavy']
 };
 
 function clamp(v, min, max) {
@@ -180,47 +212,73 @@ export class AudioManager {
     this.missingVoicesLogged = false;
     this.pendingRoundIntro = false;
     this.rawPreloadCache = Object.create(null);
+    this._prefetchPromises = Object.create(null);
 
-    // Pré-baixa imediatamente abertura, SFX essenciais de combate/Hadouken e TODOS os temas de Especiais/EXPLODE!
-    const bootPrefetchSfx = [
-      'special_fireball_cast', 'special_fireball_hit',
-      'whoosh_light', 'whoosh_medium', 'whoosh_heavy', 'whoosh_special',
-      'hit_light', 'hit_medium', 'hit_heavy', 'hit_launcher', 'hit_sweep', 'hit_ground_slam',
-      'guard_light', 'guard_heavy',
-      'special_super_flash', 'special_hyper_finish',
-      'special_fazol_call', 'special_fazol_brasil',
-      'special_urna_pililim', 'special_luly_ole', 'special_luly_olhala', 'special_luly_trump',
-      'special_dogs_theme', 'special_dogs_orig', 'special_fatima_march',
-      'special_mallipe_80s', 'special_mallipe_explode', 'special_namastreze_zen', 'special_janeral_urgente', 'janeral_boom',
-      'explode_universal', 'victory_crowd'
-    ];
-    for (let i = 0; i < bootPrefetchSfx.length; i++) {
-      const k = bootPrefetchSfx[i];
-      if (SFX_MANIFEST[k]) this._prefetchRaw(k, SFX_MANIFEST[k]);
-    }
-    const bootPrefetchVoices = [
-      'announcer_round1', 'voice_special_fireball',
-      'voice_attack_light', 'voice_attack_heavy',
-      'voice_hurt_light', 'voice_hurt_heavy', 'voice_ko'
-    ];
-    for (let i = 0; i < bootPrefetchVoices.length; i++) {
-      const k = bootPrefetchVoices[i];
-      if (VOICE_MANIFEST[k]) this._prefetchRaw(k, VOICE_MANIFEST[k]);
-    }
+    // Inicia imediatamente o pré-download em paralelo de TODOS os SFX e vozes ativas!
+    this._allAudioReadyPromise = this.prefetchAllAudio();
   }
 
   _prefetchRaw(key, url) {
-    if (!url || typeof fetch !== 'function') return;
-    fetch(url)
+    if (!url || typeof fetch !== 'function') return Promise.resolve(false);
+    if (this.rawPreloadCache[key]) return Promise.resolve(true);
+    if (this._prefetchPromises[key]) return this._prefetchPromises[key];
+    const p = fetch(url)
       .then((res) => (res.ok ? res.arrayBuffer() : null))
       .then((arr) => {
-        if (!arr) return;
+        if (!arr) return false;
         this.rawPreloadCache[key] = arr;
         if (this.ctx && !this.buffers[key]) {
           this._decodeArrayBuffer(key, arr.slice(0));
         }
+        return true;
       })
-      .catch(() => {});
+      .catch(() => false);
+    this._prefetchPromises[key] = p;
+    return p;
+  }
+
+  /**
+   * Pré-carrega 100% dos SFX e vozes ativas em RAM antes de liberar o jogo (zero lag de som!).
+   */
+  prefetchAllAudio(onProgress) {
+    const entries = [];
+    for (let i = 0; i < AVAILABLE_VOICE_SLOTS.length; i++) {
+      const k = AVAILABLE_VOICE_SLOTS[i];
+      if (VOICE_MANIFEST[k]) entries.push([k, VOICE_MANIFEST[k]]);
+    }
+    const sfxKeys = Object.keys(SFX_MANIFEST);
+    for (let i = 0; i < sfxKeys.length; i++) {
+      const k = sfxKeys[i];
+      if (SFX_MANIFEST[k]) entries.push([k, SFX_MANIFEST[k]]);
+    }
+    const total = entries.length || 1;
+    let done = 0;
+    const report = () => {
+      done++;
+      if (typeof onProgress === 'function') onProgress(done, total);
+    };
+    // Também aquece o elemento <audio> da BGM sem tocar ainda
+    try {
+      if (this.bgmEl && this.bgmEl.readyState < 1) {
+        this.bgmEl.preload = 'auto';
+        this.bgmEl.load();
+      }
+    } catch (_) {}
+
+    const concurrency = 8;
+    let cursor = 0;
+    const workers = [];
+    for (let w = 0; w < concurrency; w++) {
+      workers.push((async () => {
+        while (cursor < entries.length) {
+          const idx = cursor++;
+          const [k, url] = entries[idx];
+          await this._prefetchRaw(k, url);
+          report();
+        }
+      })());
+    }
+    return Promise.all(workers).then(() => true);
   }
 
   _decodeArrayBuffer(key, arr) {
@@ -702,6 +760,35 @@ export class AudioManager {
     return this.bgmTrack;
   }
 
+  /**
+   * Seleciona automaticamente a trilha temática do cenário ativo (5 cenários do Brasil!).
+   */
+  setBgmForStage(stageId) {
+    const matches = BGM_TRACKS.filter((t) => t.stageId === stageId);
+    if (matches.length === 0) return this.bgmTrack;
+    const chosen = matches.length > 1
+      ? matches[Math.floor(Math.random() * matches.length)]
+      : matches[0];
+    if (this.bgmTrack && this.bgmTrack.id === chosen.id) return this.bgmTrack;
+    this.bgmTrack = chosen;
+    this.bgmTrackIndex = Math.max(0, BGM_TRACKS.indexOf(chosen));
+    if (this.enabled && (this.bgmPlaying || this.ctx)) {
+      this.playBgm(chosen.url);
+    } else if (this.bgmEl) {
+      this.bgmEl.src = chosen.url;
+    }
+    return this.bgmTrack;
+  }
+
+  playTeslaZap(x) {
+    this._playSample('tesla_zap', {
+      volume: 0.62,
+      pitchMin: 0.92,
+      pitchMax: 1.14,
+      x
+    });
+  }
+
   stopBgm() {
     this.pauseBgm();
     if (this.bgmEl) {
@@ -829,11 +916,11 @@ export class AudioManager {
   // =========================================================
   // 5. ESPECIAIS & HYPER
   // =========================================================
-  playHadouken(x) {
+  playHadouken(x, fighterId = '') {
     // Disparo encorpado de Hadouken/SP com presença clara acima da BGM 8-bit!
     this._playSample('special_fireball_cast', { volume: 1.18, pitchMin: 0.96, pitchMax: 1.04, x });
     this._playSample('whoosh_special', { volume: 0.76, rate: 1.22, pitchMin: 0.96, pitchMax: 1.04, x });
-    this.playVoice('voice_special_fireball', x);
+    this.playVoice('voice_special_fireball', x, fighterId);
     this.duckBgm(0.26, 0.56);
   }
 
@@ -1086,7 +1173,22 @@ export class AudioManager {
     return pick;
   }
 
-  playVoice(key, x) {
+  _resolveFighterVoiceKey(key, fighterId) {
+    const id = String(fighterId || '').toUpperCase();
+    if (id === 'FATIMA') {
+      if (key === 'voice_attack_light') return 'voice_female_attack_light';
+      if (key === 'voice_attack_heavy') return 'voice_female_attack_heavy';
+      if (key === 'voice_hurt_light') return 'voice_female_hurt_light';
+      if (key === 'voice_hurt_heavy') return 'voice_female_hurt_heavy';
+      if (key === 'voice_special_fireball') return 'voice_female_special';
+    } else if (id === 'PYX_KARAMELO') {
+      if (key === 'voice_attack_light') return 'voice_dog_attack_light';
+      if (key === 'voice_attack_heavy' || key === 'voice_special_fireball') return 'voice_dog_attack_heavy';
+    }
+    return key;
+  }
+
+  playVoice(key, x, fighterId = '') {
     const now = typeof performance !== 'undefined' ? performance.now() : Date.now();
     const isAttack = key === 'voice_attack_light' || key === 'voice_attack_heavy';
     const isHurt = key === 'voice_hurt_light' || key === 'voice_hurt_heavy';
@@ -1098,7 +1200,8 @@ export class AudioManager {
       this.lastHurtVoiceAt = now;
     }
 
-    const chosen = this._pickVoiceVariant(key);
+    const mappedKey = this._resolveFighterVoiceKey(key, fighterId);
+    const chosen = this._pickVoiceVariant(mappedKey);
     if (!this.buffers[chosen]) return false;
 
     const vol =
@@ -1107,13 +1210,21 @@ export class AudioManager {
       key === 'voice_special_fireball' ? 0.96 :
       key === 'voice_hurt_heavy' ? 0.78 :
       key === 'voice_hurt_light' ? 0.68 :
-      key === 'voice_attack_heavy' ? 0.70 :
-      0.58;
+      key === 'voice_attack_heavy' ? 0.74 :
+      0.62;
+
+    // Micro-afinação sutil por lutador (Luly/Biro mais grave, Mallipe/Janeral mais brilhante, Fátima natural)
+    const id = String(fighterId || '').toUpperCase();
+    const baseRate =
+      id === 'LULY' || id === 'BIRO' ? 0.94 :
+      id === 'MALLIPE' || id === 'JANERAL' ? 1.05 :
+      1.0;
 
     return this._playSample(chosen, {
       volume: vol,
-      pitchMin: key === 'voice_ko' ? 0.96 : 0.94,
-      pitchMax: key === 'voice_ko' ? 1.03 : 1.08,
+      rate: baseRate,
+      pitchMin: key === 'voice_ko' ? 0.96 : 0.95,
+      pitchMax: key === 'voice_ko' ? 1.03 : 1.07,
       volMin: 0.92,
       volMax: 1.00,
       x

@@ -1,0 +1,7 @@
+User-agent: *
+Allow: /
+Disallow: /docs/
+Disallow: /tools/
+Disallow: /scratch/
+
+Sitemap: https://rafa.pro.br/boraprarua/sitemap.xml

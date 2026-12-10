@@ -28,6 +28,68 @@ export const STAGE = {
   friction: 0.82
 };
 
+// 5 Cenários Oficiais do Brasil (Zero-GC, mesma proporção 1024×572 e linha de calçada!)
+export const STAGES = [
+  {
+    id: 'RUA_BRASILEIRA',
+    name: 'RUA BRASILEIRA',
+    shortName: 'RUA BRASILEIRA',
+    badge: '🍺',
+    image: './assets/stage-barzinho.webp',
+    skyColor: '#55ccbd',
+    floorColor: '#484c52',
+    hasBarProps: true,
+    ambientKind: 'rua'
+  },
+  {
+    id: 'PAULISTA',
+    name: 'AVENIDA PAULISTA',
+    shortName: 'AV. PAULISTA',
+    badge: '🏙',
+    image: './assets/stage-paulista.webp',
+    skyColor: '#70c1ba',
+    floorColor: '#554f49',
+    hasBarProps: false,
+    ambientKind: 'paulista'
+  },
+  {
+    id: 'BRASILIA',
+    name: 'BRASÍLIA • A RAMPA',
+    shortName: 'BRASÍLIA',
+    badge: '🏛',
+    image: './assets/stage-brasilia.webp',
+    skyColor: '#55cac2',
+    floorColor: '#6d6558',
+    hasBarProps: false,
+    ambientKind: 'brasilia'
+  },
+  {
+    id: 'PRAIA_NORDESTE',
+    name: 'PRAIA DO NORDESTE',
+    shortName: 'PRAIA NORDESTE',
+    badge: '🌴',
+    image: './assets/stage-praia-nordeste.webp',
+    skyColor: '#5dc7c7',
+    floorColor: '#625b52',
+    hasBarProps: false,
+    ambientKind: 'praia'
+  },
+  {
+    id: 'QUANTICO_NE',
+    name: 'BOSS • QUÂNTICO PB',
+    shortName: 'QUÂNTICO PB',
+    badge: '⚡',
+    image: './assets/stage-quantico-ne.webp',
+    skyColor: '#193c50',
+    floorColor: '#43484c',
+    hasBarProps: false,
+    ambientKind: 'quantico'
+  }
+];
+
+export const STAGE_BY_ID = Object.fromEntries(STAGES.map((s) => [s.id, s]));
+export const DEFAULT_STAGE_ID = 'RUA_BRASILEIRA';
+
 export const INPUT_BUFFER_FRAMES = 10;
 
 export const DUMMY_MODES = [

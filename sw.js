@@ -1,4 +1,4 @@
-const CACHE_NAME = 'bora-pra-rua-v0.49.8';
+const CACHE_NAME = 'bora-pra-rua-v0.50.0';
 const CORE_ASSETS = [
   './',
   './index.html',
@@ -8,8 +8,8 @@ const CORE_ASSETS = [
   './assets/panama-hat.webp',
   './assets/sprites/logo-vfx-sheet.webp',
   './assets/logo-bone.webp',
-  './styles/main.css?v=0.49.8',
-  './src/main.js?v=0.49.8',
+  './styles/main.css?v=0.50.0',
+  './src/main.js?v=0.50.0',
   './src/constants.js',
   './src/audio.js',
   './src/hud-editor.js',
@@ -34,6 +34,10 @@ const MEDIA_ASSETS = [
   './assets/explode/mallipe-explode-cama.webp',
   './assets/explode/namastreze-explode-cinzas.webp',
   './assets/stage-barzinho.webp',
+  './assets/stage-paulista.webp',
+  './assets/stage-brasilia.webp',
+  './assets/stage-praia-nordeste.webp',
+  './assets/stage-quantico-ne.webp',
   './assets/crowd-left.webp',
   './assets/crowd-left-arm.webp',
   './assets/crowd-right.webp',
@@ -171,13 +175,31 @@ const MEDIA_ASSETS = [
   './assets/sfx/voice_ko.ogg',
   './assets/sfx/voice_special_fireball.ogg',
   './assets/sfx/voice_super_start.ogg',
+  './assets/sfx/voice_female_attack_light.ogg',
+  './assets/sfx/voice_female_attack_light_02.ogg',
+  './assets/sfx/voice_female_attack_light_03.ogg',
+  './assets/sfx/voice_female_attack_heavy.ogg',
+  './assets/sfx/voice_female_attack_heavy_02.ogg',
+  './assets/sfx/voice_female_hurt_light.ogg',
+  './assets/sfx/voice_female_hurt_light_02.ogg',
+  './assets/sfx/voice_female_hurt_heavy.ogg',
+  './assets/sfx/voice_female_special.ogg',
+  './assets/sfx/voice_dog_attack_light.ogg',
+  './assets/sfx/voice_dog_attack_heavy.ogg',
+  './assets/sfx/tesla_zap.ogg',
   './assets/sfx/ui_confirm.ogg',
   './assets/sfx/ui_cursor.ogg',
   './assets/sfx/ui_time_over.ogg',
   './assets/sfx/whoosh_heavy.ogg',
   './assets/sfx/whoosh_light.ogg',
   './assets/sfx/whoosh_medium.ogg',
-  './assets/sfx/whoosh_special.ogg'
+  './assets/sfx/whoosh_special.ogg',
+  './assets/bgm/stage-paulista.mp3',
+  './assets/bgm/stage-brasilia.mp3',
+  './assets/bgm/stage-praia-nordeste.mp3',
+  './assets/bgm/stage-quantico-boss.mp3',
+  './assets/poster-bora-pra-rua.webp',
+  './assets/og-bora-pra-rua.jpg'
 ];
 
 self.addEventListener('message', (event) => {

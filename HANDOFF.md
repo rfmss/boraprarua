@@ -7,11 +7,16 @@
 
 ---
 
-## 1. Snapshot Atual (08/12/2026)
+## 1. Snapshot Atual (10/12/2026)
 
 - **Repositório:** `rfmss/boraprarua` (branch `main`, trabalhar direto na `main`)
 - **Site ao vivo (GitHub Pages):** `https://rafa.pro.br/boraprarua/`
-- **Versão publicada:** **`v0.49.8`** (**Consequência Permanente dos 7 `EXPLODE`s na Vitória + Camadas Coerentes!** Todos os 7 `EXPLODE`s mantêm seu estado final até o próximo round — jaula trancada com Biro dentro, escombros do muro, Biro enrolado na bandeira/burca, cratera do PIX cravada na calçada, cinzas+sapatos e quarto anos 80 do Mallipe com corações pulsando — com Z-order sempre `Biro -> Efeito/Consequência -> Herói` e separação cênica mínima garantida para PIX/props nunca taparem o herói. Próximo bloco: atualização de sons.)
+- **Versão atual:** **`v0.50.0`** (**Lançamento Beta Aberto Completo — 5 Cenários Vivos + Arremate Final de Sound Engineering + Oficina do Beta + SEO + Pôster + Clipes MP4!**
+  - **5 Cenários Brasileiros animados em 60fps** (`src/constants.js`, `src/renderer.js`): *Rua Brasileira* (`stage-barzinho.webp`), *Avenida Paulista* (`stage-paulista.webp` com MASP/semáforos/trânsito), *Brasília — A Rampa* (`stage-brasilia.webp` com espelho d'água/bandeira), *Praia do Nordeste* (`stage-praia-nordeste.webp` com ondas/gaivotas) e **Boss Stage Quântico PB — 100 Qubits (`stage-quantico-ne.webp` com show exagerado de Bobina de Tesla reativo aos impactos!)**, com seletor na Seleção (`🎲 ALEATÓRIO (5)` ou fixo) e troca ao vivo na Pausa.
+  - **Sound Engineering Final (CC0 reais normalizados):** impactos estalados em camadas estilo *MvC1*, vozes femininas reais para Fátima (`voice_female_*`), latidos para Pyx & Karamelo (`voice_dog_*`), estalo elétrico `tesla_zap.ogg` no Boss Stage e trilhas 8-bit dedicadas para os 5 cenários (`stage-paulista.mp3`, `stage-brasilia.mp3`, `stage-praia-nordeste.mp3`, `stage-quantico-boss.mp3` + Suno na Rua Brasileira).
+  - **Boot Loader Rápido & 100% Completo:** barra e frase única no mesmo ângulo `-6deg` esperando 100% das imagens (`img.decode()`) + 100% dos SFX em RAM antes de liberar o jogo (zero pop-in e zero lag de som).
+  - **`OFICINA DO BETA` (revisada por pares):** abas `★ IDEIAS` (Lutador/Cenário/Golpe), `🐞 BUG` (com metadados técnicos sem PII) e `💬 NOTA` + transporte GET corrigido no GoatCounter + anti-PII/anti-spam + botão 1-clique **`📋 COPIAR PIX`** (`rafamass@proton.me`, PIX fixo R$ 13 com prestação de contas aberta) + `desenvolvido por @xrafamass` padronizado em tudo.
+  - **SEO, Proteção & Kit de Lançamento:** Open Graph (`assets/og-bora-pra-rua.jpg`), Twitter Card, JSON-LD `VideoGame`, `robots.txt`, `sitemap.xml`, `tools/build_release.mjs` (bundle minificado/ofuscado), Pôster Oficial (`assets/poster-bora-pra-rua.png`/`.webp`), 4 clipes reais de combos (`media/combos/*.mp4`) e Minimanual completo em `docs/PLANO-LANCAMENTO-BETA.md`.)
 - **Pendentes na fila `ask64` + *Smears*:** apenas **`BIRO`** (`ask48`) e **`FATIMA_REVEAL`** (Ato 2, `ask48`) — todos os outros 10 conjuntos já estão no padrão `ask64`.
 - **Fila de Arte / Próxima Cota Agendada:**
   - Upgrade `ask64` de `BIRO` e `FATIMA_REVEAL` (Ato 2);

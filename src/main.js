@@ -2,6 +2,7 @@
 
 import {
   CHARACTERS,
+  DEFAULT_STAGE_ID,
   DUMMY_MODES,
   FPS,
   INTRO_FIGHT_FRAMES,
@@ -12,6 +13,8 @@ import {
   ROUND_TIME_FRAMES,
   ROUND_TIME_SECONDS,
   STAGE,
+  STAGES,
+  STAGE_BY_ID,
   STEP
 } from './constants.js';
 import { SoundFX } from './audio.js';
@@ -49,7 +52,18 @@ const btnTitleSuggest = document.getElementById('btn-title-suggest');
 const suggestModal = document.getElementById('suggest-modal');
 const suggestForm = document.getElementById('suggest-form');
 const suggestInput = document.getElementById('suggest-input');
+const suggestChips = document.getElementById('suggest-chips');
+const suggestNote = document.getElementById('suggest-note');
+const suggestStatus = document.getElementById('suggest-status');
+const suggestHp = document.getElementById('suggest-hp');
 const btnSuggestCancel = document.getElementById('btn-suggest-cancel');
+const btnSuggestSend = document.getElementById('btn-suggest-send');
+const btnCopyPix = document.getElementById('btn-copy-pix');
+const btnRosterStage = document.getElementById('btn-roster-stage');
+const rosterStageLabel = document.getElementById('roster-stage-label');
+const btnPauseStage = document.getElementById('btn-pause-stage');
+const pauseStageLabel = document.getElementById('pause-stage-label');
+const btnPauseFeedback = document.getElementById('btn-pause-feedback');
 const btnTitleQuick = document.getElementById('btn-title-quick');
 const btnTitleGuide = document.getElementById('btn-title-guide');
 const btnTitleFullscreen = document.getElementById('btn-title-fullscreen');
@@ -141,11 +155,15 @@ for (let i = 0; i < PROJECTILE_POOL_SIZE; i++) {
 // Retângulo reutilizável para colisão de projétil (Zero-GC)
 const projRect = { x: 0, y: 0, w: 0, h: 0 };
 
+const APP_VERSION = 'v0.50.0';
+const BOOT_OPENED_AT = Date.now();
+
 const state = {
   tick: 0,
   simFrame: 0,
   paused: false,
   sessionWins: 0,
+  stageId: DEFAULT_STAGE_ID,
   reduceFlash: false,
   superBannerMax: 110,
   hyperFinishMax: 96,
@@ -572,6 +590,9 @@ function triggerExplodeFinisher() {
 function triggerVictory(bannerText = 'K.O.!!') {
   if (state.victory.active) return;
   state.sessionWins++;
+  const winCharSlug = (hero.profile?.id || 'gostoso').toLowerCase().replace(/[^a-z0-9]+/g, '-');
+  const winStageSlug = (state.stageId || DEFAULT_STAGE_ID).toLowerCase().replace(/[^a-z0-9]+/g, '-');
+  trackPlayOnce('finish', `play/finish/${winCharSlug}/${winStageSlug}`, `Finish: ${hero.profile?.shortName || winCharSlug} @ ${winStageSlug}`);
   state.victory.active = true;
   state.victory.timer = 0;
   state.victory.phase = 'pose';
@@ -987,31 +1008,34 @@ function registerHitOnDummy(hitSpec, impactX, impactY, moveTag) {
     if (hitSpec.isLauncher) {
       spawnCombatTag('AIR LAUNCH!', impactX, impactY - 48, '#151824', '#f5c138');
       sound.playLauncher(impactX);
-      sound.playVoice('voice_hurt_heavy', impactX);
+      if (state.stageId === 'QUANTICO_NE') sound.playTeslaZap(impactX);
+      sound.playVoice('voice_hurt_heavy', impactX, 'BIRO');
       hero.canSuperJumpCancel = true;
       hero.canSuperJumpCancelTimer = 34;
       state.launcherHintTimer = 78;
     } else if (hitSpec.isHyperFinish) {
       sound.playHyperFinish(impactX);
-      sound.playVoice('voice_hurt_heavy', impactX);
+      if (state.stageId === 'QUANTICO_NE') sound.playTeslaZap(impactX);
+      sound.playVoice('voice_hurt_heavy', impactX, 'BIRO');
     } else if (hitSpec.isBeamTick) {
       if (!hitSpec.quietAudio) {
         sound.playBeamTick(impactX);
       }
     } else if (hitSpec.isProjectile && !hitSpec.isSuper) {
       sound.playFireballHit(impactX);
-      sound.playVoice('voice_hurt_heavy', impactX);
+      sound.playVoice('voice_hurt_heavy', impactX, 'BIRO');
     } else if (hitSpec.id === 'CROUCH_HK' || hitSpec.pose === 'sweep') {
       sound.playHit('sweep', impactX);
-      sound.playVoice('voice_hurt_heavy', impactX);
+      sound.playVoice('voice_hurt_heavy', impactX, 'BIRO');
     } else {
       const dmg = hitSpec.damage || 0;
       const tier = heavy ? 'heavy' : dmg >= 48 ? 'medium' : 'light';
       if (heavy && state.combo.hits === 0) {
         spawnCombatTag('COUNTER!', impactX, impactY - 48, '#f5c138', '#d62234');
       }
-      sound.playHit(tier, impactX);
-      sound.playVoice(tier === 'heavy' ? 'voice_hurt_heavy' : 'voice_hurt_light', impactX);
+      sound.playHit(heavy && state.combo.hits === 0 ? 'counter' : tier, impactX);
+      if (heavy && state.stageId === 'QUANTICO_NE') sound.playTeslaZap(impactX);
+      sound.playVoice(tier === 'heavy' ? 'voice_hurt_heavy' : 'voice_hurt_light', impactX, 'BIRO');
     }
 
     // No ar, mantemos o Herói flutuando APENAS se o Dummy também estiver no ar (Air Rave real!)
@@ -1075,11 +1099,12 @@ const fighterCallbacks = {
   onGetup: (fighter) => sound.playGetup(fighter.x),
   onWhiff: (tier, fighter) => {
     const x = fighter ? fighter.x : STAGE.width * 0.5;
+    const fid = fighter && fighter.profile ? fighter.profile.id : '';
     sound.playWhiff(tier, x);
     if (tier === 'heavy') {
-      sound.playVoice('voice_attack_heavy', x);
-    } else if ((tier === 'light' || tier === 'medium') && Math.random() < 0.45) {
-      sound.playVoice('voice_attack_light', x);
+      sound.playVoice('voice_attack_heavy', x, fid);
+    } else if ((tier === 'light' || tier === 'medium') && Math.random() < 0.52) {
+      sound.playVoice('voice_attack_light', x, fid);
     }
   },
   onSuperJump: (fighter) => {
@@ -1229,7 +1254,7 @@ const fighterCallbacks = {
   onSpawnProjectile: (fighter, move) => {
     spawnProjectileFromPool(fighter, move);
     if (!move.projectile.isSuper) {
-      sound.playHadouken(fighter.x);
+      sound.playHadouken(fighter.x, fighter.profile ? fighter.profile.id : '');
       showSpCallout(move.banner || move.name || (fighter.profile && fighter.profile.specialTag) || 'RAJADA');
     }
   },
@@ -3271,6 +3296,141 @@ function setRosterOpen(open) {
   if (btnRoster) btnRoster.classList.toggle('active', rosterOpen);
 }
 
+// =========================================================
+// SELETOR DOS 5 CENÁRIOS DO BRASIL + TELEMETRIA LEVE (3 EVENTOS/SESSÃO)
+// =========================================================
+const STAGE_PREF_KEY = 'bpr_stage_pref_v1';
+let stagePref = 'RANDOM';
+let lastRandomStageId = '';
+
+try {
+  const savedPref = localStorage.getItem(STAGE_PREF_KEY);
+  if (savedPref === 'RANDOM' || STAGE_BY_ID[savedPref]) {
+    stagePref = savedPref;
+  }
+} catch (_) {}
+
+function resolveStageParam(raw) {
+  if (!raw) return null;
+  const k = String(raw).trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+  if (k.includes('quantico') || k.includes('boss') || k.includes('pb') || k.includes('joao')) return 'QUANTICO_NE';
+  if (k.includes('paulista') || k.includes('masp') || k.includes('sp')) return 'PAULISTA';
+  if (k.includes('brasilia') || k.includes('rampa') || k.includes('planalto')) return 'BRASILIA';
+  if (k.includes('praia') || k.includes('nordeste')) return 'PRAIA_NORDESTE';
+  if (k.includes('rua') || k.includes('bar')) return 'RUA_BRASILEIRA';
+  return STAGE_BY_ID[raw.toUpperCase()] ? raw.toUpperCase() : null;
+}
+
+const urlStageOverride = resolveStageParam(new URLSearchParams(location.search).get('stage'));
+if (urlStageOverride) {
+  stagePref = urlStageOverride;
+  state.stageId = urlStageOverride;
+}
+
+function pickMatchStageId() {
+  if (stagePref !== 'RANDOM' && STAGE_BY_ID[stagePref]) {
+    state.stageId = stagePref;
+    return state.stageId;
+  }
+  const pool = STAGES.filter((s) => s.id !== lastRandomStageId);
+  const chosen = pool[Math.floor(Math.random() * pool.length)] || STAGES[0];
+  lastRandomStageId = chosen.id;
+  state.stageId = chosen.id;
+  return state.stageId;
+}
+
+function syncStageSelectorUI() {
+  if (rosterStageLabel) {
+    if (stagePref === 'RANDOM') {
+      rosterStageLabel.textContent = `🎲 ALEATÓRIO (${STAGES.length})`;
+    } else {
+      const cfg = STAGE_BY_ID[stagePref] || STAGES[0];
+      rosterStageLabel.textContent = `${cfg.badge} ${cfg.shortName}`;
+    }
+  }
+  if (pauseStageLabel) {
+    const activeCfg = STAGE_BY_ID[state.stageId] || STAGES[0];
+    pauseStageLabel.textContent = `${activeCfg.badge} ${activeCfg.shortName}`;
+  }
+}
+
+function cycleStagePref(liveSwitch = false) {
+  if (liveSwitch) {
+    const curIdx = STAGES.findIndex((s) => s.id === state.stageId);
+    const nextCfg = STAGES[(curIdx + 1) % STAGES.length];
+    stagePref = nextCfg.id;
+    state.stageId = nextCfg.id;
+    if (typeof sound.setBgmForStage === 'function') {
+      sound.setBgmForStage(state.stageId);
+      if (bgmTrackLabel) bgmTrackLabel.textContent = sound.getBgmTitle();
+    }
+  } else {
+    const order = ['RANDOM', ...STAGES.map((s) => s.id)];
+    const idx = order.indexOf(stagePref);
+    stagePref = order[(idx + 1) % order.length];
+    if (stagePref !== 'RANDOM') state.stageId = stagePref;
+  }
+  try { localStorage.setItem(STAGE_PREF_KEY, stagePref); } catch (_) {}
+  syncStageSelectorUI();
+}
+
+syncStageSelectorUI();
+
+if (btnRosterStage) {
+  btnRosterStage.addEventListener('click', () => {
+    sound.unlock();
+    sound.playUiCursor();
+    cycleStagePref(false);
+  });
+}
+
+if (btnPauseStage) {
+  btnPauseStage.addEventListener('click', () => {
+    sound.unlock();
+    sound.playUiCursor();
+    cycleStagePref(true);
+  });
+}
+
+// Transporte GET corrigido pro GoatCounter (sem sendBeacon POST!)
+function sendGoatCounterEvent(eventPath, eventTitle) {
+  try {
+    if (window.goatcounter && typeof window.goatcounter.count === 'function') {
+      window.goatcounter.count({ path: eventPath, title: eventTitle, event: true });
+      return;
+    }
+    const q = `p=${encodeURIComponent(eventPath)}&t=${encodeURIComponent(eventTitle)}&e=true&rnd=${Math.random()}`;
+    const url = `https://boraprarua.goatcounter.com/count?${q}`;
+    if (typeof fetch === 'function') {
+      fetch(url, { mode: 'no-cors', keepalive: true }).catch(() => {
+        const ping = new Image();
+        ping.src = url;
+      });
+    } else {
+      const ping = new Image();
+      ping.src = url;
+    }
+  } catch (_) {}
+}
+
+function detectDeviceCode() {
+  const w = Math.round(window.innerWidth || 0);
+  const h = Math.round(window.innerHeight || 0);
+  const orient = w >= h ? 'l' : 'p';
+  const form = Math.min(w, h) < 520 ? 'mob' : Math.min(w, h) < 900 ? 'tab' : 'desk';
+  const pwa = window.matchMedia && window.matchMedia('(display-mode: standalone)').matches ? 'pwa' : 'web';
+  return `${form}-${orient}:${pwa}`;
+}
+
+function trackPlayOnce(sessionKey, path, title) {
+  try {
+    const k = `bpr_gc_${sessionKey}`;
+    if (sessionStorage.getItem(k) === '1') return;
+    sessionStorage.setItem(k, '1');
+  } catch (_) {}
+  sendGoatCounterEvent(path, title);
+}
+
 function confirmRosterSelection() {
   const entry = ROSTER.find((r) => r.id === selectedRosterId);
   if (!entry || !entry.playable) return;
@@ -3278,8 +3438,21 @@ function confirmRosterSelection() {
   const profile = CHARACTERS[entry.id] || CHARACTERS.GOSTOSO_DA_PAULISTA;
   hero.profile = profile;
   hero.name = profile.name;
+  pickMatchStageId();
+  syncStageSelectorUI();
+  if (typeof sound.setBgmForStage === 'function') {
+    sound.setBgmForStage(state.stageId);
+    if (bgmTrackLabel) bgmTrackLabel.textContent = sound.getBgmTitle();
+  }
   hasStartedFirstMatch = true;
   sound.playUiConfirm();
+
+  const isPwa = window.matchMedia && window.matchMedia('(display-mode: standalone)').matches;
+  const sessionMode = isPwa ? 'pwa' : (('ontouchstart' in window || navigator.maxTouchPoints > 0) ? 'touch' : 'key');
+  trackPlayOnce('session', `play/session/${sessionMode}`, `Session: ${sessionMode}`);
+  const charSlug = profile.id.toLowerCase().replace(/[^a-z0-9]+/g, '-');
+  trackPlayOnce(`pick_${charSlug}`, `play/pick/${charSlug}`, `Pick: ${profile.shortName}`);
+
   setTitleOpen(false);
   setRosterOpen(false);
   resetRound();
@@ -3293,11 +3466,134 @@ if (btnTitleRoster) {
   });
 }
 
-function setSuggestOpen(open) {
+// =========================================================
+// OFICINA DO BETA (Ideias / Lutadores / Cenários / Bugs / Nota)
+// Revisada por pares: 1 campo + chips, anti-PII, anti-flood e retorno à origem!
+// =========================================================
+const FB_TABS = {
+  idea: {
+    chips: [
+      { id: 'char', label: '★ Lutador', placeholder: 'Ex.: Capivara Ninja, Tia do Zap, Sambista...', max: 60 },
+      { id: 'stage', label: '📍 Cenário', placeholder: 'Ex.: Feira de Rua, Maracanã, Pelourinho...', max: 60 },
+      { id: 'idea', label: '💡 Golpe / Ideia', placeholder: 'O que deixaria esse arcade ainda melhor?', max: 80 }
+    ],
+    required: true,
+    note: 'Desenvolvido por @xrafamass no tempo livre • leio tudo no ritmo da oficina.'
+  },
+  bug: {
+    chips: [
+      { id: 'controles', label: '🎮 Controles', placeholder: 'O que aconteceu? (ex.: botão SP travou no Android)', max: 90 },
+      { id: 'som', label: '🔊 Som', placeholder: 'O que aconteceu? (ex.: áudio cortou no especial)', max: 90 },
+      { id: 'visual', label: '🎨 Visual', placeholder: 'O que aconteceu? (ex.: sprite cortou na tela)', max: 90 },
+      { id: 'travou', label: '⚠ Travou', placeholder: 'Em qual golpe, cenário ou momento travou?', max: 90 }
+    ],
+    required: true,
+    note: 'Enviamos só versão, lutador, cenário e formato da tela (zero dados pessoais).'
+  },
+  pulse: {
+    chips: [
+      { id: 'amei', label: '🔥 Amei', placeholder: 'Quer deixar um recado rápido pro Beta? (opcional)', max: 80 },
+      { id: 'bom', label: '😄 Bom', placeholder: 'O que você mais curtiu ou ajustaria? (opcional)', max: 80 },
+      { id: 'polir', label: '🛠 Falta polir', placeholder: 'Conta rapidinho o que dá pra melhorar (opcional)', max: 80 }
+    ],
+    required: false,
+    note: 'Sua nota ajuda a guiar as melhorias de 2027 • desenvolvido por @xrafamass.'
+  }
+};
+
+let suggestOrigin = 'title';
+let activeFbTab = 'idea';
+let activeFbChip = 'char';
+let lastFbSentAt = 0;
+
+function showSuggestStatus(msg, isError = false) {
+  if (!suggestStatus) return;
+  suggestStatus.textContent = msg;
+  suggestStatus.classList.toggle('is-error', Boolean(isError));
+  suggestStatus.hidden = false;
+}
+
+function clearSuggestStatus() {
+  if (!suggestStatus) return;
+  suggestStatus.hidden = true;
+  suggestStatus.textContent = '';
+  suggestStatus.classList.remove('is-error');
+}
+
+function renderSuggestTabState() {
+  const cfg = FB_TABS[activeFbTab] || FB_TABS.idea;
+  if (!cfg.chips.some((c) => c.id === activeFbChip)) {
+    activeFbChip = cfg.chips[0].id;
+  }
+  const chipCfg = cfg.chips.find((c) => c.id === activeFbChip) || cfg.chips[0];
+
+  const tabBtns = document.querySelectorAll('.suggest-tab');
+  for (let i = 0; i < tabBtns.length; i++) {
+    const isAct = tabBtns[i].dataset.fbTab === activeFbTab;
+    tabBtns[i].classList.toggle('is-active', isAct);
+    tabBtns[i].setAttribute('aria-selected', String(isAct));
+  }
+
+  if (suggestChips) {
+    suggestChips.innerHTML = '';
+    for (let i = 0; i < cfg.chips.length; i++) {
+      const c = cfg.chips[i];
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = `suggest-chip${c.id === activeFbChip ? ' is-active' : ''}`;
+      b.textContent = c.label;
+      b.setAttribute('role', 'radio');
+      b.setAttribute('aria-checked', String(c.id === activeFbChip));
+      b.addEventListener('click', () => {
+        sound.playUiCursor();
+        activeFbChip = c.id;
+        clearSuggestStatus();
+        renderSuggestTabState();
+      });
+      suggestChips.appendChild(b);
+    }
+  }
+
+  if (suggestInput) {
+    suggestInput.maxLength = chipCfg.max;
+    suggestInput.placeholder = chipCfg.placeholder;
+    suggestInput.required = Boolean(cfg.required);
+  }
+  if (suggestNote) {
+    suggestNote.textContent = cfg.note;
+  }
+}
+
+document.querySelectorAll('.suggest-tab').forEach((btn) => {
+  btn.addEventListener('click', () => {
+    sound.playUiCursor();
+    activeFbTab = btn.dataset.fbTab || 'idea';
+    activeFbChip = FB_TABS[activeFbTab].chips[0].id;
+    clearSuggestStatus();
+    renderSuggestTabState();
+    if (suggestInput) {
+      try { suggestInput.focus(); } catch (_) {}
+    }
+  });
+});
+
+function setSuggestOpen(open, opts = {}) {
   suggestOpen = Boolean(open);
+  if (suggestOpen) {
+    suggestOrigin = opts.origin || (pauseOpen ? 'pause' : 'title');
+    activeFbTab = opts.tab || (suggestOrigin === 'pause' ? 'bug' : 'idea');
+    activeFbChip = FB_TABS[activeFbTab].chips[0].id;
+    clearSuggestStatus();
+    renderSuggestTabState();
+    if (suggestInput) suggestInput.value = '';
+    if (suggestHp) suggestHp.value = '';
+    if (btnSuggestSend) {
+      btnSuggestSend.disabled = false;
+      btnSuggestSend.textContent = 'ENVIAR ▶';
+    }
+  }
   if (suggestModal) suggestModal.hidden = !suggestOpen;
   if (suggestOpen && suggestInput) {
-    suggestInput.value = '';
     window.setTimeout(() => {
       try { suggestInput.focus(); } catch (_) {}
     }, 30);
@@ -3305,47 +3601,131 @@ function setSuggestOpen(open) {
   syncPausedState();
 }
 
-function submitCharacterSuggestion(rawText) {
-  const clean = String(rawText || '').trim().slice(0, 60);
-  if (!clean) return false;
-  const slug = clean
+function makeSlug(raw, maxLen = 36) {
+  return String(raw || '')
     .toLowerCase()
     .normalize('NFD')
     .replace(/[\u0300-\u036f]/g, '')
+    .replace(/^(o|a|os|as|um|uma|quero|coloca|bota|poe)\s+/i, '')
     .replace(/[^a-z0-9]+/g, '-')
     .replace(/^-|-$/g, '')
-    .slice(0, 48) || 'outro';
-  const eventPath = `sugestao/${slug}`;
-  const eventTitle = `Sugestão: ${clean}`;
+    .slice(0, maxLen) || 'outro';
+}
+
+function shortId3() {
+  return (Date.now().toString(36).slice(-2) + Math.random().toString(36).slice(2, 3)).toLowerCase();
+}
+
+function containsBlockedPiiOrLink(text) {
+  if (!text) return false;
+  if (/(https?:\/\/|www\.|\.[a-z]{2,3}(\/|$)|@)/i.test(text)) return true;
+  if (/\d{8,}/.test(text.replace(/[\s.-]/g, ''))) return true;
+  return false;
+}
+
+function submitBetaFeedback(rawText) {
+  // Honeypot anti-bot
+  if (suggestHp && suggestHp.value.trim() !== '') {
+    return { ok: true, msg: '★ ANOTADO NA OFICINA! VALEU!' };
+  }
+
+  const cfg = FB_TABS[activeFbTab] || FB_TABS.idea;
+  const clean = String(rawText || '').replace(/\s+/g, ' ').trim().slice(0, 90);
+
+  if (cfg.required && clean.length < 3) {
+    return { ok: false, msg: 'Escreve pelo menos 3 letrinhas pra gente entender!' };
+  }
+  if (activeFbTab === 'bug' && clean.length < 6) {
+    return { ok: false, msg: 'Conta rapidinho o que aconteceu (mínimo 6 caracteres).' };
+  }
+  if (clean && /^(.)\1{3,}$/.test(clean.replace(/\s+/g, ''))) {
+    return { ok: false, msg: 'Capricha um pouquinho mais na mensagem!' };
+  }
+  if (containsBlockedPiiOrLink(clean)) {
+    return { ok: false, msg: 'Sem links, @ ou telefones, por favor!' };
+  }
+
+  const now = Date.now();
+  if (now - BOOT_OPENED_AT < 8000) {
+    return { ok: false, msg: 'Joga uns segundinhos antes de enviar sua ficha!' };
+  }
+  if (now - lastFbSentAt < 25000) {
+    return { ok: false, msg: 'Aguarde alguns segundos antes de enviar outra ficha.' };
+  }
+
+  // Cota diária suave (3 envios/dia por aba) + deduplicação local
+  const today = new Date().toISOString().slice(0, 10);
+  const dedupKey = `${today}:${activeFbTab}:${activeFbChip}:${makeSlug(clean, 24)}`;
+  let hist = [];
   try {
-    if (window.goatcounter && typeof window.goatcounter.count === 'function') {
-      window.goatcounter.count({ path: eventPath, title: eventTitle, event: true });
+    hist = JSON.parse(localStorage.getItem('bpr_fb_history_v1') || '[]');
+    if (!Array.isArray(hist)) hist = [];
+  } catch (_) {
+    hist = [];
+  }
+  const sameDayTabCount = hist.filter((h) => h && h.day === today && h.tab === activeFbTab).length;
+  if (sameDayTabCount >= 3) {
+    return { ok: false, msg: 'Limite diário dessa aba atingido — valeu pela força! Volta amanhã.' };
+  }
+  if (hist.some((h) => h && h.key === dedupKey)) {
+    return { ok: true, msg: '★ JÁ ANOTAMOS ESSA HOJE! VALEU!' };
+  }
+
+  let eventPath = '';
+  let eventTitle = '';
+  const verCompact = APP_VERSION.replace(/\./g, '');
+  const charTag = (hero.profile?.shortName || 'NONE').slice(0, 12);
+  const stageTag = (STAGE_BY_ID[state.stageId]?.shortName || 'RUA').slice(0, 12);
+  const devTag = detectDeviceCode();
+
+  if (activeFbTab === 'idea') {
+    if (activeFbChip === 'char') {
+      eventPath = `fb/char/${makeSlug(clean, 36)}`;
+      eventTitle = `Ideia Lutador: ${clean}`;
+    } else if (activeFbChip === 'stage') {
+      eventPath = `fb/stage/${makeSlug(clean, 36)}`;
+      eventTitle = `Ideia Cenário: ${clean}`;
     } else {
-      const q = `p=${encodeURIComponent(eventPath)}&t=${encodeURIComponent(eventTitle)}&e=true&rnd=${Math.random()}`;
-      const url = `https://boraprarua.goatcounter.com/count?${q}`;
-      if (navigator.sendBeacon) {
-        navigator.sendBeacon(url);
-      } else {
-        const ping = new Image();
-        ping.src = url;
-      }
+      eventPath = `fb/idea/${makeSlug(clean, 18)}-${shortId3()}`;
+      eventTitle = `Ideia: ${clean}`;
     }
-  } catch (_) {}
+  } else if (activeFbTab === 'bug') {
+    eventPath = `fb/bug/${activeFbChip}/${verCompact}-${shortId3()}`;
+    eventTitle = `[${APP_VERSION}|${charTag}|${stageTag}|${devTag}] ${clean}`.slice(0, 130);
+  } else {
+    if (clean) {
+      eventPath = `fb/pulse/${activeFbChip}/${shortId3()}`;
+      eventTitle = `Beta (${activeFbChip}): ${clean}`.slice(0, 120);
+    } else {
+      eventPath = `fb/pulse/${activeFbChip}`;
+      eventTitle = `Beta Pulse: ${activeFbChip}`;
+    }
+  }
+
+  sendGoatCounterEvent(eventPath, eventTitle);
+  lastFbSentAt = now;
+
   try {
-    const prev = JSON.parse(localStorage.getItem('bpr_user_suggestions') || '[]');
-    if (Array.isArray(prev)) {
-      prev.push({ name: clean, at: new Date().toISOString() });
-      localStorage.setItem('bpr_user_suggestions', JSON.stringify(prev.slice(-30)));
-    }
+    hist.push({ key: dedupKey, day: today, tab: activeFbTab, chip: activeFbChip, text: clean, at: new Date().toISOString() });
+    localStorage.setItem('bpr_fb_history_v1', JSON.stringify(hist.slice(-40)));
   } catch (_) {}
-  return true;
+
+  return { ok: true, msg: '★ ANOTADO NA OFICINA! VALEU!' };
 }
 
 if (btnTitleSuggest) {
   btnTitleSuggest.addEventListener('click', () => {
     sound.unlock();
     sound.playUiCursor();
-    setSuggestOpen(true);
+    setSuggestOpen(true, { origin: 'title', tab: 'idea' });
+  });
+}
+
+if (btnPauseFeedback) {
+  btnPauseFeedback.addEventListener('click', () => {
+    sound.unlock();
+    sound.playUiCursor();
+    setSuggestOpen(true, { origin: 'pause', tab: 'bug' });
   });
 }
 
@@ -3353,6 +3733,36 @@ if (btnSuggestCancel) {
   btnSuggestCancel.addEventListener('click', () => {
     sound.playUiCursor();
     setSuggestOpen(false);
+  });
+}
+
+if (btnCopyPix) {
+  const PIX_KEY = 'rafamass@proton.me';
+  btnCopyPix.addEventListener('click', () => {
+    sound.unlock();
+    sound.playUiConfirm();
+    const doneCopy = () => {
+      btnCopyPix.textContent = '✓ PIX COPIADO!';
+      showSuggestStatus(`★ CHAVE PIX COPIADA: ${PIX_KEY} (PIX FIXO R$ 13)`, false);
+      window.setTimeout(() => {
+        btnCopyPix.textContent = '📋 COPIAR PIX';
+      }, 2200);
+    };
+    if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+      navigator.clipboard.writeText(PIX_KEY).then(doneCopy, doneCopy);
+    } else {
+      try {
+        const tmp = document.createElement('textarea');
+        tmp.value = PIX_KEY;
+        tmp.style.position = 'fixed';
+        tmp.style.left = '-9999px';
+        document.body.appendChild(tmp);
+        tmp.select();
+        document.execCommand('copy');
+        document.body.removeChild(tmp);
+      } catch (_) {}
+      doneCopy();
+    }
   });
 }
 
@@ -3369,14 +3779,23 @@ if (suggestForm) {
   suggestForm.addEventListener('submit', (e) => {
     e.preventDefault();
     if (!suggestInput) return;
-    if (!submitCharacterSuggestion(suggestInput.value)) {
+    const res = submitBetaFeedback(suggestInput.value);
+    if (!res.ok) {
+      sound.playUiCursor();
+      showSuggestStatus(res.msg, true);
       suggestInput.focus();
       return;
     }
     sound.unlock();
     sound.playUiConfirm();
-    setSuggestOpen(false);
-    setRosterOpen(true);
+    showSuggestStatus(res.msg, false);
+    if (btnSuggestSend) {
+      btnSuggestSend.disabled = true;
+      btnSuggestSend.textContent = '✓ ENVIADO!';
+    }
+    window.setTimeout(() => {
+      setSuggestOpen(false);
+    }, 1050);
   });
 }
 
@@ -3921,8 +4340,13 @@ rafId = requestAnimationFrame(loop);
   }, 6000);
 })();
 
+// Proteção leve de UX: bloqueia menu de contexto acidental no canvas durante combos mobile/desktop
+if (canvas) {
+  canvas.addEventListener('contextmenu', (e) => e.preventDefault());
+}
+
 // =========================================================
-// TELA DE CARREGANDO INICIAL (pré-carrega retratos do elenco + cenário sem flash estranho!)
+// TELA DE CARREGANDO INICIAL — RÁPIDA E 100% COMPLETA (ZERO LAG DE SOM / ZERO POP-IN!)
 // =========================================================
 (function runBootLoader() {
   const loaderEl = document.getElementById('boot-loader');
@@ -3930,54 +4354,55 @@ rafId = requestAnimationFrame(loop);
   const fillEl = document.getElementById('boot-bar-fill');
   const quipEl = document.getElementById('boot-quip');
 
-  // Frases discretas sem moldura abaixo da barra de progresso (ordem aleatória com tempo de leitura)
-  const BOOT_QUIPS = [
-    'É de graça, que que custa esperar.',
-    'Calma, já tá carregando.',
-    'Vai dar tudo certo.',
-    'Vale a pena esperar.'
-  ];
-  let lastQuipIdx = -1;
-  const pickNextQuip = () => {
-    if (!quipEl) return;
-    let idx = Math.floor(Math.random() * BOOT_QUIPS.length);
-    if (idx === lastQuipIdx) idx = (idx + 1) % BOOT_QUIPS.length;
-    lastQuipIdx = idx;
-    quipEl.style.opacity = '0';
-    window.setTimeout(() => {
-      if (!quipEl) return;
-      quipEl.textContent = BOOT_QUIPS[idx];
-      quipEl.style.opacity = '1';
-    }, 140);
-  };
-  if (quipEl) {
-    lastQuipIdx = Math.floor(Math.random() * BOOT_QUIPS.length);
-    quipEl.textContent = BOOT_QUIPS[lastQuipIdx];
-  }
-  const quipTimer = window.setInterval(pickNextQuip, 1750);
-
-  // Inicia o fundo espacial (estrelas + bolinhas) imediatamente por trás da barrinha
+  // Inicia o fundo espacial imediatamente por trás da barra diagonal
   if (splashOpen && !splashRafId) {
     splashRafId = requestAnimationFrame(renderSplashFrame);
   }
 
+  // 100% das imagens do jogo (5 cenários, retratos, especiais, 9 explodes e todas as folhas de sprites)
   const criticalUrls = [
     './assets/logo-bora-pra-rua.svg',
     './assets/panama-hat.webp',
     './assets/sprites/logo-vfx-sheet.webp',
     './assets/logo-bone.webp',
+    './assets/stage-barzinho.webp',
+    './assets/stage-paulista.webp',
+    './assets/stage-brasilia.webp',
+    './assets/stage-praia-nordeste.webp',
+    './assets/stage-quantico-ne.webp',
+    './assets/crowd-left.webp',
+    './assets/crowd-left-arm.webp',
+    './assets/crowd-right.webp',
+    './assets/crowd-right-arm.webp',
+    './assets/bar-table.webp',
     './assets/fazol-closeup.webp',
+    './assets/fazol-bus-stop.webp',
+    './assets/fazol-passeata.webp',
+    './assets/fazol-hand-l.webp',
+    './assets/fazol-sling-bg.webp',
     './assets/luly-closeup.webp',
+    './assets/arma-secreta-vovo.webp',
+    './assets/luly-selfie-fg.webp',
     './assets/janeral-closeup.webp',
+    './assets/janeral-selfie-fg.webp',
+    './assets/janeral-explode-sheet.webp',
     './assets/namastreze-closeup.webp',
     './assets/pyx-karamelo-closeup.webp',
+    './assets/megazord-dog.webp',
     './assets/mallipe-closeup.webp',
+    './assets/mallipe-sp-close1-beijo.webp',
+    './assets/mallipe-sp-close2-dorso.webp',
+    './assets/mallipe-sp-close3-costas.webp',
     './assets/fatima-closeup.webp',
-    './assets/stage-barzinho.webp',
-    './assets/crowd-left.webp',
-    './assets/crowd-right.webp',
-    './assets/bar-table.webp',
-    './assets/janeral-explode-sheet.webp',
+    './assets/explode/fx-explosao.webp',
+    './assets/explode/fx-impacto.webp',
+    './assets/explode/luly-explode-jaula.webp',
+    './assets/explode/janeral-explode-muro.webp',
+    './assets/explode/gostoso-explode-bandeira.webp',
+    './assets/explode/fatima-explode-burca.webp',
+    './assets/explode/dogs-explode-pix.webp',
+    './assets/explode/mallipe-explode-cama.webp',
+    './assets/explode/namastreze-explode-cinzas.webp',
     './assets/sprites/gostoso-sheet-1.webp',
     './assets/sprites/gostoso-sheet-2.webp',
     './assets/sprites/gostoso-sheet-3.webp',
@@ -4033,50 +4458,81 @@ rafId = requestAnimationFrame(loop);
     './assets/sprites/luly-vovo-sheet.webp'
   ];
 
-  const startedAt = performance.now();
-  let loaded = 0;
+  // Também aquece o cache de Explode imediatamente em paralelo
+  preloadExplodeAssets();
+
+  let imgDone = 0;
+  let audioRatio = 0;
   let closed = false;
 
-  const setProgress = (pct) => {
-    const clamped = Math.max(14, Math.min(100, Math.round(pct)));
-    if (fillEl) fillEl.style.width = `${clamped}%`;
+  const updateProgressUI = () => {
+    const imgRatio = imgDone / criticalUrls.length;
+    const totalPct = Math.max(8, Math.min(100, Math.round((imgRatio * 0.72 + audioRatio * 0.28) * 100)));
+    if (fillEl) fillEl.style.width = `${totalPct}%`;
+    if (quipEl) {
+      quipEl.textContent = totalPct >= 100
+        ? 'Tudo pronto — abrindo o fliperama!'
+        : `Aguarde um instante — carregando arena, sprites e áudio completo (${totalPct}%)`;
+    }
   };
 
   const finishBoot = () => {
     if (closed) return;
     closed = true;
-    window.clearInterval(quipTimer);
-    preloadExplodeAssets();
+    imgDone = criticalUrls.length;
+    audioRatio = 1;
+    updateProgressUI();
     startSplashGate();
-    setProgress(100);
-    const elapsed = performance.now() - startedAt;
-    const waitMs = Math.max(180, 1150 - elapsed);
     window.setTimeout(() => {
       loaderEl.classList.add('is-done');
       window.setTimeout(() => {
         loaderEl.hidden = true;
         if (loaderEl.parentNode) loaderEl.parentNode.removeChild(loaderEl);
-      }, 280);
-    }, waitMs);
+      }, 260);
+    }, 140);
   };
 
-  const onOneDone = () => {
-    loaded++;
-    const ratio = loaded / criticalUrls.length;
-    setProgress(18 + ratio * 80);
-    if (loaded >= criticalUrls.length) {
-      finishBoot();
-    }
-  };
-
-  for (let i = 0; i < criticalUrls.length; i++) {
+  // Pool paralelo de 12 workers para máxima velocidade sem travar WebView do X/Twitter + img.decode()!
+  const loadOneImage = (url) => new Promise((resolve) => {
     const img = new Image();
     img.decoding = 'async';
-    img.onload = onOneDone;
-    img.onerror = onOneDone;
-    img.src = criticalUrls[i];
+    const done = () => {
+      imgDone++;
+      updateProgressUI();
+      resolve();
+    };
+    img.onload = () => {
+      if (typeof img.decode === 'function') {
+        img.decode().then(done, done);
+      } else {
+        done();
+      }
+    };
+    img.onerror = done;
+    img.src = url;
+  });
+
+  let imgCursor = 0;
+  const imgWorkers = [];
+  for (let w = 0; w < 12; w++) {
+    imgWorkers.push((async () => {
+      while (imgCursor < criticalUrls.length) {
+        const idx = imgCursor++;
+        await loadOneImage(criticalUrls[idx]);
+      }
+    })());
   }
 
-  // Trava de segurança: mesmo em conexão lenta/offline nunca prende o jogador!
-  window.setTimeout(finishBoot, 3800);
+  const audioPromise = typeof sound.prefetchAllAudio === 'function'
+    ? sound.prefetchAllAudio((d, t) => {
+        audioRatio = Math.min(1, d / Math.max(1, t));
+        updateProgressUI();
+      })
+    : Promise.resolve(true);
+
+  updateProgressUI();
+  Promise.all([Promise.all(imgWorkers), audioPromise]).then(finishBoot);
+
+  // Trava de segurança apenas para rede morta/offline extremo (nunca corta carregamento normal!)
+  window.setTimeout(finishBoot, 24000);
 })();

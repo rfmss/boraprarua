@@ -7,15 +7,63 @@
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>Bora Pra Rua</title>
+  <title>Bora Pra Rua — Fliperama Arcade 2D Brasileiro (Beta Aberto)</title>
+  <meta name="description" content="Jogo de luta arcade 2D brasileiro, gratuito e desenhado à mão direto no navegador. 7 lutadores, 5 cenários do Brasil (incluindo o Boss Stage Quântico do Nordeste), combos aéreos e finais especiais. Desenvolvido por @xrafamass." />
+  <meta name="author" content="@xrafamass" />
+  <meta name="robots" content="index, follow, max-image-preview:large" />
+  <link rel="canonical" href="https://rafa.pro.br/boraprarua/" />
+
+  <!-- Open Graph (WhatsApp, Telegram, Bluesky, Facebook, LinkedIn) -->
+  <meta property="og:type" content="website" />
+  <meta property="og:locale" content="pt_BR" />
+  <meta property="og:site_name" content="Bora Pra Rua" />
+  <meta property="og:title" content="Bora Pra Rua — Fliperama Arcade 2D Brasileiro (Beta Aberto)" />
+  <meta property="og:description" content="A rua entrou no fliperama. 7 lutadores desenhados à mão, 5 cenários icônicos do Brasil e combos aéreos — grátis no navegador, sem cadastro. Desenvolvido por @xrafamass." />
+  <meta property="og:url" content="https://rafa.pro.br/boraprarua/" />
+  <meta property="og:image" content="https://rafa.pro.br/boraprarua/assets/og-bora-pra-rua.jpg" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="Pôster promocional do Beta Aberto de Bora Pra Rua — Fliperama Arcade 2D Brasileiro desenvolvido por @xrafamass" />
+
+  <!-- Twitter / X Card -->
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:site" content="@xrafamass" />
+  <meta name="twitter:creator" content="@xrafamass" />
+  <meta name="twitter:title" content="Bora Pra Rua — Fliperama Arcade 2D (Beta Aberto)" />
+  <meta name="twitter:description" content="Presente de fim de ano direto no navegador: 7 lutadores desenhados à mão, 5 cenários do Brasil e finais especiais. Desenvolvido por @xrafamass." />
+  <meta name="twitter:image" content="https://rafa.pro.br/boraprarua/assets/og-bora-pra-rua.jpg" />
+
+  <!-- Dados Estruturados (Schema.org VideoGame) -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "VideoGame",
+    "name": "Bora Pra Rua",
+    "url": "https://rafa.pro.br/boraprarua/",
+    "image": "https://rafa.pro.br/boraprarua/assets/og-bora-pra-rua.jpg",
+    "description": "Jogo de luta arcade 2D independente brasileiro, gratuito e jogável direto no navegador, com 7 lutadores desenhados à mão e 5 cenários icônicos do Brasil.",
+    "genre": ["Fighting", "Arcade", "2D Action"],
+    "inLanguage": "pt-BR",
+    "gamePlatform": ["Web Browser", "Mobile Web", "PWA"],
+    "operatingSystem": "Any",
+    "applicationCategory": "Game",
+    "isAccessibleForFree": true,
+    "author": {
+      "@type": "Person",
+      "name": "@xrafamass",
+      "sameAs": ["https://x.com/xrafamass"]
+    }
+  }
+  </script>
+
   <link rel="manifest" href="./manifest.webmanifest" />
   <link rel="icon" type="image/svg+xml" href="./assets/icon.svg" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@300;700;900&display=swap" />
-  <link rel="stylesheet" href="./styles/main.css?v=0.49.8" />
+  <link rel="stylesheet" href="./styles/main.css?v=0.50.0" />
   <style>
-    /* Pré-carregamento minimalista 3D extrudado (zero gradientes, zero borda preta) */
+    /* Pré-carregamento minimalista 3D extrudado — barra e texto no MESMO ângulo diagonal (-6deg)! */
     #boot-loader {
       position: fixed;
       inset: 0;
@@ -24,8 +72,7 @@
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      gap: 12px;
-      background: rgba(4, 7, 20, 0.22);
+      background: rgba(4, 7, 20, 0.30);
       transition: opacity 240ms ease;
       padding: 24px;
     }
@@ -33,42 +80,61 @@
       opacity: 0;
       pointer-events: none;
     }
+    .boot-slant-stack {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      transform: skewY(-6deg);
+    }
     .boot-bar-wrap {
-      width: min(74vw, 290px);
-      height: 14px;
+      width: min(76vw, 310px);
+      height: 15px;
       background: #0034D0;
       padding: 2px;
       overflow: hidden;
       box-sizing: border-box;
-      transform: skewY(-6deg);
       box-shadow: 1px 1px 0 #002EB2, 2px 2px 0 #002EB2, 3px 3px 0 #002497, 4px 4px 0 #002497, 5px 5px 0 #002497;
     }
     .boot-bar-fill {
       height: 100%;
-      width: 14%;
+      width: 8%;
       background: #FED501;
-      transition: width 160ms ease-out;
+      transition: width 120ms ease-out;
     }
     .boot-quip {
-      margin: 4px 0 0;
-      min-height: 1.4em;
-      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-      font-size: 11.5px;
-      font-weight: 500;
-      letter-spacing: 0.02em;
-      color: rgba(255, 255, 255, 0.80);
+      margin: 2px 0 0;
+      max-width: min(82vw, 330px);
+      font-family: "Barlow Condensed", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      font-size: 15px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      color: rgba(255, 250, 236, 0.94);
       text-align: center;
-      transition: opacity 220ms ease;
+      text-shadow: 0 2px 6px rgba(4, 7, 20, 0.72);
+    }
+    .boot-credit {
+      margin: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.05em;
+      color: rgba(254, 213, 1, 0.84);
+      text-align: center;
+      text-shadow: 0 1px 4px rgba(4, 7, 20, 0.75);
     }
   </style>
 </head>
 <body data-gb-theme="day">
-  <!-- Barra fina de carregamento inicial sobre o fundo espacial -->
-  <div id="boot-loader" role="status" aria-live="polite" aria-label="Carregando">
-    <div class="boot-bar-wrap" aria-hidden="true">
-      <div id="boot-bar-fill" class="boot-bar-fill"></div>
+  <!-- Barra fina de carregamento inicial sobre o fundo espacial (barra e texto juntos no ângulo -6deg!) -->
+  <div id="boot-loader" role="status" aria-live="polite" aria-label="Carregando Bora Pra Rua">
+    <div class="boot-slant-stack">
+      <div class="boot-bar-wrap" aria-hidden="true">
+        <div id="boot-bar-fill" class="boot-bar-fill"></div>
+      </div>
+      <p id="boot-quip" class="boot-quip">Aguarde um instante — carregando arena, sprites e áudio completo (0%)</p>
+      <p class="boot-credit">desenvolvido por @xrafamass</p>
     </div>
-    <p id="boot-quip" class="boot-quip"></p>
   </div>
 
   <div id="app" class="app-shell">
@@ -86,7 +152,7 @@
             <span class="gb-stripe-navy"></span>
           </div>
           <span class="gb-bezel-label">
-            <span>Bora Pra Rua • dev @xrafamass</span>
+            <span>Bora Pra Rua • desenvolvido por @xrafamass</span>
             <svg class="gb-twitter-bird" viewBox="0 0 24 24" width="11" height="11" aria-hidden="true">
               <path fill="#1DA1F2" d="M23.953 4.57a10 10 0 01-2.825.775 4.958 4.958 0 002.163-2.723c-.951.555-2.005.959-3.127 1.184a4.92 4.92 0 00-8.384 4.482C7.69 8.095 4.067 6.13 1.64 3.162a4.822 4.822 0 00-.666 2.475c0 1.71.87 3.213 2.188 4.096a4.904 4.904 0 01-2.228-.616v.06a4.923 4.923 0 003.946 4.827 4.996 4.996 0 01-2.212.085 4.936 4.936 0 004.604 3.417 9.867 9.867 0 01-6.102 2.105c-.39 0-.779-.023-1.17-.067a13.995 13.995 0 007.557 2.209c9.053 0 13.998-7.496 13.998-13.985 0-.21 0-.42-.015-.63A9.935 9.935 0 0024 4.59z"/>
             </svg>
@@ -329,19 +395,19 @@
             </div>
 
             <p class="title-tagline">
-              <strong>7 LUTADORES VS BIRO</strong> • COMBOS AÉREOS • RAJADÃO • EXPLODE!!
+              <strong>BETA ABERTO • 7 LUTADORES • 5 CENÁRIOS DO BRASIL</strong> • desenvolvido por @xrafamass
             </p>
           </div>
 
           <nav class="title-menu-col" aria-label="Menu Principal">
             <button id="btn-title-roster" class="comic-menu-btn primary" type="button">
               <span class="cmb-tag">01</span>
-              <span class="cmb-text"><strong>ESCOLHER LUTADOR</strong><small>7 SLOTS + ALEATÓRIO</small></span>
+              <span class="cmb-text"><strong>ESCOLHER LUTADOR</strong><small>7 LUTADORES • 5 CENÁRIOS</small></span>
               <span class="cmb-arrow">▶</span>
             </button>
             <button id="btn-title-suggest" class="comic-menu-btn secondary" type="button">
               <span class="cmb-tag">02</span>
-              <span class="cmb-text"><strong>SUGERIR PERSONAGEM</strong><small>QUAL GOSTARIA DE VER NO JOGO?</small></span>
+              <span class="cmb-text"><strong>OFICINA DO BETA</strong><small>IDEIAS, LUTADORES &amp; BUGS</small></span>
               <span class="cmb-arrow">★</span>
             </button>
             <button id="btn-title-guide" class="comic-menu-btn neutral" type="button">
@@ -373,25 +439,51 @@
       </div>
     </div>
 
-    <!-- Modal Sugerir Personagem (envia direto pro GoatCounter sem abrir email e já joga pra seleção!) -->
+    <!-- Modal Oficina do Beta (Ideias, Lutadores, Cenários, Bugs & Nota — envia pro GoatCounter sem backend!) -->
     <div id="suggest-modal" class="suggest-modal" hidden role="dialog" aria-modal="true" aria-labelledby="suggest-title">
       <form id="suggest-form" class="suggest-card" autocomplete="off">
         <div class="suggest-header">
-          <span class="suggest-kicker">OPINIÃO DO POVO</span>
-          <h2 id="suggest-title">QUAL PERSONAGEM GOSTARIA DE VER NO JOGO?</h2>
+          <span class="suggest-kicker">OFICINA DO BETA • DESENVOLVIDO POR @XRAFAMASS</span>
+          <h2 id="suggest-title">AJUDE A LAPIDAR O FLIPERAMA</h2>
         </div>
+
+        <div class="suggest-tabs" role="tablist" aria-label="Tipo de feedback">
+          <button type="button" class="suggest-tab is-active" data-fb-tab="idea" role="tab" aria-selected="true">★ IDEIAS</button>
+          <button type="button" class="suggest-tab" data-fb-tab="bug" role="tab" aria-selected="false">🐞 BUG</button>
+          <button type="button" class="suggest-tab" data-fb-tab="pulse" role="tab" aria-selected="false">💬 NOTA</button>
+        </div>
+
+        <div id="suggest-chips" class="suggest-chips" role="radiogroup" aria-label="Categoria do envio"></div>
+
         <input
           id="suggest-input"
           class="suggest-input"
           type="text"
-          maxlength="60"
-          placeholder="Digite o nome (ex.: Erika Hilton, Baiana, Fernanda Torres...)"
-          aria-label="Nome do personagem sugerido"
+          maxlength="70"
+          placeholder="Ex.: Capivara Ninja, Tia do Zap, Sambista..."
+          aria-label="Mensagem de feedback do Beta"
           required
         />
+
+        <!-- Honeypot anti-bot invisível -->
+        <input type="text" id="suggest-hp" name="website" class="sr-honeypot" tabindex="-1" autocomplete="off" aria-hidden="true" />
+
+        <p id="suggest-note" class="suggest-note">Desenvolvido por @xrafamass no tempo livre • leio tudo no ritmo da oficina.</p>
+        <p id="suggest-status" class="suggest-status" hidden role="status" aria-live="polite"></p>
+
         <div class="suggest-actions">
           <button id="btn-suggest-cancel" class="suggest-btn cancel" type="button">← VOLTAR</button>
           <button id="btn-suggest-send" class="suggest-btn primary" type="submit">ENVIAR ▶</button>
+        </div>
+
+        <div class="suggest-pix-bar" aria-label="Apoio voluntário via PIX">
+          <div class="suggest-pix-info">
+            <strong>☕ APOIE O BETA • PIX FIXO DE R$ 13</strong>
+            <small>Campanha comunitária com prestação de contas aberta • @xrafamass</small>
+          </div>
+          <button id="btn-copy-pix" class="suggest-pix-btn" type="button" title="Copiar chave PIX rafamass@proton.me">
+            📋 COPIAR PIX
+          </button>
         </div>
       </form>
     </div>
@@ -403,15 +495,21 @@
           <div class="roster-brand">
             <button id="btn-roster-back" class="roster-back-btn" type="button" title="Voltar para a capa inicial">← CAPA</button>
             <div class="roster-brand-text">
-              <span class="roster-kicker">ELENCO OFICIAL • 7 SLOTS</span>
+              <span class="roster-kicker">BETA ABERTO • 7 LUTADORES • 5 CENÁRIOS</span>
               <h1 id="roster-title">ESCOLHA SEU LUTADOR</h1>
             </div>
           </div>
-          <div class="roster-vs-pill" aria-label="Oponente fixo: Biro">
-            <span class="vs-tag">VS</span>
-            <div>
-              <strong>BIRO</strong>
-              <small>O BEM SEMPRE VENCE</small>
+          <div class="roster-header-right">
+            <button id="btn-roster-stage" class="roster-stage-pill" type="button" title="Trocar cenário da luta">
+              <span class="stage-tag">📍 CENÁRIO</span>
+              <strong id="roster-stage-label">🎲 ALEATÓRIO (5)</strong>
+            </button>
+            <div class="roster-vs-pill" aria-label="Oponente fixo do Beta: Biro">
+              <span class="vs-tag">VS</span>
+              <div>
+                <strong>BIRO</strong>
+                <small>O BEM SEMPRE VENCE</small>
+              </div>
             </div>
           </div>
         </header>
@@ -553,7 +651,7 @@
 
           <!-- 4. AVISO LEGAL / JURÍDICO -->
           <footer class="guide-legal">
-            <strong>AVISO LEGAL &amp; ISENÇÃO DE RESPONSABILIDADE:</strong>
+            <strong>AVISO LEGAL &amp; ISENÇÃO DE RESPONSABILIDADE (desenvolvido por @xrafamass):</strong>
             <em>Bora Pra Rua</em> é uma obra artística independente, gratuita, de caráter exclusivamente ficcional, bem-humorado e satírico, voltada ao entretenimento e à paródia cultural brasileira, amparada pela liberdade de expressão artística e pelo direito de paródia (art. 5º, incisos IV e IX, da Constituição Federal e art. 47 da Lei nº 9.610/1998 — Lei de Direitos Autorais). Este jogo não possui finalidade comercial, eleitoral, partidária, jornalística ou difamatória, tampouco representa, endossa ou mantém qualquer vínculo, patrocínio ou autorização de pessoas reais, figuras públicas, partidos políticos, movimentos, instituições ou detentores de marcas. Todos os personagens, falas, cenários e movimentos retratados são criações caricaturais e ficcionais; qualquer semelhança com fatos, símbolos populares ou personalidades constitui livre expressão humorística e sátira cultural sem intuito de ofensa à honra, imagem ou reputação de terceiros.
           </footer>
         </div>
@@ -573,10 +671,12 @@
           <button id="btn-pause-resume" class="pause-btn primary" type="button">▶ CONTINUAR</button>
           <button id="btn-round-reset" class="pause-btn" type="button">↻ REINICIAR ROUND (90s)</button>
           <button id="btn-pause-roster" class="pause-btn secondary" type="button">★ TROCAR LUTADOR</button>
+          <button id="btn-pause-stage" class="pause-btn" type="button">📍 CENÁRIO: <strong id="pause-stage-label">RUA BRASILEIRA</strong></button>
           <button id="btn-pause-guide" class="pause-btn" type="button">? GOLPES &amp; COMBOS</button>
           <button id="btn-dummy-mode" class="pause-btn" type="button">BIRO: <strong id="dummy-mode-label">PARADO</strong></button>
           <button id="btn-theme" class="pause-btn" type="button" aria-pressed="false"><span id="theme-icon" aria-hidden="true">☀</span> TEMA: <strong id="theme-label">DIA</strong></button>
           <button id="btn-edit-hud" class="pause-btn" type="button">⚙ CONTROLES &amp; OPÇÕES</button>
+          <button id="btn-pause-feedback" class="pause-btn secondary" type="button">💬 FEEDBACK / BUG</button>
           <button id="btn-pause-title" class="pause-btn" type="button">← CAPA INICIAL</button>
         </div>
       </div>
@@ -593,7 +693,7 @@
     </div>
   </div>
 
-  <script type="module" src="./src/main.js?v=0.49.8"></script>
+  <script type="module" src="./src/main.js?v=0.50.0"></script>
   <script data-goatcounter="https://boraprarua.goatcounter.com/count"
           async src="//gc.zgo.at/count.js"></script>
 </body>
