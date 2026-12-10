@@ -15,7 +15,7 @@ const CELL_PAD_BOT = {
   gostoso: [87, 71, 71, 41, 27, 17, 17, 17, 19, 18, 22, 25, 56, 62, 64, 63],
   fatima: [46, 41, 27, 26, 25, 26, 28, 30, 30, 31, 32, 32, 30, 35, 36, 46],
   dogs: [77, 49, 30, 65, 19, 10, 21, 42, 28, 40, 48, 48, 50, 50, 50, 50],
-  mallipe: [49, 35, 16, 17, 33, 33, 32, 33, 33, 33, 33, 33, 35, 33, 33, 33],
+  mallipe: [6, 6, 0, 0, 4, 1, 0, 0, 2, 10, 0, 16, 5, 2, 5, 2],
   namastreze: [20, 21, 21, 20, 21, 20, 13, 17, 18, 16, 15, 25, 34, 34, 33, 40]
 };
 const SHEET_FILES = {
@@ -76,9 +76,10 @@ export function getExplodeAftermath(pid) {
 function drawCell(ctx, name, idx, cx, bottom, size, scaleX = 1, scaleY = 1) {
   const img = getAsset(name);
   if (!img || !img._ready) return;
+  const cellSz = Math.round((img.naturalWidth || 1280) / 4);
   const dw = size * scaleX;
   const dh = size * scaleY;
-  ctx.drawImage(img, (idx % 4) * CELL, ((idx / 4) | 0) * CELL, CELL, CELL, cx - dw * 0.5, bottom - dh, dw, dh);
+  ctx.drawImage(img, (idx % 4) * cellSz, ((idx / 4) | 0) * cellSz, cellSz, cellSz, cx - dw * 0.5, bottom - dh, dw, dh);
 }
 
 // Desenha a célula ancorando o ÚLTIMO PIXEL PINTADO exatamente em groundY (mesma gravidade em todo quadro!)
@@ -470,9 +471,35 @@ function drawMallipeRoom(ctx, cw, ch, s, t) {
   ctx.fill();
 
   // Arte da cama + Mallipe pulando e edredom sacudindo!
+  // Close-ups (células 6 e 7: puxando o edredom / espiando) rodam em TELA CHEIA (cover, encostados na base — ZERO quadradinho flutuando!)
   const idx = cellAtStep(s, t);
-  const bounceY = (lightsOut && idx >= 8 && idx <= 14) ? Math.abs(Math.sin(t * 0.55)) * -5 : 0;
-  drawCellGrounded(ctx, s.sheet, idx, bedCx, bedFloorY + bounceY, bedSize);
+  if (idx === 6 || idx === 7) {
+    const img = getAsset(s.sheet);
+    if (img && img._ready) {
+      const cellSz = Math.round((img.naturalWidth || 1280) / 4);
+      const zoom = idx === 6 ? 1.04 : 1.08;
+      const drawW = Math.max(cw * 1.02, ch * 1.12) * zoom;
+      const drawH = drawW;
+      ctx.drawImage(
+        img,
+        (idx % 4) * cellSz,
+        ((idx / 4) | 0) * cellSz,
+        cellSz,
+        cellSz,
+        (cw - drawW) * 0.5,
+        ch - drawH + (ch * 0.02),
+        drawW,
+        drawH
+      );
+    }
+  } else if (idx === 5) {
+    // Pulo na cama: ancorado rente à base inferior (ch) para nunca mostrar corte reto flutuando!
+    const jumpSize = Math.min(cw * 0.72, ch * 0.96);
+    drawCellGrounded(ctx, s.sheet, idx, bedCx, ch + 4, jumpSize);
+  } else {
+    const bounceY = (lightsOut && idx >= 8 && idx <= 14) ? Math.abs(Math.sin(t * 0.55)) * -5 : 0;
+    drawCellGrounded(ctx, s.sheet, idx, bedCx, bedFloorY + bounceY, bedSize);
+  }
 
   // Corações e estrelinhas neon pulsando quando a luz apaga e o edredom mexe!
   if (lightsOut) {
