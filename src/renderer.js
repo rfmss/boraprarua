@@ -3904,7 +3904,7 @@ export class GameRenderer {
       this._drawComicBanner(ctx, cw, ch, state.tick, {
         yRatio: 0.35,
         kicker: 'TEMPO ESGOTADO • 90s',
-        title: 'TIME OVER!',
+        title: 'SEM TEMPO, IRMÃO!',
         subtitle: state.timer.winnerText || 'VITÓRIA GARANTIDA!',
         bandBg: '#FD0002',
         bandRight: '#D70101',
