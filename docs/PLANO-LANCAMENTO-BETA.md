@@ -16,10 +16,11 @@ Lançado neste fim de ano como **presente de Natal da oficina** (`Beta Aberto`),
 
 Nesta primeira fase de testes, todo mundo encara o **Biro** (oponente caricatural fixo do Beta — onde o bem sempre vence) para desestressar, se divertir e mandar ideias, sugestões de novos lutadores/cenários e relatos de bugs direto na **`OFICINA DO BETA`** dentro do próprio jogo, construindo juntos o que vem em **2027**.
 
-### Campanha de Apoio Comunitário — PIX Fixo de R$ 13 (Com Prestação de Contas)
-- **Chave PIX:** `rafamass@proton.me` (já integrada com botão de 1 clique **`📋 COPIAR PIX`** dentro da `OFICINA DO BETA` e no rodapé do pôster).
-- **Regra de Ouro da Campanha:** valor simbólico **fixo de R$ 13** (voluntário — o jogo continua 100% gratuito para sempre) com **prestação de contas pública** periódica no `@xrafamass` mostrando exatamente onde cada apoio entra (domínio, licenças de ferramentas/som/arte, tempo de oficina para novos lutadores e cenários em 2027).
-- **Por que funciona:** transparência radical ativa o apoio comunitário orgânico ("comunidade fortalecendo projetos criativos independentes") sem soar como pedido desesperado nem promessa comercial rígida.
+### Doação Espontânea para Infraestrutura — PIX de R$ 13 (Com Prestação de Contas)
+- **Chave PIX:** `rafamass@proton.me` (já integrada com botão de 1 clique **`📋 COPIAR PIX`** dentro da `OFICINA DO BETA`).
+- **Finalidade clara:** doação civil espontânea de **R$ 13** (100% voluntária — o jogo é e sempre será gratuito) destinada **exclusivamente a custear domínio (`boraprarua.games`), hospedagem e infraestrutura técnica do site**, com **prestação de contas aberta** no `@xrafamass`.
+- **Base legal (disclaimer oficial):** *Doação civil espontânea de pequeno valor por mera liberalidade (Código Civil, Lei nº 10.406/2002, arts. 538 e 541, parágrafo único), sem contraprestação comercial, destinada exclusivamente à manutenção técnica do site gratuito — sem vínculo partidário ou eleitoral.*
+- **Evolução do Beta:** nesta fase você já pode sentar o cacete no Biro — e o **Modo Versus** vem aí!
 
 ---
 
