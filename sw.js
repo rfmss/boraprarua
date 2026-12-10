@@ -1,4 +1,4 @@
-const CACHE_NAME = 'bora-pra-rua-v0.50.1';
+const CACHE_NAME = 'bora-pra-rua-v0.50.2';
 const CORE_ASSETS = [
   './',
   './index.html',
@@ -8,8 +8,8 @@ const CORE_ASSETS = [
   './assets/panama-hat.webp',
   './assets/sprites/logo-vfx-sheet.webp',
   './assets/logo-bone.webp',
-  './styles/main.css?v=0.50.1',
-  './src/main.js?v=0.50.1',
+  './styles/main.css?v=0.50.2',
+  './src/main.js?v=0.50.2',
   './src/constants.js',
   './src/audio.js',
   './src/hud-editor.js',
@@ -26,6 +26,8 @@ const CORE_ASSETS = [
 const MEDIA_ASSETS = [
   './assets/explode/fx-explosao.webp',
   './assets/explode/fx-impacto.webp',
+  './assets/explode/explode-word-sheet.webp',
+  './assets/explode/explode-nuke-sheet.webp',
   './assets/explode/luly-explode-jaula.webp',
   './assets/explode/janeral-explode-muro.webp',
   './assets/explode/gostoso-explode-bandeira.webp',
@@ -38,6 +40,8 @@ const MEDIA_ASSETS = [
   './assets/stage-brasilia.webp',
   './assets/stage-praia-nordeste.webp',
   './assets/stage-quantico-ne.webp',
+  './assets/sprites/stage-props-sheet.webp',
+  './assets/sprites/tesla-lightning-sheet.webp',
   './assets/crowd-left.webp',
   './assets/crowd-left-arm.webp',
   './assets/crowd-right.webp',
@@ -187,6 +191,7 @@ const MEDIA_ASSETS = [
   './assets/sfx/voice_dog_attack_light.ogg',
   './assets/sfx/voice_dog_attack_heavy.ogg',
   './assets/sfx/tesla_zap.ogg',
+  './assets/sfx/splash_thunder.ogg',
   './assets/sfx/ui_confirm.ogg',
   './assets/sfx/ui_cursor.ogg',
   './assets/sfx/ui_time_over.ogg',

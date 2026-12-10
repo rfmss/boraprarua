@@ -20,6 +20,8 @@ const CELL_PAD_BOT = {
 };
 const SHEET_FILES = {
   impacto: './assets/explode/fx-impacto.webp',
+  explodeWord: './assets/explode/explode-word-sheet.webp',
+  explodeNuke: './assets/explode/explode-nuke-sheet.webp',
   luly: './assets/explode/luly-explode-jaula.webp',
   janeral: './assets/explode/janeral-explode-muro.webp',
   gostoso: './assets/explode/gostoso-explode-bandeira.webp',
@@ -636,6 +638,57 @@ export function drawExplodeScreen(ctx, cw, ch, ex, reduceFlash = false) {
       drawMallipeRoom(ctx, cw, ch, s, t);
     } else if (s.act === 'caption') {
       drawExplodeCaption(ctx, cw, ch, s, t);
+    }
+  }
+  // Abertura explosiva Marvel vs. Capcom (Cogumelo Atômico 16f + Letreiro EXPLODE! 16f em blend aditivo!)
+  if (t >= 0 && t < 56) {
+    const nukeImg = getAsset('explodeNuke');
+    if (nukeImg && nukeImg._ready && nukeImg.naturalWidth > 0) {
+      const nf = Math.min(15, Math.floor((t / 56) * 16));
+      const ncw = nukeImg.naturalWidth / 4;
+      const nch = nukeImg.naturalHeight / 4;
+      const nw = Math.min(cw * 0.88, ch * 1.15);
+      const nh = nw * (nch / ncw);
+      ctx.save();
+      ctx.globalCompositeOperation = 'lighter';
+      ctx.globalAlpha = t > 44 ? Math.max(0, 1 - (t - 44) / 12) * 0.88 : 0.88;
+      ctx.drawImage(
+        nukeImg,
+        (nf % 4) * ncw,
+        ((nf / 4) | 0) * nch,
+        ncw,
+        nch,
+        (cw - nw) * 0.5,
+        ch - nh * 0.94,
+        nw,
+        nh
+      );
+      ctx.restore();
+    }
+  }
+  if (t >= 0 && t < 48) {
+    const wordImg = getAsset('explodeWord');
+    if (wordImg && wordImg._ready && wordImg.naturalWidth > 0) {
+      const wf = Math.min(15, Math.floor((t / 48) * 16));
+      const wcw = wordImg.naturalWidth / 4;
+      const wch = wordImg.naturalHeight / 4;
+      const ww = Math.min(cw * 0.92, ch * 1.42);
+      const wh = ww * (wch / wcw);
+      ctx.save();
+      ctx.globalCompositeOperation = 'lighter';
+      ctx.globalAlpha = 0.98;
+      ctx.drawImage(
+        wordImg,
+        (wf % 4) * wcw,
+        ((wf / 4) | 0) * wch,
+        wcw,
+        wch,
+        (cw - ww) * 0.5,
+        ch * 0.44 - wh * 0.5,
+        ww,
+        wh
+      );
+      ctx.restore();
     }
   }
   if (ex.flash > 0.03) {

@@ -2522,6 +2522,13 @@ splashVfxImg._ready = false;
 splashVfxImg.onload = () => { splashVfxImg._ready = true; };
 splashVfxImg.src = './assets/sprites/logo-vfx-sheet.webp';
 
+const splashLightningImg = new Image();
+splashLightningImg._ready = false;
+splashLightningImg.onload = () => { splashLightningImg._ready = true; };
+splashLightningImg.src = './assets/sprites/tesla-lightning-sheet.webp';
+let splashLastZipAt = 0;
+let splashThunderPlayed = false;
+
 // Sequência da camada de VFX aditivo (4x4) por cima do Logo SVG estático (clímax 2.42s)
 const SPLASH_VFX_INTRO_SEQ = [
   [0.45, 5], [0.65, 6], [0.85, 7], [1.05, 8],
@@ -2881,20 +2888,62 @@ function renderSplashFrame() {
         if (splashShockRing > 25) splashShockRing = 0;
       }
 
-      // 5. Raios estilo Thor (durante a formação e esporádicos no loop)
+      // 5. Raios estilo Marvel vs. Street Fighter (folha 4×2 aditiva + trovão leve e zips elétricos!)
       splashBoltTick++;
-      if (!state.reduceFlash) {
-        if (elapsed > 0.3 && elapsed < 2.40 && splashBoltTick % 8 === 0) {
-          spawnThorBolt(Math.random() * Math.PI * 2, logoSize * 0.62, splashBoltTick % 16 === 0 ? '#d678ff' : '#5ce8ff');
-        } else if (elapsed >= 2.88 && splashBoltTick % 26 === 0) {
-          spawnThorBolt(Math.random() * Math.PI * 2, logoSize * 0.58, splashBoltTick % 52 === 0 ? '#d678ff' : '#5ce8ff');
+      if (!state.reduceFlash && splashLightningImg._ready && splashLightningImg.naturalWidth > 0) {
+        const lcw = splashLightningImg.naturalWidth / 4;
+        const lch = splashLightningImg.naturalHeight / 2;
+        const drawMvSfBolt = (col, row, bx, by, bw, bh, rot = 0, alpha = 0.92, flipX = false) => {
+          sctx.save();
+          sctx.globalCompositeOperation = 'lighter';
+          sctx.globalAlpha = alpha;
+          sctx.translate(bx, by);
+          if (rot) sctx.rotate(rot);
+          if (flipX) sctx.scale(-1, 1);
+          sctx.drawImage(splashLightningImg, col * lcw, row * lch, lcw, lch, -bw * 0.5, -bh * 0.5, bw, bh);
+          sctx.restore();
+        };
+
+        const bf = Math.floor(splashBoltTick / 3);
+        // Trovão suave no impacto de entrada do logo (1x)
+        if (!splashThunderPlayed && elapsed > 0.52) {
+          splashThunderPlayed = true;
+          sound.playSplashThunder(0.40);
         }
-      }
-      for (let i = 0; i < splashBolts.length; i++) {
-        const b = splashBolts[i];
-        if (b.life > 0) {
-          drawThorBolt(sctx, cx, cy, b);
-          b.life--;
+
+        if (elapsed > 0.20 && elapsed < 2.55) {
+          // Explosão elétrica de formação ao redor do logo!
+          drawMvSfBolt(0, 1, cx, cy, logoSize * 1.12, logoSize * 0.92, (splashBoltTick * 0.03) % (Math.PI * 2), 0.72);
+          drawMvSfBolt(bf % 2, 0, cx - logoSize * 0.42, cy + Math.sin(bf) * 28 * dpr, logoSize * 0.72, logoSize * 0.34, -0.1, 0.90, true);
+          drawMvSfBolt((bf + 1) % 2, 0, cx + logoSize * 0.42, cy + Math.cos(bf) * 28 * dpr, logoSize * 0.72, logoSize * 0.34, 0.1, 0.90, false);
+          if (isClimaxPeak) {
+            drawMvSfBolt(1, 1, cx, cy, logoSize * 1.48, logoSize * 1.08, 0, 0.96, bf % 2 === 1);
+          }
+          if (now - splashLastZipAt > 560) {
+            splashLastZipAt = now;
+            sound.playTeslaZap(STAGE.width * (0.3 + Math.random() * 0.4), 0.26);
+          }
+        } else if (elapsed >= 2.55) {
+          // Loop vivo na tela inicial: raios esporádicos estilo MvSF + zips elétricos suaves e trovão distante!
+          const cycle = splashBoltTick % 72;
+          if (cycle < 11) {
+            const side = (Math.floor(splashBoltTick / 72) % 2 === 0) ? -1 : 1;
+            drawMvSfBolt(bf % 2, 0, cx + side * logoSize * 0.46, cy - logoSize * 0.05, logoSize * 0.78, logoSize * 0.36, side * 0.12, 0.88, side < 0);
+            drawMvSfBolt(2 + (bf % 2), 1, cx - side * logoSize * 0.34, cy - logoSize * 0.26, logoSize * 0.56, logoSize * 0.40, -side * 0.22, 0.78, side > 0);
+            if (cycle === 0 && now - splashLastZipAt > 900) {
+              splashLastZipAt = now;
+              sound.playTeslaZap(STAGE.width * (side < 0 ? 0.28 : 0.72), 0.22);
+              if (Math.floor(splashBoltTick / 72) % 3 === 0) {
+                sound.playSplashThunder(0.24);
+              }
+            }
+          } else if (cycle >= 34 && cycle < 42) {
+            drawMvSfBolt(2 + (bf % 2), 0, cx + Math.sin(bf * 1.9) * logoSize * 0.35, cy, logoSize * 0.42, logoSize * 0.95, 0, 0.76, bf % 2 === 1);
+            if (cycle === 34 && now - splashLastZipAt > 900) {
+              splashLastZipAt = now;
+              sound.playTeslaZap(STAGE.width * 0.5, 0.20);
+            }
+          }
         }
       }
 
@@ -4370,6 +4419,10 @@ if (canvas) {
     './assets/stage-brasilia.webp',
     './assets/stage-praia-nordeste.webp',
     './assets/stage-quantico-ne.webp',
+    './assets/sprites/stage-props-sheet.webp',
+    './assets/sprites/tesla-lightning-sheet.webp',
+    './assets/explode/explode-word-sheet.webp',
+    './assets/explode/explode-nuke-sheet.webp',
     './assets/crowd-left.webp',
     './assets/crowd-left-arm.webp',
     './assets/crowd-right.webp',

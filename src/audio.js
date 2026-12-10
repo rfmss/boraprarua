@@ -119,6 +119,7 @@ export const SFX_MANIFEST = {
 
   // Interface & Cenários Especiais
   tesla_zap: './assets/sfx/tesla_zap.ogg',
+  splash_thunder: './assets/sfx/splash_thunder.ogg',
   ui_cursor: './assets/sfx/ui_cursor.ogg',
   ui_confirm: './assets/sfx/ui_confirm.ogg',
   ui_time_over: './assets/sfx/ui_time_over.ogg'
@@ -780,12 +781,21 @@ export class AudioManager {
     return this.bgmTrack;
   }
 
-  playTeslaZap(x) {
+  playTeslaZap(x, volume = 0.62) {
     this._playSample('tesla_zap', {
-      volume: 0.62,
+      volume,
       pitchMin: 0.92,
       pitchMax: 1.14,
       x
+    });
+  }
+
+  playSplashThunder(volume = 0.42) {
+    this._playSample('splash_thunder', {
+      volume,
+      pitchMin: 0.94,
+      pitchMax: 1.04,
+      x: STAGE.width * 0.5
     });
   }
 

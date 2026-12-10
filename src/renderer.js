@@ -1239,7 +1239,8 @@ export class GameRenderer {
     ctx.arc(tlX, tlBaseY + glowOffsetY, 8.2, 0, Math.PI * 2);
     ctx.fill();
 
-    // 2. Objetos vivos desenhados pela Fiona (só aparecem quando stage-props-sheet.webp estiver presente — ZERO blocos geométricos!)
+    // 2. Objetos vivos desenhados pela Fiona (opacidade 100%, ZERO blocos geométricos!)
+    ctx.globalAlpha = 1;
     if (this.stagePropsImg && this.stagePropsImg._ready) {
       const roadY = stageY + stageH * 0.748;
       const busX = stageX + stageW + 140 - ((tick * 1.15) % (stageW + 340));
