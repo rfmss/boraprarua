@@ -304,15 +304,15 @@ function drawBurkaPov(ctx, cw, ch, s, t) {
   ctx.fillRect(0, 0, cw, ch);
 
   const breath = Math.sin(t * 0.20) * 3.5;
-  // Escala full-bleed widescreen para o tecido cobrir 100% da tela de ponta a ponta (zero cantos vazios)
-  const dw = cw * 1.40;
-  const dh = Math.max(ch * 1.56, dw * 0.82);
+  // Escala full-bleed generosa para jogar os cantos arredondados da arte 100% fora do canvas (zero serrilhado em qualquer proporção!)
+  const dw = Math.max(cw * 1.64, ch * 1.72);
+  const dh = Math.max(ch * 1.82, dw * 0.92);
   const sx = (cw - dw) * 0.5;
   const sy = (ch - dh) * 0.5 + breath;
 
   // Janela do céu posicionada exatamente atrás da grade jali central
-  const winW = dw * 0.54;
-  const winH = dh * 0.52;
+  const winW = dw * 0.48;
+  const winH = dh * 0.46;
   const wx = (cw - winW) * 0.5;
   const wy = (ch - winH) * 0.5 + breath;
 
@@ -696,10 +696,10 @@ export function drawExplodeCalloutOverlay(ctx, cw, ch, timer, introDur = 54, red
     }
     const wcw = wordImg.naturalWidth / 4;
     const wch = wordImg.naturalHeight / 4;
-    // Escala TELA CHEIA (cover + 8% bleed) -> impossível ver qualquer quadrado de recorte!
-    const coverScale = Math.max(cw / wcw, ch / wch) * 1.08;
-    const ww = wcw * coverScale;
-    const wh = wch * coverScale;
+    // Escala PROPORCIONAL limpa (NUNCA estica horizontalmente!): grande, legível e 100% na proporção nativa!
+    const fitScale = Math.min((cw * 1.04) / wcw, (ch * 0.96) / wch);
+    const ww = wcw * fitScale;
+    const wh = wch * fitScale;
     const alpha = p > 0.80 ? Math.max(0, (1 - p) / 0.20) : 1;
     ctx.globalCompositeOperation = 'lighter';
     ctx.globalAlpha = alpha;
