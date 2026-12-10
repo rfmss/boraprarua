@@ -433,9 +433,9 @@ input.onAction = (action) => {
   if (state.victory && state.victory.pendingKo) {
     return;
   }
-  // Pausa de fim de round: primeiro roda "EXPLODE!" em tela cheia (54f), depois o botão pequeno espera ★ ou toque!
+  // Pausa de fim de round: primeiro roda "EXPLODE!" em tela cheia, depois o botão pequeno espera ★ ou toque!
   if (state.finishWindow.active) {
-    if (action === 'SUPER' && state.finishWindow.timer >= 36) {
+    if (action === 'SUPER' && state.finishWindow.timer >= 16) {
       triggerExplodeFinisher();
     }
     return;
@@ -466,6 +466,7 @@ function openFinishWindow() {
   state.finishWindow.active = true;
   state.finishWindow.timer = 0;
   state.finishWindow.introDur = 66;
+  hero.superMeter = 100;
   hero.y = STAGE.floorY;
   hero.vx = 0;
   hero.vy = 0;
@@ -1489,7 +1490,8 @@ function stepSimulation() {
   // Pausa limpa de fim de round: chamada "EXPLODE!" em tela cheia + grito -> depois botão pequeno esperando ★ ou toque!
   if (state.finishWindow.active) {
     state.finishWindow.timer++;
-    if (state.finishWindow.timer === (state.finishWindow.introDur || 66) - 8 && explodePrompt) {
+    dummy.displayHp += (0 - dummy.displayHp) * 0.25;
+    if (state.finishWindow.timer >= (state.finishWindow.introDur || 66) - 8 && explodePrompt && explodePrompt.hidden) {
       explodePrompt.hidden = false;
     }
     dummy.state = 'HITSTUN';
@@ -1564,6 +1566,18 @@ function stepSimulation() {
     return;
   }
 
+  // Rede de segurança: se a barra do Biro zerou por qualquer via, garante abertura da janela EXPLODE!
+  if (
+    dummy.hp <= 0 &&
+    !state.victory.active &&
+    !state.finishWindow.active &&
+    !state.explode.active &&
+    !state.victory.pendingKo
+  ) {
+    dummy.koLocked = true;
+    queueOrOpenFinishWindow();
+  }
+
   // Se o Biro zerou durante Especial ou com alguém no ar, espera todos aterrissarem no chão antes de abrir ★ EXPLODE!!
   if (
     state.victory.pendingKo &&
@@ -1572,8 +1586,10 @@ function stepSimulation() {
     !state.rosterSuper.active &&
     !state.opticBeam.active
   ) {
-    if (everyoneGrounded()) {
+    state.victory.pendingKoFrames = (state.victory.pendingKoFrames || 0) + 1;
+    if (everyoneGrounded() || state.victory.pendingKoFrames >= 75) {
       state.victory.pendingKo = false;
+      state.victory.pendingKoFrames = 0;
       openFinishWindow();
       return;
     }
