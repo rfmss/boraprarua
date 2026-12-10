@@ -1963,16 +1963,27 @@ body {
   box-shadow: none;
   display: flex;
   flex-direction: column;
-  overflow-y: auto;
+  overflow: visible;
+  scrollbar-width: none;
   color: var(--bpr-white);
   font-family: var(--bpr-font);
+}
+
+.title-comic-board::-webkit-scrollbar {
+  display: none;
+}
+
+@media (max-height: 640px) {
+  .title-comic-board {
+    overflow-y: auto;
+  }
 }
 
 .title-comic-body {
   display: grid;
   grid-template-columns: 1.24fr 1fr;
   gap: clamp(14px, 2.4vw, 24px);
-  padding: clamp(8px, 1.8vw, 16px);
+  padding: clamp(8px, 1.8vw, 16px) clamp(8px, 1.8vw, 16px) clamp(38px, 5vw, 48px);
   align-items: center;
   min-height: 0;
 }
@@ -2784,6 +2795,7 @@ body {
 .input-hint {
   grid-column: 1 / -1;
   margin-top: 6px;
+  margin-bottom: 8px;
   padding: 10px 14px;
   background: var(--bpr-blue);
   color: var(--bpr-white);
