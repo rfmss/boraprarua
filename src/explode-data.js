@@ -23,14 +23,13 @@ export const EXPLODE_TIMELINES = {
       {
         t0: 4,
         t1: 24,
-        act: 'screenSeq',
+        act: 'worldSeq',
         sheet: 'luly',
         cells: [0, 1, 2, 3],
         durs: [5, 5, 5, 5],
-        fill: 'cover',
-        coverScale: 1.24,
-        opaque: false,
-        hideHero: false,
+        size: 300,
+        groundDy: 10,
+        shadow: false,
         hideBiro: false
       },
       {
@@ -89,7 +88,7 @@ export const EXPLODE_TIMELINES = {
       { t: 81, ev: 'sfx', id: 'hitHeavy' },
       { t: 82, ev: 'sfx', id: 'voiceKo' },
       { t: 86, ev: 'heroVictory' },
-      { t: 90, ev: 'sfx', id: 'uiConfirm' },
+      { t: 90, ev: 'sfx', id: 'lockSnap' },
       { t: 120, ev: 'cam', focus: 'mid', zoom: 1.06 }
     ]
   },
@@ -458,12 +457,11 @@ export const EXPLODE_TIMELINES = {
       { t: 32, ev: 'shake' },
       { t: 32, ev: 'biroDown' },
       { t: 32, ev: 'sfx', id: 'bomb' },
-      { t: 33, ev: 'sfx', id: 'fireballHit' },
       { t: 34, ev: 'sfx', id: 'voiceKo' },
       { t: 46, ev: 'shake' },
       { t: 46, ev: 'sfx', id: 'groundSlam' },
       { t: 88, ev: 'heroVictory' },
-      { t: 104, ev: 'sfx', id: 'uiConfirm' },
+      { t: 104, ev: 'sfx', id: 'pixChime' },
       { t: 120, ev: 'cam', focus: 'mid', zoom: 1.06 }
     ]
   },
@@ -533,11 +531,10 @@ export const EXPLODE_TIMELINES = {
       { t: 23, ev: 'sfx', id: 'hitHeavy' },
       { t: 24, ev: 'sfx', id: 'voiceKo' },
       { t: 44, ev: 'flash' },
-      { t: 44, ev: 'sfx', id: 'uiConfirm' },
+      { t: 44, ev: 'sfx', id: 'whooshHeavy' },
       { t: 54, ev: 'sfx', id: 'groundSlam' },
-      { t: 81, ev: 'sfx', id: 'uiConfirm' },
-      { t: 86, ev: 'sfx', id: 'whooshSpecial' },
-      { t: 122, ev: 'sfx', id: 'uiConfirm' }
+      { t: 81, ev: 'sfx', id: 'lockSnap' },
+      { t: 86, ev: 'sfx', id: 'whooshSpecial' }
     ]
   },
 
@@ -631,10 +628,10 @@ export const EXPLODE_TIMELINES = {
       { t: 34, ev: 'flash' },
       { t: 34, ev: 'shake' },
       { t: 34, ev: 'sfx', id: 'hitHeavy' },
-      { t: 35, ev: 'sfx', id: 'bomb' },
+      { t: 35, ev: 'sfx', id: 'teslaZap' },
       { t: 52, ev: 'shake' },
-      { t: 52, ev: 'sfx', id: 'fireballHit' },
-      { t: 76, ev: 'sfx', id: 'uiConfirm' },
+      { t: 52, ev: 'sfx', id: 'teslaZap' },
+      { t: 76, ev: 'sfx', id: 'hitHeavy' },
       { t: 102, ev: 'biroDown' },
       { t: 102, ev: 'shake' },
       { t: 102, ev: 'sfx', id: 'groundSlam' },

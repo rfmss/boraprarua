@@ -5,13 +5,13 @@
 // - Clicar no preset já ativo NUNCA reseta suas posições; cada preset guarda seu próprio ajuste customizado.
 
 const STORAGE_KEY_LANDSCAPE = 'bpr_hud_layout_v4';
-const STORAGE_KEY_PORTRAIT = 'bpr_hud_layout_portrait_v2';
+const STORAGE_KEY_PORTRAIT = 'bpr_hud_layout_portrait_v3';
 const LEGACY_STORAGE_KEYS = ['rellik_hud_layout_v2'];
 const ACTION_BUTTON_IDS = ['LP', 'HP', 'SP', 'LK', 'HK', 'SUPER'];
 
 export const HUD_PRESETS_PORTRAIT = {
   arcade: {
-    name: 'ARCADE MvC2',
+    name: 'ARCADE 6 BOTÕES',
     opacity: 96,
     labels: {
       LP: { code: 'LP', sub: 'SOCO ×2' },
@@ -22,18 +22,18 @@ export const HUD_PRESETS_PORTRAIT = {
       SUPER: { code: '★', sub: 'RAJADÃO' }
     },
     controls: {
-      // Metade inferior da carcaça Game Boy Clássico em pé (tela ocupa ~10..50%)
-      dpad:  { x: 22.0, y: 73.5, scale: 1.14 },
-      LP:    { x: 55.0, y: 66.0, scale: 1.10 },
-      HP:    { x: 72.0, y: 63.0, scale: 1.10 },
-      SP:    { x: 89.0, y: 65.5, scale: 1.10 },
-      LK:    { x: 56.0, y: 81.5, scale: 1.10 },
-      HK:    { x: 73.0, y: 78.5, scale: 1.10 },
-      SUPER: { x: 89.5, y: 81.0, scale: 1.14 }
+      // Ergonomia de celular vertical: tela no centro-alto e polegares juntos na base!
+      dpad:  { x: 22.0, y: 78.0, scale: 1.06 },
+      LP:    { x: 56.5, y: 72.0, scale: 1.04 },
+      HP:    { x: 73.0, y: 69.5, scale: 1.04 },
+      SP:    { x: 89.5, y: 71.5, scale: 1.04 },
+      LK:    { x: 57.0, y: 82.5, scale: 1.04 },
+      HK:    { x: 73.5, y: 80.0, scale: 1.04 },
+      SUPER: { x: 89.5, y: 82.0, scale: 1.08 }
     }
   },
   kofas: {
-    name: 'KOF ALLSTAR',
+    name: 'COMBO RÁPIDO',
     opacity: 96,
     labels: {
       LP: { code: 'ATK', sub: 'COMBO' },
@@ -44,20 +44,20 @@ export const HUD_PRESETS_PORTRAIT = {
       SUPER: { code: '★', sub: 'RAJADÃO' }
     },
     controls: {
-      dpad:  { x: 22.0, y: 73.5, scale: 1.14 },
-      LP:    { x: 83.5, y: 79.0, scale: 1.34 },
-      LK:    { x: 58.5, y: 82.0, scale: 1.04 },
-      SP:    { x: 58.0, y: 67.0, scale: 1.02 },
-      HP:    { x: 73.5, y: 60.5, scale: 1.02 },
-      HK:    { x: 89.0, y: 63.0, scale: 1.02 },
-      SUPER: { x: 82.0, y: 51.5, scale: 1.00 }
+      dpad:  { x: 22.0, y: 78.0, scale: 1.06 },
+      LP:    { x: 84.0, y: 81.5, scale: 1.26 },
+      LK:    { x: 60.5, y: 83.0, scale: 1.02 },
+      SP:    { x: 59.5, y: 72.5, scale: 1.00 },
+      HP:    { x: 74.0, y: 68.5, scale: 1.00 },
+      HK:    { x: 89.0, y: 70.5, scale: 1.00 },
+      SUPER: { x: 82.5, y: 60.5, scale: 0.98 }
     }
   }
 };
 
 export const HUD_PRESETS = {
   arcade: {
-    name: 'ARCADE MvC2',
+    name: 'ARCADE 6 BOTÕES',
     opacity: 96,
     labels: {
       LP: { code: 'LP', sub: 'SOCO ×2' },
@@ -79,7 +79,7 @@ export const HUD_PRESETS = {
     }
   },
   kofas: {
-    name: 'KOF ALLSTAR',
+    name: 'COMBO RÁPIDO',
     opacity: 96,
     labels: {
       LP: { code: 'ATK', sub: 'COMBO' },

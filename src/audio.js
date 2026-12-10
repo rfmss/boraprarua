@@ -8,10 +8,29 @@
 
 import { STAGE } from './constants.js';
 
-const SFX_MASTER_GAIN = 0.78;
-const BGM_MASTER_GAIN = 0.36;
-const CHANNEL_POOL_SIZE = 12;
-const VOICE_POOL_SIZE = 4;
+const SFX_MASTER_GAIN = 0.94;
+const BGM_MASTER_GAIN = 0.28;
+const CHANNEL_POOL_SIZE = 20;
+const VOICE_POOL_SIZE = 6;
+
+function makeArcadeSoftClipCurve(samples = 2048) {
+  const curve = new Float32Array(samples);
+  const knee = 0.70;
+  const maxOut = 0.96;
+  const range = maxOut - knee;
+  for (let i = 0; i < samples; i++) {
+    const x = (i * 2) / (samples - 1) - 1;
+    const ax = Math.abs(x);
+    if (ax <= knee) {
+      curve[i] = x;
+    } else {
+      const over = (ax - knee) / range;
+      const shaped = knee + range * Math.tanh(over);
+      curve[i] = x < 0 ? -shaped : shaped;
+    }
+  }
+  return curve;
+}
 
 export const BGM_TRACKS = [
   {
@@ -75,10 +94,12 @@ export const SFX_MANIFEST = {
   whoosh_heavy: './assets/sfx/whoosh_heavy.ogg',
   whoosh_special: './assets/sfx/whoosh_special.ogg',
 
-  // Impactos (Camada 2 — Frame exato de Colisão / Hitstop)
+  // Impactos (Camada 2 — Frame exato de Colisão / Hitstop + Camada Snap CPS-2!)
   hit_light: './assets/sfx/hit_light.ogg',
   hit_medium: './assets/sfx/hit_medium.ogg',
   hit_heavy: './assets/sfx/hit_heavy.ogg',
+  hit_snap_light: './assets/sfx/hit_snap_light.ogg',
+  hit_snap_heavy: './assets/sfx/hit_snap_heavy.ogg',
   hit_counter: './assets/sfx/hit_counter.ogg',
   hit_sweep: './assets/sfx/hit_sweep.ogg',
   hit_launcher: './assets/sfx/hit_launcher.ogg',
@@ -107,8 +128,6 @@ export const SFX_MANIFEST = {
   special_dogs_orig: './assets/sfx/special_dogs_orig.ogg',
   special_fatima_march: './assets/sfx/special_fatima_march.ogg',
   special_fatima_speech: './assets/sfx/special_fatima_speech.ogg',
-  special_coringa_trabalhador: './assets/sfx/special_coringa_trabalhador.ogg',
-  special_coringa_hino: './assets/sfx/special_coringa_hino.ogg',
   special_mallipe_80s: './assets/sfx/special_mallipe_80s.ogg',
   special_mallipe_explode: './assets/sfx/special_mallipe_explode.ogg',
   special_namastreze_zen: './assets/sfx/special_namastreze_zen.ogg',
@@ -190,6 +209,10 @@ export class AudioManager {
     this._duckRatio = 1;
 
     this.buffers = Object.create(null);
+    this._decoding = Object.create(null);
+    this._voiceReadyScratch = [];
+    this._lastBeamTickAt = 0;
+    this._lastWhooshChannel = null;
     this.channels = [];
     this.voiceChannels = [];
     this.bgmSource = null;
@@ -284,23 +307,26 @@ export class AudioManager {
   }
 
   _decodeArrayBuffer(key, arr) {
-    if (!this.ctx || !arr) return;
+    if (!this.ctx || !arr || this.buffers[key] || this._decoding[key]) return;
+    this._decoding[key] = true;
     this.ctx.decodeAudioData(arr)
       .then((decoded) => {
+        this._decoding[key] = false;
         if (decoded) {
           this.buffers[key] = decoded;
+          this.rawPreloadCache[key] = null; // Libera OGG bruto da RAM após decode!
           if (key === 'announcer_round1' && this.pendingRoundIntro && this.enabled) {
             this._tryFlushPendingRoundIntro();
           }
         }
       })
-      .catch(() => {});
+      .catch(() => { this._decoding[key] = false; });
   }
 
   // Tenta destravar automaticamente na carga (funciona em PWA instalado / desktop com MEI alto!)
   tryAutoUnlock() {
     if (!this.enabled) return;
-    this.unlock();
+    this.unlock({ startBgm: false });
   }
 
   _tryFlushPendingRoundIntro() {
@@ -311,37 +337,62 @@ export class AudioManager {
     return this._playRoundIntroVoice(0);
   }
 
-  unlock() {
+  unlock(opts) {
     if (!this.enabled) return;
+    const allowBgm = !opts || opts.startBgm !== false;
     if (!this.ctx) {
       const AudioCtx = window.AudioContext || window.webkitAudioContext;
       if (!AudioCtx) return;
 
-      this.ctx = new AudioCtx();
+      try {
+        this.ctx = new AudioCtx({ latencyHint: 'interactive' });
+      } catch (_) {
+        this.ctx = new AudioCtx();
+      }
 
-      // Barramento Master com Limiter/Compressor de segurança (anti-clipping em combos/Hyper)
+      // Barramento Master estilo CPS-2: Punch EQ (2.8kHz) + Soft-Clipper tanh + Safety Limiter (-1.2dB)!
       this.masterGain = this.ctx.createGain();
       this.masterGain.gain.value = this.enabled ? 1.0 : 0;
 
       this.limiter = this.ctx.createDynamicsCompressor();
-      this.limiter.threshold.value = -6;
-      this.limiter.knee.value = 8;
-      this.limiter.ratio.value = 12;
-      this.limiter.attack.value = 0.003;
-      this.limiter.release.value = 0.12;
+      this.limiter.threshold.value = -1.2;
+      this.limiter.knee.value = 2;
+      this.limiter.ratio.value = 20;
+      this.limiter.attack.value = 0.0015;
+      this.limiter.release.value = 0.05;
 
       this.sfxBus = this.ctx.createGain();
       this.sfxBus.gain.value = SFX_MASTER_GAIN;
 
+      this.sfxPunchEq = this.ctx.createBiquadFilter();
+      this.sfxPunchEq.type = 'peaking';
+      this.sfxPunchEq.frequency.value = 2800;
+      this.sfxPunchEq.Q.value = 0.9;
+      this.sfxPunchEq.gain.value = 2.4;
+
+      this.sfxShaper = this.ctx.createWaveShaper();
+      this.sfxShaper.curve = makeArcadeSoftClipCurve(2048);
+      this.sfxShaper.oversample = 'none';
+
       this.bgmBus = this.ctx.createGain();
       this.bgmBus.gain.value = BGM_MASTER_GAIN;
 
-      this.sfxBus.connect(this.limiter);
+      this.sfxBus.connect(this.sfxPunchEq);
+      this.sfxPunchEq.connect(this.sfxShaper);
+      this.sfxShaper.connect(this.limiter);
       this.bgmBus.connect(this.limiter);
       this.limiter.connect(this.masterGain);
       this.masterGain.connect(this.ctx.destination);
 
-      // Pool fixo de canais pré-alocados (GainNode + StereoPannerNode) — Zero-GC durante a luta!
+      if (this.bgmEl && !this.bgmMediaNode && typeof this.ctx.createMediaElementSource === 'function') {
+        try {
+          this.bgmMediaNode = this.ctx.createMediaElementSource(this.bgmEl);
+          this.bgmMediaNode.connect(this.bgmBus);
+          this.bgmEl.volume = 1.0;
+        } catch (_) {}
+      }
+
+      // Pool fixo de canais pré-alocados (GainNode + StereoPannerNode + onEnded reutilizável) — Zero-GC!
       const hasStereoPanner = typeof this.ctx.createStereoPanner === 'function';
       const makeChannel = () => {
         const gain = this.ctx.createGain();
@@ -352,18 +403,29 @@ export class AudioManager {
         } else {
           gain.connect(this.sfxBus);
         }
-        return {
+        const ch = {
           gain,
           panner,
           busy: false,
           startTime: 0,
-          source: null
+          source: null,
+          onEnded: null
         };
+        ch.onEnded = (ev) => {
+          const endedSrc = ev ? ev.target : null;
+          if (ch.source === endedSrc) {
+            ch.busy = false;
+            ch.source = null;
+          }
+          if (endedSrc) {
+            try { endedSrc.disconnect(); } catch (_) {}
+          }
+        };
+        return ch;
       };
       for (let i = 0; i < CHANNEL_POOL_SIZE; i++) {
         this.channels.push(makeChannel());
       }
-      // Pool dedicado para vozes/falas longas (ex.: FAZ O L!) — NUNCA são roubadas pelos 24 hits!
       for (let i = 0; i < VOICE_POOL_SIZE; i++) {
         this.voiceChannels.push(makeChannel());
       }
@@ -382,7 +444,7 @@ export class AudioManager {
       this._preloadAll();
     }
 
-    if (this.enabled && !this.bgmPlaying && !this.bgmStartPending) {
+    if (allowBgm && this.enabled && !this.bgmPlaying && !this.bgmStartPending) {
       this.startBgm();
     }
 
@@ -568,8 +630,10 @@ export class AudioManager {
     const ch = this._acquireChannel(isPriority);
     if (!ch) return false;
 
+    ch.gain.gain.cancelScheduledValues(now);
     ch.gain.gain.setValueAtTime(targetGain, startAt);
     if (ch.panner) {
+      ch.panner.pan.cancelScheduledValues(now);
       ch.panner.pan.setValueAtTime(pan, startAt);
     }
 
@@ -577,16 +641,11 @@ export class AudioManager {
     ch.busy = true;
     ch.startTime = startAt;
     ch.source = src;
+    src.onended = ch.onEnded;
 
-    src.onended = () => {
-      if (ch.source === src) {
-        ch.busy = false;
-        ch.source = null;
-      }
-      try {
-        src.disconnect();
-      } catch (_) {}
-    };
+    if (opts && opts.isWhoosh) {
+      this._lastWhooshChannel = ch;
+    }
 
     if (offset > 0) {
       src.start(startAt, offset);
@@ -594,6 +653,26 @@ export class AudioManager {
       src.start(startAt);
     }
     return true;
+  }
+
+  _chokeWhoosh() {
+    const ch = this._lastWhooshChannel;
+    this._lastWhooshChannel = null;
+    if (!ch || !ch.busy || !this.ctx) return;
+    try {
+      const now = this.ctx.currentTime;
+      this._holdGain(ch.gain.gain, now);
+      ch.gain.gain.linearRampToValueAtTime(0.0001, now + 0.02);
+    } catch (_) {}
+  }
+
+  _holdGain(g, now) {
+    if (typeof g.cancelAndHoldAtTime === 'function') {
+      g.cancelAndHoldAtTime(now);
+    } else {
+      g.cancelScheduledValues(now);
+      g.setValueAtTime(g.value, now);
+    }
   }
 
   _fadeAndStopList(list, fadeSec = 0.09) {
@@ -619,11 +698,10 @@ export class AudioManager {
     }
   }
 
-  // Encerra imediatamente (com fade-out anti-clique) qualquer áudio do Especial em andamento e devolve a BGM!
   stopSpecialAudio(fadeSec = 0.09, restoreBgm = true) {
     const hadActive = this.activeSpecialNodes.length > 0;
     this._fadeAndStopList(this.activeSpecialNodes, fadeSec);
-    if (restoreBgm && hadActive) {
+    if (restoreBgm && (hadActive || this._duckUntil > 0)) {
       this.unduckBgm(0.24);
     }
   }
@@ -631,7 +709,7 @@ export class AudioManager {
   stopVictoryAudio(fadeSec = 0.08, restoreBgm = false) {
     const hadActive = this.activeVictoryNodes.length > 0;
     this._fadeAndStopList(this.activeVictoryNodes, fadeSec);
-    if (restoreBgm && hadActive) {
+    if (restoreBgm && (hadActive || this._duckUntil > 0)) {
       this.unduckBgm(0.24);
     }
   }
@@ -648,16 +726,11 @@ export class AudioManager {
     if (!this.ctx || !this.bgmBus) return;
     const now = this.ctx.currentTime;
     const g = this.bgmBus.gain;
-    g.cancelScheduledValues(now);
-    g.setValueAtTime(g.value, now);
+    this._holdGain(g, now);
     g.linearRampToValueAtTime(BGM_MASTER_GAIN, now + Math.max(0.04, fadeSec));
   }
 
-  /**
-   * Audio Ducking no canal BGM: reduz para ratio durante eventos críticos (Hyper, Heavy, KO)
-   * e retorna suavemente após holdSec — nunca é sobrescrito por duckings mais curtos!
-   */
-  duckBgm(holdSec = 1.0, ratio = 0.30) {
+  duckBgm(holdSec = 1.0, ratio = 0.30, attackSec = 0.025, releaseSec = 0.28) {
     if (!this.ctx || !this.bgmBus) return;
     const now = this.ctx.currentTime;
     const until = Math.max(this._duckUntil, now + holdSec);
@@ -666,11 +739,10 @@ export class AudioManager {
     this._duckRatio = effRatio;
     const target = BGM_MASTER_GAIN * clamp(effRatio, 0.1, 1.0);
     const g = this.bgmBus.gain;
-    g.cancelScheduledValues(now);
-    g.setValueAtTime(g.value, now);
-    g.linearRampToValueAtTime(target, now + 0.035);
+    this._holdGain(g, now);
+    g.linearRampToValueAtTime(target, now + attackSec);
     g.setValueAtTime(target, until);
-    g.linearRampToValueAtTime(BGM_MASTER_GAIN, until + 0.35);
+    g.linearRampToValueAtTime(BGM_MASTER_GAIN, until + releaseSec);
   }
 
   _ensureBgmElement() {
@@ -852,8 +924,18 @@ export class AudioManager {
   }
 
   playSuperJump(x) {
-    this._playSample('hit_launcher', { volume: 0.48, rate: 1.46, pitchMin: 0.96, pitchMax: 1.04, x });
-    this._playSample('whoosh_special', { volume: 0.54, rate: 1.15, x });
+    this._playSample('movement_jump', { volume: 0.62, rate: 1.32, pitchMin: 0.98, pitchMax: 1.03, x });
+    this._playSample('whoosh_medium', { volume: 0.56, rate: 1.28, x });
+  }
+
+  playTeleport(x) {
+    // Teleporte flutuante do Namastreze (zero som de corrida/passo!)
+    this._playSample('whoosh_light', { volume: 0.44, rate: 1.48, pitchMin: 0.96, pitchMax: 1.05, x });
+    this._playSample('tesla_zap', { volume: 0.16, rate: 1.55, pitchMin: 0.95, pitchMax: 1.08, x });
+  }
+
+  playRoll(x) {
+    this._playSample('movement_dash_back', { volume: 0.50, rate: 0.86, pitchMin: 0.96, pitchMax: 1.04, x });
   }
 
   playLand(x, heavy = false) {
@@ -873,103 +955,229 @@ export class AudioManager {
   }
 
   // =========================================================
-  // 2. WHOOSHES (Camada 1 — Frame 1 do Startup)
+  // 2. WHOOSHES (Camada 1 — Frame 1 do Startup, diferenciando Soco vs. Chute)
   // =========================================================
-  playWhiff(tier = 'light', x) {
-    // Suporta chamadas legadas booleanas playWhiff(heavy) e níveis 'light'|'medium'|'heavy'|'special'
+  playWhiff(tier = 'light', x, limb = 'punch') {
     const level = tier === true ? 'heavy' : tier === false ? 'light' : tier;
+    const limbRate = limb === 'kick' ? 0.87 : 1.05;
     if (level === 'special') {
-      this._playSample('whoosh_special', { volume: 0.58, x });
+      this._playSample('whoosh_special', { volume: 0.52, rate: limbRate, isWhoosh: true, x });
     } else if (level === 'heavy') {
-      this._playSample('whoosh_heavy', { volume: 0.56, x });
+      this._playSample('whoosh_heavy', { volume: 0.48, rate: limbRate, isWhoosh: true, x });
     } else if (level === 'medium') {
-      this._playSample('whoosh_medium', { volume: 0.48, x });
+      this._playSample('whoosh_medium', { volume: 0.42, rate: limbRate, isWhoosh: true, x });
     } else {
-      this._playSample('whoosh_light', { volume: 0.42, x });
+      this._playSample('whoosh_light', { volume: 0.36, rate: limbRate, isWhoosh: true, x });
     }
   }
 
   // =========================================================
-  // 3. IMPACTOS (Camada 2 — Sincronia estrita com Hitstop!)
+  // 3. IMPACTOS CPS-2 (2 Camadas: Corpo + Snap Estalado + Soco/Chute + Combo Pitch!)
   // =========================================================
-  playHit(strength = 'light', x) {
+  playHit(strength = 'light', x, comboHits = 0, meta = null) {
+    this._chokeWhoosh();
     const tier = strength === true ? 'heavy' : strength === false ? 'light' : strength;
+    const limb = meta && meta.limb === 'kick' ? 'kick' : 'punch';
+    const airborne = Boolean(meta && meta.airborne);
+    const isSlam = Boolean(meta && meta.isSlam);
+
+    const limbRate = limb === 'kick' ? 0.88 : 1.06;
+    const airRate = airborne ? 1.06 : 1.0;
+    const comboBoost = comboHits > 1 ? Math.min(0.20, (comboHits - 1) * 0.011) : 0;
+    const baseRate = limbRate * airRate + comboBoost * 0.65;
+
     if (tier === 'counter') {
-      this._playSample('hit_counter', { volume: 0.98, x });
-      this.duckBgm(0.65, 0.35);
+      this._playSample('hit_counter', { volume: 1.16, rate: 0.98 * limbRate, volMin: 0.98, volMax: 1.0, x });
+      this._playSample('hit_snap_heavy', { volume: 1.06, rate: 1.14, volMin: 0.98, volMax: 1.0, x });
+      this.duckBgm(0.20, 0.38, 0.012, 0.22);
     } else if (tier === 'sweep') {
-      this._playSample('hit_sweep', { volume: 0.88, x });
+      this._playSample('hit_sweep', { volume: 1.02, rate: 0.92 + comboBoost * 0.4, volMin: 0.96, volMax: 1.0, x });
+      this._playSample('hit_snap_heavy', { volume: 0.78, rate: 0.94, volMin: 0.96, volMax: 1.0, x });
+      this.duckBgm(0.14, 0.46, 0.012, 0.18);
     } else if (tier === 'heavy') {
-      this._playSample('hit_heavy', { volume: 0.98, x });
-      this.duckBgm(0.65, 0.35);
+      this._playSample('hit_heavy', { volume: 1.12, rate: 0.96 * limbRate * airRate + comboBoost * 0.5, volMin: 0.96, volMax: 1.0, x });
+      this._playSample('hit_snap_heavy', { volume: 0.98, rate: (limb === 'kick' ? 0.95 : 1.10) + comboBoost * 0.4, volMin: 0.96, volMax: 1.0, x });
+      if (isSlam) {
+        this._playSample('hit_ground_slam', { volume: 0.64, rate: 1.08, delay: 0.016, volMin: 0.96, volMax: 1.0, x });
+      }
+      this.duckBgm(0.18, 0.42, 0.012, 0.20);
     } else if (tier === 'medium') {
-      this._playSample('hit_medium', { volume: 0.84, x });
+      this._playSample('hit_medium', { volume: 1.02, rate: baseRate, volMin: 0.95, volMax: 1.0, x });
+      this._playSample('hit_snap_light', { volume: 0.88, rate: (limb === 'kick' ? 0.94 : 1.08) + comboBoost * 0.5, volMin: 0.95, volMax: 1.0, x });
+      this.duckBgm(0.10, 0.76, 0.012, 0.12);
     } else {
-      this._playSample('hit_light', { volume: 0.72, x });
+      this._playSample('hit_light', { volume: 0.94, rate: baseRate, volMin: 0.94, volMax: 1.0, x });
+      this._playSample('hit_snap_light', { volume: 0.76, rate: (limb === 'kick' ? 0.96 : 1.12) + comboBoost * 0.6, volMin: 0.94, volMax: 1.0, x });
     }
   }
 
-  playLauncher(x) {
-    this._playSample('hit_heavy', { volume: 0.86, rate: 1.04, x });
-    this._playSample('hit_launcher', { volume: 0.78, rate: 1.12, x });
-    this.duckBgm(0.75, 0.35);
+  playLauncher(x, limb = 'punch') {
+    this._chokeWhoosh();
+    const lr = limb === 'kick' ? 0.90 : 1.06;
+    this._playSample('hit_heavy', { volume: 1.04, rate: 1.02 * lr, volMin: 0.96, volMax: 1.0, x });
+    this._playSample('hit_launcher', { volume: 0.94, rate: 1.14 * lr, volMin: 0.96, volMax: 1.0, x });
+    this._playSample('hit_snap_heavy', { volume: 0.96, rate: 1.18, delay: 0.012, volMin: 0.96, volMax: 1.0, x });
+    this.duckBgm(0.24, 0.38, 0.012, 0.24);
   }
 
   playGroundSlam(x) {
-    this._playSample('hit_ground_slam', { volume: 0.96, rate: 0.95, x });
-    this._playSample('movement_knockdown', { volume: 0.62, rate: 0.88, x });
-    this.duckBgm(0.55, 0.40);
+    this._playSample('hit_ground_slam', { volume: 1.06, rate: 0.95, volMin: 0.96, volMax: 1.0, x });
+    this._playSample('movement_knockdown', { volume: 0.68, rate: 0.88, x });
+    this.duckBgm(0.26, 0.40, 0.012, 0.24);
   }
 
   // =========================================================
-  // 4. DEFESA
+  // 4. DEFESA (3 Tiers: light / medium / heavy + choke do whoosh)
   // =========================================================
-  playBlock(heavy = false, x) {
-    this._playSample(heavy ? 'guard_heavy' : 'guard_light', {
-      volume: heavy ? 0.86 : 0.74,
-      x
-    });
+  playBlock(tier = 'light', x) {
+    this._chokeWhoosh();
+    const lv = tier === true ? 'heavy' : tier === false ? 'light' : tier;
+    if (lv === 'heavy') {
+      this._playSample('guard_heavy', { volume: 0.94, rate: 0.96, x });
+      this._playSample('hit_snap_light', { volume: 0.42, rate: 1.38, x });
+    } else if (lv === 'medium') {
+      this._playSample('guard_light', { volume: 0.86, rate: 0.90, x });
+    } else {
+      this._playSample('guard_light', { volume: 0.78, rate: 1.08, x });
+    }
   }
 
   playGuardCrush(x) {
-    this._playSample('guard_crush', { volume: 0.96, x });
-    this.duckBgm(0.85, 0.30);
+    this._playSample('guard_crush', { volume: 1.02, x });
+    this.duckBgm(0.55, 0.32);
   }
 
   // =========================================================
-  // 5. ESPECIAIS & HYPER
+  // 5. ESPECIAIS (ASSINATURA SONORA ÚNICA POR LUTADOR!) & HYPER
   // =========================================================
+  playSpCast(fighterId, x) {
+    const id = String(fighterId || '').toUpperCase();
+    if (id === 'LULY') {
+      this._playSample('whoosh_special', { volume: 0.82, rate: 1.38, x });
+      this._playSample('whoosh_light', { volume: 0.60, rate: 1.50, delay: 0.045, x });
+      this.playVoice('voice_attack_heavy', x, id);
+    } else if (id === 'JANERAL') {
+      this._playSample('whoosh_medium', { volume: 0.70, rate: 1.28, x });
+      this._playSample('ui_cursor', { volume: 0.72, rate: 1.36, delay: 0.02, x });
+      this.playVoice('voice_attack_heavy', x, id);
+    } else if (id === 'MALLIPE') {
+      this._playSample('whoosh_light', { volume: 0.64, rate: 1.46, x });
+      this._playSample('ui_confirm', { volume: 0.56, rate: 1.48, delay: 0.015, x });
+      this.playVoice('voice_attack_light', x, id);
+    } else if (id === 'FATIMA') {
+      this._playSample('whoosh_special', { volume: 0.86, rate: 0.78, x });
+      this.playVoice('voice_special_fireball', x, id);
+    } else if (id === 'PYX_KARAMELO') {
+      this._playSample('whoosh_heavy', { volume: 0.78, rate: 0.90, x });
+      this.playVoice('voice_special_fireball', x, id);
+    } else if (id === 'NAMASTREZE') {
+      this._playSample('whoosh_special', { volume: 0.76, rate: 0.84, x });
+      this._playSample('tesla_zap', { volume: 0.28, rate: 1.38, delay: 0.02, x });
+      this.playVoice('voice_attack_heavy', x, id);
+    } else {
+      this._playSample('special_fireball_cast', { volume: 1.08, pitchMin: 0.96, pitchMax: 1.04, x });
+      this.playVoice('voice_special_fireball', x, id);
+    }
+    this.duckBgm(0.18, 0.66);
+  }
+
+  playSpImpact(kind, x, comboHits = 0) {
+    this._chokeWhoosh();
+    if (kind === 'hat') {
+      this._playSample('hit_medium', { volume: 1.02, rate: 1.24, x });
+      this._playSample('hit_snap_light', { volume: 0.90, rate: 1.30, x });
+    } else if (kind === 'bubble') {
+      this._playSample('hit_medium', { volume: 0.96, rate: 1.18, x });
+      this._playSample('ui_cursor', { volume: 0.64, rate: 1.52, x });
+    } else if (kind === 'disco') {
+      this._playSample('hit_medium', { volume: 0.98, rate: 1.28, x });
+      this._playSample('hit_snap_light', { volume: 0.86, rate: 1.44, x });
+    } else if (kind === 'burka') {
+      this._playSample('guard_light', { volume: 0.88, rate: 0.76, x });
+      this._playSample('whoosh_heavy', { volume: 0.72, rate: 0.74, x });
+    } else if (kind === 'eagle') {
+      this._playSample('hit_heavy', { volume: 1.06, rate: 0.92, x });
+      this._playSample('hit_snap_heavy', { volume: 0.88, rate: 1.02, x });
+    } else if (kind === 'incense') {
+      this._playSample('special_fireball_hit', { volume: 0.94, rate: 1.14, x });
+    } else {
+      this._playSample('special_fireball_hit', { volume: 1.08, x });
+      this._playSample('hit_snap_heavy', { volume: 0.76, rate: 1.10, x });
+    }
+  }
+
   playHadouken(x, fighterId = '') {
-    // Disparo encorpado de Hadouken/SP com presença clara acima da BGM 8-bit!
-    this._playSample('special_fireball_cast', { volume: 1.18, pitchMin: 0.96, pitchMax: 1.04, x });
-    this._playSample('whoosh_special', { volume: 0.76, rate: 1.22, pitchMin: 0.96, pitchMax: 1.04, x });
-    this.playVoice('voice_special_fireball', x, fighterId);
-    this.duckBgm(0.26, 0.56);
+    this.playSpCast(fighterId, x);
   }
 
   playBombExplode(x) {
-    this._playSample('special_fireball_hit', { volume: 1.0, rate: 0.90, pitchMin: 0.97, pitchMax: 1.03, x });
-    this._playSample('hit_ground_slam', { volume: 0.72, rate: 0.84, x });
-    this.duckBgm(0.75, 0.32);
+    this._playSample('special_fireball_hit', { volume: 1.04, rate: 0.90, pitchMin: 0.97, pitchMax: 1.03, x });
+    this._playSample('hit_ground_slam', { volume: 0.82, rate: 0.84, x });
+    this.duckBgm(0.45, 0.34);
   }
 
-  playShoryuken(x) {
-    this._playSample('whoosh_special', { volume: 0.88, rate: 1.24, pitchMin: 0.98, pitchMax: 1.04, x });
-    this._playSample('hit_launcher', { volume: 0.66, rate: 1.18, x });
-    this.playVoice('voice_attack_heavy', x);
+  playShoryuken(x, fighterId = 'GOSTOSO_DA_PAULISTA') {
+    this._playSample('whoosh_special', { volume: 0.82, rate: 1.24, pitchMin: 0.98, pitchMax: 1.04, x });
+    this._playSample('hit_snap_heavy', { volume: 0.78, rate: 1.22, x });
+    this.playVoice('voice_attack_heavy', x, fighterId);
   }
 
-  playTatsumakiSpin(x) {
-    this._playSample('whoosh_heavy', { volume: 0.84, rate: 1.16, pitchMin: 0.94, pitchMax: 1.12, x });
-    this.playVoice('voice_attack_heavy', x);
+  playTatsumakiSpin(x, fighterId = 'GOSTOSO_DA_PAULISTA') {
+    this._playSample('whoosh_heavy', { volume: 0.76, rate: 1.18, pitchMin: 0.94, pitchMax: 1.12, x });
+    this.playVoice('voice_attack_heavy', x, fighterId);
   }
 
   playFireballHit(x) {
-    this._playSample('special_fireball_hit', { volume: 1.12, x });
+    this._playSample('special_fireball_hit', { volume: 1.08, x });
   }
 
   playProjectileClash(x) {
     this._playSample('special_clash', { volume: 0.88, x });
+  }
+
+  playSuperCrowdHit(pid, x, comboHits = 0) {
+    const id = String(pid || '').toUpperCase();
+    const boost = Math.min(0.24, comboHits * 0.012);
+    if (id === 'PYX_KARAMELO') {
+      this.playBeamTick(x, comboHits);
+    } else if (id === 'NAMASTREZE') {
+      this._playSample('whoosh_special', { volume: 0.56, rate: 0.74 + boost * 0.5, x });
+      this._playSample('hit_light', { volume: 0.74, rate: 0.86 + boost, x });
+    } else if (id === 'JANERAL') {
+      this._playSample('hit_medium', { volume: 0.88, rate: 1.06 + boost, x });
+      this._playSample('ui_cursor', { volume: 0.52, rate: 1.42 + boost * 0.5, x });
+    } else if (id === 'MALLIPE') {
+      this._playSample('hit_heavy', { volume: 1.02, rate: 1.02 + boost, x });
+      this._playSample('hit_snap_heavy', { volume: 0.92, rate: 1.14, x });
+    } else {
+      const key = comboHits % 3 === 0 ? 'hit_medium' : 'hit_light';
+      this._playSample(key, { volume: 0.86, rate: 0.96 + boost, x });
+      this._playSample('hit_snap_light', { volume: 0.72, rate: 1.04 + boost, x });
+    }
+  }
+
+  playRevealChime(pid, x) {
+    const id = String(pid || '').toUpperCase();
+    if (id === 'FATIMA') {
+      this._playSample('whoosh_special', { volume: 0.82, rate: 0.86, x });
+      this._playSample('special_super_flash', { volume: 0.66, rate: 1.18, x });
+    } else if (id === 'MALLIPE') {
+      this._playSample('special_super_flash', { volume: 0.72, rate: 1.28, x });
+      this._playSample('ui_confirm', { volume: 0.62, rate: 1.44, delay: 0.04, x });
+    } else {
+      this._playSample('special_super_flash', { volume: 0.72, rate: 1.12, x });
+      this._playSample('whoosh_light', { volume: 0.56, rate: 1.32, x });
+    }
+  }
+
+  playLockSnap(x) {
+    this._playSample('guard_heavy', { volume: 0.96, rate: 1.26, x });
+    this._playSample('hit_snap_heavy', { volume: 0.72, rate: 1.48, delay: 0.02, x });
+  }
+
+  playPixChime(x) {
+    this._playSample('special_urna_pililim', { volume: 0.82, rate: 1.24, x });
+    this.playVoice('voice_attack_heavy', x, 'PYX_KARAMELO');
   }
 
   playHyperDrama(x) {
@@ -996,10 +1204,8 @@ export class AudioManager {
   }
 
   playFazOLCrowd(x) {
-    // Encerra suavemente a chamada inicial se ainda estiver sobrando e entra "Eu também quero ir pro Brasil!"
     this.stopSpecialAudio(0.14, false);
-    this._playSample('special_optic_beam', { volume: 0.44, rate: 0.88, pitchMin: 0.99, pitchMax: 1.01, trackAs: 'specialAccent', x });
-    this._playSample('whoosh_special', { volume: 0.62, rate: 0.86, x });
+    this._playSample('whoosh_special', { volume: 0.68, rate: 0.86, x });
     this._playSample('special_fazol_brasil', {
       volume: 1.05,
       pitchMin: 1.0,
@@ -1076,8 +1282,12 @@ export class AudioManager {
     this.duckBgm(2.2, 0.25);
   }
 
-  playBeamTick(x) {
-    this._playSample('special_beam_tick', { volume: 0.38, pitchMin: 0.94, pitchMax: 1.10, x });
+  playBeamTick(x, comboHits = 0) {
+    const now = typeof performance !== 'undefined' ? performance.now() : Date.now();
+    if (now - this._lastBeamTickAt < 42) return;
+    this._lastBeamTickAt = now;
+    const rate = 0.96 + Math.min(0.32, comboHits * 0.012);
+    this._playSample('special_beam_tick', { volume: 0.54, rate, pitchMin: 0.97, pitchMax: 1.03, x });
   }
 
   playHyperFinish(x) {
@@ -1152,18 +1362,20 @@ export class AudioManager {
   }
 
   playExplodeTheme(pid, x) {
-    // Ao apertar o botão, o fatality acontece DIRETO sem repetir o grito/tela do EXPLODE que já passaram antes!
     this.stopSpecialAudio(0.06, false);
     if (pid === 'MALLIPE') {
       this._playProtectedTheme('special_mallipe_explode', 4.9, 1.08, 0.04, 'special');
+    } else if (pid === 'PYX_KARAMELO') {
+      this._playProtectedTheme('special_dogs_theme', 4.6, 1.06, 0.04, 'special');
+    } else if (pid === 'FATIMA') {
+      this._playProtectedTheme('special_fatima_speech', 4.6, 1.08, 0.04, 'special');
     } else {
       this.duckBgm(3.2, 0.24);
     }
   }
 
   playRosterBomb() {
-    // Explosão rápida com som pesado de bomba (sem fala!) na transição para a Tela de Seleção de Personagens!
-    this.stopSpecialAudio(0.04, false);
+    this.stopSpecialAudio(0.04, true);
     this._playSample('janeral_boom', { volume: 0.96, pitchMin: 0.95, pitchMax: 1.0, volMin: 1, volMax: 1 });
     this._playSample('hit_ground_slam', { volume: 0.72, pitchMin: 0.85, pitchMax: 0.92, volMin: 1, volMax: 1 });
   }
@@ -1181,8 +1393,7 @@ export class AudioManager {
   }
 
   playBurnIgnite(x) {
-    this._playSample('whoosh_special', { volume: 0.72, rate: 1.24, pitchMin: 0.96, pitchMax: 1.06, x });
-    this._playSample('special_fireball_hit', { volume: 0.65, rate: 1.18, pitchMin: 0.95, pitchMax: 1.05, delay: 0.03, x });
+    this._playSample('whoosh_special', { volume: 0.62, rate: 1.24, pitchMin: 0.96, pitchMax: 1.06, x });
   }
 
   playVictoryCrowd() {
@@ -1190,19 +1401,22 @@ export class AudioManager {
   }
 
   // =========================================================
-  // 6. VOZES DE COMBATE (Ataque, Dor, K.O.) & LOCUÇÃO
+  // 6. VOZES DE COMBATE (Ataque, Dor, K.O.) & LOCUÇÃO — Zero-GC + Pool Dedicado!
   // =========================================================
   _pickVoiceVariant(key) {
     const variants = VOICE_VARIANTS[key];
     if (!variants || variants.length === 0) return key;
-    const ready = variants.filter((k) => Boolean(this.buffers[k]));
+    const ready = this._voiceReadyScratch;
+    ready.length = 0;
+    for (let i = 0; i < variants.length; i++) {
+      if (this.buffers[variants[i]]) ready.push(variants[i]);
+    }
     if (ready.length === 0) return key;
     if (ready.length === 1) return ready[0];
     const prev = this.lastVoicePick[key];
-    let pick = ready[Math.floor(Math.random() * ready.length)];
-    if (pick === prev) {
-      pick = ready[(ready.indexOf(pick) + 1) % ready.length];
-    }
+    let idx = Math.floor(Math.random() * ready.length);
+    if (ready[idx] === prev) idx = (idx + 1) % ready.length;
+    const pick = ready[idx];
     this.lastVoicePick[key] = pick;
     return pick;
   }
@@ -1213,24 +1427,26 @@ export class AudioManager {
       if (key === 'voice_attack_light') return 'voice_female_attack_light';
       if (key === 'voice_attack_heavy') return 'voice_female_attack_heavy';
       if (key === 'voice_hurt_light') return 'voice_female_hurt_light';
-      if (key === 'voice_hurt_heavy') return 'voice_female_hurt_heavy';
-      if (key === 'voice_special_fireball') return 'voice_female_special';
+      if (key === 'voice_hurt_heavy' || key === 'voice_ko') return 'voice_female_hurt_heavy';
+      if (key === 'voice_special_fireball' || key === 'voice_super_start') return 'voice_female_special';
     } else if (id === 'PYX_KARAMELO') {
-      if (key === 'voice_attack_light') return 'voice_dog_attack_light';
-      if (key === 'voice_attack_heavy' || key === 'voice_special_fireball') return 'voice_dog_attack_heavy';
+      if (key === 'voice_attack_light' || key === 'voice_hurt_light') return 'voice_dog_attack_light';
+      if (key === 'voice_attack_heavy' || key === 'voice_special_fireball' || key === 'voice_super_start' || key === 'voice_hurt_heavy' || key === 'voice_ko') {
+        return 'voice_dog_attack_heavy';
+      }
     }
     return key;
   }
 
-  playVoice(key, x, fighterId = '') {
+  playVoice(key, x, fighterId = '', duoTurn = 0) {
     const now = typeof performance !== 'undefined' ? performance.now() : Date.now();
     const isAttack = key === 'voice_attack_light' || key === 'voice_attack_heavy';
     const isHurt = key === 'voice_hurt_light' || key === 'voice_hurt_heavy';
     if (isAttack) {
-      if (now - this.lastAttackVoiceAt < 165) return false;
+      if (now - this.lastAttackVoiceAt < 155) return false;
       this.lastAttackVoiceAt = now;
     } else if (isHurt) {
-      if (now - this.lastHurtVoiceAt < 145) return false;
+      if (now - this.lastHurtVoiceAt < 140) return false;
       this.lastHurtVoiceAt = now;
     }
 
@@ -1242,25 +1458,30 @@ export class AudioManager {
       key === 'voice_ko' ? 0.96 :
       key === 'voice_super_start' ? 0.84 :
       key === 'voice_special_fireball' ? 0.96 :
-      key === 'voice_hurt_heavy' ? 0.78 :
-      key === 'voice_hurt_light' ? 0.68 :
-      key === 'voice_attack_heavy' ? 0.74 :
-      0.62;
+      key === 'voice_hurt_heavy' ? 0.80 :
+      key === 'voice_hurt_light' ? 0.70 :
+      key === 'voice_attack_heavy' ? 0.76 :
+      0.64;
 
-    // Micro-afinação sutil por lutador (Luly/Biro mais grave, Mallipe/Janeral mais brilhante, Fátima natural)
     const id = String(fighterId || '').toUpperCase();
     const baseRate =
-      id === 'LULY' || id === 'BIRO' ? 0.94 :
-      id === 'MALLIPE' || id === 'JANERAL' ? 1.05 :
+      id === 'BIRO' ? 0.84 :
+      id === 'LULY' ? 0.91 :
+      id === 'NAMASTREZE' ? 0.96 :
+      id === 'GOSTOSO_DA_PAULISTA' ? 1.02 :
+      id === 'JANERAL' ? 1.09 :
+      id === 'MALLIPE' ? (duoTurn % 2 === 0 ? 1.12 : 1.03) :
+      id === 'PYX_KARAMELO' ? (duoTurn % 2 === 0 ? 1.16 : 0.88) :
       1.0;
 
     return this._playSample(chosen, {
       volume: vol,
       rate: baseRate,
-      pitchMin: key === 'voice_ko' ? 0.96 : 0.95,
-      pitchMax: key === 'voice_ko' ? 1.03 : 1.07,
-      volMin: 0.92,
+      pitchMin: 0.98,
+      pitchMax: 1.02,
+      volMin: 0.94,
       volMax: 1.00,
+      priority: true,
       x
     });
   }
@@ -1276,6 +1497,7 @@ export class AudioManager {
       pitchMax: 1.0,
       volMin: 1.0,
       volMax: 1.0,
+      priority: true,
       x: STAGE.width * 0.5
     });
   }

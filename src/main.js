@@ -91,6 +91,14 @@ const themeIcon = document.getElementById('theme-icon');
 const themeLabel = document.getElementById('theme-label');
 const metaThemeColor = document.getElementById('meta-theme-color');
 const btnEditHud = document.getElementById('btn-edit-hud');
+const btnEditHudTop = document.getElementById('btn-edit-hud-top');
+const btnTitleInstall = document.getElementById('btn-title-install');
+const titleInstallSub = document.getElementById('title-install-sub');
+const btnPauseInstall = document.getElementById('btn-pause-install');
+const installTipToast = document.getElementById('install-tip-toast');
+const installTipBody = document.getElementById('install-tip-body');
+const btnInstallTipClose = document.getElementById('btn-install-tip-close');
+const copyPixLabel = document.getElementById('copy-pix-label');
 const btnPause = document.getElementById('btn-pause');
 const pauseModal = document.getElementById('pause-modal');
 const pauseFighterName = document.getElementById('pause-fighter-name');
@@ -3461,15 +3469,15 @@ function pickMatchStageId() {
 function syncStageSelectorUI() {
   if (rosterStageLabel) {
     if (stagePref === 'RANDOM') {
-      rosterStageLabel.textContent = `🎲 ALEATÓRIO (${STAGES.length})`;
+      rosterStageLabel.textContent = `↻ ALEATÓRIO (${STAGES.length})`;
     } else {
       const cfg = STAGE_BY_ID[stagePref] || STAGES[0];
-      rosterStageLabel.textContent = `${cfg.badge} ${cfg.shortName}`;
+      rosterStageLabel.textContent = `${cfg.badge} • ${cfg.shortName}`;
     }
   }
   if (pauseStageLabel) {
     const activeCfg = STAGE_BY_ID[state.stageId] || STAGES[0];
-    pauseStageLabel.textContent = `${activeCfg.badge} ${activeCfg.shortName}`;
+    pauseStageLabel.textContent = `${activeCfg.badge} • ${activeCfg.shortName}`;
   }
 }
 
@@ -3633,31 +3641,44 @@ if (btnTitleRoster) {
 // OFICINA DO BETA (Ideias / Lutadores / Cenários / Bugs / Nota)
 // Revisada por pares: 1 campo + chips, anti-PII, anti-flood e retorno à origem!
 // =========================================================
+const CHIP_SVG_PATHS = {
+  char: 'M8 1l2.1 4.4L15 6l-3.6 3.3.9 4.7L8 11.7 3.7 14l.9-4.7L1 6l4.9-.6L8 1z',
+  stage: 'M8 1.5A4.7 4.7 0 003.3 6.2C3.3 9.7 8 14.6 8 14.6s4.7-4.9 4.7-8.4A4.7 4.7 0 008 1.5zm0 6.4a1.7 1.7 0 110-3.4 1.7 1.7 0 010 3.4z',
+  idea: 'M8 1.4a4.6 4.6 0 00-2.6 8.4V12h5.2V9.8A4.6 4.6 0 008 1.4zM5.8 13h4.4v1.6H5.8V13z',
+  controles: 'M3 4.5h10a2.5 2.5 0 012.5 2.5v3.2a2.3 2.3 0 01-3.9 1.6L10.3 10.5H5.7l-1.3 1.3A2.3 2.3 0 01.5 10.2V7A2.5 2.5 0 013 4.5z',
+  som: 'M2 5.8h3.1L9 2.5v11L5.1 10.2H2V5.8zm9.2-1.4a5 5 0 010 7.2l-1.2-1.2a3.3 3.3 0 000-4.8l1.2-1.2z',
+  visual: 'M2 3h12v10H2V3zm2 7.5h8l-2.6-3.4-2 2.5-1.3-1.6L4 10.5z',
+  travou: 'M8 1.6L14.8 13.5H1.2L8 1.6zm-.9 4.3v3.8h1.8V5.9H7.1zm0 5v1.6h1.8v-1.6H7.1z',
+  amei: 'M8 14.2l-1-.9C3.4 10.1 1.2 8 1.2 5.4A3.6 3.6 0 014.8 1.8c1.3 0 2.5.6 3.2 1.6.7-1 1.9-1.6 3.2-1.6a3.6 3.6 0 013.6 3.6c0 2.6-2.2 4.7-5.8 7.9l-1 .9z',
+  bom: 'M2.5 7.8L6.2 11.5 13.6 4.1 12.2 2.7 6.2 8.7 3.9 6.4 2.5 7.8z',
+  polir: 'M13.5 3.6l-2.3 2.3-1.1-1.1 2.3-2.3a3.6 3.6 0 00-4.9 4.5L2.3 12.2a1.3 1.3 0 101.8 1.8l5.2-5.2a3.6 3.6 0 004.2-5.2z'
+};
+
 const FB_TABS = {
   idea: {
     chips: [
-      { id: 'char', label: '★ Lutador', placeholder: 'Ex.: Capivara Ninja, Tia do Zap, Sambista...', max: 60 },
-      { id: 'stage', label: '📍 Cenário', placeholder: 'Ex.: Feira de Rua, Maracanã, Pelourinho...', max: 60 },
-      { id: 'idea', label: '💡 Golpe / Ideia', placeholder: 'O que deixaria esse arcade ainda melhor?', max: 80 }
+      { id: 'char', label: 'Lutador', placeholder: 'Ex.: Capivara Ninja, Tia do Zap, Sambista...', max: 60 },
+      { id: 'stage', label: 'Cenário', placeholder: 'Ex.: Feira de Rua, Maracanã, Pelourinho...', max: 60 },
+      { id: 'idea', label: 'Golpe / Ideia', placeholder: 'O que deixaria esse arcade ainda melhor?', max: 80 }
     ],
     required: true,
     note: 'Desenvolvido por @xrafamass no tempo livre • leio tudo no ritmo da oficina.'
   },
   bug: {
     chips: [
-      { id: 'controles', label: '🎮 Controles', placeholder: 'O que aconteceu? (ex.: botão SP travou no Android)', max: 90 },
-      { id: 'som', label: '🔊 Som', placeholder: 'O que aconteceu? (ex.: áudio cortou no especial)', max: 90 },
-      { id: 'visual', label: '🎨 Visual', placeholder: 'O que aconteceu? (ex.: sprite cortou na tela)', max: 90 },
-      { id: 'travou', label: '⚠ Travou', placeholder: 'Em qual golpe, cenário ou momento travou?', max: 90 }
+      { id: 'controles', label: 'Controles', placeholder: 'O que aconteceu? (ex.: botão SP travou no Android)', max: 90 },
+      { id: 'som', label: 'Som', placeholder: 'O que aconteceu? (ex.: áudio cortou no especial)', max: 90 },
+      { id: 'visual', label: 'Visual', placeholder: 'O que aconteceu? (ex.: sprite cortou na tela)', max: 90 },
+      { id: 'travou', label: 'Travou', placeholder: 'Em qual golpe, cenário ou momento travou?', max: 90 }
     ],
     required: true,
     note: 'Enviamos só versão, lutador, cenário e formato da tela (zero dados pessoais).'
   },
   pulse: {
     chips: [
-      { id: 'amei', label: '🔥 Amei', placeholder: 'Quer deixar um recado rápido pro Beta? (opcional)', max: 80 },
-      { id: 'bom', label: '😄 Bom', placeholder: 'O que você mais curtiu ou ajustaria? (opcional)', max: 80 },
-      { id: 'polir', label: '🛠 Falta polir', placeholder: 'Conta rapidinho o que dá pra melhorar (opcional)', max: 80 }
+      { id: 'amei', label: 'Amei', placeholder: 'Quer deixar um recado rápido pro Beta? (opcional)', max: 80 },
+      { id: 'bom', label: 'Bom', placeholder: 'O que você mais curtiu ou ajustaria? (opcional)', max: 80 },
+      { id: 'polir', label: 'Falta polir', placeholder: 'Conta rapidinho o que dá pra melhorar (opcional)', max: 80 }
     ],
     required: false,
     note: 'Sua nota ajuda a guiar as melhorias de 2027 • desenvolvido por @xrafamass.'
@@ -3704,7 +3725,12 @@ function renderSuggestTabState() {
       const b = document.createElement('button');
       b.type = 'button';
       b.className = `suggest-chip${c.id === activeFbChip ? ' is-active' : ''}`;
-      b.textContent = c.label;
+      const icoPath = CHIP_SVG_PATHS[c.id];
+      if (icoPath) {
+        b.innerHTML = `<svg class="ui-ico" viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="${icoPath}"/></svg><span>${c.label}</span>`;
+      } else {
+        b.textContent = c.label;
+      }
       b.setAttribute('role', 'radio');
       b.setAttribute('aria-checked', String(c.id === activeFbChip));
       b.addEventListener('click', () => {
@@ -3905,10 +3931,12 @@ if (btnCopyPix) {
     sound.unlock();
     sound.playUiConfirm();
     const doneCopy = () => {
-      btnCopyPix.textContent = '✓ PIX COPIADO!';
+      if (copyPixLabel) copyPixLabel.textContent = '✓ COPIADO!';
+      else btnCopyPix.textContent = '✓ PIX COPIADO!';
       showSuggestStatus(`★ CHAVE PIX COPIADA: ${PIX_KEY} (PIX FIXO R$ 13)`, false);
       window.setTimeout(() => {
-        btnCopyPix.textContent = '📋 COPIAR PIX';
+        if (copyPixLabel) copyPixLabel.textContent = 'COPIAR PIX';
+        else btnCopyPix.textContent = 'COPIAR PIX';
       }, 2200);
     };
     if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
@@ -4137,7 +4165,7 @@ function syncReduceFlashUI() {
   if (btnReduceFlash) {
     btnReduceFlash.classList.toggle('active', on);
     btnReduceFlash.setAttribute('aria-pressed', String(on));
-    btnReduceFlash.textContent = on ? '⚡ FLASH: SUAVE' : '⚡ FLASH: NORMAL';
+    btnReduceFlash.textContent = on ? 'FLASH: SUAVE' : 'FLASH: NORMAL';
   }
 }
 try {
@@ -4156,14 +4184,105 @@ if (btnReduceFlash) {
   });
 }
 
-btnEditHud.addEventListener('click', () => {
+function toggleHudEditorDirect() {
   sound.unlock();
   if (guideOpen) setGuideOpen(false);
   if (pauseOpen) setPauseOpen(false);
   if (hudEditor.editing) hudEditor.cancel();
   else hudEditor.open();
   sound.playToggle(hudEditor.editing);
+}
+
+btnEditHud.addEventListener('click', toggleHudEditorDirect);
+if (btnEditHudTop) {
+  btnEditHudTop.addEventListener('click', toggleHudEditorDirect);
+}
+
+// =========================================================
+// INSTALAÇÃO OFFLINE (PWA) — 1 TOQUE NO ANDROID/CHROME + DICA NO IOS
+// =========================================================
+let deferredInstallPrompt = null;
+
+function isAppInstalledStandalone() {
+  try {
+    return (
+      window.matchMedia('(display-mode: standalone)').matches ||
+      window.matchMedia('(display-mode: fullscreen)').matches ||
+      window.navigator.standalone === true
+    );
+  } catch (_) {
+    return false;
+  }
+}
+
+function syncInstallButtonsUI() {
+  const installed = isAppInstalledStandalone();
+  if (btnTitleInstall) btnTitleInstall.hidden = installed;
+  if (btnPauseInstall) btnPauseInstall.hidden = installed;
+  if (titleInstallSub && !installed) {
+    titleInstallSub.textContent = deferredInstallPrompt
+      ? 'TOQUE PARA INSTALAR AGORA (100% OFFLINE)'
+      : 'BAIXAR APP NO CELULAR / PC';
+  }
+}
+
+function showInstallTipToast(text) {
+  if (!installTipToast || !installTipBody) return;
+  installTipBody.textContent = text;
+  installTipToast.hidden = false;
+}
+
+async function triggerAppInstall() {
+  sound.unlock();
+  sound.playUiConfirm();
+  if (deferredInstallPrompt) {
+    try {
+      deferredInstallPrompt.prompt();
+      const choice = await deferredInstallPrompt.userChoice;
+      if (choice && choice.outcome === 'accepted') {
+        deferredInstallPrompt = null;
+        if (btnTitleInstall) btnTitleInstall.hidden = true;
+        if (btnPauseInstall) btnPauseInstall.hidden = true;
+      }
+      return;
+    } catch (_) {}
+  }
+  const ua = navigator.userAgent || '';
+  const isIOS = /iPad|iPhone|iPod/i.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  if (isIOS) {
+    showInstallTipToast('No iPhone/iPad (Safari): toque no botão Compartilhar (↑) na barra inferior e escolha "Adicionar à Tela de Início" para jogar offline!');
+  } else {
+    showInstallTipToast('Para instalar e jogar 100% offline: abra o menu do navegador (⋮ ou ícone de instalar na barra de endereço) e toque em "Instalar Bora Pra Rua".');
+  }
+}
+
+window.addEventListener('beforeinstallprompt', (e) => {
+  e.preventDefault();
+  deferredInstallPrompt = e;
+  syncInstallButtonsUI();
 });
+
+window.addEventListener('appinstalled', () => {
+  deferredInstallPrompt = null;
+  if (btnTitleInstall) btnTitleInstall.hidden = true;
+  if (btnPauseInstall) btnPauseInstall.hidden = true;
+  if (installTipToast) installTipToast.hidden = true;
+});
+
+if (btnTitleInstall) btnTitleInstall.addEventListener('click', triggerAppInstall);
+if (btnPauseInstall) {
+  btnPauseInstall.addEventListener('click', () => {
+    setPauseOpen(false);
+    triggerAppInstall();
+  });
+}
+if (btnInstallTipClose) {
+  btnInstallTipClose.addEventListener('click', () => {
+    sound.playUiCursor();
+    if (installTipToast) installTipToast.hidden = true;
+  });
+}
+syncInstallButtonsUI();
 
 if (btnHitbox) {
   btnHitbox.addEventListener('click', () => {

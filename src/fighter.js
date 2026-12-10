@@ -415,7 +415,7 @@ export class Fighter {
       this.state = 'IDLE';
       this.stateFrame = 0;
       this.pushAfterimage();
-      if (callbacks.onDash) callbacks.onDash(this, dirX === this.facing);
+      if (callbacks.onTeleport) callbacks.onTeleport(this);
       return;
     }
     this.state = 'DASH';
@@ -470,7 +470,8 @@ export class Fighter {
     this.vx = this.rollDir * STAGE.rollSpeed;
     this.triggerSquash(1.25, 0.78);
     this.pushAfterimage();
-    if (callbacks.onDash) callbacks.onDash(this, this.rollDir === this.facing);
+    if (callbacks.onRoll) callbacks.onRoll(this);
+    else if (callbacks.onDash) callbacks.onDash(this, this.rollDir === this.facing);
   }
 
   startMove(move, callbacks, opponent) {
@@ -549,13 +550,16 @@ export class Fighter {
       }
       callbacks.onSuperStart(this, move);
     } else if (move.id === 'SP' || move.id === 'AIR_SP' || move.projectile) {
-      callbacks.onWhiff('special', this);
+      // Som do projétil dedicado dispara limpo no onSpawnProjectile (zero duplo whoosh_special!)
+      callbacks.onWhiff('light', this, move);
+    } else if (move.id === 'SP_TATSUMAKI') {
+      callbacks.onWhiff('special', this, move);
     } else if (move.isLauncher || move.damage >= 80 || move.id === 'CROUCH_HK') {
-      callbacks.onWhiff('heavy', this);
+      callbacks.onWhiff('heavy', this, move);
     } else if (move.damage >= 48) {
-      callbacks.onWhiff('medium', this);
+      callbacks.onWhiff('medium', this, move);
     } else {
-      callbacks.onWhiff('light', this);
+      callbacks.onWhiff('light', this, move);
     }
   }
 
@@ -849,7 +853,7 @@ export class Fighter {
         const movingForward = dirX === this.facing;
         const pid = this.profile ? this.profile.id : '';
         if (pid === 'NAMASTREZE') {
-          // Namastreze se move em saltos de teleporte zen mantendo a pose de lótus!
+          // Namastreze se move em saltos de teleporte zen mantendo a pose de lótus (ZERO som de passo!)
           if (this.state !== 'WALK') this.stateFrame = 0;
           this.state = 'WALK';
           this.vx = dirX * 1.4;
@@ -857,17 +861,18 @@ export class Fighter {
             this.x = Math.max(STAGE.leftWall, Math.min(STAGE.rightWall, this.x + dirX * 68));
             this.teleportFlash = 7;
             this.pushAfterimage();
-            if (callbacks.onDash) callbacks.onDash(this, movingForward);
+            if (callbacks.onTeleport) callbacks.onTeleport(this);
           }
+          this.crouching = false;
         } else {
           const skateBoost = pid === 'MALLIPE' ? 1.18 : 1.0;
           this.vx = dirX * (movingForward ? STAGE.walkForwardSpeed : STAGE.walkBackSpeed) * skateBoost;
           if (this.state !== 'WALK') this.stateFrame = 0;
           this.state = 'WALK';
-        }
-        this.crouching = false;
-        if (this.stateFrame % 14 === 1 && callbacks.onStep) {
-          callbacks.onStep(this);
+          this.crouching = false;
+          if (this.stateFrame % 14 === 1 && callbacks.onStep) {
+            callbacks.onStep(this);
+          }
         }
       } else {
         this.state = 'IDLE';
