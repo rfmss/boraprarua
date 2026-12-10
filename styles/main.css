@@ -607,6 +607,28 @@ body {
     0 3px 0 var(--gb-recess-lip);
 }
 
+.util-btn.rec-btn[hidden] {
+  display: none !important;
+}
+
+.util-btn.rec-btn {
+  background: #331922;
+  border-color: #200e14;
+  color: #ffb8b8;
+}
+
+.util-btn.rec-btn.is-recording {
+  background: #c9182b;
+  border-color: #7d0d1a;
+  color: #f4f1ea;
+  animation: secretRecPulse 850ms ease-in-out infinite alternate;
+}
+
+@keyframes secretRecPulse {
+  from { filter: brightness(0.95); }
+  to { filter: brightness(1.18); }
+}
+
 .util-btn.util-edit {
   background: var(--gb-rubber-edit);
   border-color: var(--gb-rubber-edit-side);

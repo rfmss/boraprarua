@@ -182,6 +182,7 @@ export class AudioManager {
   constructor() {
     this.ctx = null;
     this.masterGain = null;
+    this._recordDest = null;
     this.limiter = null;
     this.sfxBus = null;
     this.bgmBus = null;
@@ -435,6 +436,18 @@ export class AudioManager {
       .catch(() => {
         // Offline antes do cache ou formato não suportado: degrada silenciosamente
       });
+  }
+
+  getRecordAudioStream() {
+    this.unlock();
+    if (!this.ctx || !this.masterGain || typeof this.ctx.createMediaStreamDestination !== 'function') {
+      return null;
+    }
+    if (!this._recordDest) {
+      this._recordDest = this.ctx.createMediaStreamDestination();
+      this.masterGain.connect(this._recordDest);
+    }
+    return this._recordDest.stream;
   }
 
   setEnabled(value) {

@@ -4672,3 +4672,175 @@ if (canvas) {
   // Trava de segurança apenas para rede morta/offline extremo (nunca corta carregamento normal!)
   window.setTimeout(finishBoot, 24000);
 })();
+
+// =========================================================
+// GRAVADOR SECRETO 60FPS + ÁUDIO MASTER (CÓDIGO: R-E-C OU 5 TOQUES NA MOLDURA!)
+// Totalmente oculto para jogadores comuns — zero impacto no layout e fora do canvas gravado!
+// =========================================================
+(() => {
+  const btnRec = document.getElementById('btn-secret-rec');
+  const recLabel = document.getElementById('secret-rec-label');
+  const lensBar = document.querySelector('.gb-lens-bar');
+  if (!btnRec || !recLabel || !canvas) return;
+
+  const SECRET_SEQ = ['r', 'e', 'c'];
+  let seqIdx = 0;
+  let seqLastAt = 0;
+  let tapCount = 0;
+  let tapLastAt = 0;
+
+  let recorder = null;
+  let recordedChunks = [];
+  let recordTimerId = 0;
+  let recordStartAt = 0;
+  let isRecording = false;
+  let recMime = 'video/webm';
+
+  const pickMimeType = () => {
+    if (typeof MediaRecorder === 'undefined' || typeof MediaRecorder.isTypeSupported !== 'function') return '';
+    const candidates = [
+      'video/mp4;codecs=avc1.42E01E,mp4a.40.2',
+      'video/mp4',
+      'video/webm;codecs=vp9,opus',
+      'video/webm;codecs=vp8,opus',
+      'video/webm'
+    ];
+    for (let i = 0; i < candidates.length; i++) {
+      if (MediaRecorder.isTypeSupported(candidates[i])) return candidates[i];
+    }
+    return '';
+  };
+
+  const formatDuration = (ms) => {
+    const totalSec = Math.max(0, Math.floor(ms / 1000));
+    const mm = String(Math.floor(totalSec / 60)).padStart(2, '0');
+    const ss = String(totalSec % 60).padStart(2, '0');
+    return `${mm}:${ss}`;
+  };
+
+  const stopRecording = () => {
+    if (!isRecording) return;
+    isRecording = false;
+    if (recordTimerId) {
+      window.clearInterval(recordTimerId);
+      recordTimerId = 0;
+    }
+    btnRec.classList.remove('is-recording');
+    btnRec.setAttribute('aria-pressed', 'false');
+    recLabel.textContent = '● REC';
+    try {
+      if (recorder && recorder.state !== 'inactive') recorder.stop();
+    } catch (_) {}
+  };
+
+  const startRecording = () => {
+    if (isRecording) return;
+    if (typeof canvas.captureStream !== 'function' || typeof MediaRecorder === 'undefined') {
+      recLabel.textContent = 'SEM REC';
+      window.setTimeout(() => { if (!isRecording) recLabel.textContent = '● REC'; }, 1600);
+      return;
+    }
+    try {
+      const videoStream = canvas.captureStream(60);
+      const tracks = [...videoStream.getVideoTracks()];
+      const audioStream = sound && typeof sound.getRecordAudioStream === 'function' ? sound.getRecordAudioStream() : null;
+      if (audioStream) {
+        const aTracks = audioStream.getAudioTracks();
+        for (let i = 0; i < aTracks.length; i++) tracks.push(aTracks[i]);
+      }
+      const combined = new MediaStream(tracks);
+      const chosen = pickMimeType();
+      recMime = chosen || 'video/webm';
+      const opts = chosen ? { mimeType: chosen, videoBitsPerSecond: 6000000 } : { videoBitsPerSecond: 6000000 };
+      recordedChunks = [];
+      recorder = new MediaRecorder(combined, opts);
+      recorder.ondataavailable = (ev) => {
+        if (ev.data && ev.data.size > 0) recordedChunks.push(ev.data);
+      };
+      recorder.onstop = () => {
+        if (!recordedChunks.length) return;
+        const ext = recMime.includes('mp4') ? 'mp4' : 'webm';
+        const blob = new Blob(recordedChunks, { type: recMime });
+        recordedChunks = [];
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        const charSlug = (hero && hero.profile ? hero.profile.id : 'luta').toLowerCase().replace(/[^a-z0-9]+/g, '-');
+        const stageSlug = (state && state.stageId ? state.stageId : 'arena').toLowerCase().replace(/[^a-z0-9]+/g, '-');
+        const stamp = new Date().toISOString().slice(11, 19).replace(/:/g, '');
+        a.href = url;
+        a.download = `bora-pra-rua-${charSlug}-${stageSlug}-${stamp}.${ext}`;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        window.setTimeout(() => URL.revokeObjectURL(url), 4000);
+      };
+      recorder.start(250);
+      isRecording = true;
+      recordStartAt = performance.now();
+      btnRec.classList.add('is-recording');
+      btnRec.setAttribute('aria-pressed', 'true');
+      recLabel.textContent = '■ 00:00';
+      recordTimerId = window.setInterval(() => {
+        if (isRecording) recLabel.textContent = `■ ${formatDuration(performance.now() - recordStartAt)}`;
+      }, 500);
+    } catch (_) {
+      stopRecording();
+    }
+  };
+
+  const toggleSecretButton = () => {
+    const willShow = btnRec.hidden;
+    if (!willShow && isRecording) stopRecording();
+    btnRec.hidden = !willShow;
+    sound.unlock();
+    sound.playUiConfirm();
+  };
+
+  btnRec.addEventListener('click', () => {
+    sound.unlock();
+    if (isRecording) stopRecording();
+    else startRecording();
+  });
+
+  // 1) Código secreto no teclado: digitar R -> E -> C em sequência (até 2,2s); F9 inicia/para quando visível
+  window.addEventListener('keydown', (e) => {
+    const tag = e.target && e.target.tagName ? e.target.tagName.toUpperCase() : '';
+    if (tag === 'INPUT' || tag === 'TEXTAREA' || (e.target && e.target.isContentEditable)) return;
+    if (e.key === 'F9' && !btnRec.hidden) {
+      e.preventDefault();
+      if (isRecording) stopRecording();
+      else startRecording();
+      return;
+    }
+    const k = String(e.key || '').toLowerCase();
+    const now = performance.now();
+    if (now - seqLastAt > 2200) seqIdx = 0;
+    if (k === SECRET_SEQ[seqIdx]) {
+      seqIdx++;
+      seqLastAt = now;
+      if (seqIdx >= SECRET_SEQ.length) {
+        seqIdx = 0;
+        toggleSecretButton();
+      }
+    } else if (k === SECRET_SEQ[0]) {
+      seqIdx = 1;
+      seqLastAt = now;
+    } else {
+      seqIdx = 0;
+    }
+  });
+
+  // 2) Código secreto no toque/mobile: 5 toques rápidos na plaquinha do topo da moldura Game Boy
+  if (lensBar) {
+    lensBar.addEventListener('pointerdown', () => {
+      const now = performance.now();
+      if (now - tapLastAt > 2200) tapCount = 0;
+      tapCount++;
+      tapLastAt = now;
+      if (tapCount >= 5) {
+        tapCount = 0;
+        toggleSecretButton();
+      }
+    });
+  }
+})();
