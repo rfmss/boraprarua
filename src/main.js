@@ -46,6 +46,7 @@ const btnSplashStart = document.getElementById('btn-splash-start');
 const splashStartLabel = document.getElementById('splash-start-label');
 const splashStartSub = document.getElementById('splash-start-sub');
 const splashFlash = document.getElementById('splash-flash');
+const splashTransitionCanvas = document.getElementById('splash-transition-canvas');
 const titleModal = document.getElementById('title-modal');
 const btnTitleRoster = document.getElementById('btn-title-roster');
 const btnTitleSuggest = document.getElementById('btn-title-suggest');
@@ -345,8 +346,30 @@ let guideOpen = false;
 let pauseOpen = false;
 let suggestOpen = false;
 
+function syncBgmContext(forceReselect = false) {
+  if (splashOpen || typeof sound.setBgmContext !== 'function') return;
+  if (rosterOpen) {
+    sound.setBgmContext('roster');
+  } else if (titleOpen || pauseOpen || guideOpen || suggestOpen || (hudEditor && hudEditor.editing)) {
+    sound.setBgmContext('menu');
+  } else if (state.victory && state.victory.active) {
+    // Na vitória, respeita o outro de finalização do cenário já disparado (ou ending no zeramento!)
+    if (sound._bgmContext !== 'outro' && sound._bgmContext !== 'ending') {
+      if (state.sessionWins >= 7) {
+        sound.setBgmContext('ending');
+      } else if (!sound.playStageOutro(state.stageId)) {
+        sound.setBgmContext('stage', state.stageId, false);
+      }
+    }
+  } else {
+    sound.setBgmContext('stage', state.stageId, forceReselect);
+  }
+  if (bgmTrackLabel) bgmTrackLabel.textContent = sound.getBgmTitle();
+}
+
 function syncPausedState() {
   state.paused = Boolean(splashOpen || titleOpen || rosterOpen || guideOpen || pauseOpen || suggestOpen || (hudEditor && hudEditor.editing));
+  syncBgmContext(false);
 }
 
 function setPauseOpen(open) {
@@ -471,6 +494,8 @@ function queueOrOpenFinishWindow() {
 
 function openFinishWindow() {
   sound.stopSpecialAudio(0.08, false);
+  const btnMaryEl = document.getElementById('btn-mary-tag');
+  if (btnMaryEl) btnMaryEl.hidden = true;
   state.finishWindow.active = true;
   state.finishWindow.timer = 0;
   state.finishWindow.introDur = 66;
@@ -544,13 +569,46 @@ function syncSuperButtonLabel() {
     btnSuperSub.textContent = 'BEIJO 80';
   } else if (pid === 'FATIMA') {
     btnSuperSub.textContent = 'LIBERDADE';
+  } else if (pid === 'MILLIPE') {
+    btnSuperSub.textContent = 'CARAVANA';
   } else {
     btnSuperSub.textContent = 'RAJADÃO';
   }
 }
 
+function triggerMaryExitAnim() {
+  state.maryExit = {
+    active: true,
+    x: hero ? hero.x : 260,
+    frame: 0,
+    total: 96
+  };
+}
+
+function stepMaryExit() {
+  if (!state.maryExit || !state.maryExit.active) return;
+  const me = state.maryExit;
+  me.frame++;
+  // Quadros 0..7 (frames 0..15): reação/giro; a partir do frame 16, corre/pula até sair 100% pela borda esquerda!
+  if (me.frame >= 16) {
+    me.x -= 18;
+  } else if (me.frame >= 8) {
+    me.x -= 4.5;
+  }
+  if (me.x < -140 || me.frame >= me.total) {
+    me.active = false;
+  }
+}
+
 function triggerExplodeFinisher() {
   hideFinishWindow();
+  const btnMaryEl = document.getElementById('btn-mary-tag');
+  if (btnMaryEl) btnMaryEl.hidden = true;
+  // Se a Mary estiver em campo na hora do EXPLODE, ela sai correndo animada (16 frames) devolvendo pros Millipe!
+  if (hero && hero.maryActive) {
+    hero.maryActive = false;
+    triggerMaryExitAnim();
+  }
   const prof = hero.profile || CHARACTERS.GOSTOSO_DA_PAULISTA;
   // Mesma gravidade e mesmo chão fixo (STAGE.floorY) para herói e Biro no início de todo EXPLODE!
   hero.y = STAGE.floorY;
@@ -601,6 +659,12 @@ function triggerExplodeFinisher() {
 
 function triggerVictory(bannerText = 'K.O.!!') {
   if (state.victory.active) return;
+  const btnMaryEl = document.getElementById('btn-mary-tag');
+  if (btnMaryEl) btnMaryEl.hidden = true;
+  if (hero && hero.maryActive) {
+    hero.maryActive = false;
+    triggerMaryExitAnim();
+  }
   state.sessionWins++;
   const winCharSlug = (hero.profile?.id || 'gostoso').toLowerCase().replace(/[^a-z0-9]+/g, '-');
   const winStageSlug = (state.stageId || DEFAULT_STAGE_ID).toLowerCase().replace(/[^a-z0-9]+/g, '-');
@@ -612,6 +676,21 @@ function triggerVictory(bannerText = 'K.O.!!') {
   state.victory.actionsShown = false;
   state.victory.banner = bannerText;
   state.victory.timeTarget = Math.max(0, state.timer.seconds) * 100;
+  const isTimeOverWin = String(bannerText || '').toUpperCase().includes('TEMPO') || String(bannerText || '').toUpperCase().includes('TIME');
+  const isPerfectWin = Boolean(hero && hero.hp >= hero.maxHp * 0.99);
+  const isBossWin = state.stageId === 'QUANTICO_NE';
+  // 1. Locutor WWE anuncia o fim de round!
+  if (typeof sound.playWweVictory === 'function') {
+    sound.playWweVictory({ timeOver: isTimeOverWin, perfect: isPerfectWin, isBoss: isBossWin });
+  }
+  // 2. Final de finalização da música do cenário (outro-stage-*.mp3) — ou tema de zeramento nas 7 vitórias!
+  if (state.sessionWins >= 7 && !isBossWin) {
+    sound.setBgmContext('ending');
+  } else if (typeof sound.playStageOutro === 'function' && sound.playStageOutro(state.stageId)) {
+    // Outro do cenário tocando limpo sem loop!
+  } else if (isBossWin) {
+    sound.setBgmContext('ending');
+  }
   state.victory.timeShown = 0;
   state.victory.vitalTarget = Math.max(0, Math.round((hero.hp / Math.max(1, hero.maxHp)) * 100)) * 100;
   state.victory.vitalShown = 0;
@@ -765,6 +844,10 @@ function resetRound(playIntro = true) {
   state.rosterSuper.outfitSwapped = false;
   state.rosterSuper.hitsDealt = 0;
   state.rosterSuper.hitCooldown = 0;
+  state.rosterSuper.heroJumpY = 0;
+  state.rosterSuper.vanMounted = false;
+  hero.maryActive = false;
+  hero.maryUsedThisRound = false;
 
   state.burkaTrap.active = false;
   state.burkaTrap.timer = 0;
@@ -808,11 +891,15 @@ function resetRound(playIntro = true) {
 
   if (playIntro) {
     startRoundIntro();
+    if (!titleOpen && !rosterOpen && !splashOpen && typeof sound.playWweStageIntro === 'function') {
+      sound.playWweStageIntro(state.stageId);
+    }
   } else {
     state.intro.phase = 'done';
     state.intro.frame = 0;
     state.intro.controlsLocked = false;
   }
+  syncBgmContext(false);
 
   if (input && input.buffer) {
     input.buffer.length = 0;
@@ -847,11 +934,16 @@ const HITSPARK_THEMES = {
   NAMASTREZE:          { ring: '#1d66f2', core: '#75d6ff', star: '#eef8ff', alt: '#3ea4ff' },
   PYX_KARAMELO:        { ring: '#4cc94c', core: '#f5b83d', star: '#fff8d6', alt: '#6fe067' },
   MALLIPE:             { ring: '#ff48b0', core: '#38e4ff', star: '#ffffff', alt: '#ff7be2' },
-  FATIMA:              { ring: '#4784e0', core: '#f7c33c', star: '#fff8d6', alt: '#7bb2ff' }
+  FATIMA:              { ring: '#4784e0', core: '#f7c33c', star: '#fff8d6', alt: '#7bb2ff' },
+  MILLIPE:             { ring: '#d62839', core: '#ffd166', star: '#fff8d6', alt: '#ff4d6d' }
 };
 
 function spawnImpact(x, y, blocked, heavy) {
   if (blocked) {
+    spawnParticle('vfxParry', x, y, 0, 0, heavy ? 156 : 124, 0, '#ffd166', 22);
+    sound.playParry(x);
+    if (typeof sound.playWweParry === 'function') sound.playWweParry();
+    if (hero) hero.superMeter = Math.min(100, (hero.superMeter || 0) + 4);
     spawnParticle('ring', x, y, 0, 0, heavy ? 38 : 24, 0, PALETTE.blockSpark, 12);
     for (let i = 0; i < (heavy ? 8 : 5); i++) {
       const angle = (Math.PI * 2 * i) / (heavy ? 8 : 5) + (Math.random() - 0.5) * 0.3;
@@ -863,6 +955,24 @@ function spawnImpact(x, y, blocked, heavy) {
 
   const pid = hero.profile ? hero.profile.id : 'GOSTOSO_DA_PAULISTA';
   const theme = HITSPARK_THEMES[pid] || HITSPARK_THEMES.GOSTOSO_DA_PAULISTA;
+
+  // Impactos Arcade 4x4 + Cósmico APENAS no cenário do Computador Quântico!
+  spawnParticle(heavy ? 'vfxArcadeSlash' : 'vfxArcadeSpark', x, y, hero.facing * 0.1, 0, heavy ? 148 : 108, 0, theme.ring, 14);
+  if (heavy && state.stageId === 'QUANTICO_NE') {
+    spawnParticle('vfxCosmic', x, y, 0, 0, 210, 0, '#9d4edd', 26);
+  }
+
+  if (pid === 'MILLIPE' && !hero.maryActive) {
+    const mvId = hero.currentMove ? hero.currentMove.id : '';
+    const isBrushMove = mvId === 'LP' || mvId === 'CROUCH_LP' || mvId === 'HP' || mvId === 'LAUNCHER' || mvId === 'AIR_LP' || mvId === 'AIR_MP';
+    const isGuitarMove = mvId === 'MP' || mvId === 'CROUCH_HP' || mvId === 'HP' || mvId === 'LAUNCHER' || mvId === 'AIR_HP';
+    if (isBrushMove) {
+      spawnParticle('millipePaintSplatter', x, y, 0, 0, heavy ? 168 : 124, (Math.random() - 0.5) * 0.5, '#d62839', 18);
+    }
+    if (isGuitarMove && heavy) {
+      spawnParticle('millipeNotesBurst', x, y - 10, 0, 0, 152, 0, '#ffd166', 20);
+    }
+  }
 
   spawnParticle('ring', x, y, 0, 0, heavy ? 44 : 26, 0, theme.ring, 13);
   spawnParticle('dot', x, y, 0, 0, heavy ? 34 : 20, 0, theme.core, 10);
@@ -891,6 +1001,18 @@ function spawnProjectileFromPool(fighter, move) {
 
   slot.active = true;
   slot.kind = spec.kind || 'star';
+  if (slot.kind === 'millipeDuo') {
+    const guitarFirst = Math.random() < 0.5;
+    slot.kind = guitarFirst ? 'millipeGuitar' : 'millipeBrush';
+    state.delayedProj = {
+      timer: 8,
+      fighter,
+      move,
+      kind: guitarFirst ? 'millipeBrush' : 'millipeGuitar'
+    };
+  } else if (slot.kind === 'maryTea') {
+    slot.kind = Math.random() < 0.5 ? 'maryTeacup' : 'maryChampagne';
+  }
   slot.setsFire = Boolean(spec.setsFire);
   if (slot.kind === 'janeralBubble') {
     // Aleatório entre: 0=Coração, 1=Like, 2=Balãozinho de fala, 3=Compartilhar, 4=Salvar!
@@ -1064,7 +1186,17 @@ function registerHitOnDummy(hitSpec, impactX, impactY, moveTag) {
       if (isTrueCounter) {
         spawnCombatTag('TÁTICO!', impactX, impactY - 48, '#f5c138', '#d62234');
       }
-      sound.playHit(isTrueCounter ? 'counter' : tier, impactX, nextCombo, { limb, airborne, isSlam });
+      const activeFid = hero.maryActive ? 'MARY' : (hero.profile ? hero.profile.id : '');
+      const isMillipeBrush = activeFid === 'MILLIPE' && (mid === 'LP' || mid === 'CROUCH_LP' || mid === 'HP' || mid === 'LAUNCHER' || mid === 'AIR_LP' || mid === 'AIR_MP');
+      const isMillipeGuitar = activeFid === 'MILLIPE' && (mid === 'MP' || mid === 'CROUCH_HP' || mid === 'HP' || mid === 'LAUNCHER' || mid === 'AIR_HP');
+      sound.playHit(isTrueCounter ? 'counter' : tier, impactX, nextCombo, {
+        limb,
+        airborne,
+        isSlam,
+        fighterId: activeFid,
+        isGuitarMove: isMillipeGuitar,
+        isBrushMove: isMillipeBrush
+      });
       if (heavy && state.stageId === 'QUANTICO_NE') sound.playTeslaZap(impactX);
       sound.playVoice(tier === 'heavy' ? 'voice_hurt_heavy' : 'voice_hurt_light', impactX, 'BIRO');
     }
@@ -1083,6 +1215,9 @@ function registerHitOnDummy(hitSpec, impactX, impactY, moveTag) {
     state.combo.displayHits = state.combo.hits;
     state.combo.displayDamage = state.combo.damage;
     state.combo.callout = getComboTitle(state.combo.hits, moveTag);
+    if (typeof sound.playWweComboCall === 'function') {
+      sound.playWweComboCall(state.combo.hits);
+    }
     state.combo.displayTimer = 140;
     state.combo.popScale = 1;
 
@@ -1128,7 +1263,7 @@ const fighterCallbacks = {
   onGetup: (fighter) => sound.playGetup(fighter.x),
   onWhiff: (tier, fighter, move) => {
     const x = fighter ? fighter.x : STAGE.width * 0.5;
-    const fid = fighter && fighter.profile ? fighter.profile.id : '';
+    const fid = fighter ? (fighter.maryActive ? 'MARY' : (fighter.profile ? fighter.profile.id : '')) : '';
     const duoTurn = fighter ? (fighter.duoTurn || 0) : 0;
     const mid = move && move.id ? String(move.id) : '';
     const limb = (mid.includes('K') || mid === 'SP_TATSUMAKI') ? 'kick' : 'punch';
@@ -1286,7 +1421,7 @@ const fighterCallbacks = {
   onSpawnProjectile: (fighter, move) => {
     spawnProjectileFromPool(fighter, move);
     if (!move.projectile.isSuper) {
-      sound.playHadouken(fighter.x, fighter.profile ? fighter.profile.id : '');
+      sound.playHadouken(fighter.x, fighter.maryActive ? 'MARY' : (fighter.profile ? fighter.profile.id : ''));
       showSpCallout(move.banner || move.name || (fighter.profile && fighter.profile.specialTag) || 'RAJADA');
     }
   },
@@ -1296,6 +1431,8 @@ const fighterCallbacks = {
     state.shakeStrength = 9;
     triggerTableShake(1.25, 22);
     spawnImpact(fighter.x, STAGE.floorY - 12, false, true);
+    spawnParticle('vfxArcadeGround', fighter.x, STAGE.floorY - 24, 0, 0, 176, 0, '#ffd166', 18);
+    spawnParticle('vfxMagicDark', fighter.x, STAGE.floorY - 20, 0, 0, 138, 0, '#444444', 18);
   },
   onDummyRecover: () => {
     state.combo.hits = 0;
@@ -1437,6 +1574,9 @@ function stepSimulation() {
     }
   }
 
+  // Animação de saída da Mary (Tag-Out ou EXPLODE) roda sempre até ela sair 100% pela borda esquerda!
+  stepMaryExit();
+
   // Finalização EXPLODE cinematográfica -> termina mantendo o último frame do Biro derrotado + Vitória SF2!
   if (state.explode.active) {
     if (state.explode.hitstop > 0) {
@@ -1470,6 +1610,7 @@ function stepSimulation() {
           switch (e.id) {
             case 'whooshSpecial': sound.playWhiff('special', hero.x); break;
             case 'whooshHeavy': sound.playWhiff('heavy', hero.x); break;
+            case 'whooshLight': sound.playWhiff('light', hero.x); break;
             case 'groundSlam': sound.playGroundSlam(sx); break;
             case 'janeralBoom': sound.playJaneralBoom(sx); break;
             case 'bomb': sound.playBombExplode(sx); break;
@@ -1482,6 +1623,11 @@ function stepSimulation() {
             case 'voiceHurtLight': sound.playVoice('voice_hurt_light', sx, 'BIRO'); break;
             case 'voiceKo': sound.playVoice('voice_ko', sx, 'BIRO'); break;
             case 'uiConfirm': sound.playUiConfirm(); break;
+            case 'maryTagYell': sound.playMaryTagYell(hero.x); break;
+            case 'millipeSparkle': sound.playMillipeExplodeSparkle(hero.x); break;
+            case 'millipePop': sound.playMillipeExplodePop(hero.x); break;
+            case 'millipeBlast': sound.playMillipeExplodeBlast(sx); break;
+            case 'millipeHappy': sound.playMillipeExplodeHappy(hero.x); break;
             default: break;
           }
         }
@@ -2323,10 +2469,74 @@ function stepSimulation() {
         const isFinal = rs.frame >= m.startup + m.active - 14;
         dealSuperTick(isFinal ? 84 : 20, isFinal, dummy.x, STAGE.floorY - 76);
       }
+    } else if (rs.pid === 'MILLIPE') {
+      const p = Math.min(1, Math.max(0, (rs.frame - m.startup) / Math.max(1, m.active)));
+      if (rs.frame === m.startup) {
+        rs.vanMounted = false;
+        rs.vanCrashPlayed = false;
+        rs.vanExitSkidPlayed = false;
+        rs.heroJumpY = 0;
+        sound.playVanHorn(hero.x, rs.facing);
+      }
+      // Fase 1 (p < 0.24): Autocaravana vazia entra passando
+      // Fase 2 (0.24 <= p < 0.42): Os meninos pulam pro teto (sem mexer em hero.grounded!) e trocam de roupa no ar!
+      // Fase 3 (p >= 0.42): Sprite animado 3 frames com os dois no teto atropelando o Biro!
+      const startX = rs.facing === 1 ? -240 : STAGE.width + 240;
+      const endX = rs.facing === 1 ? STAGE.width + 240 : -240;
+      rs.waveX = startX + (endX - startX) * p;
+      if (p >= 0.24 && p < 0.42) {
+        const jp = (p - 0.24) / 0.18;
+        rs.heroJumpY = Math.sin(jp * Math.PI) * 168;
+        hero.x = Math.max(STAGE.leftWall + 36, Math.min(STAGE.rightWall - 36, hero.x + (rs.waveX - hero.x) * 0.25));
+        if (!rs.outfitSwapped && p >= 0.31) {
+          rs.outfitSwapped = true;
+          hero.maryActive = false;
+          hero.outfit = 'reveal';
+          rs.shutterFlash = 16;
+          state.shakeFrames = Math.max(state.shakeFrames, 10);
+          state.shakeStrength = Math.max(state.shakeStrength, 7);
+          sound.playRevealChime('MILLIPE', hero.x);
+        }
+      } else if (p >= 0.42) {
+        if (!rs.outfitSwapped) {
+          rs.outfitSwapped = true;
+          hero.maryActive = false;
+          hero.outfit = 'reveal';
+          sound.playRevealChime('MILLIPE', hero.x);
+        }
+        rs.heroJumpY = 0;
+        rs.vanMounted = true;
+      }
+      if (p >= 0.42 && rs.frame <= m.startup + m.active - 8 && rs.frame % 7 === 0) {
+        const isFinal = rs.frame >= m.startup + m.active - 15;
+        if (!rs.vanCrashPlayed) {
+          rs.vanCrashPlayed = true;
+          sound.playVanCrash(dummy.x);
+          sound.playVoice('voice_hurt_heavy', dummy.x, 'BIRO');
+        } else if (isFinal) {
+          sound.playVanCrash(dummy.x);
+          sound.playVoice('voice_ko', dummy.x, 'BIRO');
+          if (!rs.vanExitSkidPlayed) {
+            rs.vanExitSkidPlayed = true;
+            sound.playVanSkid(dummy.x);
+          }
+        }
+        dealSuperTick(isFinal ? 92 : 24, isFinal, dummy.x, STAGE.floorY - 78);
+        spawnParticle(rs.hitsDealt % 2 === 0 ? 'millipeNotesBurst' : 'millipePaintSplatter', dummy.x, STAGE.floorY - 82, 0, 0, 148, 0, '#ffd166', 18);
+      }
     }
   } else {
+    if (rs.active) {
+      rs.heroJumpY = 0;
+      // Aura cósmica 6s (360 frames) APENAS no Herói quando houve REVEAL!
+      if (rs.outfitSwapped) {
+        state.cosmicAfterTimer = 360;
+      }
+    }
     rs.active = false;
     rs.pid = '';
+    rs.vanMounted = false;
+    rs.heroJumpY = 0;
   }
 
   // Acabou o Especial -> encerra imediatamente o áudio do Especial (zero acúmulo!) e devolve a BGM!
@@ -2386,6 +2596,91 @@ function stepSimulation() {
         queueOrOpenFinishWindow();
       }
     }
+  }
+
+  // === 2º PROJÉTIL ATRASADO DO MILLIPE (VIOLÃO <-> PINCEL) + BOTÃO TAG-IN DA MARY ===
+  if (state.delayedProj) {
+    state.delayedProj.timer--;
+    if (state.delayedProj.timer <= 0) {
+      const dp = state.delayedProj;
+      state.delayedProj = null;
+      const spec = dp.move.projectile;
+      let slot = null;
+      for (let pi = 0; pi < PROJECTILE_POOL_SIZE; pi++) {
+        if (!projectiles[pi].active) { slot = projectiles[pi]; break; }
+      }
+      if (!slot) slot = projectiles[0];
+      slot.active = true;
+      slot.kind = dp.kind;
+      slot.setsFire = false;
+      slot.socialKind = 0;
+      slot.socialSeed = 0;
+      slot.label = '';
+      slot.owner = dp.fighter.id;
+      slot.facing = dp.fighter.facing;
+      slot.x = dp.fighter.x + dp.fighter.facing * spec.offsetX;
+      slot.y = dp.fighter.y + spec.offsetY - 8;
+      slot.vx = dp.fighter.facing * (spec.speed * 1.06);
+      slot.vy = spec.vy || 0;
+      slot.radius = spec.radius;
+      slot.damage = spec.damage;
+      slot.chip = spec.chip;
+      slot.hitstun = spec.hitstun;
+      slot.blockstun = spec.blockstun;
+      slot.hitstop = spec.hitstop;
+      slot.pushback = spec.pushback;
+      slot.launchY = spec.launchY || 0;
+      slot.colorOuter = spec.colorOuter;
+      slot.colorInner = spec.colorInner;
+      slot.hitsLeft = spec.hits || 1;
+      slot.hitCooldown = 0;
+      slot.isSuper = false;
+    }
+  }
+  const btnMaryEl = document.getElementById('btn-mary-tag');
+  if (btnMaryEl) {
+    const explodePromptEl = document.getElementById('explode-prompt');
+    const explodeBtnVisible = Boolean(explodePromptEl && !explodePromptEl.hidden);
+    const canShowMary = Boolean(
+      hero.profile &&
+      hero.profile.id === 'MILLIPE' &&
+      !titleOpen &&
+      !rosterOpen &&
+      !state.victory.active &&
+      !state.explode.active &&
+      !state.finishWindow.active &&
+      !explodeBtnVisible &&
+      dummy && dummy.hp > 0 && !dummy.koLocked &&
+      (!hero.maryUsedThisRound || hero.maryActive)
+    );
+    btnMaryEl.hidden = !canShowMary;
+    btnMaryEl.classList.toggle('is-active', Boolean(hero.maryActive));
+    const lbl = btnMaryEl.querySelector('span');
+    if (lbl) lbl.textContent = hero.maryActive ? 'VOLTAR MILLIPE' : 'CHAMAR MARY';
+    const imgEl = document.getElementById('mary-tag-img');
+    if (imgEl) {
+      const wantSrc = hero.maryActive ? './assets/milipe-closeup.webp' : './assets/mary-icon.webp';
+      if (imgEl.getAttribute('src') !== wantSrc) imgEl.setAttribute('src', wantSrc);
+    }
+  }
+  if (state.maryTagCooldown > 0) state.maryTagCooldown--;
+  if (state.cosmicAfterTimer > 0) state.cosmicAfterTimer--;
+  if (state.meteorFxTimer > 0) state.meteorFxTimer--;
+  if (state.combo.hits >= 15 && state.meteorFxTimer <= 0 && !state.victory.active && !state.explode.active) {
+    state.meteorFxTimer = 96;
+    state.meteorFxMax = 96;
+    state.shakeFrames = Math.max(state.shakeFrames, 14);
+    state.shakeStrength = Math.max(state.shakeStrength, 8);
+    sound.playMeteorRumble(dummy.x);
+  }
+  if (state.victory && state.victory.active && !state._rainPlayedThisRound) {
+    state._rainPlayedThisRound = true;
+    state.victoryWeather = '';
+  } else if (!state.victory || !state.victory.active) {
+    state._rainPlayedThisRound = false;
+  }
+  if (hero.state === 'DASH' && hero.stateFrame === 1) {
+    spawnParticle('vfxDashDust', hero.x - hero.facing * 26, STAGE.floorY - 38, hero.facing * 0.2, 0, 152, 0, '#38e4ff', 22);
   }
 
   // Esconde o chapéu do Luly enquanto o chapéu voa; ativa traje tradicional afegão da Fatima enquanto a burca está fora!
@@ -2466,8 +2761,24 @@ function stepSimulation() {
       p.hitsLeft--;
       p.hitCooldown = 4;
       if (p.hitsLeft <= 0) {
-        // Dissipação clássica Capcom em anel de nuvens vermelhas com contorno escuro ao bater no Biro!
-        spawnParticle('starBurst', p.x, p.y, 0, 0, p.isSuper ? 1.35 : 1.08, 0, '#e52432', 22);
+        if (p.kind === 'millipeBrush') {
+          spawnParticle('millipePaintSplatter', p.x, p.y, 0, 0, 164, 0, '#d62839', 20);
+        } else if (p.kind === 'millipeGuitar') {
+          spawnParticle('millipeNotesBurst', p.x, p.y, 0, 0, 168, 0, '#ffd166', 22);
+        } else if (p.kind === 'maryTeacup') {
+          spawnParticle('maryTeaShatter', p.x, p.y, 0, 0, 164, 0, '#f7c33c', 20);
+        } else if (p.kind === 'maryChampagne') {
+          spawnParticle('maryChampagneBurst', p.x, p.y, 0, 0, 174, 0, '#fff8d6', 22);
+        } else if (p.kind === 'burkaCloak' || p.kind === 'janeralBubble') {
+          spawnParticle('vfxMagicBlue', p.x, p.y, 0, 0, 156, 0, '#4784e0', 20);
+        } else if (p.kind === 'discoBall') {
+          spawnParticle('vfxMagicPurple', p.x, p.y, 0, 0, 162, 0, '#9d4edd', 20);
+        } else if (p.setsFire || p.kind === 'star') {
+          spawnParticle('vfxMagicFire', p.x, p.y, 0, 0, 158, 0, '#ff6a1a', 20);
+        } else {
+          // Dissipação clássica Capcom em anel de nuvens vermelhas com contorno escuro ao bater no Biro!
+          spawnParticle('starBurst', p.x, p.y, 0, 0, p.isSuper ? 1.35 : 1.08, 0, '#e52432', 22);
+        }
         p.active = false;
         continue;
       }
@@ -2578,7 +2889,13 @@ splashVfxImg.src = './assets/sprites/logo-vfx-sheet.webp';
 const splashLightningImg = new Image();
 splashLightningImg._ready = false;
 splashLightningImg.onload = () => { splashLightningImg._ready = true; };
-splashLightningImg.src = './assets/sprites/tesla-lightning-sheet.webp';
+const splashBlueBgImg = new Image();
+splashBlueBgImg.src = './assets/vfx/raios-fundo-azul.webp';
+const splashTransitionImg = new Image();
+splashTransitionImg.src = './assets/vfx/moldura-raios-transicao.webp';
+const rosterMeteorImg = new Image();
+rosterMeteorImg.src = './assets/vfx/meteoros-crateras-4x4.webp';
+splashLightningImg.src = './assets/vfx/raios-especial-4x4.webp';
 let splashLastZipAt = 0;
 let splashThunderPlayed = false;
 
@@ -2808,17 +3125,48 @@ function renderSplashFrame() {
     const w = splashCanvas.width;
     const h = splashCanvas.height;
     const cx = w * 0.5;
-    const cy = h * (isPlaying ? 0.45 : 0.50);
+    const cy = h * (isPlaying ? 0.485 : 0.50);
     const maxR = Math.hypot(w, h) * 0.56;
     const minDim = Math.min(w, h);
 
-    // 1. Fundo espacial radial
-    const bgGrad = sctx.createRadialGradient(cx, cy, minDim * 0.04, cx, cy, maxR);
-    bgGrad.addColorStop(0, isPlaying ? '#1b388c' : '#101d4b');
-    bgGrad.addColorStop(0.52, '#09112c');
-    bgGrad.addColorStop(1, '#040714');
-    sctx.fillStyle = bgGrad;
-    sctx.fillRect(0, 0, w, h);
+    // 1. Antes do clique: fundo estrelado calmo (sem raios/flashes).
+    // Após o clique: fundo de raios azuis (~0.084s / ~12fps, metade da velocidade)
+    // + camada invertida (flip X/Y + frame defasado) a 50% de transparência para quebrar repetição!
+    if (isPlaying && !state.reduceFlash && splashBlueBgImg.complete && splashBlueBgImg.naturalWidth > 0) {
+      const bf = Math.floor((now / 84) % 16);
+      const bcw = splashBlueBgImg.naturalWidth / 4;
+      const bch = splashBlueBgImg.naturalHeight / 4;
+      const padX = bcw * 0.06;
+      const padY = bch * 0.06;
+      const sw = bcw - padX * 2;
+      const sh = bch - padY * 2;
+      sctx.drawImage(
+        splashBlueBgImg,
+        (bf % 4) * bcw + padX, ((bf / 4) | 0) * bch + padY,
+        sw, sh,
+        -w * 0.04, -h * 0.04, w * 1.08, h * 1.08
+      );
+      const bf2 = (bf + 7) % 16;
+      sctx.save();
+      sctx.globalCompositeOperation = 'screen';
+      sctx.globalAlpha = 0.5;
+      sctx.translate(w, h);
+      sctx.scale(-1, -1);
+      sctx.drawImage(
+        splashBlueBgImg,
+        (bf2 % 4) * bcw + padX, ((bf2 / 4) | 0) * bch + padY,
+        sw, sh,
+        -w * 0.04, -h * 0.04, w * 1.08, h * 1.08
+      );
+      sctx.restore();
+    } else {
+      const bgGrad = sctx.createRadialGradient(cx, cy, minDim * 0.04, cx, cy, maxR);
+      bgGrad.addColorStop(0, isPlaying ? '#1b388c' : '#101d4b');
+      bgGrad.addColorStop(0.52, '#09112c');
+      bgGrad.addColorStop(1, '#040714');
+      sctx.fillStyle = bgGrad;
+      sctx.fillRect(0, 0, w, h);
+    }
 
     // 2. Poeira celestial / Estrelas em Velocidade da Luz (Warp Speed!)
     const warp = !isPlaying ? 0.18 : (elapsed < 2.45 ? 2.25 : 1.15);
@@ -3141,6 +3489,72 @@ function startSplashIntroWithAudio() {
   }
 }
 
+function runSplashToMenuTransition() {
+  if (!splashTransitionCanvas || !splashTransitionImg.complete || splashTransitionImg.naturalWidth <= 0) {
+    if (splashModal) splashModal.hidden = true;
+    setTitleOpen(true);
+    return;
+  }
+  const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+  const w = Math.max(1, Math.floor((window.innerWidth || 800) * dpr));
+  const h = Math.max(1, Math.floor((window.innerHeight || 600) * dpr));
+  splashTransitionCanvas.width = w;
+  splashTransitionCanvas.height = h;
+  splashTransitionCanvas.hidden = false;
+
+  const tctx = splashTransitionCanvas.getContext('2d');
+  const cw = splashTransitionImg.naturalWidth / 4;
+  const ch = splashTransitionImg.naturalHeight / 4;
+  const totalDur = 640; // 16 quadros x ~40ms
+  const swapAt = 290;   // troca do splash pro menu no pico elétrico da moldura!
+  const startedAt = performance.now();
+  let swapped = false;
+
+  const step = (ts) => {
+    const dt = ts - startedAt;
+    const p = Math.min(1, dt / totalDur);
+    if (!swapped && dt >= swapAt) {
+      swapped = true;
+      if (splashModal) splashModal.hidden = true;
+      setTitleOpen(true);
+    }
+
+    tctx.clearRect(0, 0, w, h);
+
+    // Véu azul-elétrico rápido cobrindo o corte exatamente no pico da moldura (sem queda seca!)
+    if (!state.reduceFlash) {
+      const distPeak = Math.abs(dt - swapAt) / 140;
+      if (distPeak < 1) {
+        const veilAlpha = (1 - distPeak) * (1 - distPeak) * 0.62;
+        tctx.fillStyle = `rgba(125, 224, 255, ${veilAlpha.toFixed(3)})`;
+        tctx.fillRect(0, 0, w, h);
+      }
+    }
+
+    // Desenha os 16 quadros da moldura de raios (0..15) com fade-out suave nos últimos 20%
+    const idx = Math.min(15, Math.floor(p * 16));
+    const col = idx % 4;
+    const row = (idx / 4) | 0;
+    const fadeAlpha = p > 0.78 ? Math.max(0, 1 - (p - 0.78) / 0.22) : 1;
+    tctx.save();
+    tctx.globalAlpha = state.reduceFlash ? fadeAlpha * 0.65 : fadeAlpha;
+    tctx.drawImage(
+      splashTransitionImg,
+      col * cw, row * ch, cw, ch,
+      -w * 0.02, -h * 0.02, w * 1.04, h * 1.04
+    );
+    tctx.restore();
+
+    if (p < 1) {
+      requestAnimationFrame(step);
+    } else {
+      tctx.clearRect(0, 0, w, h);
+      splashTransitionCanvas.hidden = true;
+    }
+  };
+  requestAnimationFrame(step);
+}
+
 function enterFromSplash() {
   if (!splashOpen || splashStage !== 'playing') return;
   splashStage = 'done';
@@ -3153,9 +3567,8 @@ function enterFromSplash() {
     try { splashAudio.pause(); } catch (_) {}
   }
   sound.unlock();
-  sound.playUiConfirm();
-  if (splashModal) splashModal.hidden = true;
-  setTitleOpen(true);
+  sound.playSplashToMenuTransition();
+  runSplashToMenuTransition();
 }
 
 updateSplashPromptCopy();
@@ -3340,13 +3753,31 @@ function renderRosterGrid() {
     btn.appendChild(thumb);
     btn.appendChild(label);
 
-    btn.addEventListener('click', () => {
+    btn.addEventListener('mouseenter', () => {
+      if (rosterLaunchPending || !entry.playable) return;
+      if (selectedRosterId !== entry.id) {
+        selectedRosterId = entry.id;
+        const slots = rosterGrid.querySelectorAll('.roster-slot');
+        for (let k = 0; k < slots.length; k++) {
+          const isSel = k === i;
+          slots[k].classList.toggle('selected', isSel);
+          slots[k].setAttribute('aria-selected', String(isSel));
+        }
+        updateRosterPreview(entry);
+      }
       sound.unlock();
-      const wasSelected = selectedRosterId === entry.id;
+      if (typeof sound.playWweFighterPick === 'function') {
+        sound.playWweFighterPick(entry.id);
+      }
+    });
+
+    btn.addEventListener('click', () => {
+      if (rosterLaunchPending) return;
+      sound.unlock();
       selectedRosterId = entry.id;
       renderRosterGrid();
       updateRosterPreview(entry);
-      if (wasSelected && entry.playable) {
+      if (entry.playable) {
         confirmRosterSelection();
       } else {
         sound.playUiCursor();
@@ -3355,38 +3786,6 @@ function renderRosterGrid() {
 
     rosterGrid.appendChild(btn);
   }
-
-  // 8º card completando o grid 4×2 HQ: ? ALEATÓRIO (estilo quadrinho Marvel Tokon!)
-  const randBtn = document.createElement('button');
-  randBtn.type = 'button';
-  randBtn.className = 'roster-slot roster-slot-random';
-  randBtn.setAttribute('role', 'option');
-  randBtn.setAttribute('aria-selected', 'false');
-
-  const randThumb = document.createElement('span');
-  randThumb.className = 'slot-thumb slot-thumb-random';
-  const randEm = document.createElement('span');
-  randEm.className = 'slot-random-mark';
-  randEm.textContent = '?';
-  randThumb.appendChild(randEm);
-
-  const randName = document.createElement('span');
-  randName.className = 'slot-name';
-  randName.textContent = 'ALEATÓRIO';
-
-  randBtn.appendChild(randThumb);
-  randBtn.appendChild(randName);
-  randBtn.addEventListener('click', () => {
-    sound.unlock();
-    const playable = ROSTER.filter((r) => r.playable);
-    if (!playable.length) return;
-    const pick = playable[Math.floor(Math.random() * playable.length)];
-    selectedRosterId = pick.id;
-    renderRosterGrid();
-    updateRosterPreview(pick);
-    confirmRosterSelection();
-  });
-  rosterGrid.appendChild(randBtn);
 
   const activeEntry = ROSTER.find((r) => r.id === selectedRosterId) || ROSTER[0];
   updateRosterPreview(activeEntry);
@@ -3417,6 +3816,7 @@ function setRosterOpen(open) {
     hideVictoryActions();
     if (guideOpen) setGuideOpen(false);
     if (hudEditor.editing) hudEditor.cancel();
+    if (typeof sound.playWweRosterOpen === 'function') sound.playWweRosterOpen();
     renderRosterGrid();
   }
   syncPausedState();
@@ -3558,34 +3958,121 @@ function trackPlayOnce(sessionKey, path, title) {
   sendGoatCounterEvent(path, title);
 }
 
+let rosterLaunchPending = false;
 function confirmRosterSelection() {
+  if (rosterLaunchPending) return;
   const entry = ROSTER.find((r) => r.id === selectedRosterId);
   if (!entry || !entry.playable) return;
   sound.unlock();
   const profile = CHARACTERS[entry.id] || CHARACTERS.GOSTOSO_DA_PAULISTA;
-  hero.profile = profile;
-  hero.name = profile.name;
-  pickMatchStageId();
-  syncStageSelectorUI();
-  if (typeof sound.setBgmForStage === 'function') {
-    sound.setBgmForStage(state.stageId);
-    if (bgmTrackLabel) bgmTrackLabel.textContent = sound.getBgmTitle();
-  }
-  hasStartedFirstMatch = true;
   sound.playUiConfirm();
 
-  const isPwa = window.matchMedia && window.matchMedia('(display-mode: standalone)').matches;
-  const sessionMode = isPwa ? 'pwa' : (('ontouchstart' in window || navigator.maxTouchPoints > 0) ? 'touch' : 'key');
-  trackPlayOnce('session', `play/session/${sessionMode}`, `Session: ${sessionMode}`);
-  const charSlug = profile.id.toLowerCase().replace(/[^a-z0-9]+/g, '-');
-  trackPlayOnce(`pick_${charSlug}`, `play/pick/${charSlug}`, `Pick: ${profile.shortName}`);
+  // Respeita o áudio do jogador: toca (se ainda não estava tocando) e só inicia a luta quando terminar!
+  const remainingMs = typeof sound.playWweFighterPick === 'function'
+    ? sound.playWweFighterPick(profile.id)
+    : 0;
+  const waitMs = Math.min(2800, Math.max(0, remainingMs));
 
-  setTitleOpen(false);
-  setRosterOpen(false);
-  resetRound();
+  const launchNow = () => {
+    rosterLaunchPending = false;
+    hero.profile = profile;
+    hero.name = profile.name;
+    pickMatchStageId();
+    syncStageSelectorUI();
+    if (typeof sound.setBgmForStage === 'function') {
+      sound.setBgmForStage(state.stageId, true);
+      if (bgmTrackLabel) bgmTrackLabel.textContent = sound.getBgmTitle();
+    }
+    hasStartedFirstMatch = true;
+
+    const isPwa = window.matchMedia && window.matchMedia('(display-mode: standalone)').matches;
+    const sessionMode = isPwa ? 'pwa' : (('ontouchstart' in window || navigator.maxTouchPoints > 0) ? 'touch' : 'key');
+    trackPlayOnce('session', `play/session/${sessionMode}`, `Session: ${sessionMode}`);
+    const charSlug = profile.id.toLowerCase().replace(/[^a-z0-9]+/g, '-');
+    trackPlayOnce(`pick_${charSlug}`, `play/pick/${charSlug}`, `Pick: ${profile.shortName}`);
+
+    setTitleOpen(false);
+    setRosterOpen(false);
+    resetRound();
+  };
+
+  if (waitMs > 60) {
+    rosterLaunchPending = true;
+    if (btnRosterStart) btnRosterStart.disabled = true;
+    window.setTimeout(launchNow, waitMs + 40);
+  } else {
+    launchNow();
+  }
 }
 
 let rosterBombRaf = 0;
+const ROSTER_TRANSITIONS = ['nuke', 'meteors', 'blueLightning'];
+let rosterTransitionIdx = Math.floor(Math.random() * ROSTER_TRANSITIONS.length);
+
+function drawMeteorTransition(rctx, w, h, p, reduceFlash) {
+  rctx.clearRect(0, 0, w, h);
+  // Véu quente de impacto cobrindo a troca de tela no clímax dos meteoros (p ~ 0.44)
+  const distPeak = Math.abs(p - 0.44) / 0.28;
+  if (distPeak < 1) {
+    const k = (1 - distPeak) * (1 - distPeak);
+    rctx.fillStyle = reduceFlash
+      ? `rgba(28, 16, 12, ${(k * 0.68).toFixed(3)})`
+      : `rgba(255, 138, 36, ${(k * 0.72).toFixed(3)})`;
+    rctx.fillRect(0, 0, w, h);
+  }
+  if (!rosterMeteorImg.complete || rosterMeteorImg.naturalWidth <= 0) return;
+  // Quadros 1..15 (pula o quadro 0 vazio para ação imediata!)
+  const idx = 1 + Math.min(14, Math.floor(p * 15));
+  const cw = rosterMeteorImg.naturalWidth / 4;
+  const ch = rosterMeteorImg.naturalHeight / 4;
+  const col = idx % 4;
+  const row = (idx / 4) | 0;
+  const fade = p > 0.78 ? Math.max(0, 1 - (p - 0.78) / 0.22) : 1;
+  rctx.save();
+  rctx.globalAlpha = fade;
+  rctx.drawImage(
+    rosterMeteorImg,
+    col * cw, row * ch, cw, ch,
+    -w * 0.03, -h * 0.03, w * 1.06, h * 1.06
+  );
+  rctx.restore();
+}
+
+function drawBlueLightningTransition(rctx, w, h, p, now, reduceFlash) {
+  rctx.clearRect(0, 0, w, h);
+  // Só os raios azuis (normal + invertido 50% a ~0.084s), sem moldura quadrada!
+  const bgEnv = p < 0.45 ? Math.min(1, p / 0.25) : Math.max(0, 1 - (p - 0.45) / 0.55);
+  if (bgEnv > 0.01 && splashBlueBgImg.complete && splashBlueBgImg.naturalWidth > 0) {
+    const bf = Math.floor((now / 84) % 16);
+    const bcw = splashBlueBgImg.naturalWidth / 4;
+    const bch = splashBlueBgImg.naturalHeight / 4;
+    const padX = bcw * 0.06;
+    const padY = bch * 0.06;
+    const sw = bcw - padX * 2;
+    const sh = bch - padY * 2;
+    rctx.save();
+    rctx.globalAlpha = reduceFlash ? bgEnv * 0.55 : bgEnv;
+    rctx.drawImage(
+      splashBlueBgImg,
+      (bf % 4) * bcw + padX, ((bf / 4) | 0) * bch + padY,
+      sw, sh,
+      -w * 0.04, -h * 0.04, w * 1.08, h * 1.08
+    );
+    const bf2 = (bf + 7) % 16;
+    rctx.globalCompositeOperation = 'screen';
+    rctx.globalAlpha = (reduceFlash ? bgEnv * 0.28 : bgEnv * 0.5);
+    rctx.translate(w, h);
+    rctx.scale(-1, -1);
+    rctx.drawImage(
+      splashBlueBgImg,
+      (bf2 % 4) * bcw + padX, ((bf2 / 4) | 0) * bch + padY,
+      sw, sh,
+      -w * 0.04, -h * 0.04, w * 1.08, h * 1.08
+    );
+    rctx.restore();
+  }
+}
+
 function openRosterWithBomb() {
   if (!rosterBombCanvas) {
     setRosterOpen(true);
@@ -3605,14 +4092,33 @@ function openRosterWithBomb() {
   }
   const rctx = rosterBombCanvas.getContext('2d');
   rosterBombCanvas.hidden = false;
-  sound.playRosterBomb();
 
-  const DURATION_MS = 680;
+  // Alterna entre Bomba Atômica, Meteoros & Crateras e Tela Azul de Raios (nunca repete em seguida!)
+  const mode = ROSTER_TRANSITIONS[rosterTransitionIdx % ROSTER_TRANSITIONS.length];
+  rosterTransitionIdx = (rosterTransitionIdx + 1) % ROSTER_TRANSITIONS.length;
+
+  let DURATION_MS = 680;
+  if (mode === 'meteors') {
+    DURATION_MS = 780;
+    sound.playMeteorRumble(STAGE.width * 0.5);
+    triggerTableShake(1.0, 16);
+  } else if (mode === 'blueLightning') {
+    DURATION_MS = 680;
+    sound.playSplashToMenuTransition();
+  } else {
+    sound.playRosterBomb();
+  }
+
   const startAt = performance.now();
   let opened = false;
+  let meteorImpactPlayed = false;
 
   const tickBomb = (now) => {
     const p = (now - startAt) / DURATION_MS;
+    if (mode === 'meteors' && !meteorImpactPlayed && p >= 0.34) {
+      meteorImpactPlayed = true;
+      sound.playGroundSlam(STAGE.width * 0.5);
+    }
     if (!opened && p >= 0.44) {
       opened = true;
       setRosterOpen(true);
@@ -3624,7 +4130,13 @@ function openRosterWithBomb() {
       rosterBombRaf = 0;
       return;
     }
-    drawExplodeNukeOutro(rctx, w, h, p, state.reduceFlash);
+    if (mode === 'meteors') {
+      drawMeteorTransition(rctx, w, h, p, state.reduceFlash);
+    } else if (mode === 'blueLightning') {
+      drawBlueLightningTransition(rctx, w, h, p, now, state.reduceFlash);
+    } else {
+      drawExplodeNukeOutro(rctx, w, h, p, state.reduceFlash);
+    }
     rosterBombRaf = requestAnimationFrame(tickBomb);
   };
   rosterBombRaf = requestAnimationFrame(tickBomb);
@@ -4746,7 +5258,41 @@ if (canvas) {
     './assets/sprites/passeata-run-sheet.webp',
     './assets/sprites/fatima-march-sheet.webp',
     './assets/sprites/namastreze-fx-sheet.webp',
-    './assets/sprites/luly-vovo-sheet.webp'
+    './assets/sprites/luly-vovo-sheet.webp',
+    // v0.53.0: Primeiras telas (raios, moldura, setas grossas), Millipe, Mary, Cascais & Cabana!
+    './assets/vfx/raios-fundo-azul.webp',
+    './assets/vfx/moldura-raios-transicao.webp',
+    './assets/vfx/raios-especial-4x4.webp',
+    './assets/vfx/meteoros-crateras-4x4.webp',
+    './assets/ui/arrow-right.webp',
+    './assets/ui/arrow-left.webp',
+    './assets/ui/arrow-down.webp',
+    './assets/ui/arrow-up.webp',
+    './assets/ui/arrow-chain.webp',
+    './assets/milipe-closeup.webp',
+    './assets/mary-icon.webp',
+    './assets/stage-cascais.webp',
+    './assets/stage-cabana-dia.webp',
+    './assets/stage-cabana-noite.webp',
+    './assets/sprites/portugal-flag-4x4.webp',
+    './assets/explode/milipe-explode-sheet.webp',
+    './assets/sprites/milipe-sheet-1.webp',
+    './assets/sprites/milipe-sheet-2.webp',
+    './assets/sprites/milipe-sheet-3.webp',
+    './assets/sprites/milipe-sheet-4.webp',
+    './assets/sprites/milipe-reveal-sheet-1.webp',
+    './assets/sprites/milipe-reveal-sheet-2.webp',
+    './assets/sprites/milipe-reveal-sheet-3.webp',
+    './assets/sprites/milipe-reveal-sheet-4.webp',
+    './assets/sprites/milipe-projectiles.webp',
+    './assets/sprites/milipe-van-empty.webp',
+    './assets/sprites/milipe-van-anim.webp',
+    './assets/sprites/mary-sheet-1.webp',
+    './assets/sprites/mary-sheet-2.webp',
+    './assets/sprites/mary-sheet-3.webp',
+    './assets/sprites/mary-sheet-4.webp',
+    './assets/sprites/mary-exit-sheet.webp',
+    './assets/sprites/mary-projectiles.webp'
   ];
 
   // Também aquece o cache de Explode imediatamente em paralelo
@@ -4835,6 +5381,8 @@ if (canvas) {
 (() => {
   const btnRec = document.getElementById('btn-secret-rec');
   const recLabel = document.getElementById('secret-rec-label');
+  const btnPrint = document.getElementById('btn-secret-print');
+  const printLabel = document.getElementById('secret-print-label');
   const lensBar = document.querySelector('.gb-lens-bar');
   const battToggle = document.getElementById('gb-battery-toggle');
   if (!btnRec || !recLabel || !canvas) return;
@@ -4852,20 +5400,26 @@ if (canvas) {
   let isRecording = false;
   let recMime = 'video/webm';
 
-  const pickMimeType = () => {
-    if (typeof MediaRecorder === 'undefined' || typeof MediaRecorder.isTypeSupported !== 'function') return '';
-    const candidates = [
+  const getMimeCandidates = () => {
+    const all = [
+      // Prioridade absoluta para .MP4 real (editores como CapCut/Premiere, Reels, TikTok, WhatsApp)
+      'video/mp4;codecs=avc1.640028,mp4a.40.2',
+      'video/mp4;codecs=avc1.4d002a,mp4a.40.2',
       'video/mp4;codecs=avc1.42E01E,mp4a.40.2',
       'video/mp4;codecs=avc1,mp4a.40.2',
+      'video/mp4;codecs=h264,aac',
+      'video/mp4;codecs=avc1,opus',
+      'video/mp4;codecs=avc1',
       'video/mp4',
+      // Fallback apenas se o navegador não tiver encoder MP4 (ex.: Firefox sem H.264)
       'video/webm;codecs=vp8,opus',
       'video/webm;codecs=vp9,opus',
       'video/webm'
     ];
-    for (let i = 0; i < candidates.length; i++) {
-      if (MediaRecorder.isTypeSupported(candidates[i])) return candidates[i];
-    }
-    return '';
+    if (typeof MediaRecorder === 'undefined' || typeof MediaRecorder.isTypeSupported !== 'function') return [''];
+    const supported = all.filter((m) => MediaRecorder.isTypeSupported(m));
+    supported.push('');
+    return supported;
   };
 
   const formatDuration = (ms) => {
@@ -4908,11 +5462,22 @@ if (canvas) {
         }
       }
       const combined = new MediaStream(tracks);
-      const chosen = pickMimeType();
-      recMime = chosen || 'video/webm';
-      const opts = chosen ? { mimeType: chosen, videoBitsPerSecond: 6000000 } : { videoBitsPerSecond: 6000000 };
+      const candidates = getMimeCandidates();
+      recorder = null;
+      recMime = 'video/mp4';
+      for (let i = 0; i < candidates.length; i++) {
+        const cand = candidates[i];
+        try {
+          const opts = cand ? { mimeType: cand, videoBitsPerSecond: 6000000 } : { videoBitsPerSecond: 6000000 };
+          recorder = new MediaRecorder(combined, opts);
+          recMime = (recorder.mimeType || cand || 'video/webm').toLowerCase();
+          break;
+        } catch (_) {
+          recorder = null;
+        }
+      }
+      if (!recorder) throw new Error('MediaRecorder unavailable');
       recordedChunks = [];
-      recorder = new MediaRecorder(combined, opts);
       recorder.ondataavailable = (ev) => {
         if (ev.data && ev.data.size > 0) recordedChunks.push(ev.data);
       };
@@ -4927,6 +5492,8 @@ if (canvas) {
         const stageSlug = (state && state.stageId ? state.stageId : 'arena').toLowerCase().replace(/[^a-z0-9]+/g, '-');
         const stamp = new Date().toISOString().slice(11, 19).replace(/:/g, '');
         const filename = `bora-pra-rua-${charSlug}-${stageSlug}-${stamp}.${ext}`;
+        recLabel.textContent = isMp4 ? 'MP4 OK!' : 'WEBM OK';
+        window.setTimeout(() => { if (!isRecording) recLabel.textContent = '● REC'; }, 1500);
 
         const triggerDownload = () => {
           const url = URL.createObjectURL(blob);
@@ -4968,10 +5535,72 @@ if (canvas) {
     }
   };
 
+  const takeWatermarkedPrint = () => {
+    try {
+      sound.unlock();
+      sound.playCameraShutter();
+      const out = document.createElement('canvas');
+      out.width = canvas.width;
+      out.height = canvas.height;
+      const octx = out.getContext('2d');
+      octx.drawImage(canvas, 0, 0);
+      // Marca d'água centralizada estilizada para redes sociais: #BoraPraRuaOGame
+      octx.save();
+      const fontSize = Math.max(20, Math.round(out.width * 0.042));
+      octx.font = `900 ${fontSize}px 'Bangers', 'Impact', sans-serif`;
+      octx.textAlign = 'center';
+      octx.textBaseline = 'middle';
+      octx.globalAlpha = 0.42;
+      octx.lineWidth = Math.max(3, Math.round(fontSize * 0.11));
+      octx.strokeStyle = '#18141e';
+      octx.fillStyle = '#fff8e6';
+      octx.strokeText('#BoraPraRuaOGame', out.width * 0.5, out.height * 0.5);
+      octx.fillText('#BoraPraRuaOGame', out.width * 0.5, out.height * 0.5);
+      octx.restore();
+
+      const charSlug = (hero && hero.profile ? hero.profile.id : 'luta').toLowerCase().replace(/[^a-z0-9]+/g, '-');
+      const stageSlug = (state && state.stageId ? state.stageId : 'arena').toLowerCase().replace(/[^a-z0-9]+/g, '-');
+      const stamp = new Date().toISOString().slice(11, 19).replace(/:/g, '');
+      const filename = `bora-pra-rua-${charSlug}-${stageSlug}-${stamp}.png`;
+
+      out.toBlob((blob) => {
+        if (!blob) return;
+        const isTouchDevice = ('ontouchstart' in window) || (navigator.maxTouchPoints > 0);
+        if (isTouchDevice && typeof File !== 'undefined' && navigator.share && navigator.canShare) {
+          try {
+            const file = new File([blob], filename, { type: 'image/png' });
+            if (navigator.canShare({ files: [file] })) {
+              navigator.share({ files: [file], title: '#BoraPraRuaOGame' }).catch(() => {});
+              return;
+            }
+          } catch (_) {}
+        }
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        window.setTimeout(() => URL.revokeObjectURL(url), 60000);
+      }, 'image/png');
+
+      if (printLabel) {
+        printLabel.textContent = 'SALVO!';
+        window.setTimeout(() => { printLabel.textContent = 'PRINT'; }, 1000);
+      }
+    } catch (_) {}
+  };
+
+  if (btnPrint) {
+    btnPrint.addEventListener('click', () => takeWatermarkedPrint());
+  }
+
   const toggleSecretButton = (silent = false) => {
     const willShow = btnRec.hidden;
     if (!willShow && isRecording) stopRecording();
     btnRec.hidden = !willShow;
+    if (btnPrint) btnPrint.hidden = !willShow;
     if (battToggle) battToggle.classList.toggle('is-rec-unlocked', willShow);
     if (!silent) {
       sound.unlock();
@@ -4979,8 +5608,9 @@ if (canvas) {
     }
   };
 
-  // 0) Clique silencioso na bolinha vermelha BATT da moldura libera/esconde o botão ● REC!
+  // 0) Já começa com ● REC e PRINT abertos para criação de conteúdo; bolinha BATT continua alternando!
   if (battToggle) {
+    battToggle.classList.toggle('is-rec-unlocked', !btnRec.hidden);
     battToggle.addEventListener('click', (e) => {
       e.stopPropagation();
       toggleSecretButton(true);
@@ -4997,6 +5627,11 @@ if (canvas) {
   window.addEventListener('keydown', (e) => {
     const tag = e.target && e.target.tagName ? e.target.tagName.toUpperCase() : '';
     if (tag === 'INPUT' || tag === 'TEXTAREA' || (e.target && e.target.isContentEditable)) return;
+    if (e.key === 'F8' && btnPrint && !btnPrint.hidden) {
+      e.preventDefault();
+      takeWatermarkedPrint();
+      return;
+    }
     if (e.key === 'F9' && !btnRec.hidden) {
       e.preventDefault();
       if (isRecording) stopRecording();
@@ -5034,4 +5669,59 @@ if (canvas) {
       }
     });
   }
+})();
+
+// === TAG-IN JOGÁVEL DA MARY (MILLIPE) — 1x por round, herda vida, sem Especial/EXPLODE! ===
+(function initMaryTagIn() {
+  function triggerMaryTag() {
+    if (!hero || !hero.profile || hero.profile.id !== 'MILLIPE') return;
+    if (titleOpen || rosterOpen || state.paused || state.victory.active || state.explode.active || state.finishWindow.active) return;
+    if (state.maryTagCooldown > 0) return;
+    if (!hero.maryActive && hero.maryUsedThisRound) return;
+    state.maryTagCooldown = 28;
+    sound.unlock();
+    if (!hero.maryActive) {
+      hero.maryActive = true;
+      hero.maryUsedThisRound = true;
+      sound.playRevealChime('MILLIPE', hero.x);
+      sound.playMaryTagYell(hero.x);
+      hero.grounded = false;
+      hero.vy = -8.5;
+      hero.vx = hero.facing * 12.5;
+      hero.state = 'ATTACK';
+      hero.currentMove = MOVES.AIR_HK || MOVES.AIR_MK;
+      hero.moveFrame = 0;
+      hero.hitConnected = false;
+      showSpCallout('MARY ENTROU!!');
+      if (typeof sound.playWweCall === 'function') sound.playWweCall('announcer_mary_in', { volume: 0.94, priority: true });
+    } else {
+      hero.maryActive = false;
+      triggerMaryExitAnim();
+      sound.playRevealChime('MILLIPE', hero.x);
+      showSpCallout('MILLIPE DE VOLTA!!');
+      if (typeof sound.playWweCall === 'function') sound.playWweCall('announcer_millipe_back', { volume: 0.94, priority: true });
+    }
+    for (let i = 0; i < 8; i++) {
+      const ang = (Math.PI * 2 * i) / 8;
+      spawnParticle('star5', hero.x, hero.y - 72, Math.cos(ang) * 5, Math.sin(ang) * 5, 11, 0, i % 2 === 0 ? '#ff4d6d' : '#ffd166', 16);
+    }
+  }
+  const btn = document.getElementById('btn-mary-tag');
+  if (btn) {
+    btn.addEventListener('pointerdown', (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      triggerMaryTag();
+    });
+    btn.addEventListener('click', (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      triggerMaryTag();
+    });
+  }
+  window.addEventListener('keydown', (e) => {
+    if (e.code === 'KeyT' && !e.repeat) {
+      triggerMaryTag();
+    }
+  });
 })();

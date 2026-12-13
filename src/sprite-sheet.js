@@ -344,7 +344,7 @@ export const SPRITE_SHEET_REGISTRY = {
     ],
     cols: 4,
     rows: 4,
-    drawHeight: 204,
+    drawHeight: 188,
     footRatio: 0.945,
     offsetX: 0
   },
@@ -358,7 +358,49 @@ export const SPRITE_SHEET_REGISTRY = {
     ],
     cols: 4,
     rows: 4,
+    drawHeight: 178,
+    footRatio: 0.945,
+    offsetX: 0
+  },
+  MILLIPE: {
+    layout: 'ask64',
+    sheets: [
+      './assets/sprites/milipe-sheet-1.webp',
+      './assets/sprites/milipe-sheet-2.webp',
+      './assets/sprites/milipe-sheet-3.webp',
+      './assets/sprites/milipe-sheet-4.webp'
+    ],
+    cols: 4,
+    rows: 4,
     drawHeight: 204,
+    footRatio: 0.945,
+    offsetX: 0
+  },
+  MILLIPE_REVEAL: {
+    layout: 'ask64',
+    sheets: [
+      './assets/sprites/milipe-reveal-sheet-1.webp',
+      './assets/sprites/milipe-reveal-sheet-2.webp',
+      './assets/sprites/milipe-reveal-sheet-3.webp',
+      './assets/sprites/milipe-reveal-sheet-4.webp'
+    ],
+    cols: 4,
+    rows: 4,
+    drawHeight: 204,
+    footRatio: 0.945,
+    offsetX: 0
+  },
+  MARY: {
+    layout: 'ask64',
+    sheets: [
+      './assets/sprites/mary-sheet-1.webp',
+      './assets/sprites/mary-sheet-2.webp',
+      './assets/sprites/mary-sheet-3.webp',
+      './assets/sprites/mary-sheet-4.webp'
+    ],
+    cols: 4,
+    rows: 4,
+    drawHeight: 186,
     footRatio: 0.945,
     offsetX: 0
   },
@@ -523,6 +565,7 @@ export class SpriteSheetManager {
 
   _resolveRegistryId(profileId, fighter) {
     if (!profileId) return '';
+    if (fighter && fighter.maryActive && this.sheets.MARY) return 'MARY';
     if (fighter && fighter.outfit && fighter.outfit !== 'base') {
       const outfitKey = `${profileId}_${String(fighter.outfit).toUpperCase()}`;
       if (this.sheets[outfitKey]) return outfitKey;

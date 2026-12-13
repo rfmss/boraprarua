@@ -56,16 +56,16 @@
   }
   </script>
 
-  <link rel="manifest" href="./manifest.webmanifest?v=0.52.4" />
-  <link rel="icon" type="image/png" sizes="48x48" href="./assets/favicon-48.png?v=0.52.4" />
-  <link rel="icon" type="image/png" sizes="32x32" href="./assets/favicon-32.png?v=0.52.4" />
-  <link rel="icon" type="image/png" sizes="192x192" href="./assets/icon-192.png?v=0.52.4" />
-  <link rel="shortcut icon" href="./favicon.ico?v=0.52.4" />
-  <link rel="apple-touch-icon" sizes="180x180" href="./assets/apple-touch-icon.png?v=0.52.4" />
+  <link rel="manifest" href="./manifest.webmanifest?v=0.53.0" />
+  <link rel="icon" type="image/png" sizes="48x48" href="./assets/favicon-48.png?v=0.53.0" />
+  <link rel="icon" type="image/png" sizes="32x32" href="./assets/favicon-32.png?v=0.53.0" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./assets/icon-192.png?v=0.53.0" />
+  <link rel="shortcut icon" href="./favicon.ico?v=0.53.0" />
+  <link rel="apple-touch-icon" sizes="180x180" href="./assets/apple-touch-icon.png?v=0.53.0" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@300;700;900&display=swap" />
-  <link rel="stylesheet" href="./styles/main.css?v=0.52.4" />
+  <link rel="stylesheet" href="./styles/main.css?v=0.53.0" />
   <style>
     /* Pré-carregamento minimalista 3D extrudado — barra e texto no MESMO ângulo diagonal (-6deg)! */
     #boot-loader {
@@ -186,6 +186,10 @@
               <button id="btn-victory-rematch" class="victory-arcade-btn primary" type="button">↻ REVANCHE</button>
               <button id="btn-victory-roster" class="victory-arcade-btn secondary" type="button">★ ELENCO</button>
             </div>
+            <button id="btn-mary-tag" class="mary-tag-btn" type="button" hidden title="Chamar MARY / Voltar pro MILLIPE (Tecla T)">
+              <img id="mary-tag-img" src="./assets/mary-icon.webp" alt="MARY" />
+              <span>CHAMAR MARY</span>
+            </button>
           </div>
         </div>
       </div>
@@ -213,8 +217,11 @@
         <button id="btn-fullscreen" class="util-btn" type="button" aria-pressed="false" title="Tela cheia (vertical ou horizontal)">
           <span id="fullscreen-label">⤢ TELA</span>
         </button>
-        <button id="btn-secret-rec" class="util-btn rec-btn" type="button" hidden aria-pressed="false" title="Gravar vídeo 60fps com áudio do jogo (Atalho: F9)">
+        <button id="btn-secret-rec" class="util-btn rec-btn" type="button" aria-pressed="false" title="Gravar vídeo 60fps com áudio do jogo (Atalho: F9)">
           <span id="secret-rec-label">● REC</span>
+        </button>
+        <button id="btn-secret-print" class="util-btn print-btn" type="button" title="Tirar print com #BoraPraRuaOGame (Atalho: F8)">
+          <span id="secret-print-label">PRINT</span>
         </button>
       </div>
     </header>
@@ -378,6 +385,9 @@
       <button id="btn-splash-gate" class="splash-gate-btn primary" type="button" hidden>
         <span id="splash-gate-label">TOQUE</span>
       </button>
+      <p id="splash-epilepsy-warn" class="splash-epilepsy-warn" role="note">
+        <strong>AVISO DE FOTOSSENSIBILIDADE:</strong> contém flashes e luzes piscando. Pessoas sensíveis podem ativar <em>Reduzir Flashes</em> na Pausa.
+      </p>
       <div id="splash-cta-wrap" class="splash-cta-wrap" hidden>
         <button id="btn-splash-start" class="splash-start-btn primary" type="button">
           <span id="splash-start-label">APERTE COMEÇAR</span>
@@ -386,6 +396,7 @@
       </div>
       <div id="splash-flash" class="splash-flash" aria-hidden="true"></div>
     </div>
+    <canvas id="splash-transition-canvas" class="splash-transition-canvas" hidden aria-hidden="true"></canvas>
 
     <!-- Capa de Início — Bíblia Visual 3D Extrudada (limpa, aberta, zero caixão!) -->
     <div id="title-modal" class="title-modal" hidden role="dialog" aria-modal="true" aria-labelledby="title-comic-heading">
@@ -404,14 +415,14 @@
             </div>
 
             <p class="title-tagline">
-              <strong>BETA ABERTO • 7 LUTADORES • 5 CENÁRIOS DO BRASIL</strong> • desenvolvido por @xrafamass
+              <strong>BETA ABERTO • 8 LUTADORES • 7 CENÁRIOS</strong> • desenvolvido por @xrafamass
             </p>
           </div>
 
           <nav class="title-menu-col" aria-label="Menu Principal">
             <button id="btn-title-roster" class="comic-menu-btn primary" type="button">
               <span class="cmb-tag">01</span>
-              <span class="cmb-text"><strong>ESCOLHER LUTADOR</strong><small>7 LUTADORES • 5 CENÁRIOS</small></span>
+              <span class="cmb-text"><strong>ESCOLHER LUTADOR</strong><small>8 LUTADORES • 7 CENÁRIOS</small></span>
               <span class="cmb-arrow">▶</span>
             </button>
             <button id="btn-title-suggest" class="comic-menu-btn secondary" type="button">
@@ -427,7 +438,7 @@
             <button id="btn-title-fullscreen" class="comic-menu-btn accent" type="button" aria-pressed="false">
               <span class="cmb-tag">04</span>
               <span class="cmb-text"><strong id="title-fullscreen-label">TELA CHEIA</strong><small id="title-fullscreen-sub">MODO ARCADE SEM BORDAS</small></span>
-              <span class="cmb-arrow">⤢</span>
+              <span class="cmb-arrow"><svg class="ui-ico" viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M1 1h5.5v2.8H3.8v2.7H1V1zm8.5 0H15v5.5h-2.8V3.8H9.5V1zM1 9.5h2.8v2.7h2.7V15H1V9.5zm11.2 2.7V9.5H15V15H9.5v-2.8h2.7z"/></svg></span>
             </button>
             <button id="btn-title-install" class="comic-menu-btn install-btn" type="button" title="Instalar como aplicativo para jogar sem internet">
               <span class="cmb-tag">APP</span>
@@ -439,8 +450,8 @@
             <div class="ih-desktop">
               <div class="ih-col">
                 <strong><svg class="ui-ico" viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M6.5 2h3v4.5H14v3H9.5V14h-3V9.5H2v-3h4.5V2z"/></svg> MOVER</strong>
-                <span><kbd>A</kbd><kbd>D</kbd> / <em class="dir-arrow">←</em><em class="dir-arrow">→</em> andar</span>
-                <span><kbd>W</kbd> / <em class="dir-arrow">↑</em> pular · <kbd>S</kbd> / <em class="dir-arrow">↓</em> agachar</span>
+                <span><kbd>A</kbd><kbd>D</kbd> / <img class="dir-arrow inline-arrow" src="./assets/ui/arrow-left.webp" alt="←" /><img class="dir-arrow inline-arrow" src="./assets/ui/arrow-right.webp" alt="→" /> andar</span>
+                <span><kbd>W</kbd> / <img class="dir-arrow inline-arrow" src="./assets/ui/arrow-up.webp" alt="↑" /> pular · <kbd>S</kbd> / <img class="dir-arrow inline-arrow" src="./assets/ui/arrow-down.webp" alt="↓" /> agachar</span>
               </div>
               <div class="ih-col">
                 <strong><svg class="ui-ico" viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M8 1l2.1 4.4L15 6l-3.6 3.3.9 4.7L8 11.7 3.7 14l.9-4.7L1 6l4.9-.6L8 1z"/></svg> GOLPES</strong>
@@ -532,7 +543,7 @@
           <div class="roster-brand">
             <button id="btn-roster-back" class="roster-back-btn" type="button" title="Voltar para a capa inicial">← CAPA</button>
             <div class="roster-brand-text">
-              <span class="roster-kicker">BETA ABERTO • 7 LUTADORES • 5 CENÁRIOS</span>
+              <span class="roster-kicker">BETA ABERTO • 8 LUTADORES • 7 CENÁRIOS</span>
               <h1 id="roster-title">ESCOLHA SEU LUTADOR</h1>
             </div>
           </div>
@@ -571,67 +582,73 @@
       </div>
     </div>
 
-    <!-- Guia Ilustrado de Golpes, Combos & Aviso Legal (estilo encarte físico de Game Boy!) -->
+    <!-- Guia Ilustrado de Golpes, Combos & Aviso Legal (Visual HQ 3D de leitura rápida!) -->
     <div id="guide-modal" class="guide-modal" hidden role="dialog" aria-modal="true" aria-labelledby="guide-title">
       <div class="guide-card">
         <header class="guide-header">
           <div>
-            <span class="guide-kicker">MANUAL DO CARTUCHO</span>
+            <span class="guide-kicker">MANUAL ARCADE • LEITURA RÁPIDA</span>
             <h2 id="guide-title">GOLPES &amp; COMBOS</h2>
           </div>
           <button id="btn-guide-close" class="editor-action-btn primary" type="button">JOGAR ✕</button>
         </header>
 
+        <nav class="guide-quick-nav" aria-label="Atalhos do guia">
+          <a href="#guide-sec-buttons" class="guide-nav-chip chip-blue">1. BOTÕES</a>
+          <a href="#guide-sec-specials" class="guide-nav-chip chip-red">2. ESPECIAIS</a>
+          <a href="#guide-sec-combos" class="guide-nav-chip chip-green">3. COMBOS</a>
+        </nav>
+
         <div class="guide-scroll">
           <!-- 1. OS 6 BOTÕES -->
-          <section class="guide-block">
-            <h3 class="guide-sec-title">1. OS 6 BOTÕES</h3>
+          <section id="guide-sec-buttons" class="guide-block guide-block-buttons">
+            <h3 class="guide-sec-title sec-blue">1. OS 6 BOTÕES</h3>
             <div class="guide-btn-grid">
-              <div class="guide-btn-item">
+              <div class="guide-btn-item tone-lp">
                 <span class="mini-cap cap-lp">LP</span>
-                <div><strong>Soco</strong><small>2º toque vira Médio</small></div>
+                <div><strong>Soco</strong><small>2× vira Médio</small></div>
               </div>
-              <div class="guide-btn-item">
+              <div class="guide-btn-item tone-hp">
                 <span class="mini-cap cap-hp">HP</span>
-                <div><strong>Forte</strong><small>↓+HP joga pro alto</small></div>
+                <div><strong>Forte</strong><small><img class="dir-arrow inline-arrow" src="./assets/ui/arrow-down.webp" alt="↓" />+HP sobe!</small></div>
               </div>
-              <div class="guide-btn-item">
+              <div class="guide-btn-item tone-sp">
                 <span class="mini-cap cap-sp">SP</span>
-                <div><strong>Rajada</strong><small>4 golpes com setas!</small></div>
+                <div><strong>Rajada</strong><small>4 golpes c/ seta</small></div>
               </div>
-              <div class="guide-btn-item">
+              <div class="guide-btn-item tone-lk">
                 <span class="mini-cap cap-lk">LK</span>
-                <div><strong>Chute</strong><small>2º toque vira Médio</small></div>
+                <div><strong>Chute</strong><small>2× vira Médio</small></div>
               </div>
-              <div class="guide-btn-item">
+              <div class="guide-btn-item tone-hk">
                 <span class="mini-cap cap-hk">HK</span>
-                <div><strong>Subir!</strong><small>Lança pro ar (↓ rasteira)</small></div>
+                <div><strong>Subir!</strong><small>Joga pro ar</small></div>
               </div>
-              <div class="guide-btn-item">
+              <div class="guide-btn-item tone-super">
                 <span class="mini-cap cap-super">★</span>
-                <div><strong>Especial</strong><small>Barra 100%: FAZ O L!</small></div>
+                <div><strong>Especial</strong><small>Barra 100%!</small></div>
               </div>
             </div>
           </section>
 
           <!-- 2. GOLPES ESPECIAIS (atualiza automaticamente para o lutador em campo!) -->
-          <section class="guide-block">
-            <h3 id="guide-fighter-title" class="guide-sec-title">2. ESPECIAIS — GOSTOSO DA PAULISTA</h3>
+          <section id="guide-sec-specials" class="guide-block guide-block-specials">
+            <h3 id="guide-fighter-title" class="guide-sec-title sec-red">2. ESPECIAIS — GOSTOSO DA PAULISTA</h3>
             <div class="guide-moves-list">
-              <div class="guide-move-row">
+              <div class="guide-move-row move-tone-sp">
                 <div class="cmd-seq"><span class="mini-cap cap-sp">SP</span></div>
                 <div class="move-info"><strong id="guide-sp-name">RAJADA ESTRELA</strong><small id="guide-sp-desc">Estrela Vermelha • Granada • Gancho Aéreo • Chute Furacão (funciona no ar!)</small></div>
               </div>
-              <div class="guide-move-row">
-                <div class="cmd-seq"><span class="mini-dir">↓</span><span class="cmd-plus">+</span><span class="mini-cap cap-sp">SP</span></div>
-                <div class="move-info"><strong>GRANADA!</strong><small>Explode bomba estrela ao redor (os 2 lados)</small></div>
+              <div class="guide-move-row move-tone-down">
+                <div class="cmd-seq"><img class="dir-arrow" src="./assets/ui/arrow-down.webp" alt="↓" /><span class="cmd-plus">+</span><span class="mini-cap cap-sp">SP</span></div>
+                <div class="move-info"><strong>GRANADA!</strong><small>Explode bomba estrela pros 2 lados</small></div>
               </div>
-              <div class="guide-move-row">
-                <div class="cmd-seq"><span class="mini-dir">→</span><span class="cmd-plus">+</span><span class="mini-cap cap-sp">SP</span></div>
-                <div class="move-info"><strong>GANCHO AÉREO!</strong><small>Gancho anti-aéreo subindo pro céu</small></div>
+              <div class="guide-move-row move-tone-fwd">
+                <div class="cmd-seq"><img class="dir-arrow" src="./assets/ui/arrow-right.webp" alt="→" /><span class="cmd-plus">+</span><span class="mini-cap cap-sp">SP</span></div>
+                <div class="move-info"><strong>GANCHO AÉREO!</strong><small>Anti-aéreo subindo pro céu</small></div>
               </div>
-              <div class="guide-move-row">
-                <div class="cmd-seq"><span class="mini-dir">←</span><span class="cmd-plus">+</span><span class="mini-cap cap-sp">SP</span></div>
+              <div class="guide-move-row move-tone-back">
+                <div class="cmd-seq"><img class="dir-arrow" src="./assets/ui/arrow-left.webp" alt="←" /><span class="cmd-plus">+</span><span class="mini-cap cap-sp">SP</span></div>
                 <div class="move-info"><strong>CHUTE FURACÃO!</strong><small>Chute giratório multi-hit (3 hits)</small></div>
               </div>
               <div class="guide-move-row move-super-row">
@@ -642,46 +659,64 @@
           </section>
 
           <!-- 3. COMO FAZER COMBOS -->
-          <section class="guide-block">
-            <h3 class="guide-sec-title">3. COMO EMENDAR COMBOS</h3>
+          <section id="guide-sec-combos" class="guide-block guide-block-combos">
+            <h3 class="guide-sec-title sec-green">3. RECEITAS DE COMBO</h3>
             <div class="combo-recipes">
-              <div class="combo-card">
-                <span class="combo-label">COMBO DE CHÃO (aperte em sequência!)</span>
-                <div class="cmd-seq">
-                  <span class="mini-cap cap-lp">LP</span><span class="cmd-arrow">→</span>
-                  <span class="mini-cap cap-lk">LK</span><span class="cmd-arrow">→</span>
-                  <span class="mini-cap cap-lp">LP</span><span class="cmd-arrow">→</span>
-                  <span class="mini-cap cap-lk">LK</span><span class="cmd-arrow">→</span>
+              <div class="combo-card combo-tone-ground">
+                <div class="combo-head">
+                  <span class="combo-badge badge-green">FÁCIL</span>
+                  <span class="combo-label">COMBO DE CHÃO</span>
+                </div>
+                <div class="cmd-seq seq-pulse">
+                  <span class="mini-cap cap-lp">LP</span><img class="dir-arrow chain-arrow" src="./assets/ui/arrow-chain.webp" alt="→" />
+                  <span class="mini-cap cap-lk">LK</span><img class="dir-arrow chain-arrow" src="./assets/ui/arrow-chain.webp" alt="→" />
+                  <span class="mini-cap cap-lp">LP</span><img class="dir-arrow chain-arrow" src="./assets/ui/arrow-chain.webp" alt="→" />
+                  <span class="mini-cap cap-lk">LK</span><img class="dir-arrow chain-arrow" src="./assets/ui/arrow-chain.webp" alt="→" />
                   <span class="mini-cap cap-hp">HP</span>
                 </div>
               </div>
 
-              <div class="combo-card">
-                <span class="combo-label">COMBO NO AR (SUBIU, BATEU, DERRUBOU!)</span>
-                <div class="cmd-seq">
-                  <span class="mini-cap cap-hk">HK</span><span class="cmd-arrow">→</span>
-                  <span class="mini-dir">↑</span><span class="cmd-arrow">→</span>
-                  <span class="mini-cap cap-lp">LP</span><span class="cmd-arrow">→</span>
-                  <span class="mini-cap cap-lk">LK</span><span class="cmd-arrow">→</span>
+              <div class="combo-card combo-tone-air">
+                <div class="combo-head">
+                  <span class="combo-badge badge-blue">NO AR!</span>
+                  <span class="combo-label">SUBIU, BATEU, DERRUBOU</span>
+                </div>
+                <div class="cmd-seq seq-pulse">
+                  <span class="mini-cap cap-hk">HK</span><img class="dir-arrow chain-arrow" src="./assets/ui/arrow-chain.webp" alt="→" />
+                  <img class="dir-arrow" src="./assets/ui/arrow-up.webp" alt="↑" /><img class="dir-arrow chain-arrow" src="./assets/ui/arrow-chain.webp" alt="→" />
+                  <span class="mini-cap cap-lp">LP</span><img class="dir-arrow chain-arrow" src="./assets/ui/arrow-chain.webp" alt="→" />
+                  <span class="mini-cap cap-lk">LK</span><img class="dir-arrow chain-arrow" src="./assets/ui/arrow-chain.webp" alt="→" />
                   <span class="mini-cap cap-hp">HP</span>
                 </div>
-                <p class="combo-tip">Aperte <strong>↑</strong> logo após o <strong>HK</strong> para dar Super Pulo colado no oponente!</p>
+                <p class="combo-tip">Aperte <strong>↑</strong> logo após o <strong>HK</strong> para colar no Biro no ar!</p>
               </div>
 
-              <div class="combo-card">
-                <span class="combo-label">REGRA DE OURO: EMENDAR NO ESPECIAL</span>
-                <div class="cmd-seq">
-                  <span class="mini-pill">QUALQUER COMBO</span><span class="cmd-arrow">→</span>
+              <div class="combo-card combo-tone-super">
+                <div class="combo-head">
+                  <span class="combo-badge badge-red">EXPLOSIVO</span>
+                  <span class="combo-label">EMENDAR NO ESPECIAL</span>
+                </div>
+                <div class="cmd-seq seq-pulse">
+                  <span class="mini-pill">QUALQUER COMBO</span><img class="dir-arrow chain-arrow" src="./assets/ui/arrow-chain.webp" alt="→" />
                   <span class="mini-cap cap-sp">SP</span><span class="cmd-plus">ou</span>
                   <span class="mini-cap cap-super">★</span>
                 </div>
-                <p class="combo-tip">Acionar <strong>★</strong> durante um combo congela o oponente e soma todos os hits!</p>
+                <p class="combo-tip">Acionar <strong>★</strong> no meio do combo congela o Biro e soma TODOS os hits!</p>
               </div>
 
-              <div class="combo-card combo-basics">
-                <span><strong>DEFESA:</strong> segure <span class="mini-dir">←</span> ou toque com <strong>2 dedos</strong> na tela.</span>
-                <span><strong>DASH:</strong> dois toques <span class="mini-dir">→</span><span class="mini-dir">→</span> ou deslize o dedo na tela.</span>
-                <span><strong>TECLADO:</strong> <strong>WASD / Setas</strong> (mover) • <strong>U / I / O</strong> (LP / HP / SP) • <strong>J / K / L</strong> (LK / HK / ★) • <strong>Shift</strong> (Rolar) • <strong>Espaço</strong> (Defesa).</span>
+              <div class="combo-basics-grid">
+                <div class="basic-chip">
+                  <strong>DEFESA</strong>
+                  <span>Segure <img class="dir-arrow inline-arrow" src="./assets/ui/arrow-left.webp" alt="←" /> ou <b>2 dedos</b></span>
+                </div>
+                <div class="basic-chip">
+                  <strong>DASH</strong>
+                  <span>2× <img class="dir-arrow inline-arrow" src="./assets/ui/arrow-right.webp" alt="→" /><img class="dir-arrow inline-arrow" src="./assets/ui/arrow-right.webp" alt="→" /> ou deslize</span>
+                </div>
+                <div class="basic-chip basic-chip-wide">
+                  <strong>TECLADO</strong>
+                  <span><b>WASD/Setas</b> mover • <b>U/I/O</b> LP/HP/SP • <b>J/K/L</b> LK/HK/★ • <b>Shift</b> Rolar • <b>Espaço</b> Defesa</span>
+                </div>
               </div>
             </div>
           </section>
@@ -740,7 +775,7 @@
     </div>
   </div>
 
-  <script type="module" src="./src/main.js?v=0.52.4"></script>
+  <script type="module" src="./src/main.js?v=0.53.0"></script>
   <script data-goatcounter="https://boraprarua.goatcounter.com/count"
           async src="//gc.zgo.at/count.js"></script>
 </body>

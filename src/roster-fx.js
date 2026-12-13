@@ -1790,6 +1790,28 @@ export function drawRosterSuperBackdrop(ctx, rs, dummy, hero, tick) {
     ctx.fill();
     ctx.restore();
   }
+
+  if (rs.pid === 'MILLIPE') {
+    ctx.save();
+    ctx.globalAlpha = 0.44;
+    ctx.fillStyle = '#d62839';
+    ctx.beginPath();
+    ctx.moveTo(-260, STAGE.floorY - 250);
+    ctx.lineTo(STAGE.width + 260, STAGE.floorY - 310);
+    ctx.lineTo(STAGE.width + 260, STAGE.floorY - 120);
+    ctx.lineTo(-260, STAGE.floorY - 60);
+    ctx.closePath();
+    ctx.fill();
+    ctx.fillStyle = '#ffd166';
+    ctx.beginPath();
+    ctx.moveTo(-260, STAGE.floorY - 140);
+    ctx.lineTo(STAGE.width + 260, STAGE.floorY - 200);
+    ctx.lineTo(STAGE.width + 260, STAGE.floorY + 14);
+    ctx.lineTo(-260, STAGE.floorY + 22);
+    ctx.closePath();
+    ctx.fill();
+    ctx.restore();
+  }
 }
 
 // =========================================================================
@@ -2250,6 +2272,44 @@ export function drawRosterSuperArena(ctx, rs, dummy, tick, assets) {
         outline,
         facing: rs.facing
       });
+    }
+    ctx.restore();
+  }
+
+  if (rs.pid === 'MILLIPE') {
+    const vanAnimImg = assets && assets.milipeVanAnimImg;
+    const vanEmptyImg = assets && assets.milipeVanEmptyImg;
+    const mounted = Boolean(rs.vanMounted);
+    const vx = rs.waveX;
+    const bounce = Math.abs(Math.sin(tick * 0.55)) * 6;
+    ctx.save();
+    ctx.translate(vx, STAGE.floorY + 6 - bounce);
+    ctx.scale(rs.facing, 1);
+    ctx.fillStyle = 'rgba(18, 12, 26, 0.42)';
+    fillEllipse(ctx, 0, 2 + bounce, 148, 18, 0);
+    if (!mounted && vanEmptyImg && vanEmptyImg._ready && vanEmptyImg.naturalWidth > 0) {
+      // Fase 1 & 2: Autocaravana vazia entrando enquanto os meninos pulam pro teto trocando de roupa!
+      const dh = 196;
+      const dw = dh * (vanEmptyImg.naturalWidth / vanEmptyImg.naturalHeight);
+      ctx.drawImage(vanEmptyImg, -dw * 0.5, -dh, dw, dh);
+    } else if (vanAnimImg && vanAnimImg._ready && vanAnimImg.naturalWidth > 0) {
+      // Fase 3: Os meninos já montados no teto (3 frames animados) atropelando o Biro!
+      const frameIdx = Math.floor(tick / 6) % 3;
+      const fw = vanAnimImg.naturalWidth / 3;
+      const fh = vanAnimImg.naturalHeight;
+      const dh = 264;
+      const dw = dh * (fw / fh);
+      ctx.drawImage(vanAnimImg, frameIdx * fw, 0, fw, fh, -dw * 0.5, -dh, dw, dh);
+      const notes = ['♪', '♫', '♬'];
+      ctx.font = 'bold 28px sans-serif';
+      for (let i = 0; i < 4; i++) {
+        const tNote = ((tick * 0.08 + i * 0.25) % 1);
+        const nx = -40 - tNote * 130;
+        const ny = -220 - Math.sin(tNote * Math.PI) * 55 - i * 10;
+        ctx.globalAlpha = 1 - tNote;
+        ctx.fillStyle = i % 2 === 0 ? '#ffd166' : '#ff4d6d';
+        ctx.fillText(notes[i % notes.length], nx, ny);
+      }
     }
     ctx.restore();
   }

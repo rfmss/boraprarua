@@ -56,7 +56,7 @@ export const BGM_TRACKS = [
   },
   {
     id: 'stage_paulista',
-    title: 'Av. Paulista • 8-Bit Rush',
+    title: 'Av. Paulista • Cosmic Tournament',
     url: './assets/bgm/stage-paulista.mp3',
     stageId: 'PAULISTA',
     mainPool: false
@@ -77,44 +77,140 @@ export const BGM_TRACKS = [
   },
   {
     id: 'stage_quantico_boss',
-    title: 'Boss Stage • Quântico PB (100 Qubits)',
+    title: 'Boss Stage • Before The First Strike',
     url: './assets/bgm/stage-quantico-boss.mp3',
     stageId: 'QUANTICO_NE',
     mainPool: false
+  },
+  {
+    id: 'stage_cascais',
+    title: 'Cascais • Costa Atlântica',
+    url: './assets/bgm/stage-cascais.mp3',
+    stageId: 'CASCAIS',
+    mainPool: false
+  },
+  {
+    id: 'stage_cabana',
+    title: 'Cabana na Floresta • Retiro',
+    url: './assets/bgm/stage-cabana.mp3',
+    stageId: 'CABANA',
+    mainPool: false
+  },
+  {
+    id: 'menu_lobby',
+    title: 'Menu & Lobby • Second Hand Standoff',
+    url: './assets/bgm/menu-lobby.mp3',
+    context: 'menu',
+    mainPool: false
+  },
+  {
+    id: 'roster_select',
+    title: 'Seleção • Select Your Fate',
+    url: './assets/bgm/roster-select.mp3',
+    context: 'roster',
+    randomPool: true,
+    mainPool: false
+  },
+  {
+    id: 'ending_theme',
+    title: 'Final • Miles Under an Open Sky',
+    url: './assets/bgm/ending-theme.mp3',
+    context: 'ending',
+    mainPool: false
   }
 ];
+
+export const STAGE_OUTRO_MAP = {
+  CABANA: './assets/bgm/outro-stage-cabana.mp3',
+  PAULISTA: './assets/bgm/outro-stage-paulista.mp3',
+  PRAIA_NORDESTE: './assets/bgm/outro-stage-praia-nordeste.mp3',
+  QUANTICO_NE: './assets/bgm/outro-stage-quantico-ne.mp3',
+  CASCAIS: './assets/bgm/outro-stage-cascais.mp3',
+  BRASILIA: './assets/bgm/outro-stage-brasilia.mp3'
+};
 
 export const SFX_MANIFEST = {
   // Movimentação
   movement_step_01: './assets/sfx/movement_step_01.ogg',
   movement_step_02: './assets/sfx/movement_step_02.ogg',
+  movement_step_03: './assets/sfx/movement_step_03.ogg',
+  movement_step_04: './assets/sfx/movement_step_04.ogg',
   movement_dash_forward: './assets/sfx/movement_dash_forward.ogg',
+  movement_dash_forward_02: './assets/sfx/movement_dash_forward_02.ogg',
   movement_dash_back: './assets/sfx/movement_dash_back.ogg',
+  movement_dash_back_02: './assets/sfx/movement_dash_back_02.ogg',
   movement_jump: './assets/sfx/movement_jump.ogg',
+  movement_jump_02: './assets/sfx/movement_jump_02.ogg',
+  movement_jump_03: './assets/sfx/movement_jump_03.ogg',
   movement_land: './assets/sfx/movement_land.ogg',
+  movement_land_02: './assets/sfx/movement_land_02.ogg',
   movement_knockdown: './assets/sfx/movement_knockdown.ogg',
+  movement_knockdown_02: './assets/sfx/movement_knockdown_02.ogg',
   movement_getup: './assets/sfx/movement_getup.ogg',
+  movement_getup_02: './assets/sfx/movement_getup_02.ogg',
 
   // Whooshes (Camada 1 — Frame 1 do Startup)
   whoosh_light: './assets/sfx/whoosh_light.ogg',
+  whoosh_light_02: './assets/sfx/whoosh_light_02.ogg',
   whoosh_medium: './assets/sfx/whoosh_medium.ogg',
+  whoosh_medium_02: './assets/sfx/whoosh_medium_02.ogg',
   whoosh_heavy: './assets/sfx/whoosh_heavy.ogg',
+  whoosh_heavy_02: './assets/sfx/whoosh_heavy_02.ogg',
   whoosh_special: './assets/sfx/whoosh_special.ogg',
+  whoosh_special_02: './assets/sfx/whoosh_special_02.ogg',
 
-  // Impactos (Camada 2 — Frame exato de Colisão / Hitstop + Camada Snap CPS-2!)
+  // Impactos (Camada 2 — Frame exato de Colisão / Hitstop + Camada Snap CPS-2 + Variações Sonniss!)
   hit_light: './assets/sfx/hit_light.ogg',
+  hit_light_02: './assets/sfx/hit_light_02.ogg',
+  hit_light_03: './assets/sfx/hit_light_03.ogg',
   hit_medium: './assets/sfx/hit_medium.ogg',
+  hit_medium_02: './assets/sfx/hit_medium_02.ogg',
+  hit_medium_03: './assets/sfx/hit_medium_03.ogg',
   hit_heavy: './assets/sfx/hit_heavy.ogg',
+  hit_heavy_02: './assets/sfx/hit_heavy_02.ogg',
+  hit_heavy_03: './assets/sfx/hit_heavy_03.ogg',
   hit_snap_light: './assets/sfx/hit_snap_light.ogg',
+  hit_snap_light_02: './assets/sfx/hit_snap_light_02.ogg',
   hit_snap_heavy: './assets/sfx/hit_snap_heavy.ogg',
+  hit_snap_heavy_02: './assets/sfx/hit_snap_heavy_02.ogg',
   hit_counter: './assets/sfx/hit_counter.ogg',
+  hit_counter_02: './assets/sfx/hit_counter_02.ogg',
   hit_sweep: './assets/sfx/hit_sweep.ogg',
+  hit_sweep_02: './assets/sfx/hit_sweep_02.ogg',
   hit_launcher: './assets/sfx/hit_launcher.ogg',
+  hit_launcher_02: './assets/sfx/hit_launcher_02.ogg',
   hit_ground_slam: './assets/sfx/hit_ground_slam.ogg',
+  hit_ground_slam_02: './assets/sfx/hit_ground_slam_02.ogg',
+
+  // Assinaturas Millipe (Violãozada + Pincel/Tinta), Mary (Porcelana + Champanhe) & Foley Real dos 6 SPs
+  millipe_guitar_hit: './assets/sfx/millipe_guitar_hit.ogg',
+  millipe_guitar_hit_02: './assets/sfx/millipe_guitar_hit_02.ogg',
+  millipe_guitar_cast: './assets/sfx/millipe_guitar_cast.ogg',
+  millipe_paint_hit: './assets/sfx/millipe_paint_hit.ogg',
+  millipe_paint_hit_02: './assets/sfx/millipe_paint_hit_02.ogg',
+  millipe_paint_cast: './assets/sfx/millipe_paint_cast.ogg',
+  mary_teacup_hit: './assets/sfx/mary_teacup_hit.ogg',
+  mary_teacup_hit_02: './assets/sfx/mary_teacup_hit_02.ogg',
+  mary_champagne_pop: './assets/sfx/mary_champagne_pop.ogg',
+  mary_champagne_fizz: './assets/sfx/mary_champagne_fizz.ogg',
+  sp_luly_hat_cast: './assets/sfx/sp_luly_hat_cast.ogg',
+  sp_luly_hat_hit: './assets/sfx/sp_luly_hat_hit.ogg',
+  sp_janeral_bubble_cast: './assets/sfx/sp_janeral_bubble_cast.ogg',
+  sp_janeral_bubble_hit: './assets/sfx/sp_janeral_bubble_hit.ogg',
+  sp_mallipe_disco_cast: './assets/sfx/sp_mallipe_disco_cast.ogg',
+  sp_mallipe_disco_hit: './assets/sfx/sp_mallipe_disco_hit.ogg',
+  sp_fatima_cloak_cast: './assets/sfx/sp_fatima_cloak_cast.ogg',
+  sp_fatima_cloak_hit: './assets/sfx/sp_fatima_cloak_hit.ogg',
+  sp_pyx_eagle_cast: './assets/sfx/sp_pyx_eagle_cast.ogg',
+  sp_pyx_eagle_hit: './assets/sfx/sp_pyx_eagle_hit.ogg',
+  sp_namastreze_incense_cast: './assets/sfx/sp_namastreze_incense_cast.ogg',
+  sp_namastreze_incense_hit: './assets/sfx/sp_namastreze_incense_hit.ogg',
 
   // Defesa
   guard_light: './assets/sfx/guard_light.ogg',
+  guard_light_02: './assets/sfx/guard_light_02.ogg',
   guard_heavy: './assets/sfx/guard_heavy.ogg',
+  guard_heavy_02: './assets/sfx/guard_heavy_02.ogg',
   guard_crush: './assets/sfx/guard_crush.ogg',
 
   // Especiais
@@ -137,6 +233,22 @@ export const SFX_MANIFEST = {
   special_fatima_speech: './assets/sfx/special_fatima_speech.ogg',
   special_mallipe_80s: './assets/sfx/special_mallipe_80s.ogg',
   special_mallipe_explode: './assets/sfx/special_mallipe_explode.ogg',
+  special_millipe_explode: './assets/sfx/special_millipe_explode.ogg',
+  special_millipe_autocaravana: './assets/sfx/special_millipe_autocaravana.ogg',
+  parry_perfect: './assets/sfx/parry_perfect.ogg',
+  parry_perfect_02: './assets/sfx/parry_perfect_02.ogg',
+  rain_victory: './assets/sfx/rain_victory.ogg',
+  meteor_rumble: './assets/sfx/meteor_rumble.ogg',
+  camera_shutter: './assets/sfx/camera_shutter.ogg',
+  van_horn: './assets/sfx/van_horn.ogg',
+  van_skid: './assets/sfx/van_skid.ogg',
+  van_engine_passby: './assets/sfx/van_engine_passby.ogg',
+  van_crash_hit: './assets/sfx/van_crash_hit.ogg',
+  explode_millipe_sparkle: './assets/sfx/explode_millipe_sparkle.ogg',
+  explode_millipe_pop: './assets/sfx/explode_millipe_pop.ogg',
+  explode_millipe_blast: './assets/sfx/explode_millipe_blast.ogg',
+  explode_millipe_happy: './assets/sfx/explode_millipe_happy.ogg',
+  mary_tag_yell: './assets/sfx/mary_tag_yell.ogg',
   special_namastreze_zen: './assets/sfx/special_namastreze_zen.ogg',
   special_janeral_urgente: './assets/sfx/special_janeral_urgente.ogg',
   janeral_boom: './assets/sfx/janeral_boom.ogg',
@@ -151,13 +263,15 @@ export const SFX_MANIFEST = {
   ui_time_over: './assets/sfx/ui_time_over.ogg'
 };
 
-// Vozes de combate CC0 (masculinas, femininas p/ Fátima, latidos p/ Pyx & Karamelo, K.O. & Locução)
+// Vozes de combate CC0 + Sonniss GDC 2026 (masculinas, femininas p/ Fátima, anime p/ Mary, latidos reais p/ Pyx & Karamelo)
 export const VOICE_MANIFEST = {
   voice_attack_light: './assets/sfx/voice_attack_light.ogg',
   voice_attack_light_02: './assets/sfx/voice_attack_light_02.ogg',
   voice_attack_light_03: './assets/sfx/voice_attack_light_03.ogg',
+  voice_attack_light_04: './assets/sfx/voice_attack_light_04.ogg',
   voice_attack_heavy: './assets/sfx/voice_attack_heavy.ogg',
   voice_attack_heavy_02: './assets/sfx/voice_attack_heavy_02.ogg',
+  voice_attack_heavy_03: './assets/sfx/voice_attack_heavy_03.ogg',
   voice_hurt_light: './assets/sfx/voice_hurt_light.ogg',
   voice_hurt_light_02: './assets/sfx/voice_hurt_light_02.ogg',
   voice_hurt_light_03: './assets/sfx/voice_hurt_light_03.ogg',
@@ -172,28 +286,128 @@ export const VOICE_MANIFEST = {
   voice_female_hurt_light: './assets/sfx/voice_female_hurt_light.ogg',
   voice_female_hurt_light_02: './assets/sfx/voice_female_hurt_light_02.ogg',
   voice_female_hurt_heavy: './assets/sfx/voice_female_hurt_heavy.ogg',
+  voice_female_hurt_heavy_02: './assets/sfx/voice_female_hurt_heavy_02.ogg',
   voice_female_special: './assets/sfx/voice_female_special.ogg',
+  voice_female_special_02: './assets/sfx/voice_female_special_02.ogg',
+  voice_mary_attack_light_01: './assets/sfx/voice_mary_attack_light_01.ogg',
+  voice_mary_attack_light_02: './assets/sfx/voice_mary_attack_light_02.ogg',
+  voice_mary_attack_heavy_01: './assets/sfx/voice_mary_attack_heavy_01.ogg',
+  voice_mary_attack_heavy_02: './assets/sfx/voice_mary_attack_heavy_02.ogg',
+  voice_mary_hurt_01: './assets/sfx/voice_mary_hurt_01.ogg',
+  voice_mary_hurt_02: './assets/sfx/voice_mary_hurt_02.ogg',
   voice_dog_attack_light: './assets/sfx/voice_dog_attack_light.ogg',
+  voice_dog_attack_light_02: './assets/sfx/voice_dog_attack_light_02.ogg',
+  voice_dog_attack_light_03: './assets/sfx/voice_dog_attack_light_03.ogg',
   voice_dog_attack_heavy: './assets/sfx/voice_dog_attack_heavy.ogg',
+  voice_dog_attack_heavy_02: './assets/sfx/voice_dog_attack_heavy_02.ogg',
+  voice_dog_hurt_01: './assets/sfx/voice_dog_hurt_01.ogg',
+  voice_dog_hurt_02: './assets/sfx/voice_dog_hurt_02.ogg',
   voice_ko: './assets/sfx/voice_ko.ogg',
   voice_special_fireball: './assets/sfx/voice_special_fireball.ogg',
   voice_super_start: './assets/sfx/voice_super_start.ogg',
-  announcer_round1: './assets/sfx/announcer_round1.ogg'
+  announcer_round1: './assets/sfx/announcer_round1.ogg',
+  // Narrador de Arena estilo WWE x Killer Instinct (46 falas masterizadas!)
+  announcer_bora_pra_rua: './assets/sfx/announcer_bora_pra_rua.ogg',
+  announcer_round1_lutar: './assets/sfx/announcer_round1_lutar.ogg',
+  announcer_choose_fighter: './assets/sfx/announcer_choose_fighter.ogg',
+  announcer_stage_rua: './assets/sfx/announcer_stage_rua.ogg',
+  announcer_stage_paulista: './assets/sfx/announcer_stage_paulista.ogg',
+  announcer_stage_brasilia: './assets/sfx/announcer_stage_brasilia.ogg',
+  announcer_stage_praia: './assets/sfx/announcer_stage_praia.ogg',
+  announcer_stage_quantico: './assets/sfx/announcer_stage_quantico.ogg',
+  announcer_stage_cascais: './assets/sfx/announcer_stage_cascais.ogg',
+  announcer_stage_cabana: './assets/sfx/announcer_stage_cabana.ogg',
+  announcer_rajadao: './assets/sfx/announcer_rajadao.ogg',
+  announcer_arremesso: './assets/sfx/announcer_arremesso.ogg',
+  announcer_parry: './assets/sfx/announcer_parry.ogg',
+  announcer_granada: './assets/sfx/announcer_granada.ogg',
+  announcer_gancho: './assets/sfx/announcer_gancho.ogg',
+  announcer_furacao: './assets/sfx/announcer_furacao.ogg',
+  announcer_explode_now: './assets/sfx/announcer_explode_now.ogg',
+  announcer_gostoso: './assets/sfx/announcer_gostoso.ogg',
+  announcer_luly: './assets/sfx/announcer_luly.ogg',
+  announcer_janeral: './assets/sfx/announcer_janeral.ogg',
+  announcer_namastreze: './assets/sfx/announcer_namastreze.ogg',
+  announcer_pyx: './assets/sfx/announcer_pyx.ogg',
+  announcer_mallipe: './assets/sfx/announcer_mallipe.ogg',
+  announcer_fatima: './assets/sfx/announcer_fatima.ogg',
+  announcer_millipe: './assets/sfx/announcer_millipe.ogg',
+  announcer_mary_in: './assets/sfx/announcer_mary_in.ogg',
+  announcer_millipe_back: './assets/sfx/announcer_millipe_back.ogg',
+  announcer_biro: './assets/sfx/announcer_biro.ogg',
+  announcer_combo_03: './assets/sfx/announcer_combo_03.ogg',
+  announcer_combo_04: './assets/sfx/announcer_combo_04.ogg',
+  announcer_combo_05: './assets/sfx/announcer_combo_05.ogg',
+  announcer_combo_08: './assets/sfx/announcer_combo_08.ogg',
+  announcer_combo_09: './assets/sfx/announcer_combo_09.ogg',
+  announcer_combo_10: './assets/sfx/announcer_combo_10.ogg',
+  announcer_combo_11: './assets/sfx/announcer_combo_11.ogg',
+  announcer_combo_12: './assets/sfx/announcer_combo_12.ogg',
+  announcer_combo_14: './assets/sfx/announcer_combo_14.ogg',
+  announcer_combo_15: './assets/sfx/announcer_combo_15.ogg',
+  announcer_combo_16: './assets/sfx/announcer_combo_16.ogg',
+  announcer_combo_17: './assets/sfx/announcer_combo_17.ogg',
+  announcer_combo_18: './assets/sfx/announcer_combo_18.ogg',
+  announcer_combo_19: './assets/sfx/announcer_combo_19.ogg',
+  announcer_combo_20: './assets/sfx/announcer_combo_20.ogg',
+  announcer_combo_21: './assets/sfx/announcer_combo_21.ogg',
+  announcer_combo_22: './assets/sfx/announcer_combo_22.ogg',
+  announcer_combo_28: './assets/sfx/announcer_combo_28.ogg',
+  announcer_combo_50: './assets/sfx/announcer_combo_50.ogg',
+  announcer_ko_wwe: './assets/sfx/announcer_ko_wwe.ogg',
+  announcer_time_over_wwe: './assets/sfx/announcer_time_over_wwe.ogg',
+  announcer_perfect_wwe: './assets/sfx/announcer_perfect_wwe.ogg',
+  announcer_victory_wwe: './assets/sfx/announcer_victory_wwe.ogg',
+  announcer_game_over_wwe: './assets/sfx/announcer_game_over_wwe.ogg'
 };
 
 const AVAILABLE_VOICE_SLOTS = Object.keys(VOICE_MANIFEST);
 
+const SFX_VARIANTS = {
+  hit_light: ['hit_light', 'hit_light_02', 'hit_light_03'],
+  hit_medium: ['hit_medium', 'hit_medium_02', 'hit_medium_03'],
+  hit_heavy: ['hit_heavy', 'hit_heavy_02', 'hit_heavy_03'],
+  hit_snap_light: ['hit_snap_light', 'hit_snap_light_02'],
+  hit_snap_heavy: ['hit_snap_heavy', 'hit_snap_heavy_02'],
+  hit_counter: ['hit_counter', 'hit_counter_02'],
+  hit_sweep: ['hit_sweep', 'hit_sweep_02'],
+  hit_launcher: ['hit_launcher', 'hit_launcher_02'],
+  hit_ground_slam: ['hit_ground_slam', 'hit_ground_slam_02'],
+  millipe_guitar_hit: ['millipe_guitar_hit', 'millipe_guitar_hit_02'],
+  millipe_paint_hit: ['millipe_paint_hit', 'millipe_paint_hit_02'],
+  mary_teacup_hit: ['mary_teacup_hit', 'mary_teacup_hit_02'],
+  parry_perfect: ['parry_perfect', 'parry_perfect_02'],
+  whoosh_light: ['whoosh_light', 'whoosh_light_02'],
+  whoosh_medium: ['whoosh_medium', 'whoosh_medium_02'],
+  whoosh_heavy: ['whoosh_heavy', 'whoosh_heavy_02'],
+  whoosh_special: ['whoosh_special', 'whoosh_special_02'],
+  guard_light: ['guard_light', 'guard_light_02'],
+  guard_heavy: ['guard_heavy', 'guard_heavy_02'],
+  movement_step: ['movement_step_01', 'movement_step_02', 'movement_step_03', 'movement_step_04'],
+  movement_jump: ['movement_jump', 'movement_jump_02', 'movement_jump_03'],
+  movement_land: ['movement_land', 'movement_land_02'],
+  movement_knockdown: ['movement_knockdown', 'movement_knockdown_02'],
+  movement_getup: ['movement_getup', 'movement_getup_02'],
+  movement_dash_forward: ['movement_dash_forward', 'movement_dash_forward_02'],
+  movement_dash_back: ['movement_dash_back', 'movement_dash_back_02']
+};
+
 const VOICE_VARIANTS = {
-  voice_attack_light: ['voice_attack_light', 'voice_attack_light_02', 'voice_attack_light_03'],
-  voice_attack_heavy: ['voice_attack_heavy', 'voice_attack_heavy_02'],
+  voice_attack_light: ['voice_attack_light', 'voice_attack_light_02', 'voice_attack_light_03', 'voice_attack_light_04'],
+  voice_attack_heavy: ['voice_attack_heavy', 'voice_attack_heavy_02', 'voice_attack_heavy_03'],
   voice_hurt_light: ['voice_hurt_light', 'voice_hurt_light_02', 'voice_hurt_light_03'],
   voice_hurt_heavy: ['voice_hurt_heavy', 'voice_hurt_heavy_02', 'voice_hurt_heavy_03'],
   voice_female_attack_light: ['voice_female_attack_light', 'voice_female_attack_light_02', 'voice_female_attack_light_03'],
   voice_female_attack_heavy: ['voice_female_attack_heavy', 'voice_female_attack_heavy_02'],
   voice_female_hurt_light: ['voice_female_hurt_light', 'voice_female_hurt_light_02'],
-  voice_female_hurt_heavy: ['voice_female_hurt_heavy'],
-  voice_dog_attack_light: ['voice_dog_attack_light'],
-  voice_dog_attack_heavy: ['voice_dog_attack_heavy']
+  voice_female_hurt_heavy: ['voice_female_hurt_heavy', 'voice_female_hurt_heavy_02'],
+  voice_female_special: ['voice_female_special', 'voice_female_special_02'],
+  voice_mary_attack_light: ['voice_mary_attack_light_01', 'voice_mary_attack_light_02'],
+  voice_mary_attack_heavy: ['voice_mary_attack_heavy_01', 'voice_mary_attack_heavy_02'],
+  voice_mary_hurt: ['voice_mary_hurt_01', 'voice_mary_hurt_02'],
+  voice_dog_attack_light: ['voice_dog_attack_light', 'voice_dog_attack_light_02', 'voice_dog_attack_light_03'],
+  voice_dog_attack_heavy: ['voice_dog_attack_heavy', 'voice_dog_attack_heavy_02'],
+  voice_dog_hurt: ['voice_dog_hurt_01', 'voice_dog_hurt_02']
 };
 
 function clamp(v, min, max) {
@@ -218,15 +432,29 @@ export class AudioManager {
     this.buffers = Object.create(null);
     this._decoding = Object.create(null);
     this._voiceReadyScratch = [];
+    this._sfxReadyScratch = [];
+    this.lastSfxPick = Object.create(null);
     this._lastBeamTickAt = 0;
     this._lastWhooshChannel = null;
     this.channels = [];
     this.voiceChannels = [];
     this.bgmSource = null;
     this.bgmBuffer = null;
+    const menuTrack = BGM_TRACKS.find((t) => t.id === 'menu_lobby');
     const mainTracks = BGM_TRACKS.filter((t) => t.mainPool);
-    this.bgmTrack = mainTracks[Math.floor(Math.random() * mainTracks.length)] || BGM_TRACKS[0];
+    this.bgmTrack = menuTrack || mainTracks[Math.floor(Math.random() * mainTracks.length)] || BGM_TRACKS[0];
     this.bgmTrackIndex = Math.max(0, BGM_TRACKS.indexOf(this.bgmTrack));
+    this._bgmContext = 'menu';
+    this._bgmFadeTimer = 0;
+    this._stageTrackCache = Object.create(null);
+    this._activeWweVoice = null;
+    this._activeWweKey = '';
+    this._activeWweEndAt = 0;
+    this._lastWweCallAt = 0;
+    this._lastWweComboAt = 0;
+    this._lastWweRosterAt = 0;
+    this._lastWweParryAt = 0;
+    this._wweRoundIntroCount = 0;
     this.bgmEl = null;
     this.bgmMediaNode = null;
     this.bgmPlaying = false;
@@ -410,9 +638,18 @@ export class AudioManager {
         }
       } catch (_) {}
 
-      // BGM 100% isolada e cristalina direto no masterGain (zero distorção!)
+      // BGM 100% isolada e cristalina direto no masterGain (zero distorção!),
+      // com safety limiter transparente em -0.6 dBFS no estágio final contra picos de Especiais/EXPLODE
+      this.masterSafetyLimiter = this.ctx.createDynamicsCompressor();
+      this.masterSafetyLimiter.threshold.value = -0.6;
+      this.masterSafetyLimiter.knee.value = 2;
+      this.masterSafetyLimiter.ratio.value = 16;
+      this.masterSafetyLimiter.attack.value = 0.002;
+      this.masterSafetyLimiter.release.value = 0.06;
+
       this.bgmBus.connect(this.masterGain);
-      this.masterGain.connect(this.ctx.destination);
+      this.masterGain.connect(this.masterSafetyLimiter);
+      this.masterSafetyLimiter.connect(this.ctx.destination);
 
       if (this.bgmEl && !this.bgmMediaNode && typeof this.ctx.createMediaElementSource === 'function') {
         try {
@@ -537,7 +774,7 @@ export class AudioManager {
     }
     if (!this._recordDest) {
       this._recordDest = this.ctx.createMediaStreamDestination();
-      this.masterGain.connect(this._recordDest);
+      (this.masterSafetyLimiter || this.masterGain).connect(this._recordDest);
     }
     return this._recordDest.stream;
   }
@@ -879,24 +1116,291 @@ export class AudioManager {
     return this.bgmTrack;
   }
 
-  /**
-   * Seleciona automaticamente a trilha temática do cenário ativo (5 cenários do Brasil!).
-   */
-  setBgmForStage(stageId) {
-    const matches = BGM_TRACKS.filter((t) => t.stageId === stageId);
-    if (matches.length === 0) return this.bgmTrack;
-    const chosen = matches.length > 1
-      ? matches[Math.floor(Math.random() * matches.length)]
-      : matches[0];
-    if (this.bgmTrack && this.bgmTrack.id === chosen.id) return this.bgmTrack;
-    this.bgmTrack = chosen;
-    this.bgmTrackIndex = Math.max(0, BGM_TRACKS.indexOf(chosen));
-    if (this.enabled && (this.bgmPlaying || this.ctx)) {
-      this.playBgm(chosen.url);
-    } else if (this.bgmEl) {
-      this.bgmEl.src = chosen.url;
+  _switchBgmTrack(track, fadeOutMs = 130, fadeInMs = 240) {
+    if (!track) return this.bgmTrack;
+    if (this.bgmTrack && this.bgmTrack.id === track.id) {
+      if (this.enabled && !this.bgmPlaying && this.ctx) this.startBgm();
+      return this.bgmTrack;
+    }
+    this.bgmTrack = track;
+    this.bgmTrackIndex = Math.max(0, BGM_TRACKS.indexOf(track));
+    if (this._bgmFadeTimer) {
+      clearTimeout(this._bgmFadeTimer);
+      this._bgmFadeTimer = 0;
+    }
+
+    const applySwap = () => {
+      this._bgmFadeTimer = 0;
+      if (this.bgmEl) {
+        this.bgmEl.onended = null;
+        this.bgmEl.loop = true;
+      }
+      if (this.enabled && (this.bgmPlaying || this.ctx)) {
+        this.playBgm(track.url);
+        if (this.ctx && this.bgmBus) {
+          const now = this.ctx.currentTime;
+          const g = this.bgmBus.gain;
+          g.cancelScheduledValues(now);
+          g.setValueAtTime(0.001, now);
+          g.linearRampToValueAtTime(BGM_MASTER_GAIN, now + fadeInMs / 1000);
+        }
+      } else if (this.bgmEl) {
+        this.bgmEl.src = track.url;
+      }
+    };
+
+    if (this.enabled && this.bgmPlaying && this.ctx && this.bgmBus && fadeOutMs > 0) {
+      const now = this.ctx.currentTime;
+      const g = this.bgmBus.gain;
+      g.cancelScheduledValues(now);
+      g.setValueAtTime(Math.max(0.001, g.value), now);
+      g.linearRampToValueAtTime(0.001, now + fadeOutMs / 1000);
+      this._bgmFadeTimer = setTimeout(applySwap, fadeOutMs);
+    } else {
+      applySwap();
     }
     return this.bgmTrack;
+  }
+
+  /**
+   * Sound Design de Estados de BGM (Killer Instinct x Natalie Holt):
+   * - 'menu': Second Hand Standoff (Capa, Pausa, Oficina, Guia, Editor)
+   * - 'roster': Select Your Fate (Seleção de Elenco)
+   * - 'ending': Miles Under an Open Sky (Zerar o game / Vitória no Boss Quântico PB)
+   * - 'stage': Faixa dedicada do cenário (+ chance aleatória de Select Your Fate em lutas!)
+   */
+  setBgmContext(context, stageId = '', forceReselect = false) {
+    this._bgmContext = context;
+    if (context === 'menu') {
+      const t = BGM_TRACKS.find((x) => x.id === 'menu_lobby') || BGM_TRACKS[0];
+      return this._switchBgmTrack(t);
+    }
+    if (context === 'roster') {
+      const t = BGM_TRACKS.find((x) => x.id === 'roster_select') || BGM_TRACKS[0];
+      return this._switchBgmTrack(t);
+    }
+    if (context === 'ending') {
+      const t = BGM_TRACKS.find((x) => x.id === 'ending_theme') || BGM_TRACKS[0];
+      return this._switchBgmTrack(t, 180, 420);
+    }
+    return this.setBgmForStage(stageId, forceReselect);
+  }
+
+  /**
+   * Seleciona automaticamente a trilha temática do cenário ativo (com pool aleatório de Select Your Fate!).
+   */
+  setBgmForStage(stageId, forceReselect = false) {
+    if (!forceReselect && this._stageTrackCache && this._stageTrackCache[stageId]) {
+      return this._switchBgmTrack(this._stageTrackCache[stageId]);
+    }
+    const matches = BGM_TRACKS.filter((t) => t.stageId === stageId);
+    const randomFate = BGM_TRACKS.find((t) => t.id === 'roster_select');
+    let chosen = null;
+    if (matches.length === 0) {
+      // Cenário sem trilha exclusiva (ex.: Cabana) puxa Select Your Fate ou pool principal
+      chosen = randomFate || BGM_TRACKS[0];
+    } else if (stageId !== 'QUANTICO_NE' && stageId !== 'PAULISTA' && randomFate && Math.random() < 0.22) {
+      // Usa Select Your Fate aleatoriamente durante lutas (sem substituir as faixas exclusivas de Paulista/Boss!)
+      chosen = randomFate;
+    } else {
+      chosen = matches.length > 1
+        ? matches[Math.floor(Math.random() * matches.length)]
+        : matches[0];
+    }
+    if (this._stageTrackCache) this._stageTrackCache[stageId] = chosen;
+    return this._switchBgmTrack(chosen);
+  }
+
+  /**
+   * Toca o final de finalização (outro-stage-*.mp3) sem loop ao encerrar o round!
+   */
+  playStageOutro(stageId) {
+    const outroUrl = STAGE_OUTRO_MAP[stageId];
+    if (!outroUrl || !this.enabled) return false;
+    this._bgmContext = 'outro';
+    this.bgmTrack = { id: `outro_${stageId}`, title: 'Finalização de Round', url: outroUrl };
+    if (this._bgmFadeTimer) {
+      clearTimeout(this._bgmFadeTimer);
+      this._bgmFadeTimer = 0;
+    }
+    const fireOutro = () => {
+      this._bgmFadeTimer = 0;
+      const el = this._ensureBgmElement();
+      if (!el) return;
+      try {
+        this.pauseBgm();
+        el.loop = false;
+        el.onended = () => {
+          el.onended = null;
+          // Se o jogador continuar admirando a tela de vitória após o final do cenário, entra Miles Under an Open Sky em loop!
+          if (this._bgmContext === 'outro' && this.enabled) {
+            this.setBgmContext('ending');
+          }
+        };
+        el.src = outroUrl;
+        el.currentTime = 0;
+        this.startBgm();
+        if (this.ctx && this.bgmBus) {
+          const now = this.ctx.currentTime;
+          const g = this.bgmBus.gain;
+          g.cancelScheduledValues(now);
+          g.setValueAtTime(0.001, now);
+          g.linearRampToValueAtTime(BGM_MASTER_GAIN * 1.08, now + 0.16);
+        }
+      } catch (_) {}
+    };
+    if (this.bgmPlaying && this.ctx && this.bgmBus) {
+      const now = this.ctx.currentTime;
+      const g = this.bgmBus.gain;
+      g.cancelScheduledValues(now);
+      g.setValueAtTime(Math.max(0.001, g.value), now);
+      g.linearRampToValueAtTime(0.001, now + 0.11);
+      this._bgmFadeTimer = setTimeout(fireOutro, 115);
+    } else {
+      fireOutro();
+    }
+    return true;
+  }
+
+  /**
+   * Canal Exclusivo de Narrador WWE (zero sobreposição + ducking inteligente da BGM!).
+   */
+  playWweCall(key, { volume = 0.94, priority = false, cooldownMs = 650, delay = 0, duckRatio = 0.42 } = {}) {
+    if (!this.enabled || !this.ctx || !this.masterGain) return false;
+    const buf = this.buffers[key];
+    if (!buf) return false;
+    const nowMs = typeof performance !== 'undefined' ? performance.now() : Date.now();
+    if (!priority && nowMs - this._lastWweCallAt < cooldownMs) return false;
+    this._lastWweCallAt = nowMs;
+
+    // Interrompe fala anterior do narrador com fade-out ultrarrápido (25ms) — truque arcade de auto-cancelamento!
+    if (this._activeWweVoice) {
+      try {
+        const prev = this._activeWweVoice;
+        const t = this.ctx.currentTime;
+        prev.gain.gain.cancelScheduledValues(t);
+        prev.gain.gain.setValueAtTime(Math.max(0.001, prev.gain.gain.value), t);
+        prev.gain.gain.linearRampToValueAtTime(0.0001, t + 0.025);
+        prev.src.stop(t + 0.030);
+      } catch (_) {}
+      this._activeWweVoice = null;
+    this._activeWweKey = '';
+    this._activeWweEndAt = 0;
+    }
+
+    try {
+      const src = this.ctx.createBufferSource();
+      src.buffer = buf;
+      const gain = this.ctx.createGain();
+      const startAt = this.ctx.currentTime + Math.max(0, delay);
+      gain.gain.setValueAtTime(volume, startAt);
+      src.connect(gain);
+      gain.connect(this.masterGain);
+      const handle = { src, gain };
+      this._activeWweVoice = handle;
+      this._activeWweKey = key;
+      this._activeWweEndAt = nowMs + Math.max(0, delay) * 1000 + buf.duration * 1000;
+      src.onended = () => {
+        if (this._activeWweVoice === handle) {
+          this._activeWweVoice = null;
+          this._activeWweKey = '';
+          this._activeWweEndAt = 0;
+        }
+        try { src.disconnect(); gain.disconnect(); } catch (_) {}
+      };
+      src.start(startAt);
+      this.duckBgm(Math.min(4.2, buf.duration + 0.15), duckRatio);
+      return true;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  playWweComboCall(hits) {
+    const map = {
+      3: 'announcer_combo_03',
+      4: 'announcer_combo_04',
+      5: 'announcer_combo_05',
+      8: 'announcer_combo_08',
+      9: 'announcer_combo_09',
+      10: 'announcer_combo_10',
+      11: 'announcer_combo_11',
+      12: 'announcer_combo_12',
+      14: 'announcer_combo_14',
+      15: 'announcer_combo_15',
+      16: 'announcer_combo_16',
+      17: 'announcer_combo_17',
+      18: 'announcer_combo_18',
+      19: 'announcer_combo_19',
+      20: 'announcer_combo_20',
+      21: 'announcer_combo_21',
+      22: 'announcer_combo_22',
+      28: 'announcer_combo_28',
+      50: 'announcer_combo_50'
+    };
+    const key = map[hits];
+    if (!key) return false;
+    const isEpic = hits >= 15 || hits === 10 || hits === 8;
+    // Auto-cancelamento dinâmico: cada novo marco interrompe imediatamente o anterior e o último toca inteiro!
+    return this.playWweCall(key, { volume: isEpic ? 0.98 : 0.88, priority: true, cooldownMs: 0 });
+  }
+
+  getWweRemainingMs() {
+    if (!this._activeWweVoice || !this._activeWweEndAt) return 0;
+    const nowMs = typeof performance !== 'undefined' ? performance.now() : Date.now();
+    return Math.max(0, Math.round(this._activeWweEndAt - nowMs));
+  }
+
+  playWweFighterPick(fighterId) {
+    const id = String(fighterId || '').toUpperCase();
+    const map = {
+      GOSTOSO_DA_PAULISTA: 'announcer_gostoso',
+      LULY: 'announcer_luly',
+      JANERAL: 'announcer_janeral',
+      NAMASTREZE: 'announcer_namastreze',
+      PYX_KARAMELO: 'announcer_pyx',
+      MALLIPE: 'announcer_mallipe',
+      FATIMA: 'announcer_fatima',
+      MILLIPE: 'announcer_millipe',
+      BIRO: 'announcer_biro'
+    };
+    const key = map[id];
+    if (!key) return 0;
+    if (this._activeWweVoice && this._activeWweKey === key) {
+      return this.getWweRemainingMs();
+    }
+    if (this.playWweCall(key, { volume: 0.68, priority: true, cooldownMs: 0, duckRatio: 0.72 })) {
+      return this.getWweRemainingMs();
+    }
+    return 0;
+  }
+
+  playWweStageIntro(stageId) {
+    // No Boss Quântico PB toca o alerta máximo; nos demais cenários entra limpo só "ROUND UM, LUTAR!!"
+    const key = stageId === 'QUANTICO_NE' ? 'announcer_stage_quantico' : 'announcer_round1_lutar';
+    return this.playWweCall(key, { volume: 0.90, priority: true, delay: 0.10 });
+  }
+
+  playWweRosterOpen() {
+    const nowMs = typeof performance !== 'undefined' ? performance.now() : Date.now();
+    if (nowMs - this._lastWweRosterAt < 7000) return false;
+    this._lastWweRosterAt = nowMs;
+    return this.playWweCall('announcer_choose_fighter', { volume: 0.70, priority: true, delay: 0.18, duckRatio: 0.72 });
+  }
+
+  playWweParry() {
+    const nowMs = typeof performance !== 'undefined' ? performance.now() : Date.now();
+    if (nowMs - this._lastWweParryAt < 3500) return false;
+    this._lastWweParryAt = nowMs;
+    return this.playWweCall('announcer_parry', { volume: 0.88, priority: false, cooldownMs: 1200 });
+  }
+
+  playWweVictory({ timeOver = false, perfect = false, isBoss = false } = {}) {
+    if (timeOver) return this.playWweCall('announcer_time_over_wwe', { volume: 0.96, priority: true });
+    if (isBoss) return this.playWweCall('announcer_game_over_wwe', { volume: 0.98, priority: true, delay: 0.15 });
+    if (perfect) return this.playWweCall('announcer_perfect_wwe', { volume: 0.96, priority: true, delay: 0.12 });
+    const key = Math.random() < 0.55 ? 'announcer_ko_wwe' : 'announcer_victory_wwe';
+    return this.playWweCall(key, { volume: 0.95, priority: true, delay: 0.10 });
   }
 
   playTeslaZap(x, volume = 0.62) {
@@ -933,47 +1437,69 @@ export class AudioManager {
     }
   }
 
+  // Seleciona variação de SFX sem repetir o mesmo sample duas vezes seguidas (Zero-GC!)
+  _pickSfxVariant(key) {
+    const variants = SFX_VARIANTS[key];
+    if (!variants || variants.length === 0) return key;
+    const ready = this._sfxReadyScratch;
+    ready.length = 0;
+    for (let i = 0; i < variants.length; i++) {
+      if (this.buffers[variants[i]]) ready.push(variants[i]);
+    }
+    if (ready.length === 0) return key;
+    if (ready.length === 1) return ready[0];
+    const prev = this.lastSfxPick[key];
+    let idx = Math.floor(Math.random() * ready.length);
+    if (ready[idx] === prev) idx = (idx + 1) % ready.length;
+    const pick = ready[idx];
+    this.lastSfxPick[key] = pick;
+    return pick;
+  }
+
   // =========================================================
-  // 1. MOVIMENTAÇÃO (Calçada do Barzinho)
+  // 1. MOVIMENTAÇÃO (Calçada do Barzinho + Chinelo/Havaiana + Concreto)
   // =========================================================
   playStep(x) {
     const now = performance.now();
     if (now - this.lastStepAt < 180) return;
     this.lastStepAt = now;
-    this.stepToggle = (this.stepToggle + 1) % 2;
-    const key = this.stepToggle === 0 ? 'movement_step_01' : 'movement_step_02';
+    const key = this._pickSfxVariant('movement_step');
     this._playSample(key, { volume: 0.28, x });
   }
 
   playDash(forward = true, x) {
-    this._playSample(forward ? 'movement_dash_forward' : 'movement_dash_back', {
+    const key = this._pickSfxVariant(forward ? 'movement_dash_forward' : 'movement_dash_back');
+    this._playSample(key, {
       volume: 0.56,
       x
     });
   }
 
   playJump(x) {
-    this._playSample('movement_jump', { volume: 0.46, x });
+    this._playSample(this._pickSfxVariant('movement_jump'), { volume: 0.46, x });
   }
 
   playSuperJump(x) {
     // Subida poderosa de ar grave/aberto (zero agudo de formiguinha!)
-    this._playSample('movement_jump', { volume: 0.66, rate: 0.94, pitchMin: 0.96, pitchMax: 1.03, panOffset: -0.14, x });
-    this._playSample('whoosh_heavy', { volume: 0.56, rate: 0.88, pitchMin: 0.96, pitchMax: 1.04, panOffset: 0.16, delay: 0.014, x });
+    this._playSample(this._pickSfxVariant('movement_jump'), { volume: 0.66, rate: 0.94, pitchMin: 0.96, pitchMax: 1.03, panOffset: -0.14, x });
+    this._playSample(this._pickSfxVariant('whoosh_heavy'), { volume: 0.56, rate: 0.88, pitchMin: 0.96, pitchMax: 1.04, panOffset: 0.16, delay: 0.014, x });
   }
 
   playTeleport(x) {
     // Teleporte flutuante do Namastreze (suave e espacial, zero grito agudo!)
-    this._playSample('whoosh_light', { volume: 0.44, rate: 1.04, pitchMin: 0.96, pitchMax: 1.04, panOffset: -0.22, x });
+    this._playSample(this._pickSfxVariant('whoosh_light'), { volume: 0.44, rate: 1.04, pitchMin: 0.96, pitchMax: 1.04, panOffset: -0.22, x });
     this._playSample('tesla_zap', { volume: 0.14, rate: 1.06, pitchMin: 0.96, pitchMax: 1.05, panOffset: 0.22, x });
   }
 
   playRoll(x) {
-    this._playSample('movement_dash_back', { volume: 0.50, rate: 0.86, pitchMin: 0.96, pitchMax: 1.04, x });
+    this._playSample(this._pickSfxVariant('movement_dash_back'), { volume: 0.50, rate: 0.86, pitchMin: 0.96, pitchMax: 1.04, x });
   }
 
   playLand(x, heavy = false) {
-    this._playSample('movement_land', {
+    const key = heavy && this.buffers.movement_land_02
+      ? 'movement_land_02'
+      : this._pickSfxVariant('movement_land');
+    this._playSample(key, {
       volume: heavy ? 0.58 : 0.42,
       rate: heavy ? 0.92 : 1.02,
       x
@@ -981,11 +1507,11 @@ export class AudioManager {
   }
 
   playKnockdown(x) {
-    this._playSample('movement_knockdown', { volume: 0.84, x });
+    this._playSample(this._pickSfxVariant('movement_knockdown'), { volume: 0.84, x });
   }
 
   playGetup(x) {
-    this._playSample('movement_getup', { volume: 0.48, x });
+    this._playSample(this._pickSfxVariant('movement_getup'), { volume: 0.48, x });
   }
 
   // =========================================================
@@ -995,18 +1521,18 @@ export class AudioManager {
     const level = tier === true ? 'heavy' : tier === false ? 'light' : tier;
     const limbRate = limb === 'kick' ? 0.87 : 1.05;
     if (level === 'special') {
-      this._playSample('whoosh_special', { volume: 0.52, rate: limbRate, isWhoosh: true, x });
+      this._playSample(this._pickSfxVariant('whoosh_special'), { volume: 0.52, rate: limbRate, isWhoosh: true, x });
     } else if (level === 'heavy') {
-      this._playSample('whoosh_heavy', { volume: 0.48, rate: limbRate, isWhoosh: true, x });
+      this._playSample(this._pickSfxVariant('whoosh_heavy'), { volume: 0.48, rate: limbRate, isWhoosh: true, x });
     } else if (level === 'medium') {
-      this._playSample('whoosh_medium', { volume: 0.42, rate: limbRate, isWhoosh: true, x });
+      this._playSample(this._pickSfxVariant('whoosh_medium'), { volume: 0.42, rate: limbRate, isWhoosh: true, x });
     } else {
-      this._playSample('whoosh_light', { volume: 0.36, rate: limbRate, isWhoosh: true, x });
+      this._playSample(this._pickSfxVariant('whoosh_light'), { volume: 0.36, rate: limbRate, isWhoosh: true, x });
     }
   }
 
   // =========================================================
-  // 3. IMPACTOS EM CAMADAS 8D (Lapada Seca de Havaiana + Corpo Limpo + Dança Estéreo!)
+  // 3. IMPACTOS EM CAMADAS 8D (Lapada Seca de Havaiana + Variações Sonniss + Dança Estéreo!)
   // =========================================================
   playHit(strength = 'light', x, comboHits = 0, meta = null) {
     this._chokeWhoosh();
@@ -1014,6 +1540,7 @@ export class AudioManager {
     const limb = meta && meta.limb === 'kick' ? 'kick' : 'punch';
     const airborne = Boolean(meta && meta.airborne);
     const isSlam = Boolean(meta && meta.isSlam);
+    const fighterId = meta && meta.fighterId ? String(meta.fighterId).toUpperCase() : '';
 
     // Pitch natural e encorpado (capado em +10% pra nunca virar voz/som de formiguinha!)
     const limbRate = limb === 'kick' ? 0.92 : 1.01;
@@ -1028,23 +1555,32 @@ export class AudioManager {
     const slapPan = -danceSign * danceAmt;
 
     if (tier === 'counter') {
-      this._playSample('hit_counter', { volume: 1.04, rate: 0.96 * limbRate, panOffset: bodyPan, volMin: 0.97, volMax: 1.0, x });
-      this._playSample('hit_snap_heavy', { volume: 0.86, rate: 1.02, panOffset: slapPan, delay: 0.005, volMin: 0.97, volMax: 1.0, x });
+      this._playSample(this._pickSfxVariant('hit_counter'), { volume: 1.04, rate: 0.96 * limbRate, panOffset: bodyPan, volMin: 0.97, volMax: 1.0, x });
+      this._playSample(this._pickSfxVariant('hit_snap_heavy'), { volume: 0.86, rate: 1.02, panOffset: slapPan, delay: 0.005, volMin: 0.97, volMax: 1.0, x });
     } else if (tier === 'sweep') {
-      this._playSample('hit_sweep', { volume: 0.96, rate: 0.93 + comboBoost * 0.5, panOffset: bodyPan, volMin: 0.96, volMax: 1.0, x });
-      this._playSample('hit_snap_heavy', { volume: 0.68, rate: 0.95, panOffset: slapPan, delay: 0.005, volMin: 0.96, volMax: 1.0, x });
+      this._playSample(this._pickSfxVariant('hit_sweep'), { volume: 0.96, rate: 0.93 + comboBoost * 0.5, panOffset: bodyPan, volMin: 0.96, volMax: 1.0, x });
+      this._playSample(this._pickSfxVariant('hit_snap_heavy'), { volume: 0.68, rate: 0.95, panOffset: slapPan, delay: 0.005, volMin: 0.96, volMax: 1.0, x });
     } else if (tier === 'heavy') {
-      this._playSample('hit_heavy', { volume: 1.02, rate: 0.96 * limbRate + comboBoost * 0.5, panOffset: bodyPan, volMin: 0.96, volMax: 1.0, x });
-      this._playSample('hit_snap_heavy', { volume: 0.84, rate: (limb === 'kick' ? 0.94 : 1.02) + comboBoost * 0.4, panOffset: slapPan, delay: 0.005, volMin: 0.96, volMax: 1.0, x });
+      this._playSample(this._pickSfxVariant('hit_heavy'), { volume: 1.02, rate: 0.96 * limbRate + comboBoost * 0.5, panOffset: bodyPan, volMin: 0.96, volMax: 1.0, x });
+      this._playSample(this._pickSfxVariant('hit_snap_heavy'), { volume: 0.84, rate: (limb === 'kick' ? 0.94 : 1.02) + comboBoost * 0.4, panOffset: slapPan, delay: 0.005, volMin: 0.96, volMax: 1.0, x });
       if (isSlam) {
-        this._playSample('hit_ground_slam', { volume: 0.68, rate: 0.96, delay: 0.018, panOffset: 0, volMin: 0.96, volMax: 1.0, x });
+        this._playSample(this._pickSfxVariant('hit_ground_slam'), { volume: 0.68, rate: 0.96, delay: 0.018, panOffset: 0, volMin: 0.96, volMax: 1.0, x });
       }
     } else if (tier === 'medium') {
-      this._playSample('hit_medium', { volume: 0.94, rate: baseRate, panOffset: bodyPan, volMin: 0.95, volMax: 1.0, x });
-      this._playSample('hit_snap_light', { volume: 0.72, rate: (limb === 'kick' ? 0.95 : 1.03) + comboBoost * 0.4, panOffset: slapPan, delay: 0.004, volMin: 0.95, volMax: 1.0, x });
+      this._playSample(this._pickSfxVariant('hit_medium'), { volume: 0.94, rate: baseRate, panOffset: bodyPan, volMin: 0.95, volMax: 1.0, x });
+      this._playSample(this._pickSfxVariant('hit_snap_light'), { volume: 0.72, rate: (limb === 'kick' ? 0.95 : 1.03) + comboBoost * 0.4, panOffset: slapPan, delay: 0.004, volMin: 0.95, volMax: 1.0, x });
     } else {
-      this._playSample('hit_light', { volume: 0.88, rate: baseRate, panOffset: bodyPan, volMin: 0.94, volMax: 1.0, x });
-      this._playSample('hit_snap_light', { volume: 0.64, rate: (limb === 'kick' ? 0.96 : 1.04) + comboBoost * 0.4, panOffset: slapPan, delay: 0.004, volMin: 0.94, volMax: 1.0, x });
+      this._playSample(this._pickSfxVariant('hit_light'), { volume: 0.88, rate: baseRate, panOffset: bodyPan, volMin: 0.94, volMax: 1.0, x });
+      this._playSample(this._pickSfxVariant('hit_snap_light'), { volume: 0.64, rate: (limb === 'kick' ? 0.96 : 1.04) + comboBoost * 0.4, panOffset: slapPan, delay: 0.004, volMin: 0.94, volMax: 1.0, x });
+    }
+
+    // Assinatura orgânica do MILLIPE nos golpes de violãozada (madeira) e pincelada (tinta)!
+    if (fighterId === 'MILLIPE') {
+      if (meta && meta.isGuitarMove) {
+        this._playSample(this._pickSfxVariant('millipe_guitar_hit'), { volume: tier === 'heavy' ? 0.56 : 0.42, rate: 0.98 + comboBoost * 0.3, panOffset: slapPan * 0.8, delay: 0.004, x });
+      } else if (meta && meta.isBrushMove) {
+        this._playSample(this._pickSfxVariant('millipe_paint_hit'), { volume: tier === 'heavy' ? 0.52 : 0.38, rate: 1.02 + comboBoost * 0.3, panOffset: bodyPan * 0.8, delay: 0.006, x });
+      }
     }
   }
 
@@ -1052,14 +1588,14 @@ export class AudioManager {
     // Lapada de Havaiana pesada + empuxo grave pro alto em 8D estéreo (ZERO formiguinha!)
     this._chokeWhoosh();
     const lr = limb === 'kick' ? 0.92 : 0.98;
-    this._playSample('hit_launcher', { volume: 1.02, rate: lr, pitchMin: 0.97, pitchMax: 1.02, panOffset: -0.18, volMin: 0.97, volMax: 1.0, x });
-    this._playSample('hit_snap_heavy', { volume: 0.88, rate: 0.98, pitchMin: 0.97, pitchMax: 1.03, panOffset: 0.24, delay: 0.006, volMin: 0.97, volMax: 1.0, x });
-    this._playSample('whoosh_heavy', { volume: 0.54, rate: 0.88, pitchMin: 0.96, pitchMax: 1.02, panOffset: 0.0, delay: 0.022, x });
+    this._playSample(this._pickSfxVariant('hit_launcher'), { volume: 1.02, rate: lr, pitchMin: 0.97, pitchMax: 1.02, panOffset: -0.18, volMin: 0.97, volMax: 1.0, x });
+    this._playSample(this._pickSfxVariant('hit_snap_heavy'), { volume: 0.88, rate: 0.98, pitchMin: 0.97, pitchMax: 1.03, panOffset: 0.24, delay: 0.006, volMin: 0.97, volMax: 1.0, x });
+    this._playSample(this._pickSfxVariant('whoosh_heavy'), { volume: 0.54, rate: 0.88, pitchMin: 0.96, pitchMax: 1.02, panOffset: 0.0, delay: 0.022, x });
   }
 
   playGroundSlam(x) {
-    this._playSample('hit_ground_slam', { volume: 1.00, rate: 0.92, panOffset: -0.12, volMin: 0.96, volMax: 1.0, x });
-    this._playSample('movement_knockdown', { volume: 0.66, rate: 0.88, panOffset: 0.14, delay: 0.008, x });
+    this._playSample(this._pickSfxVariant('hit_ground_slam'), { volume: 1.00, rate: 0.92, panOffset: -0.12, volMin: 0.96, volMax: 1.0, x });
+    this._playSample(this._pickSfxVariant('movement_knockdown'), { volume: 0.66, rate: 0.88, panOffset: 0.14, delay: 0.008, x });
   }
 
   // =========================================================
@@ -1069,12 +1605,12 @@ export class AudioManager {
     this._chokeWhoosh();
     const lv = tier === true ? 'heavy' : tier === false ? 'light' : tier;
     if (lv === 'heavy') {
-      this._playSample('guard_heavy', { volume: 0.94, rate: 0.96, x });
-      this._playSample('hit_snap_light', { volume: 0.42, rate: 1.38, x });
+      this._playSample(this._pickSfxVariant('guard_heavy'), { volume: 0.94, rate: 0.96, x });
+      this._playSample(this._pickSfxVariant('hit_snap_light'), { volume: 0.42, rate: 1.38, x });
     } else if (lv === 'medium') {
-      this._playSample('guard_light', { volume: 0.86, rate: 0.90, x });
+      this._playSample(this._pickSfxVariant('guard_light'), { volume: 0.86, rate: 0.90, x });
     } else {
-      this._playSample('guard_light', { volume: 0.78, rate: 1.08, x });
+      this._playSample(this._pickSfxVariant('guard_light'), { volume: 0.78, rate: 1.08, x });
     }
   }
 
@@ -1089,27 +1625,34 @@ export class AudioManager {
   playSpCast(fighterId, x) {
     const id = String(fighterId || '').toUpperCase();
     if (id === 'LULY') {
-      this._playSample('whoosh_special', { volume: 0.78, rate: 1.04, panOffset: -0.12, x });
-      this._playSample('whoosh_medium', { volume: 0.56, rate: 1.08, delay: 0.045, panOffset: 0.14, x });
+      this._playSample('sp_luly_hat_cast', { volume: 0.84, panOffset: -0.12, x });
+      this._playSample(this._pickSfxVariant('whoosh_medium'), { volume: 0.44, rate: 1.06, delay: 0.035, panOffset: 0.14, x });
       this.playVoice('voice_attack_heavy', x, id);
     } else if (id === 'JANERAL') {
-      this._playSample('whoosh_medium', { volume: 0.70, rate: 1.28, x });
-      this._playSample('ui_cursor', { volume: 0.72, rate: 1.36, delay: 0.02, x });
+      this._playSample('sp_janeral_bubble_cast', { volume: 0.84, panOffset: -0.10, x });
+      this._playSample(this._pickSfxVariant('whoosh_light'), { volume: 0.48, rate: 1.12, delay: 0.015, panOffset: 0.12, x });
       this.playVoice('voice_attack_heavy', x, id);
     } else if (id === 'MALLIPE') {
-      this._playSample('whoosh_light', { volume: 0.64, rate: 1.46, x });
-      this._playSample('ui_confirm', { volume: 0.56, rate: 1.48, delay: 0.015, x });
+      this._playSample('sp_mallipe_disco_cast', { volume: 0.82, panOffset: -0.12, x });
       this.playVoice('voice_attack_light', x, id);
     } else if (id === 'FATIMA') {
-      this._playSample('whoosh_special', { volume: 0.86, rate: 0.78, x });
+      this._playSample('sp_fatima_cloak_cast', { volume: 0.92, panOffset: -0.10, x });
+      this._playSample(this._pickSfxVariant('whoosh_special'), { volume: 0.48, rate: 0.84, delay: 0.02, panOffset: 0.12, x });
       this.playVoice('voice_special_fireball', x, id);
     } else if (id === 'PYX_KARAMELO') {
-      this._playSample('whoosh_heavy', { volume: 0.78, rate: 0.90, x });
+      this._playSample('sp_pyx_eagle_cast', { volume: 0.88, panOffset: -0.10, x });
       this.playVoice('voice_special_fireball', x, id);
     } else if (id === 'NAMASTREZE') {
-      this._playSample('whoosh_special', { volume: 0.76, rate: 0.84, x });
-      this._playSample('tesla_zap', { volume: 0.28, rate: 1.38, delay: 0.02, x });
+      this._playSample('sp_namastreze_incense_cast', { volume: 0.84, panOffset: -0.10, x });
       this.playVoice('voice_attack_heavy', x, id);
+    } else if (id === 'MILLIPE') {
+      this._playSample('millipe_guitar_cast', { volume: 0.72, panOffset: -0.16, x });
+      this._playSample('millipe_paint_cast', { volume: 0.64, delay: 0.11, panOffset: 0.16, x });
+      this.playVoice('voice_attack_heavy', x, id);
+    } else if (id === 'MARY') {
+      this._playSample('mary_champagne_pop', { volume: 0.76, rate: 1.08, panOffset: -0.10, x });
+      this._playSample(this._pickSfxVariant('whoosh_light'), { volume: 0.52, rate: 1.16, delay: 0.02, panOffset: 0.12, x });
+      this.playVoice('voice_attack_heavy', x, 'MARY');
     } else {
       this._playSample('special_fireball_cast', { volume: 1.08, pitchMin: 0.96, pitchMax: 1.04, x });
       this.playVoice('voice_special_fireball', x, id);
@@ -1119,26 +1662,39 @@ export class AudioManager {
 
   playSpImpact(kind, x, comboHits = 0) {
     this._chokeWhoosh();
-    if (kind === 'hat') {
-      this._playSample('hit_medium', { volume: 1.02, rate: 1.24, x });
-      this._playSample('hit_snap_light', { volume: 0.90, rate: 1.30, x });
-    } else if (kind === 'bubble') {
-      this._playSample('hit_medium', { volume: 0.96, rate: 1.18, x });
-      this._playSample('ui_cursor', { volume: 0.64, rate: 1.52, x });
-    } else if (kind === 'disco') {
-      this._playSample('hit_medium', { volume: 0.98, rate: 1.28, x });
-      this._playSample('hit_snap_light', { volume: 0.86, rate: 1.44, x });
-    } else if (kind === 'burka') {
-      this._playSample('guard_light', { volume: 0.88, rate: 0.76, x });
-      this._playSample('whoosh_heavy', { volume: 0.72, rate: 0.74, x });
-    } else if (kind === 'eagle') {
-      this._playSample('hit_heavy', { volume: 1.06, rate: 0.92, x });
-      this._playSample('hit_snap_heavy', { volume: 0.88, rate: 1.02, x });
+    if (kind === 'millipeGuitar') {
+      this._playSample(this._pickSfxVariant('millipe_guitar_hit'), { volume: 0.94, panOffset: -0.14, x });
+      this._playSample(this._pickSfxVariant('hit_heavy'), { volume: 0.82, rate: 0.98, panOffset: 0.14, delay: 0.005, x });
+    } else if (kind === 'millipeBrush') {
+      this._playSample(this._pickSfxVariant('millipe_paint_hit'), { volume: 0.92, panOffset: 0.14, x });
+      this._playSample(this._pickSfxVariant('hit_medium'), { volume: 0.74, rate: 1.06, panOffset: -0.14, delay: 0.005, x });
+    } else if (kind === 'maryTeacup') {
+      this._playSample(this._pickSfxVariant('mary_teacup_hit'), { volume: 0.92, panOffset: -0.12, x });
+      this._playSample(this._pickSfxVariant('hit_snap_light'), { volume: 0.74, rate: 1.18, panOffset: 0.14, delay: 0.004, x });
+    } else if (kind === 'maryChampagne') {
+      this._playSample('mary_champagne_pop', { volume: 0.96, panOffset: -0.12, x });
+      this._playSample('mary_champagne_fizz', { volume: 0.76, delay: 0.025, panOffset: 0.16, x });
+    } else if (kind === 'panamaHat' || kind === 'hat') {
+      this._playSample('sp_luly_hat_hit', { volume: 0.96, panOffset: -0.14, x });
+      this._playSample(this._pickSfxVariant('hit_snap_light'), { volume: 0.78, rate: 1.12, panOffset: 0.14, delay: 0.004, x });
+    } else if (kind === 'janeralBubble' || kind === 'bubble') {
+      this._playSample('sp_janeral_bubble_hit', { volume: 0.94, panOffset: -0.12, x });
+      this._playSample(this._pickSfxVariant('hit_medium'), { volume: 0.74, rate: 1.08, panOffset: 0.14, delay: 0.005, x });
+    } else if (kind === 'discoBall' || kind === 'disco') {
+      this._playSample('sp_mallipe_disco_hit', { volume: 0.92, panOffset: -0.12, x });
+      this._playSample(this._pickSfxVariant('hit_medium'), { volume: 0.76, rate: 1.10, panOffset: 0.14, delay: 0.004, x });
+    } else if (kind === 'burkaCloak' || kind === 'burka') {
+      this._playSample('sp_fatima_cloak_hit', { volume: 0.96, panOffset: -0.12, x });
+      this._playSample('sp_fatima_cloak_cast', { volume: 0.62, rate: 0.88, panOffset: 0.14, delay: 0.012, x });
+    } else if (kind === 'deadEagle' || kind === 'eagle') {
+      this._playSample('sp_pyx_eagle_hit', { volume: 0.96, panOffset: -0.12, x });
+      this._playSample(this._pickSfxVariant('hit_heavy'), { volume: 0.82, rate: 0.95, panOffset: 0.14, delay: 0.005, x });
     } else if (kind === 'incense') {
-      this._playSample('special_fireball_hit', { volume: 0.94, rate: 1.14, x });
+      this._playSample('sp_namastreze_incense_hit', { volume: 0.92, panOffset: -0.12, x });
+      this._playSample('special_fireball_hit', { volume: 0.58, rate: 1.04, panOffset: 0.14, delay: 0.008, x });
     } else {
       this._playSample('special_fireball_hit', { volume: 1.08, x });
-      this._playSample('hit_snap_heavy', { volume: 0.76, rate: 1.10, x });
+      this._playSample(this._pickSfxVariant('hit_snap_heavy'), { volume: 0.76, rate: 1.10, x });
     }
   }
 
@@ -1148,18 +1704,18 @@ export class AudioManager {
 
   playBombExplode(x) {
     this._playSample('special_fireball_hit', { volume: 1.04, rate: 0.90, pitchMin: 0.97, pitchMax: 1.03, x });
-    this._playSample('hit_ground_slam', { volume: 0.82, rate: 0.84, x });
+    this._playSample(this._pickSfxVariant('hit_ground_slam'), { volume: 0.82, rate: 0.84, x });
     this.duckBgm(0.45, 0.34);
   }
 
   playShoryuken(x, fighterId = 'GOSTOSO_DA_PAULISTA') {
-    this._playSample('whoosh_special', { volume: 0.82, rate: 1.24, pitchMin: 0.98, pitchMax: 1.04, x });
-    this._playSample('hit_snap_heavy', { volume: 0.78, rate: 1.22, x });
+    this._playSample(this._pickSfxVariant('whoosh_special'), { volume: 0.82, rate: 1.24, pitchMin: 0.98, pitchMax: 1.04, x });
+    this._playSample(this._pickSfxVariant('hit_snap_heavy'), { volume: 0.78, rate: 1.22, x });
     this.playVoice('voice_attack_heavy', x, fighterId);
   }
 
   playTatsumakiSpin(x, fighterId = 'GOSTOSO_DA_PAULISTA') {
-    this._playSample('whoosh_heavy', { volume: 0.76, rate: 1.18, pitchMin: 0.94, pitchMax: 1.12, x });
+    this._playSample(this._pickSfxVariant('whoosh_heavy'), { volume: 0.76, rate: 1.18, pitchMin: 0.94, pitchMax: 1.12, x });
     this.playVoice('voice_attack_heavy', x, fighterId);
   }
 
@@ -1177,38 +1733,139 @@ export class AudioManager {
     if (id === 'PYX_KARAMELO') {
       this.playBeamTick(x, comboHits);
     } else if (id === 'NAMASTREZE') {
-      this._playSample('whoosh_special', { volume: 0.56, rate: 0.74 + boost * 0.5, x });
-      this._playSample('hit_light', { volume: 0.74, rate: 0.86 + boost, x });
+      this._playSample(this._pickSfxVariant('whoosh_special'), { volume: 0.56, rate: 0.74 + boost * 0.5, x });
+      this._playSample(this._pickSfxVariant('hit_light'), { volume: 0.74, rate: 0.86 + boost, x });
     } else if (id === 'JANERAL') {
-      this._playSample('hit_medium', { volume: 0.88, rate: 1.06 + boost, x });
-      this._playSample('ui_cursor', { volume: 0.52, rate: 1.42 + boost * 0.5, x });
+      this._playSample(this._pickSfxVariant('hit_medium'), { volume: 0.88, rate: 1.06 + boost, x });
+      this._playSample('sp_janeral_bubble_cast', { volume: 0.62, rate: 1.08 + boost * 0.4, x });
     } else if (id === 'MALLIPE') {
-      this._playSample('hit_heavy', { volume: 1.02, rate: 1.02 + boost, x });
-      this._playSample('hit_snap_heavy', { volume: 0.92, rate: 1.14, x });
+      this._playSample(this._pickSfxVariant('hit_heavy'), { volume: 1.02, rate: 1.02 + boost, x });
+      this._playSample(this._pickSfxVariant('hit_snap_heavy'), { volume: 0.92, rate: 1.14, x });
     } else {
       const key = comboHits % 3 === 0 ? 'hit_medium' : 'hit_light';
-      this._playSample(key, { volume: 0.86, rate: 0.96 + boost, x });
-      this._playSample('hit_snap_light', { volume: 0.72, rate: 1.04 + boost, x });
+      this._playSample(this._pickSfxVariant(key), { volume: 0.86, rate: 0.96 + boost, x });
+      this._playSample(this._pickSfxVariant('hit_snap_light'), { volume: 0.72, rate: 1.04 + boost, x });
     }
   }
 
   playRevealChime(pid, x) {
     const id = String(pid || '').toUpperCase();
     if (id === 'FATIMA') {
-      this._playSample('whoosh_special', { volume: 0.82, rate: 0.86, x });
+      this._playSample(this._pickSfxVariant('whoosh_special'), { volume: 0.82, rate: 0.86, x });
       this._playSample('special_super_flash', { volume: 0.66, rate: 1.18, x });
     } else if (id === 'MALLIPE') {
       this._playSample('special_super_flash', { volume: 0.72, rate: 1.28, x });
       this._playSample('ui_confirm', { volume: 0.62, rate: 1.44, delay: 0.04, x });
     } else {
       this._playSample('special_super_flash', { volume: 0.72, rate: 1.12, x });
-      this._playSample('whoosh_light', { volume: 0.56, rate: 1.32, x });
+      this._playSample(this._pickSfxVariant('whoosh_light'), { volume: 0.56, rate: 1.32, x });
     }
   }
 
   playLockSnap(x) {
-    this._playSample('guard_heavy', { volume: 0.96, rate: 1.26, x });
-    this._playSample('hit_snap_heavy', { volume: 0.72, rate: 1.48, delay: 0.02, x });
+    this._playSample(this._pickSfxVariant('guard_heavy'), { volume: 0.96, rate: 1.26, x });
+    this._playSample(this._pickSfxVariant('hit_snap_heavy'), { volume: 0.72, rate: 1.48, delay: 0.02, x });
+  }
+
+  playParry(x) {
+    this._playSample(this._pickSfxVariant('parry_perfect'), { volume: 0.96, pitchMin: 0.97, pitchMax: 1.05, x });
+    this._playSample('ui_confirm', { volume: 0.45, rate: 1.48, delay: 0.02, x });
+  }
+
+  playRainVictory() {
+    this._playSample('rain_victory', { volume: 0.42, pitchMin: 0.98, pitchMax: 1.02, volMin: 1, volMax: 1 });
+  }
+
+  playMeteorRumble(x) {
+    this._playSample('meteor_rumble', { volume: 0.92, pitchMin: 0.94, pitchMax: 1.04, x });
+  }
+
+  playCameraShutter(x) {
+    this._playSample('camera_shutter', { volume: 0.86, pitchMin: 0.98, pitchMax: 1.02, volMin: 1, volMax: 1, x });
+  }
+
+  playVanHorn(x, facing = 1) {
+    // Buzina com efeito Doppler real: entra baixa de um lado -> fica alta no centro -> cai o tom e some indo embora!
+    if (!this.enabled || !this.ctx || !this.sfxBus) return;
+    const buf = this.buffers.van_horn;
+    if (!buf) {
+      this._playSample('van_horn', { volume: 0.68, x });
+      return;
+    }
+    try {
+      const now = this.ctx.currentTime;
+      const dur = Math.min(2.2, Math.max(1.1, buf.duration));
+      const src = this.ctx.createBufferSource();
+      src.buffer = buf;
+      // Pitch Doppler: mais agudo se aproximando (1.10) -> cai ao passar pelo centro -> mais grave indo embora (0.85)
+      src.playbackRate.setValueAtTime(1.10, now);
+      src.playbackRate.exponentialRampToValueAtTime(1.02, now + dur * 0.42);
+      src.playbackRate.exponentialRampToValueAtTime(0.85, now + dur);
+
+      const gain = this.ctx.createGain();
+      gain.gain.setValueAtTime(0.14, now);
+      gain.gain.linearRampToValueAtTime(0.92, now + dur * 0.42);
+      gain.gain.exponentialRampToValueAtTime(0.04, now + dur);
+
+      const dir = facing >= 0 ? 1 : -1;
+      if (typeof this.ctx.createStereoPanner === 'function') {
+        const panner = this.ctx.createStereoPanner();
+        panner.pan.setValueAtTime(-0.88 * dir, now);
+        panner.pan.linearRampToValueAtTime(0.0, now + dur * 0.45);
+        panner.pan.linearRampToValueAtTime(0.88 * dir, now + dur);
+        src.connect(gain);
+        gain.connect(panner);
+        panner.connect(this.sfxBus);
+        src.onended = () => { try { src.disconnect(); gain.disconnect(); panner.disconnect(); } catch (_) {} };
+      } else {
+        src.connect(gain);
+        gain.connect(this.sfxBus);
+        src.onended = () => { try { src.disconnect(); gain.disconnect(); } catch (_) {} };
+      }
+      src.start(now);
+    } catch (_) {
+      this._playSample('van_horn', { volume: 0.68, x });
+    }
+  }
+
+  playVanSkid(x) {
+    this._playSample('van_skid', { volume: 0.48, pitchMin: 0.96, pitchMax: 1.04, x });
+  }
+
+  playVanEngine(x) {
+    this._playSample('van_engine_passby', {
+      volume: 0.42,
+      pitchMin: 0.98,
+      pitchMax: 1.02,
+      volMin: 1,
+      volMax: 1,
+      trackAs: 'specialAccent',
+      x
+    });
+  }
+
+  playVanCrash(x) {
+    this._playSample('van_crash_hit', { volume: 0.88, pitchMin: 0.97, pitchMax: 1.03, priority: true, x });
+  }
+
+  playMillipeExplodeSparkle(x) {
+    this._playSample('explode_millipe_sparkle', { volume: 0.56, pitchMin: 0.98, pitchMax: 1.02, x });
+  }
+
+  playMillipeExplodePop(x) {
+    this._playSample('explode_millipe_pop', { volume: 0.88, pitchMin: 0.98, pitchMax: 1.04, x });
+  }
+
+  playMillipeExplodeBlast(x) {
+    this._playSample('explode_millipe_blast', { volume: 0.96, pitchMin: 0.96, pitchMax: 1.03, x });
+  }
+
+  playMillipeExplodeHappy(x) {
+    this._playSample('explode_millipe_happy', { volume: 0.66, pitchMin: 0.99, pitchMax: 1.02, x });
+  }
+
+  playMaryTagYell(x) {
+    this._playSample('mary_tag_yell', { volume: 0.92, pitchMin: 0.98, pitchMax: 1.04, x });
   }
 
   playPixChime(x) {
@@ -1241,7 +1898,7 @@ export class AudioManager {
 
   playFazOLCrowd(x) {
     this.stopSpecialAudio(0.14, false);
-    this._playSample('whoosh_special', { volume: 0.68, rate: 0.86, x });
+    this._playSample(this._pickSfxVariant('whoosh_special'), { volume: 0.68, rate: 0.86, x });
     this._playSample('special_fazol_brasil', {
       volume: 1.05,
       pitchMin: 1.0,
@@ -1297,12 +1954,6 @@ export class AudioManager {
       osc.stop(now + n.t + n.d + 0.02);
     }
     this.duckBgm(0.9, 0.28);
-  }
-
-  // Som de clique/flash de câmera de selfie (Especial 3 do Luly — Lula nas Redes!)
-  playCameraShutter(x) {
-    this._playSample('ui_confirm', { volume: 0.9, rate: 1.55, pitchMin: 1.0, pitchMax: 1.0, x });
-    this._playSample('whoosh_light', { volume: 0.65, rate: 1.75, pitchMin: 1.0, pitchMax: 1.0, delay: 0.04, x });
   }
 
   playOpticBeam(x) {
@@ -1385,6 +2036,9 @@ export class AudioManager {
       this._playProtectedTheme('special_namastreze_zen', 4.3, 1.08, 0.04, 'special');
     } else if (pid === 'MALLIPE') {
       this._playProtectedTheme('special_mallipe_80s', 4.5, 1.08, 0.04, 'special');
+    } else if (pid === 'MILLIPE') {
+      // Aguardando nova trilha instrumental da Autocaravana (sem canto do rapaz e sem motor industrial!)
+      this.duckBgm(3.2, 0.30);
     } else {
       this.duckBgm(2.6, 0.25);
       this.playVoice('voice_super_start', x);
@@ -1405,15 +2059,18 @@ export class AudioManager {
       this._playProtectedTheme('special_dogs_theme', 4.6, 1.06, 0.04, 'special');
     } else if (pid === 'FATIMA') {
       this._playProtectedTheme('special_fatima_speech', 4.6, 1.08, 0.04, 'special');
+    } else if (pid === 'MILLIPE') {
+      this._playProtectedTheme('special_millipe_explode', 5.4, 1.24, 0.04, 'special');
     } else {
       this.duckBgm(3.2, 0.24);
     }
   }
 
   playRosterBomb() {
-    this.stopSpecialAudio(0.04, true);
+    this.stopSpecialAudio(0.04, false);
     this._playSample('janeral_boom', { volume: 0.96, pitchMin: 0.95, pitchMax: 1.0, volMin: 1, volMax: 1 });
-    this._playSample('hit_ground_slam', { volume: 0.72, pitchMin: 0.85, pitchMax: 0.92, volMin: 1, volMax: 1 });
+    this._playSample(this._pickSfxVariant('hit_ground_slam'), { volume: 0.72, pitchMin: 0.85, pitchMax: 0.92, volMin: 1, volMax: 1 });
+    this.duckBgm(0.65, 0.30);
   }
 
   playJaneralBoom(x) {
@@ -1429,7 +2086,7 @@ export class AudioManager {
   }
 
   playBurnIgnite(x) {
-    this._playSample('whoosh_special', { volume: 0.62, rate: 1.24, pitchMin: 0.96, pitchMax: 1.06, x });
+    this._playSample(this._pickSfxVariant('whoosh_special'), { volume: 0.62, rate: 1.24, pitchMin: 0.96, pitchMax: 1.06, x });
   }
 
   playVictoryCrowd() {
@@ -1465,10 +2122,19 @@ export class AudioManager {
       if (key === 'voice_hurt_light') return 'voice_female_hurt_light';
       if (key === 'voice_hurt_heavy' || key === 'voice_ko') return 'voice_female_hurt_heavy';
       if (key === 'voice_special_fireball' || key === 'voice_super_start') return 'voice_female_special';
+    } else if (id === 'MARY') {
+      // Voz feminina madura (sem gritinho anime repetitivo!)
+      if (key === 'voice_attack_light') return 'voice_female_attack_light';
+      if (key === 'voice_attack_heavy' || key === 'voice_special_fireball' || key === 'voice_super_start') return 'voice_female_attack_heavy';
+      if (key === 'voice_hurt_light') return 'voice_female_hurt_light';
+      if (key === 'voice_hurt_heavy' || key === 'voice_ko') return 'voice_female_hurt_heavy';
     } else if (id === 'PYX_KARAMELO') {
-      if (key === 'voice_attack_light' || key === 'voice_hurt_light') return 'voice_dog_attack_light';
-      if (key === 'voice_attack_heavy' || key === 'voice_special_fireball' || key === 'voice_super_start' || key === 'voice_hurt_heavy' || key === 'voice_ko') {
+      if (key === 'voice_attack_light') return 'voice_dog_attack_light';
+      if (key === 'voice_attack_heavy' || key === 'voice_special_fireball' || key === 'voice_super_start') {
         return 'voice_dog_attack_heavy';
+      }
+      if (key === 'voice_hurt_light' || key === 'voice_hurt_heavy' || key === 'voice_ko') {
+        return 'voice_dog_hurt';
       }
     }
     return key;
@@ -1507,6 +2173,8 @@ export class AudioManager {
       id === 'JANERAL' ? 1.04 :
       id === 'BIRO' ? 1.08 :
       id === 'MALLIPE' ? (duoTurn % 2 === 0 ? 1.08 : 1.01) :
+      id === 'MILLIPE' ? (duoTurn % 2 === 0 ? 0.96 : 1.04) :
+      id === 'MARY' ? 1.02 :
       id === 'PYX_KARAMELO' ? (duoTurn % 2 === 0 ? 1.12 : 0.88) :
       1.0;
 
@@ -1547,6 +2215,15 @@ export class AudioManager {
 
   playUiConfirm() {
     this._playSample('ui_confirm', { volume: 0.54, pitchMin: 0.99, pitchMax: 1.01, volMin: 0.98, volMax: 1.0 });
+  }
+
+  playSplashToMenuTransition() {
+    // Transição elétrica da tela de abertura -> menu principal (faíscas nos cantos -> arco fechando -> estalo revelando o menu!)
+    this._playSample('tesla_zap', { volume: 0.58, rate: 1.12, panOffset: -0.22, pitchMin: 0.98, pitchMax: 1.03 });
+    this._playSample(this._pickSfxVariant('whoosh_special'), { volume: 0.52, rate: 1.18, delay: 0.02, panOffset: 0.08 });
+    this._playSample('tesla_zap', { volume: 0.50, rate: 1.36, delay: 0.14, panOffset: 0.22, pitchMin: 0.98, pitchMax: 1.04 });
+    this._playSample('special_super_flash', { volume: 0.54, rate: 1.24, delay: 0.26 });
+    this._playSample('ui_confirm', { volume: 0.68, rate: 1.06, delay: 0.27, volMin: 1, volMax: 1 });
   }
 
   playToggle(on) {
@@ -1633,6 +2310,8 @@ export class AudioManager {
 
   _playRoundIntroVoice(delay = 0.06) {
     if (!this.ctx || this.ctx.state !== 'running') return false;
+    // Se o novo Narrador WWE já está carregado, evita sobreposição com o antigo announcer_round1!
+    if (this.buffers.announcer_round1_lutar || this._activeWweVoice) return true;
     const played = this._playSample('announcer_round1', {
       volume: 1.24,
       pitchMin: 1.0,
@@ -1654,7 +2333,7 @@ export class AudioManager {
   }
 
   playIntroSlash() {
-    this._playSample('whoosh_special', {
+    this._playSample(this._pickSfxVariant('whoosh_special'), {
       volume: 0.52,
       rate: 1.12,
       pitchMin: 1.0,

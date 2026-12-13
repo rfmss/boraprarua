@@ -23,14 +23,14 @@ export const EXPLODE_TIMELINES = {
       {
         t0: 4,
         t1: 24,
-        act: 'worldSeq',
+        act: 'screenSeq',
         sheet: 'luly',
         cells: [0, 1, 2, 3],
         durs: [5, 5, 5, 5],
-        size: 300,
-        groundDy: 10,
-        shadow: false,
-        hideBiro: false
+        fill: 'cover',
+        coverScale: 1.04,
+        hideBiro: false,
+        hideHero: false
       },
       {
         t0: 24,
@@ -535,6 +535,49 @@ export const EXPLODE_TIMELINES = {
       { t: 54, ev: 'sfx', id: 'groundSlam' },
       { t: 81, ev: 'sfx', id: 'lockSnap' },
       { t: 86, ev: 'sfx', id: 'whooshSpecial' }
+    ]
+  },
+
+  // 8. MILLIPE — Piquenique romântico -> Mary se espreme no meio -> Onda rosa joga Biro longe -> Abraço dos 3 com Biro K.O.!
+  MILLIPE: {
+    total: 224,
+    aftermath: null,
+    steps: [
+      { t0: 0, t1: 224, act: 'dim', a0: 0.52, a1: 0.25 },
+      {
+        t0: 0,
+        t1: 212,
+        act: 'comic2x2',
+        sheet: 'millipe',
+        cells: [0, 1, 2, 3],
+        durs: [44, 46, 52, 70]
+      },
+      {
+        t0: 146,
+        t1: 220,
+        act: 'caption',
+        text: 'CLIMÃO EM CASCAIS!!',
+        kicker: '★ EXPLODE • MILLIPE & MARY ★',
+        palette: 'red',
+        yRatio: 0.12,
+        compact: true
+      }
+    ],
+    events: [
+      { t: 2, ev: 'sfx', id: 'millipeSparkle' },
+      { t: 44, ev: 'flash' },
+      { t: 44, ev: 'sfx', id: 'whooshLight' },
+      { t: 44, ev: 'sfx', id: 'millipePop' },
+      { t: 46, ev: 'sfx', id: 'maryTagYell' },
+      { t: 90, ev: 'hitstop', frames: 5 },
+      { t: 90, ev: 'flash' },
+      { t: 90, ev: 'shake' },
+      { t: 90, ev: 'biroDown' },
+      { t: 90, ev: 'sfx', id: 'millipeBlast' },
+      { t: 90, ev: 'sfx', id: 'hitHeavy' },
+      { t: 92, ev: 'sfx', id: 'voiceKo' },
+      { t: 142, ev: 'flash' },
+      { t: 144, ev: 'sfx', id: 'millipeHappy' }
     ]
   },
 

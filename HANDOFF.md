@@ -1,13 +1,46 @@
 # HANDOFF — Bora Pra Rua (Retomada Imediata em Qualquer Máquina)
 
-> **Palavra-chave de retomada:** quando o autor ligar o `agy` e disser **`bora pra rua`** (mesmo sem contexto extra), siga imediatamente o protocolo abaixo:
-> 1. Rode `git pull --ff-only origin main` para garantir que está na versão mais recente publicada.
-> 2. Leia este arquivo (`HANDOFF.md`) + `docs/prompts/FILA-SPRITES-ELENCO.md`.
-> 3. Mostre em 5–6 linhas o estado atual (**`v0.52.4`**), os 3 próximos passos naturais e pergunte por qual puxar — ou já execute direto se o autor tiver enviado uma imagem/pedido específico.
+> [!TIP]
+> **VERSÃO PUBLICADA AO VIVO (`v0.53.0`, 13/12/2026) — `https://boraprarua.games/`**
+> 8 lutadores jogáveis (`ask64`) + Mary Tag-In, 7 cenários vivos, Sound Design Killer Instinct × Natalie Holt com finais de round dedicados, Narrador WWE em 52 falas masterizadas, transparência cirúrgica (Bíblia v3), tela de Golpes & Combos TDAH-friendly com setas grossas 3D e PWA offline completo (`367 MEDIA_ASSETS`).
+> Para testar localmente no PC/celular: `python3 -m http.server 8080 --bind 0.0.0.0` → `http://127.0.0.1:8080/` ou `http://192.168.1.15:8080/`.
 
 ---
 
-## 1. Snapshot Atual (10/12/2026 — Pós-maratona de lançamento do Beta)
+## 0. Tudo Que Foi Fechado e Publicado Hoje (`v0.53.0` — 13/12/2026)
+
+Tudo abaixo já está **implementado, recortado, auditado no `#123c42` e validado (`node --check` 100% OK)** localmente:
+
+1. **8º Lutador Jogável — `MILLIPE` (128 poses `ask64 × 2` + `MARY` Tag-In 64 poses + 16 frames de saída!):**
+   - **Ato 1 (`milipe-sheet-1..4.webp`) & Ato 2 Reveal (`milipe-reveal-sheet-1..4.webp`):** **Filipe** (~12% mais alto) dando **violãozada** + **Miguel** dando **pincelada com tinta vermelha** (com respingos vermelhos e notas musicais no impacto!).
+   - **`SP` Duplo (`milipe-projectiles.webp`, estilo Fiona sem contorno grosso):** arremessa **Violão + Pincel Vermelho** um logo atrás do outro, alternando a ordem aleatoriamente!
+   - **Especial `★ AUTOCARAVANA` (`"LEVO-TE COMIGO PRA ONDE EU FOR!!"`):** sequência 3 atos (`milipe-van-empty.webp` entra vazia buzinando → meninos pulam com `rs.heroJumpY` trocando de roupa pro Ato 2 Reveal no ar → `milipe-van-anim.webp` 3 frames com os dois no teto atropelando o Biro!) + áudio `special_millipe_autocaravana.ogg` (cortado de `9s` a `13s` de `pegar/milipeExplode.mp3`).
+   - **`EXPLODE` (`milipe-explode-sheet.webp` 2×2 + `special_millipe_explode.ogg` clímax `31s`–`36.5s`):** piquenique romântico → Mary se espreme → onda rosa joga o Biro → abraço dos 3 com Biro K.O.!
+   - **`MARY` Tag-In Jogável (`mary-sheet-1..4.webp` + `mary-exit-sheet.webp` 16 frames + `mary-icon.webp`):** visual fiel às fotos (`bermuda jeans índigo + sandália marrom + ringer tee`), **botão Bíblia 3D vermelho no rodapé da arena** (`CHAMAR MARY` / tecla `T`, **1× por round**, herda HP/barra, sem Especial/EXPLODE; some automaticamente no `EXPLODE!` e `REVANCHE/ELENCO`; ao sair ou no `EXPLODE`, executa os 16 frames correndo/pulando pra esquerda!). `SP` dela (`mary-projectiles.webp`) alterna **Xícara de Chá** e **Garrafa de Champanhe** com estilhaços/espuma!
+2. **2 Cenários Novos (total agora: `8 LUTADORES • 7 CENÁRIOS`):**
+   - **`05 — CASCAIS`** (`assets/stage-cascais.webp`) + bandeira portuguesa 4×4 sem mastro duplicado (`portugal-flag-4x4.webp`) alinhada direto no mastro prateado real da varanda!
+   - **`06 — CABANA NA FLORESTA`:** troca automática — **`stage-cabana-dia.webp`** (DIA, varanda vazia) quando joga com **MILLIPE**, e **`stage-cabana-noite.webp`** (NOITE, com os dois sentados na varanda assistindo!) com qualquer outro lutador!
+3. **VFX Novos Absorvidos de `pegar/` (`assets/vfx/`):**
+   - **Raios frenéticos (~55–60fps, full-bleed overscan sem borda!):** `raios-fundo-azul.webp` no fundo da Abertura (sem alterar o resto) e atrás do `explode-word-sheet.webp` no `EXPLODE!`; `raios-especial-4x4.webp` sobre o fundo dos Especiais `★`; `raios-quantico-4x4.webp` no Boss Stage Quântico PB.
+   - **Chuva Pós-Round & Meteoros atrás dos lutadores:** `chuva-4x4.webp` em escala fina (3 faixas) alternando aleatoriamente com `meteoros-crateras-4x4.webp` no fim do round (e Meteoros também no combo altíssimo `15+` hits!).
+   - **Glow Cósmico (`hit-cosmic-4x4.webp`):** **APENAS** no Boss Stage Quântico PB e por **6s no Herói pós-Reveal** (nunca no Biro!).
+   - **Dash Dust (`dash-dust-4x4.webp`), Impactos Arcade (`hit-arcade-4x4.webp`), Explosões Mágicas re-centralizadas (`explosoes-magicas-4x4.webp`, zero corte quadrado!) e Parry (`parry-4x4.webp` + `+4` barra `★`).**
+4. **UI, Chapéu Panamá & Print Social:**
+   - **Chapéu Panamá refeito** (`chapeu-panama-recorte-fino.webp`) aplicado em `favicon.ico`, `favicon-32/48.png`, `icon-192/512.png`, `apple-touch-icon.png` e `assets/panama-hat.webp`.
+   - **Botão `PRINT`** (`F8`, ao lado do `● REC` no LED `BATT`) salvando PNG com marca d'água **`#BoraPraRuaOGame`** + som `camera_shutter.ogg`.
+   - **Menu Inicial & Seleção:** alto contraste nos subtítulos, texto `8 LUTADORES • 7 CENÁRIOS`, card `? ALEATÓRIO` removido (grade 4×2 fechadinha!).
+5. **Coleção de Áudio AAA Local Disponível (`Sonniss GDC 2026` — 5 ZIPs, 362 WAVs royalty-free):**
+   - Localizados em `/home/rafamass/Downloads/Sonniss.com-GDC2026-GameAudioBundle{1..5}of5.zip`.
+   - Já extraímos 6 SFX iniciais (`parry_perfect`, `rain_victory`, `meteor_rumble`, `camera_shutter`, `van_horn`, `mary_tag_yell`), e o **PRÓXIMO PASSO PRINCIPAL** é a engenharia de som profunda nos sons básicos!
+
+### Próximos Passos Imediatos na Retomada (SEM PUSH até o autor mandar!):
+1. **Engenharia de Som Pesada nos Sons Básicos (Sonniss GDC 2026):** mergulhar nos 5 ZIPs locais pra eliminar intervalos monótonos e elevar absurdamente a qualidade de golpes (variações de `hit_light/medium/heavy`, *whooshes*, madeira/violãozada, respingo de tinta, porcelana/champanhe, passos, pulos, vozes anime da Mary, latidos reais do Pyx & Karamelo, etc.).
+2. **Revisão ponto-a-ponto final no teste local** (PC `127.0.0.1:8080` + Celular `192.168.1.15:8080`).
+3. **Atualizar `sw.js` / `CACHE_NAME` / `CORE_ASSETS` & publicar** (somente quando o autor autorizar!).
+
+---
+
+## 1. Snapshot Anterior Publicado no GitHub Pages (`v0.52.4`)
 
 - **Repositório:** `rfmss/boraprarua` (branch `main`, trabalhar direto na `main`)
 - **Site ao vivo (GitHub Pages):** `https://boraprarua.games/`

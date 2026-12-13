@@ -21,6 +21,7 @@ const CELL_PAD_BOT = {
 const SHEET_FILES = {
   impacto: './assets/explode/fx-impacto.webp',
   explodeWord: './assets/explode/explode-word-sheet.webp',
+  explodeBgBlue: './assets/vfx/raios-fundo-azul.webp',
   explodeNuke: './assets/explode/explode-nuke-sheet.webp',
   luly: './assets/explode/luly-explode-jaula.webp',
   janeral: './assets/explode/janeral-explode-muro.webp',
@@ -28,7 +29,8 @@ const SHEET_FILES = {
   fatima: './assets/explode/fatima-explode-burca.webp',
   dogs: './assets/explode/dogs-explode-pix.webp',
   mallipe: './assets/explode/mallipe-explode-cama.webp',
-  namastreze: './assets/explode/namastreze-explode-cinzas.webp'
+  namastreze: './assets/explode/namastreze-explode-cinzas.webp',
+  millipe: './assets/explode/milipe-explode-sheet.webp'
 };
 
 const ASSETS = {};
@@ -60,7 +62,9 @@ const ALIASES = {
   GOSTOSO: 'GOSTOSO_DA_PAULISTA',
   PYX: 'PYX_KARAMELO',
   DOGS: 'PYX_KARAMELO',
-  CACHORROS: 'PYX_KARAMELO'
+  CACHORROS: 'PYX_KARAMELO',
+  MILIPE: 'MILLIPE',
+  MARY: 'MILLIPE'
 };
 export function resolveExplodeId(raw) {
   const id = String(raw || '').toUpperCase();
@@ -127,6 +131,7 @@ export function explodeFlags(ex) {
         break;
       case 'burkaPov':
       case 'mallipeRoom':
+      case 'comic2x2':
         ex.hideHero = true;
         ex.hideBiro = true;
         ex.opaque = true;
@@ -661,6 +666,43 @@ export function drawExplodeScreen(ctx, cw, ch, ex, reduceFlash = false) {
       }
     } else if (s.act === 'burkaPov') {
       drawBurkaPov(ctx, cw, ch, s, t);
+    } else if (s.act === 'comic2x2') {
+      const img = getAsset(s.sheet);
+      if (img && img._ready && img.naturalWidth > 0) {
+        const localT = t - s.t0;
+        let idx = s.cells[s.cells.length - 1];
+        let acc = 0;
+        let panelP = 0;
+        for (let ci = 0; ci < s.cells.length; ci++) {
+          const d = s.durs[ci] || 40;
+          if (localT < acc + d) {
+            idx = s.cells[ci];
+            panelP = (localT - acc) / Math.max(1, d);
+            break;
+          }
+          acc += d;
+        }
+        const pw = img.naturalWidth * 0.5;
+        const ph = img.naturalHeight * 0.5;
+        const col = idx % 2;
+        const row = (idx / 2) | 0;
+        const zoom = 1.0 + panelP * 0.06;
+        const fit = Math.min((cw * 0.92) / pw, (ch * 0.88) / ph) * zoom;
+        const dw = pw * fit;
+        const dh = ph * fit;
+        const dx = (cw - dw) * 0.5;
+        const dy = (ch - dh) * 0.5;
+        ctx.save();
+        ctx.fillStyle = 'rgba(10, 14, 24, 0.78)';
+        ctx.fillRect(0, 0, cw, ch);
+        ctx.fillStyle = '#18141e';
+        ctx.fillRect(dx - 8, dy - 8, dw + 16, dh + 16);
+        ctx.strokeStyle = '#fff5e0';
+        ctx.lineWidth = 4;
+        ctx.strokeRect(dx - 5, dy - 5, dw + 10, dh + 10);
+        ctx.drawImage(img, col * pw, row * ph, pw, ph, dx, dy, dw, dh);
+        ctx.restore();
+      }
     } else if (s.act === 'mallipeRoom') {
       drawMallipeRoom(ctx, cw, ch, s, t);
     } else if (s.act === 'caption') {
@@ -678,11 +720,27 @@ export function drawExplodeScreen(ctx, cw, ch, ex, reduceFlash = false) {
 export function drawExplodeCalloutOverlay(ctx, cw, ch, timer, introDur = 54, reduceFlash = false) {
   if (timer < 0 || timer >= introDur) return;
   const wordImg = getAsset('explodeWord');
+  const bgBlueImg = getAsset('explodeBgBlue');
   const p = timer / Math.max(1, introDur);
-  const bgAlpha = p < 0.14 ? (p / 0.14) * 0.56 : (p > 0.78 ? ((1 - p) / 0.22) * 0.56 : 0.56);
+  const bgAlpha = p < 0.14 ? (p / 0.14) * 0.92 : (p > 0.78 ? ((1 - p) / 0.22) * 0.92 : 0.92);
   ctx.save();
-  ctx.fillStyle = `rgba(4, 9, 26, ${bgAlpha.toFixed(3)})`;
-  ctx.fillRect(0, 0, cw, ch);
+  if (bgBlueImg && bgBlueImg._ready && bgBlueImg.naturalWidth > 0) {
+    const bf = Math.floor((timer * 2) / 5) % 16;
+    const bcw = bgBlueImg.naturalWidth / 4;
+    const bch = bgBlueImg.naturalHeight / 4;
+    const padX = bcw * 0.06;
+    const padY = bch * 0.06;
+    ctx.globalAlpha = bgAlpha;
+    ctx.drawImage(
+      bgBlueImg,
+      (bf % 4) * bcw + padX, ((bf / 4) | 0) * bch + padY,
+      bcw - padX * 2, bch - padY * 2,
+      -cw * 0.04, -ch * 0.04, cw * 1.08, ch * 1.08
+    );
+  } else {
+    ctx.fillStyle = `rgba(4, 9, 26, ${(bgAlpha * 0.6).toFixed(3)})`;
+    ctx.fillRect(0, 0, cw, ch);
+  }
 
   if (wordImg && wordImg._ready && wordImg.naturalWidth > 0) {
     // Mapeia os 16 frames segurando os quadros mais legíveis (4..12) no meio para dar perfeitamente pra ler "EXPLODE!"
@@ -696,12 +754,12 @@ export function drawExplodeCalloutOverlay(ctx, cw, ch, timer, introDur = 54, red
     }
     const wcw = wordImg.naturalWidth / 4;
     const wch = wordImg.naturalHeight / 4;
-    // Escala PROPORCIONAL limpa (NUNCA estica horizontalmente!): grande, legível e 100% na proporção nativa!
-    const fitScale = Math.min((cw * 1.04) / wcw, (ch * 0.96) / wch);
+    // Ocupa toda a tela com transparência real RGBA (preto externo removido!) deixando os raios azuis brilharem atrás!
+    const fitScale = Math.max(cw / wcw, ch / wch);
     const ww = wcw * fitScale;
     const wh = wch * fitScale;
     const alpha = p > 0.80 ? Math.max(0, (1 - p) / 0.20) : 1;
-    ctx.globalCompositeOperation = 'lighter';
+    ctx.globalCompositeOperation = 'source-over';
     ctx.globalAlpha = alpha;
     ctx.drawImage(
       wordImg,

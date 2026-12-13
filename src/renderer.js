@@ -787,7 +787,7 @@ export class GameRenderer {
     this.barTableImg = this._loadImage('./assets/bar-table.webp');
     // Folhas opcionais desenhadas à mão (Fiona props 4x2 + Raios MvSF 4x2 para o Boss Stage Quântico PB!)
     this.stagePropsImg = this._loadImage('./assets/sprites/stage-props-sheet.webp');
-    this.teslaLightningImg = this._loadImage('./assets/sprites/tesla-lightning-sheet.webp');
+    this.teslaLightningImg = this._loadImage('./assets/vfx/raios-quantico-4x4.webp');
 
     // 3. Motor de Lutadores Mo.co × Mega Man (Gostoso, Luly, Janeral, Mallipe, Fatima & Biro — Zero-GC)
     this.charRig = new CharacterRigRenderer();
@@ -831,6 +831,24 @@ export class GameRenderer {
     this.pyxKarameloCloseupImg = this._loadImage('./assets/pyx-karamelo-closeup.webp');
     this.mallipeCloseupImg = this._loadImage('./assets/mallipe-closeup.webp');
     this.fatimaCloseupImg = this._loadImage('./assets/fatima-closeup.webp');
+    this.milipeCloseupImg = this._loadImage('./assets/milipe-closeup.webp');
+    this.maryIconImg = this._loadImage('./assets/mary-icon.webp');
+    this.maryExitImg = this._loadImage('./assets/sprites/mary-exit-sheet.webp');
+    this.milipeVanAnimImg = this._loadImage('./assets/sprites/milipe-van-anim.webp');
+    this.milipeVanEmptyImg = this._loadImage('./assets/sprites/milipe-van-empty.webp');
+    this.milipeProjectilesImg = this._loadImage('./assets/sprites/milipe-projectiles.webp');
+    this.maryProjectilesImg = this._loadImage('./assets/sprites/mary-projectiles.webp');
+    this.cabanaDiaImg = this._loadImage('./assets/stage-cabana-dia.webp');
+    this.cabanaNoiteImg = this._loadImage('./assets/stage-cabana-noite.webp');
+    this.portugalFlagImg = this._loadImage('./assets/sprites/portugal-flag-4x4.webp');
+    this.raiosEspecialImg = this._loadImage('./assets/vfx/raios-especial-4x4.webp');
+    this.chuva4x4Img = this._loadImage('./assets/vfx/chuva-4x4.webp');
+    this.dashDustImg = this._loadImage('./assets/vfx/dash-dust-4x4.webp');
+    this.hitArcadeImg = this._loadImage('./assets/vfx/hit-arcade-4x4.webp');
+    this.hitCosmicImg = this._loadImage('./assets/vfx/hit-cosmic-4x4.webp');
+    this.explosoesMagicasImg = this._loadImage('./assets/vfx/explosoes-magicas-4x4.webp');
+    this.meteorosCraterasImg = this._loadImage('./assets/vfx/meteoros-crateras-4x4.webp');
+    this.parryImg = this._loadImage('./assets/vfx/parry-4x4.webp');
     this.mallipeKissStripImg = this._loadImage('./assets/sprites/mallipe-kiss-strip.webp');
     this.megazordDogImg = this._loadImage('./assets/megazord-dog.webp');
     this.mallipeSpClose1Img = this._loadImage('./assets/mallipe-sp-close1-beijo.webp');
@@ -1023,8 +1041,16 @@ export class GameRenderer {
           }
         }
         ctx.restore();
-      } else if (state.rosterSuper.pid !== 'PYX_KARAMELO') {
-        this._drawFighter(ctx, state.hero, state.tick, state.combo.hits);
+      } else if (state.rosterSuper.pid !== 'PYX_KARAMELO' && !(state.rosterSuper.pid === 'MILLIPE' && state.rosterSuper.vanMounted)) {
+        const jumpLift = (state.rosterSuper.pid === 'MILLIPE' && state.rosterSuper.heroJumpY) ? state.rosterSuper.heroJumpY : 0;
+        if (jumpLift > 0) {
+          ctx.save();
+          ctx.translate(0, -jumpLift);
+          this._drawFighter(ctx, state.hero, state.tick, state.combo.hits);
+          ctx.restore();
+        } else {
+          this._drawFighter(ctx, state.hero, state.tick, state.combo.hits);
+        }
       }
       drawRosterSuperArena(ctx, state.rosterSuper, state.dummy, state.tick, this);
     } else if (exDir) {
@@ -1040,6 +1066,18 @@ export class GameRenderer {
     } else {
       this._drawFighter(ctx, state.dummy, state.tick, 0);
       this._drawFighter(ctx, state.hero, state.tick, state.combo.hits);
+    }
+
+    // Animação 16 frames da MARY saindo correndo/pulando pra esquerda (Tag-Out ou entrada do EXPLODE!)
+    if (state.maryExit && state.maryExit.active && this.maryExitImg && this.maryExitImg._ready && this.maryExitImg.naturalWidth > 0) {
+      const me = state.maryExit;
+      const idx = me.frame < 16
+        ? Math.min(7, Math.floor(me.frame / 2))
+        : 8 + (Math.floor((me.frame - 16) / 2.5) % 8);
+      const drawH = 162;
+      const drawW = 162;
+      const liftY = idx >= 12 ? Math.sin(((idx - 12) / 4) * Math.PI) * 48 : (idx === 5 || idx === 6 ? 34 : 0);
+      this._drawSheetCell4x4(ctx, this.maryExitImg, idx, me.x, STAGE.floorY + 6 - liftY, drawW, drawH, 1);
     }
 
     // Burca da Fatima sufocando o Biro estilo Capa do Doutor Estranho!
@@ -1102,7 +1140,8 @@ export class GameRenderer {
         NAMASTREZE: this.namastrezeCloseupImg,
         PYX_KARAMELO: this.pyxKarameloCloseupImg,
         MALLIPE: this.mallipeCloseupImg,
-        FATIMA: this.fatimaCloseupImg
+        FATIMA: this.fatimaCloseupImg,
+        MILLIPE: this.milipeCloseupImg
       };
       drawRosterCloseup(ctx, cw, ch, state.rosterSuper, imgMap[state.rosterSuper.pid]);
     } else if (state.rosterSuper && state.rosterSuper.active && state.rosterSuper.pid === 'JANERAL') {
@@ -1152,7 +1191,11 @@ export class GameRenderer {
     const stageW = 1060;
     const stageH = 592;
     const stageCfg = STAGE_BY_ID[state.stageId] || STAGE_BY_ID[DEFAULT_STAGE_ID];
-    const activeImg = this.stageImgs[stageCfg.id] || this.stageImg;
+    let activeImg = this.stageImgs[stageCfg.id] || this.stageImg;
+    if (stageCfg.id === 'CABANA') {
+      const isMillipePlaying = Boolean(state.hero && state.hero.profile && state.hero.profile.id === 'MILLIPE');
+      activeImg = isMillipePlaying ? this.cabanaDiaImg : this.cabanaNoiteImg;
+    }
 
     // Céu contínuo do cenário ativo (emenda invisível para combos aéreos altos!)
     ctx.fillStyle = stageCfg.skyColor || '#55ccbd';
@@ -1186,7 +1229,77 @@ export class GameRenderer {
       this._drawPraiaNordesteAmbient(ctx, tick, stageX, stageY, stageW, stageH);
     } else if (stageCfg.ambientKind === 'quantico') {
       this._drawQuanticoTeslaAmbient(ctx, state, tick, stageX, stageY, stageW, stageH);
+    } else if (stageCfg.ambientKind === 'cascais') {
+      if (this.portugalFlagImg && this.portugalFlagImg._ready && this.portugalFlagImg.naturalWidth > 0) {
+        const fi = Math.floor(tick / 4) % 16;
+        const fcw = this.portugalFlagImg.naturalWidth / 4;
+        const fch = this.portugalFlagImg.naturalHeight / 4;
+        const col = fi % 4;
+        const row = (fi / 4) | 0;
+        // Encaixa SOMENTE o pano da bandeira portuguesa colado no mastro prateado real da varanda!
+        const fx = stageX + stageW * 0.2225;
+        const fy = stageY + stageH * 0.178;
+        const fw = stageW * 0.1445;
+        const fh = stageH * 0.1541;
+        ctx.save();
+        ctx.translate(fx, fy);
+        ctx.rotate(0.24);
+        ctx.drawImage(this.portugalFlagImg, col * fcw, row * fch, fcw, fch, -fw * 0.46, -fh * 0.11, fw, fh);
+        ctx.restore();
+      }
     }
+
+    // Camada elétrica de raios estilo CPS-2 (~0.042s / ~24fps) sobre o fundo durante Especiais ★ (full-bleed sem borda!)
+    const specialBgActive = Boolean(state.hyperBgTimer > 0 || (state.rosterSuper && state.rosterSuper.active));
+    if (specialBgActive && this.raiosEspecialImg && this.raiosEspecialImg._ready && this.raiosEspecialImg.naturalWidth > 0) {
+      const rf = Math.floor((tick * 2) / 5) % 16;
+      const rcw = this.raiosEspecialImg.naturalWidth / 4;
+      const rch = this.raiosEspecialImg.naturalHeight / 4;
+      const padX = rcw * 0.06;
+      const padY = rch * 0.06;
+      ctx.save();
+      ctx.globalCompositeOperation = 'lighter';
+      ctx.globalAlpha = this._reduceFlash ? 0.35 : 0.78;
+      ctx.drawImage(
+        this.raiosEspecialImg,
+        (rf % 4) * rcw + padX, ((rf / 4) | 0) * rch + padY,
+        rcw - padX * 2, rch - padY * 2,
+        stageX - 40, stageY - 40, stageW + 80, stageH + 80
+      );
+      ctx.restore();
+    }
+
+    // Aura cósmica 6s APENAS no Herói pós-Reveal (nunca no Biro!) e no Boss Stage Quântico!
+    if (state.cosmicAfterTimer > 0 && state.hero && this.hitCosmicImg && this.hitCosmicImg._ready && this.hitCosmicImg.naturalWidth > 0) {
+      const cf = Math.floor(tick / 4) % 16;
+      const ccw = this.hitCosmicImg.naturalWidth / 4;
+      const cch = this.hitCosmicImg.naturalHeight / 4;
+      const fade = Math.min(1, state.cosmicAfterTimer / 45);
+      ctx.save();
+      ctx.globalCompositeOperation = 'lighter';
+      ctx.globalAlpha = fade * (this._reduceFlash ? 0.25 : 0.62);
+      const sz = 360;
+      ctx.drawImage(this.hitCosmicImg, (cf % 4) * ccw, ((cf / 4) | 0) * cch, ccw, cch, state.hero.x - sz * 0.5, state.hero.y - sz * 0.62, sz, sz);
+      ctx.restore();
+    }
+
+    // Meteoros, Fissuras e Crateras no Combo Altíssimo OU no pós-round (atrás dos lutadores, escala proporcional!)
+    const showVictoryMeteors = Boolean(state.victory && state.victory.active && state.victoryWeather === 'meteors');
+    if ((state.meteorFxTimer > 0 || showVictoryMeteors) && this.meteorosCraterasImg && this.meteorosCraterasImg._ready && this.meteorosCraterasImg.naturalWidth > 0) {
+      const mf = state.meteorFxTimer > 0
+        ? Math.min(15, Math.floor(Math.min(0.999, Math.max(0, 1 - state.meteorFxTimer / Math.max(1, state.meteorFxMax || 96))) * 16))
+        : Math.floor((tick / 4) % 16);
+      const mcw = this.meteorosCraterasImg.naturalWidth / 4;
+      const mch = this.meteorosCraterasImg.naturalHeight / 4;
+      const drawW = 680;
+      const drawH = 360;
+      ctx.save();
+      ctx.globalAlpha = state.meteorFxTimer > 0 ? Math.min(0.92, state.meteorFxTimer / 20) : 0.72;
+      ctx.drawImage(this.meteorosCraterasImg, (mf % 4) * mcw, ((mf / 4) | 0) * mch, mcw, mch, (STAGE.width - drawW) * 0.5, STAGE.floorY - drawH + 22, drawW, drawH);
+      ctx.restore();
+    }
+
+    // Chuva pós-round removida para manter a tela de vitória limpa estilo SF2!
   }
 
   _drawRuaBrasileiraAmbient(ctx, tick, stageX, stageY, stageW, stageH) {
@@ -1270,23 +1383,23 @@ export class GameRenderer {
       this._drawStagePropCell(ctx, wingCol, wingRow, bx, by, 30, 22, false);
     }
 
-    // 3. Reflexo solar suave RECORTADO exatamente no trapézio em perspectiva da vidraça do MASP!
+    // 3. Reflexo solar suave RECORTADO estritamente dentro da vidraça do MASP (abaixo da viga vermelha!)
     ctx.save();
     ctx.beginPath();
-    ctx.moveTo(stageX + stageW * 0.356, stageY + stageH * 0.425);
-    ctx.lineTo(stageX + stageW * 0.605, stageY + stageH * 0.503);
-    ctx.lineTo(stageX + stageW * 0.605, stageY + stageH * 0.588);
-    ctx.lineTo(stageX + stageW * 0.356, stageY + stageH * 0.558);
+    ctx.moveTo(stageX + stageW * 0.295, stageY + stageH * 0.468);
+    ctx.lineTo(stageX + stageW * 0.505, stageY + stageH * 0.522);
+    ctx.lineTo(stageX + stageW * 0.505, stageY + stageH * 0.620);
+    ctx.lineTo(stageX + stageW * 0.295, stageY + stageH * 0.592);
     ctx.closePath();
     ctx.clip();
-    const glintX = stageX + stageW * (0.34 + ((tick * 0.0011) % 0.30));
-    ctx.globalAlpha = 0.13;
+    const glintX = stageX + stageW * (0.28 + ((tick * 0.0010) % 0.24));
+    ctx.globalAlpha = 0.12;
     ctx.fillStyle = '#fff5cc';
     ctx.beginPath();
-    ctx.moveTo(glintX, stageY + stageH * 0.40);
-    ctx.lineTo(glintX + 18, stageY + stageH * 0.40);
-    ctx.lineTo(glintX + 4, stageY + stageH * 0.61);
-    ctx.lineTo(glintX - 14, stageY + stageH * 0.61);
+    ctx.moveTo(glintX, stageY + stageH * 0.45);
+    ctx.lineTo(glintX + 16, stageY + stageH * 0.45);
+    ctx.lineTo(glintX + 4, stageY + stageH * 0.64);
+    ctx.lineTo(glintX - 12, stageY + stageH * 0.64);
     ctx.closePath();
     ctx.fill();
     ctx.restore();
@@ -3065,6 +3178,28 @@ export class GameRenderer {
    */
   _drawProjectile(ctx, proj, tick) {
     if (drawSpecialProjectile(ctx, proj, tick)) return;
+    if (
+      proj.kind === 'millipeGuitar' ||
+      proj.kind === 'millipeBrush' ||
+      proj.kind === 'maryTeacup' ||
+      proj.kind === 'maryChampagne'
+    ) {
+      const isMary = proj.kind === 'maryTeacup' || proj.kind === 'maryChampagne';
+      const img = isMary ? this.maryProjectilesImg : this.milipeProjectilesImg;
+      const row = (proj.kind === 'millipeBrush' || proj.kind === 'maryChampagne') ? 1 : 0;
+      const col = Math.floor(tick / 4) % 4;
+      if (img && img._ready && img.naturalWidth > 0) {
+        const cw = img.naturalWidth / 4;
+        const ch = img.naturalHeight / 4;
+        const sz = isMary ? 82 : 96;
+        ctx.save();
+        ctx.translate(proj.x, proj.y);
+        ctx.scale(proj.facing, 1);
+        ctx.drawImage(img, col * cw, row * ch, cw, ch, -sz * 0.5, -sz * 0.5, sz, sz);
+        ctx.restore();
+      }
+      return;
+    }
     if (proj.kind === 'panamaHat') {
       ctx.save();
       ctx.translate(proj.x, proj.y);
@@ -3184,6 +3319,83 @@ export class GameRenderer {
     ctx.globalAlpha = alpha;
     ctx.translate(pt.x, pt.y);
     ctx.rotate(pt.rot);
+
+    if (
+      pt.kind === 'millipePaintSplatter' ||
+      pt.kind === 'millipeNotesBurst' ||
+      pt.kind === 'maryTeaShatter' ||
+      pt.kind === 'maryChampagneBurst'
+    ) {
+      const isMary = pt.kind === 'maryTeaShatter' || pt.kind === 'maryChampagneBurst';
+      const img = isMary ? this.maryProjectilesImg : this.milipeProjectilesImg;
+      const row = (pt.kind === 'millipeNotesBurst' || pt.kind === 'maryChampagneBurst') ? 3 : 2;
+      const prog = Math.min(0.999, Math.max(0, 1 - pt.life / Math.max(1, pt.maxLife)));
+      const col = Math.min(3, Math.floor(prog * 4));
+      if (img && img._ready && img.naturalWidth > 0) {
+        const cw = img.naturalWidth / 4;
+        const ch = img.naturalHeight / 4;
+        const sz = (pt.size || 132);
+        ctx.globalAlpha = Math.min(1, alpha * 1.45);
+        ctx.drawImage(img, col * cw, row * ch, cw, ch, -sz * 0.5, -sz * 0.5, sz, sz);
+      }
+      ctx.restore();
+      return;
+    }
+
+    if (
+      pt.kind === 'vfxDashDust' ||
+      pt.kind === 'vfxParry' ||
+      pt.kind === 'vfxCosmic' ||
+      pt.kind === 'vfxArcadeSpark' ||
+      pt.kind === 'vfxArcadeDust' ||
+      pt.kind === 'vfxArcadeSlash' ||
+      pt.kind === 'vfxArcadeGround' ||
+      pt.kind === 'vfxMagicDark' ||
+      pt.kind === 'vfxMagicBlue' ||
+      pt.kind === 'vfxMagicFire' ||
+      pt.kind === 'vfxMagicPurple'
+    ) {
+      const prog = Math.min(0.999, Math.max(0, 1 - pt.life / Math.max(1, pt.maxLife)));
+      let img = null;
+      let col = 0;
+      let row = 0;
+      let additive = false;
+      if (pt.kind === 'vfxDashDust') {
+        img = this.dashDustImg;
+        const f = Math.min(15, Math.floor(prog * 16));
+        col = f % 4; row = (f / 4) | 0;
+      } else if (pt.kind === 'vfxParry') {
+        img = this.parryImg;
+        const f = Math.min(15, Math.floor(prog * 16));
+        col = f % 4; row = (f / 4) | 0;
+        additive = true;
+      } else if (pt.kind === 'vfxCosmic') {
+        img = this.hitCosmicImg;
+        const f = Math.min(15, Math.floor(prog * 16));
+        col = f % 4; row = (f / 4) | 0;
+        additive = true;
+      } else if (pt.kind.startsWith('vfxArcade')) {
+        img = this.hitArcadeImg;
+        col = Math.min(3, Math.floor(prog * 4));
+        row = pt.kind === 'vfxArcadeSpark' ? 0 : pt.kind === 'vfxArcadeDust' ? 1 : pt.kind === 'vfxArcadeSlash' ? 2 : 3;
+        additive = true;
+      } else {
+        img = this.explosoesMagicasImg;
+        col = Math.min(3, Math.floor(prog * 4));
+        row = pt.kind === 'vfxMagicDark' ? 0 : pt.kind === 'vfxMagicBlue' ? 1 : pt.kind === 'vfxMagicFire' ? 2 : 3;
+      }
+      if (img && img._ready && img.naturalWidth > 0) {
+        const cw = img.naturalWidth / 4;
+        const ch = img.naturalHeight / 4;
+        const sz = pt.size || 132;
+        if (additive) ctx.globalCompositeOperation = 'lighter';
+        ctx.globalAlpha = Math.min(1, alpha * 1.5);
+        if (pt.vx < -0.05) ctx.scale(-1, 1);
+        ctx.drawImage(img, col * cw, row * ch, cw, ch, -sz * 0.5, -sz * 0.5, sz, sz);
+      }
+      ctx.restore();
+      return;
+    }
 
     if (pt.kind === 'starBurst') {
       // Dissipação clássica Capcom (anel oval de 7 puffs de fogo vermelho com contorno escuro que abre e se separa!)
@@ -3600,7 +3812,8 @@ export class GameRenderer {
         NAMASTREZE: this.namastrezeCloseupImg,
         PYX_KARAMELO: this.pyxKarameloCloseupImg,
         MALLIPE: this.mallipeCloseupImg,
-        FATIMA: this.fatimaCloseupImg
+        FATIMA: this.fatimaCloseupImg,
+        MILLIPE: (fighter && fighter.maryActive) ? this.maryIconImg : this.milipeCloseupImg
       };
       const img = imgMap[pid];
       if (img && img._ready && img.naturalWidth > 0) {
@@ -4075,28 +4288,32 @@ export class GameRenderer {
       ctx.fillText(labelText, tagX + 8, tagY + tagH * 0.54, tagW - 14);
     }
 
-    // 2. Base 3D da barra (Branco/Cinza 3D chapado — zero moldura preta!)
-    this._drawBpr3D(ctx, x, y, w, h, 4, 4, '#FFFFFF', '#E5E7E6', '#C7CBCA', 0);
+    // 2. Base 3D da barra (P1: Branco/Cinza 3D | Biro: Azul Royal #0034D0 / #002EB2 / #002497 igual à barra de loading!)
+    if (fighter.isDummy) {
+      this._drawBpr3D(ctx, x, y, w, h, 4, 4, '#0034D0', '#002EB2', '#002497', 0);
+    } else {
+      this._drawBpr3D(ctx, x, y, w, h, 4, 4, '#FFFFFF', '#E5E7E6', '#C7CBCA', 0);
+    }
 
     const innerX = x + 2;
     const innerY = y + 2;
     const innerW = w - 4;
     const innerH = h - 4;
-    ctx.fillStyle = '#0b1124';
+    ctx.fillStyle = fighter.isDummy ? '#002497' : '#0b1124';
     ctx.fillRect(innerX, innerY, innerW, innerH);
 
-    // 3. Trilha de dano amarela + vida chapada vermelha (P1) / azul vibrante (Biro) com alto contraste sobre fundo vazio
+    // 3. Trilha de dano + vida chapada (P1: trilha amarela + vida #FD0002 | Biro: trilha #FD0002 + vida #FED501 sobre azul #0034D0)
     if (trailPct > 0.005) {
       const tw = innerW * trailPct;
       const tx = flipRight ? innerX : innerX + (innerW - tw);
-      ctx.fillStyle = '#FED501';
+      ctx.fillStyle = fighter.isDummy ? '#FD0002' : '#FED501';
       ctx.fillRect(tx, innerY, tw, innerH);
     }
 
     if (pct > 0.005) {
       const fw = Math.max(3, innerW * pct);
       const fx = flipRight ? innerX : innerX + (innerW - fw);
-      ctx.fillStyle = fighter.isDummy ? '#2ea0ff' : '#FD0002';
+      ctx.fillStyle = fighter.isDummy ? '#FED501' : '#FD0002';
       ctx.fillRect(fx, innerY, fw, innerH);
     }
   }

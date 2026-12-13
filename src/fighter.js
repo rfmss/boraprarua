@@ -265,6 +265,10 @@ export class Fighter {
       if (pid === 'PYX_KARAMELO') return MOVES.SUPER_PYX_KARAMELO;
       if (pid === 'MALLIPE') return MOVES.SUPER_MALLIPE;
       if (pid === 'FATIMA') return MOVES.SUPER_FATIMA;
+      if (pid === 'MILLIPE') {
+        if (this.maryActive) return null; // Mary não tem especial nem EXPLODE!
+        return MOVES.SUPER_MILLIPE;
+      }
       return MOVES.SUPER;
     }
 
@@ -280,6 +284,7 @@ export class Fighter {
         if (pid === 'PYX_KARAMELO') return MOVES.AIR_SP_PYX_EAGLE;
         if (pid === 'MALLIPE') return MOVES.AIR_SP_MALLIPE_DISCO;
         if (pid === 'FATIMA') return MOVES.AIR_SP_FATIMA_BURKA;
+        if (pid === 'MILLIPE') return this.maryActive ? MOVES.AIR_SP_MARY_TEA : MOVES.AIR_SP_MILLIPE_DUO;
         return MOVES.AIR_SP;
       }
       if (pid === 'GOSTOSO_DA_PAULISTA') {
@@ -295,6 +300,7 @@ export class Fighter {
       if (pid === 'PYX_KARAMELO') return MOVES.SP_PYX_EAGLE;
       if (pid === 'MALLIPE') return MOVES.SP_MALLIPE_DISCO;
       if (pid === 'FATIMA') return MOVES.SP_FATIMA_BURKA;
+      if (pid === 'MILLIPE') return this.maryActive ? MOVES.SP_MARY_TEA : MOVES.SP_MILLIPE_DUO;
       return MOVES.SP;
     }
 

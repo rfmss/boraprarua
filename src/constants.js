@@ -84,6 +84,28 @@ export const STAGES = [
     floorColor: '#43484c',
     hasBarProps: false,
     ambientKind: 'quantico'
+  },
+  {
+    id: 'CASCAIS',
+    name: 'CASCAIS • PORTUGAL',
+    shortName: 'CASCAIS',
+    badge: '05',
+    image: './assets/stage-cascais.webp',
+    skyColor: '#36c2db',
+    floorColor: '#6f6b64',
+    hasBarProps: false,
+    ambientKind: 'cascais'
+  },
+  {
+    id: 'CABANA',
+    name: 'CABANA NA FLORESTA',
+    shortName: 'CABANA',
+    badge: '06',
+    image: './assets/stage-cabana-noite.webp',
+    skyColor: '#10275c',
+    floorColor: '#5c3c24',
+    hasBarProps: false,
+    ambientKind: 'cabana'
   }
 ];
 
@@ -184,6 +206,18 @@ export const CHARACTERS = {
     victoryLine: 'MY NAME IS FATIMA. I AM NOT BIBI',
     explodeQuote: 'MY NAME IS FATIMA!!',
     portrait: './assets/fatima-closeup.webp'
+  },
+  MILLIPE: {
+    id: 'MILLIPE',
+    name: 'MILLIPE',
+    shortName: 'MILLIPE',
+    rageReady: '★ AUTOCARAVANA PRONTA!',
+    rageBanner: 'LEVO-TE COMIGO PRA ONDE EU FOR!!',
+    rageFinish: 'AMICI EM CASCAIS!!',
+    specialTag: 'VIOLÃO & TINTA!!',
+    victoryLine: 'AMICI EM CASCAIS!!',
+    explodeQuote: 'CLIMÃO EM CASCAIS!!',
+    portrait: './assets/milipe-closeup.webp'
   },
   TRAL: {
     id: 'TRAL',
@@ -301,6 +335,19 @@ export const ROSTER = [
     rajadao: 'Arremessa a Burca (envolve o oponente + revela o traje afegão)',
     especial: 'NÃO NOS CALARÃO! (Marcha das mulheres + onda de liberdade)',
     vitoria: 'Traje moderno novaiorquino'
+  },
+  {
+    id: 'MILLIPE',
+    name: 'MILLIPE',
+    shortName: 'MILLIPE',
+    badge: '08',
+    playable: true,
+    eta: 'TESTE LOCAL',
+    accent: '#d62839',
+    portrait: './assets/milipe-closeup.webp',
+    rajadao: 'Violãozada & Pincelada Vermelha + Tag-In jogável da MARY!',
+    especial: 'LEVO-TE COMIGO PRA ONDE EU FOR! (Autocaravana animada + Reveal em Cascais!)',
+    vitoria: 'Abraço de Cascais (EXPLODE: Pôster AMICI + Mary no meio!)'
   }
 ];
 
@@ -1148,6 +1195,46 @@ export const MOVES = {
     projectile: { kind: 'burkaCloak', speed: 9.8, vy: 7.4, radius: 26, offsetX: 48, offsetY: -54, damage: 46, chip: 9, hitstun: 28, blockstun: 14, hitstop: 5, pushback: 2.0, colorOuter: '#4784e0', colorInner: '#7bb2ff', hits: 1 },
     hitbox: null, cancelInto: ['SUPER']
   },
+  SP_MILLIPE_DUO: {
+    id: 'SP_MILLIPE_DUO',
+    name: 'Violão & Pincel',
+    tag: 'VIOLÃO & TINTA!!',
+    startup: 8, active: 5, recovery: 15,
+    damage: 34, chip: 7, hitstun: 26, blockstun: 14, hitstop: 5, pushback: 5.5, meterGain: 10,
+    hitHeight: 'mid', pose: 'hadouken',
+    projectile: { kind: 'millipeDuo', speed: 12.8, vy: 0, radius: 24, offsetX: 54, offsetY: -74, damage: 34, chip: 7, hitstun: 32, blockstun: 14, hitstop: 5, pushback: 5.5, colorOuter: '#d62839', colorInner: '#ffd166', hits: 1 },
+    hitbox: null, cancelInto: ['SUPER']
+  },
+  AIR_SP_MILLIPE_DUO: {
+    id: 'AIR_SP_MILLIPE_DUO',
+    name: 'Violão & Pincel Aéreo',
+    tag: 'VIOLÃO & TINTA!!',
+    startup: 5, active: 5, recovery: 13,
+    damage: 32, chip: 6, hitstun: 26, blockstun: 14, hitstop: 5, pushback: 5.0, heroFloat: -4.0, meterGain: 10,
+    hitHeight: 'mid', pose: 'hadouken',
+    projectile: { kind: 'millipeDuo', speed: 10.6, vy: 7.2, radius: 22, offsetX: 48, offsetY: -50, damage: 32, chip: 6, hitstun: 26, blockstun: 14, hitstop: 5, pushback: 5.0, colorOuter: '#d62839', colorInner: '#ffd166', hits: 1 },
+    hitbox: null, cancelInto: ['SUPER']
+  },
+  SP_MARY_TEA: {
+    id: 'SP_MARY_TEA',
+    name: 'Chá & Champanhe',
+    tag: 'CHÁ & CHAMPANHE!!',
+    startup: 7, active: 5, recovery: 13,
+    damage: 44, chip: 8, hitstun: 28, blockstun: 14, hitstop: 5, pushback: 6.0, meterGain: 11,
+    hitHeight: 'mid', pose: 'hadouken',
+    projectile: { kind: 'maryTea', speed: 13.6, vy: 0, radius: 22, offsetX: 50, offsetY: -72, damage: 44, chip: 8, hitstun: 32, blockstun: 14, hitstop: 5, pushback: 6.0, colorOuter: '#f7c33c', colorInner: '#fff8d6', hits: 1 },
+    hitbox: null, cancelInto: ['SUPER']
+  },
+  AIR_SP_MARY_TEA: {
+    id: 'AIR_SP_MARY_TEA',
+    name: 'Chá & Champanhe Aéreo',
+    tag: 'CHÁ & CHAMPANHE!!',
+    startup: 5, active: 5, recovery: 12,
+    damage: 42, chip: 8, hitstun: 26, blockstun: 14, hitstop: 5, pushback: 5.5, heroFloat: -4.2, meterGain: 11,
+    hitHeight: 'mid', pose: 'hadouken',
+    projectile: { kind: 'maryTea', speed: 11.0, vy: 7.4, radius: 21, offsetX: 46, offsetY: -48, damage: 42, chip: 8, hitstun: 26, blockstun: 14, hitstop: 5, pushback: 5.5, colorOuter: '#f7c33c', colorInner: '#fff8d6', hits: 1 },
+    hitbox: null, cancelInto: ['SUPER']
+  },
 
   // === ESPECIAIS (★) DOS 5 NOVOS LUTADORES ===
   SUPER_JANERAL: {
@@ -1208,6 +1295,18 @@ export const MOVES = {
     startup: 16, active: 108, recovery: 20,
     damage: 380, chip: 48, hitstun: 36, blockstun: 16, hitstop: 12, pushback: 15, launchY: -16.5, knockdown: true,
     meterCost: 100, meterGain: 0, superFreeze: 32, hyperBgDuration: 176,
+    hitHeight: 'mid', pose: 'hadouken', hitbox: null, cancelInto: []
+  },
+  SUPER_MILLIPE: {
+    id: 'SUPER_MILLIPE',
+    name: 'AUTOCARAVANA',
+    tag: 'LEVO-TE COMIGO PRA ONDE EU FOR!!',
+    rosterSuper: 'MILLIPE',
+    banner: 'LEVO-TE COMIGO PRA ONDE EU FOR!!',
+    finishBanner: 'AMICI EM CASCAIS!!',
+    startup: 16, active: 120, recovery: 22,
+    damage: 375, chip: 46, hitstun: 36, blockstun: 16, hitstop: 12, pushback: 15, launchY: -16.0, knockdown: true,
+    meterCost: 100, meterGain: 0, superFreeze: 32, hyperBgDuration: 186,
     hitHeight: 'mid', pose: 'hadouken', hitbox: null, cancelInto: []
   },
 
