@@ -65,7 +65,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@300;700;900&display=swap" />
-  <link rel="stylesheet" href="./styles/main.css?v=0.53.0" />
+  <link rel="stylesheet" href="./styles/main.css?v=0.53.1" />
   <style>
     /* Pré-carregamento minimalista 3D extrudado — barra e texto no MESMO ângulo diagonal (-6deg)! */
     #boot-loader {
@@ -382,6 +382,10 @@
     <!-- Tela de Abertura Arcade: Portão CLIQUE -> Logo Animado Warp + Meteoros + Raios Thor -->
     <div id="splash-modal" class="splash-modal is-gate" role="dialog" aria-modal="true" aria-label="Bora Pra Rua — Abertura">
       <canvas id="splash-canvas" class="splash-canvas" aria-label="Abertura animada Bora Pra Rua"></canvas>
+      <div id="splash-beta-badge" class="splash-beta-badge" role="note">
+        <span class="sbb-pill">BETA TESTE FECHADO</span>
+        <span class="sbb-date">LANÇAMENTO NO PRÓXIMO DOMINGO</span>
+      </div>
       <button id="btn-splash-gate" class="splash-gate-btn primary" type="button" hidden>
         <span id="splash-gate-label">TOQUE</span>
       </button>
@@ -415,7 +419,7 @@
             </div>
 
             <p class="title-tagline">
-              <strong>BETA ABERTO • 8 LUTADORES • 7 CENÁRIOS</strong> • desenvolvido por @xrafamass
+              <strong>BETA TESTE FECHADO • LANÇAMENTO NO PRÓXIMO DOMINGO</strong> • 8 lutadores • 7 cenários • @xrafamass
             </p>
           </div>
 
@@ -543,7 +547,7 @@
           <div class="roster-brand">
             <button id="btn-roster-back" class="roster-back-btn" type="button" title="Voltar para a capa inicial">← CAPA</button>
             <div class="roster-brand-text">
-              <span class="roster-kicker">BETA ABERTO • 8 LUTADORES • 7 CENÁRIOS</span>
+              <span class="roster-kicker">BETA TESTE FECHADO • LANÇAMENTO NO PRÓXIMO DOMINGO</span>
               <h1 id="roster-title">ESCOLHA SEU LUTADOR</h1>
             </div>
           </div>
@@ -775,7 +779,7 @@
     </div>
   </div>
 
-  <script type="module" src="./src/main.js?v=0.53.0"></script>
+  <script type="module" src="./src/main.js?v=0.53.1"></script>
   <script data-goatcounter="https://boraprarua.goatcounter.com/count"
           async src="//gc.zgo.at/count.js"></script>
 </body>
