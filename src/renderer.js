@@ -1231,7 +1231,7 @@ export class GameRenderer {
       this._drawQuanticoTeslaAmbient(ctx, state, tick, stageX, stageY, stageW, stageH);
     } else if (stageCfg.ambientKind === 'cascais') {
       if (this.portugalFlagImg && this.portugalFlagImg._ready && this.portugalFlagImg.naturalWidth > 0) {
-        const fi = Math.floor(tick / 4) % 16;
+        const fi = Math.floor(tick / 7) % 16;
         const fcw = this.portugalFlagImg.naturalWidth / 4;
         const fch = this.portugalFlagImg.naturalHeight / 4;
         const col = fi % 4;
