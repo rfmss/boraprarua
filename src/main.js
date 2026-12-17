@@ -3239,7 +3239,7 @@ const SPLASH_AUDIO_OFFSET = 4.05;
 const splashLogoSvg = new Image();
 splashLogoSvg._ready = false;
 splashLogoSvg.onload = () => { splashLogoSvg._ready = true; };
-splashLogoSvg.src = './assets/logo-bora-pra-rua.svg';
+splashLogoSvg.src = './assets/logo-bora-pra-rua.webp?v=0.54.10';
 
 const splashVfxImg = new Image();
 splashVfxImg._ready = false;
@@ -5874,7 +5874,7 @@ if (canvas) {
 
   // 100% das imagens do jogo (5 cenários, retratos, especiais, 9 explodes e todas as folhas de sprites)
   const criticalUrls = [
-    './assets/logo-bora-pra-rua.svg',
+    './assets/logo-bora-pra-rua.webp?v=0.54.10',
     './assets/panama-hat.webp',
     './assets/sprites/logo-vfx-sheet.webp',
     './assets/logo-bone.webp',
