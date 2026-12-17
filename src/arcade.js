@@ -48,7 +48,7 @@ export const POSSESSED_QUOTES = {
     freed: '“VALEU!! AGORA BORA PRA AUTOCARAVANA COM A MARY!”'
   },
   NIKELE: {
-    cursed: '“O FEITIÇO ME REJUVENESCEU! NINGUÉM TIRA MINHA PERUCA!!”',
+    cursed: '“O FEITIÇO ME REJUVENESCEU! ENCAREM A BRUXA!!”',
     freed: '“AI MEU DEUS... ONDE EU TÔ?! CADÊ MEU ANDADOR?!”'
   },
   BIRO: {

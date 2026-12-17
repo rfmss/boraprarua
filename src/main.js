@@ -359,10 +359,12 @@ const state = {
     urgentPulse: 0
   },
   intro: {
-    phase: 'title', // 'title' (<3s: BORA pra RUA) | 'fight' (2s: LUTAR!) | 'done'
+    phase: 'title', // 'title' (<3s: BORA pra RUA) | 'fight' (2s: TACA-LHE PAU! / MACÊTA! / VALENDO!) | 'done'
     frame: 0,
-    controlsLocked: true
+    controlsLocked: true,
+    lutaKind: 1 // 1 ('Primeira Luta') | 2 ('Segunda Luta') | 'final' ('Luta Final')
   },
+  matchCount: 0,
   victory: {
     active: false,
     timer: 0,
@@ -550,8 +552,8 @@ function openFinishWindow() {
     return;
   }
   sound.stopSpecialAudio(0.08, false);
-  const btnMaryEl = document.getElementById('btn-mary-tag');
-  if (btnMaryEl) btnMaryEl.hidden = true;
+  const maryDockEl = document.getElementById('mary-call-dock');
+  if (maryDockEl) maryDockEl.hidden = true;
   state.finishWindow.active = true;
   state.finishWindow.timer = 0;
   state.finishWindow.introDur = 66;
@@ -673,8 +675,8 @@ function stepMaryExit() {
 
 function triggerExplodeFinisher() {
   hideFinishWindow();
-  const btnMaryEl = document.getElementById('btn-mary-tag');
-  if (btnMaryEl) btnMaryEl.hidden = true;
+  const maryDockEl = document.getElementById('mary-call-dock');
+  if (maryDockEl) maryDockEl.hidden = true;
   // Se a Mary estiver em campo na hora do EXPLODE, ela sai correndo animada (16 frames) devolvendo pros Millipe!
   if (hero && hero.maryActive) {
     hero.maryActive = false;
@@ -730,8 +732,8 @@ function triggerExplodeFinisher() {
 
 function triggerVictory(bannerText = 'K.O.!!') {
   if (state.victory.active) return;
-  const btnMaryEl = document.getElementById('btn-mary-tag');
-  if (btnMaryEl) btnMaryEl.hidden = true;
+  const maryDockEl = document.getElementById('mary-call-dock');
+  if (maryDockEl) maryDockEl.hidden = true;
   if (hero && hero.maryActive) {
     hero.maryActive = false;
     triggerMaryExitAnim();
@@ -1001,9 +1003,33 @@ function resetRound(playIntro = true) {
   hideVictoryActions();
 
   if (playIntro) {
+    // Determina a chamada de Luta (fim do "Round"!): Primeira Luta -> Segunda Luta -> Luta Final
+    let lutaKind = 1;
+    if (state.arcade && state.arcade.active && state.arcade.floors && state.arcade.floors[state.arcade.floorIndex]) {
+      const fl = state.arcade.floors[state.arcade.floorIndex];
+      const isLastFloor = state.arcade.floorIndex >= state.arcade.floors.length - 1;
+      if (fl.kind === 'boss' || isLastFloor || state.stageId === 'QUANTICO_NE') {
+        lutaKind = 'final';
+      } else if (state.arcade.floorIndex === 0) {
+        lutaKind = 1;
+      } else if (state.arcade.floorIndex === 1) {
+        lutaKind = 2;
+      } else {
+        lutaKind = (state.arcade.floorIndex % 2 === 0) ? 1 : 2;
+      }
+    } else if (!titleOpen && !rosterOpen && !splashOpen) {
+      if (state.stageId === 'QUANTICO_NE') {
+        lutaKind = 'final';
+      } else {
+        state.matchCount = (state.matchCount || 0) + 1;
+        const cycle = ((state.matchCount - 1) % 3) + 1;
+        lutaKind = cycle === 3 ? 'final' : cycle;
+      }
+    }
+    state.intro.lutaKind = lutaKind;
     startRoundIntro();
     if (!titleOpen && !rosterOpen && !splashOpen && typeof sound.playWweStageIntro === 'function') {
-      sound.playWweStageIntro(state.stageId);
+      sound.playWweStageIntro(state.stageId, lutaKind);
     }
   } else {
     state.intro.phase = 'done';
@@ -3243,8 +3269,9 @@ function stepSimulation() {
       slot.isSuper = false;
     }
   }
+  const maryDockEl = document.getElementById('mary-call-dock');
   const btnMaryEl = document.getElementById('btn-mary-tag');
-  if (btnMaryEl) {
+  if (maryDockEl && btnMaryEl) {
     const explodePromptEl = document.getElementById('explode-prompt');
     const explodeBtnVisible = Boolean(explodePromptEl && !explodePromptEl.hidden);
     const canShowMary = Boolean(
@@ -3259,11 +3286,12 @@ function stepSimulation() {
       dummy && dummy.hp > 0 && !dummy.koLocked &&
       (!hero.maryUsedThisRound || hero.maryActive)
     );
-    btnMaryEl.hidden = !canShowMary;
+    maryDockEl.hidden = !canShowMary;
+    maryDockEl.classList.toggle('is-active', Boolean(hero.maryActive));
     btnMaryEl.classList.toggle('is-active', Boolean(hero.maryActive));
-    btnMaryEl.setAttribute('aria-label', hero.maryActive ? 'Voltar pro Millipe' : 'Chamar Mary');
+    btnMaryEl.setAttribute('aria-label', hero.maryActive ? 'Voltar pro Millipe' : 'Atender Mary');
     const lbl = btnMaryEl.querySelector('.mary-tag-label');
-    if (lbl) lbl.textContent = hero.maryActive ? 'VOLTAR MILLIPE' : 'CHAMAR MARY';
+    if (lbl) lbl.textContent = hero.maryActive ? 'VOLTAR MILLIPE' : 'ATENDER MARY';
     const imgEl = document.getElementById('mary-tag-img');
     if (imgEl && hero.maryActive && imgEl.getAttribute('src') !== './assets/milipe-closeup.webp') {
       imgEl.setAttribute('src', './assets/milipe-closeup.webp');
@@ -3408,6 +3436,7 @@ let lastTime = performance.now();
 let accumulator = 0;
 let fpsFrames = 0;
 let fpsTimer = performance.now();
+let recBlitFrameFn = null;
 
 function loop(now) {
   rafId = requestAnimationFrame(loop);
@@ -3427,6 +3456,7 @@ function loop(now) {
   }
 
   renderer.render(state);
+  if (recBlitFrameFn) recBlitFrameFn(now);
 
   fpsFrames++;
   if (now - fpsTimer >= 500) {
@@ -6361,23 +6391,66 @@ if (canvas) {
   let recordStartAt = 0;
   let isRecording = false;
   let recMime = 'video/webm';
+  let activeVideoStream = null;
+  let recCanvas = null;
+  let recCtx = null;
+  let lastRecBlitAt = 0;
+  let autoSaveDirHandle = null;
+
+  const isTouchDevice = () => ('ontouchstart' in window) || (navigator.maxTouchPoints > 0);
+
+  // Salvamento 100% silencioso (ZERO janela invasiva navigator.share no Android!):
+  // 1) Se o navegador suportar File System Access e houver pasta autorizada, grava direto nela sem popup.
+  // 2) Caso contrário (Android Chrome/Firefox/iOS/Desktop), dispara download direto (vai pra Downloads / Galeria sem travar a luta).
+  const saveBlobSilently = async (blob, filename) => {
+    if (autoSaveDirHandle) {
+      try {
+        const fileHandle = await autoSaveDirHandle.getFileHandle(filename, { create: true });
+        const writable = await fileHandle.createWritable();
+        await writable.write(blob);
+        await writable.close();
+        return true;
+      } catch (_) {
+        autoSaveDirHandle = null;
+      }
+    }
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = filename;
+    a.rel = 'noopener';
+    a.style.display = 'none';
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    window.setTimeout(() => URL.revokeObjectURL(url), 90000);
+    return true;
+  };
 
   const getMimeCandidates = () => {
-    const all = [
-      // Prioridade absoluta para .MP4 real (editores como CapCut/Premiere, Reels, TikTok, WhatsApp)
-      'video/mp4;codecs=avc1.640028,mp4a.40.2',
-      'video/mp4;codecs=avc1.4d002a,mp4a.40.2',
-      'video/mp4;codecs=avc1.42E01E,mp4a.40.2',
-      'video/mp4;codecs=avc1,mp4a.40.2',
-      'video/mp4;codecs=h264,aac',
-      'video/mp4;codecs=avc1,opus',
-      'video/mp4;codecs=avc1',
-      'video/mp4',
-      // Fallback apenas se o navegador não tiver encoder MP4 (ex.: Firefox sem H.264)
-      'video/webm;codecs=vp8,opus',
-      'video/webm;codecs=vp9,opus',
-      'video/webm'
-    ];
+    const mobile = isTouchDevice();
+    // Em desktop/Chrome tenta MP4 H.264 primeiro; no mobile/Firefox garante codecs ultra-estáveis sem travar em 1s!
+    const all = mobile
+      ? [
+          'video/mp4;codecs=avc1.42E01E,mp4a.40.2',
+          'video/mp4;codecs=avc1,mp4a.40.2',
+          'video/mp4',
+          'video/webm;codecs=vp8,opus',
+          'video/webm;codecs=vp9,opus',
+          'video/webm'
+        ]
+      : [
+          'video/mp4;codecs=avc1.640028,mp4a.40.2',
+          'video/mp4;codecs=avc1.4d002a,mp4a.40.2',
+          'video/mp4;codecs=avc1.42E01E,mp4a.40.2',
+          'video/mp4;codecs=avc1,mp4a.40.2',
+          'video/mp4;codecs=h264,aac',
+          'video/mp4;codecs=avc1',
+          'video/mp4',
+          'video/webm;codecs=vp8,opus',
+          'video/webm;codecs=vp9,opus',
+          'video/webm'
+        ];
     if (typeof MediaRecorder === 'undefined' || typeof MediaRecorder.isTypeSupported !== 'function') return [''];
     const supported = all.filter((m) => MediaRecorder.isTypeSupported(m));
     supported.push('');
@@ -6391,6 +6464,17 @@ if (canvas) {
     return `${mm}:${ss}`;
   };
 
+  const releaseVideoTracks = () => {
+    recBlitFrameFn = null;
+    if (activeVideoStream) {
+      try {
+        const vt = activeVideoStream.getTracks();
+        for (let i = 0; i < vt.length; i++) vt[i].stop();
+      } catch (_) {}
+      activeVideoStream = null;
+    }
+  };
+
   const stopRecording = () => {
     if (!isRecording) return;
     isRecording = false;
@@ -6400,21 +6484,69 @@ if (canvas) {
     }
     btnRec.classList.remove('is-recording');
     btnRec.setAttribute('aria-pressed', 'false');
-    recLabel.textContent = '● REC';
+    recLabel.textContent = 'SALVANDO...';
     try {
-      if (recorder && recorder.state !== 'inactive') recorder.stop();
-    } catch (_) {}
+      if (recorder && recorder.state === 'recording') {
+        recorder.stop();
+      } else {
+        releaseVideoTracks();
+        recLabel.textContent = '● REC';
+      }
+    } catch (_) {
+      releaseVideoTracks();
+      recLabel.textContent = '● REC';
+    }
   };
 
   const startRecording = () => {
     if (isRecording) return;
-    if (typeof canvas.captureStream !== 'function' || typeof MediaRecorder === 'undefined') {
+    if (typeof HTMLCanvasElement === 'undefined' || typeof canvas.captureStream !== 'function' || typeof MediaRecorder === 'undefined') {
       recLabel.textContent = 'SEM REC';
       window.setTimeout(() => { if (!isRecording) recLabel.textContent = '● REC'; }, 1600);
       return;
     }
     try {
-      const videoStream = canvas.captureStream(60);
+      const mobile = isTouchDevice();
+      const targetW = mobile ? 960 : 1280;
+      const targetH = mobile ? 540 : 720;
+      const targetFps = mobile ? 30 : 60;
+      const targetBps = mobile ? 3200000 : 5000000;
+      const minFrameMs = mobile ? 31 : 15;
+
+      // Canvas dedicado 16:9 com dimensões sempre PARES e fixas:
+      // nunca muda de tamanho mesmo se a barra do Android subir/descer ou entrar em tela cheia!
+      if (!recCanvas) {
+        recCanvas = document.createElement('canvas');
+        recCtx = recCanvas.getContext('2d', { alpha: false });
+      }
+      recCanvas.width = targetW;
+      recCanvas.height = targetH;
+
+      const blitOnce = () => {
+        if (!recCtx || !canvas || canvas.width < 2 || canvas.height < 2) return;
+        const cw = canvas.width;
+        const ch = canvas.height;
+        const scale = Math.min(targetW / cw, targetH / ch);
+        const dw = Math.round(cw * scale);
+        const dh = Math.round(ch * scale);
+        const dx = ((targetW - dw) >> 1);
+        const dy = ((targetH - dh) >> 1);
+        if (dx > 0 || dy > 0) {
+          recCtx.fillStyle = '#0e1422';
+          recCtx.fillRect(0, 0, targetW, targetH);
+        }
+        recCtx.drawImage(canvas, 0, 0, cw, ch, dx, dy, dw, dh);
+      };
+      blitOnce();
+      lastRecBlitAt = performance.now();
+      recBlitFrameFn = (now) => {
+        if (now - lastRecBlitAt < minFrameMs) return;
+        lastRecBlitAt = now;
+        blitOnce();
+      };
+
+      const videoStream = recCanvas.captureStream(targetFps);
+      activeVideoStream = videoStream;
       const tracks = [...videoStream.getVideoTracks()];
       const audioStream = sound && typeof sound.getRecordAudioStream === 'function' ? sound.getRecordAudioStream() : null;
       if (audioStream) {
@@ -6426,11 +6558,13 @@ if (canvas) {
       const combined = new MediaStream(tracks);
       const candidates = getMimeCandidates();
       recorder = null;
-      recMime = 'video/mp4';
+      recMime = 'video/webm';
       for (let i = 0; i < candidates.length; i++) {
         const cand = candidates[i];
         try {
-          const opts = cand ? { mimeType: cand, videoBitsPerSecond: 6000000 } : { videoBitsPerSecond: 6000000 };
+          const opts = cand
+            ? { mimeType: cand, videoBitsPerSecond: targetBps, audioBitsPerSecond: 128000 }
+            : { videoBitsPerSecond: targetBps };
           recorder = new MediaRecorder(combined, opts);
           recMime = (recorder.mimeType || cand || 'video/webm').toLowerCase();
           break;
@@ -6443,8 +6577,24 @@ if (canvas) {
       recorder.ondataavailable = (ev) => {
         if (ev.data && ev.data.size > 0) recordedChunks.push(ev.data);
       };
+      recorder.onerror = () => {
+        isRecording = false;
+        if (recordTimerId) {
+          window.clearInterval(recordTimerId);
+          recordTimerId = 0;
+        }
+        releaseVideoTracks();
+        btnRec.classList.remove('is-recording');
+        btnRec.setAttribute('aria-pressed', 'false');
+        recLabel.textContent = 'ERRO REC';
+        window.setTimeout(() => { if (!isRecording) recLabel.textContent = '● REC'; }, 1800);
+      };
       recorder.onstop = () => {
-        if (!recordedChunks.length) return;
+        releaseVideoTracks();
+        if (!recordedChunks.length) {
+          recLabel.textContent = '● REC';
+          return;
+        }
         const isMp4 = recMime.includes('mp4');
         const ext = isMp4 ? 'mp4' : 'webm';
         const cleanMime = isMp4 ? 'video/mp4' : 'video/webm';
@@ -6454,36 +6604,12 @@ if (canvas) {
         const stageSlug = (state && state.stageId ? state.stageId : 'arena').toLowerCase().replace(/[^a-z0-9]+/g, '-');
         const stamp = new Date().toISOString().slice(11, 19).replace(/:/g, '');
         const filename = `bora-pra-rua-${charSlug}-${stageSlug}-${stamp}.${ext}`;
-        recLabel.textContent = isMp4 ? 'MP4 OK!' : 'WEBM OK';
-        window.setTimeout(() => { if (!isRecording) recLabel.textContent = '● REC'; }, 1500);
-
-        const triggerDownload = () => {
-          const url = URL.createObjectURL(blob);
-          const a = document.createElement('a');
-          a.href = url;
-          a.download = filename;
-          document.body.appendChild(a);
-          a.click();
-          a.remove();
-          window.setTimeout(() => URL.revokeObjectURL(url), 60000);
-        };
-
-        // No mobile (Android/iOS), tenta Web Share API com File para salvar direto na Galeria/Fotos!
-        const isTouchDevice = ('ontouchstart' in window) || (navigator.maxTouchPoints > 0);
-        if (isTouchDevice && typeof File !== 'undefined' && navigator.share && navigator.canShare) {
-          try {
-            const file = new File([blob], filename, { type: cleanMime });
-            if (navigator.canShare({ files: [file] })) {
-              navigator.share({ files: [file], title: filename }).catch(() => {
-                triggerDownload();
-              });
-              return;
-            }
-          } catch (_) {}
-        }
-        triggerDownload();
+        recLabel.textContent = isMp4 ? 'MP4 OK!' : 'SALVO!';
+        window.setTimeout(() => { if (!isRecording) recLabel.textContent = '● REC'; }, 1800);
+        saveBlobSilently(blob, filename);
       };
-      recorder.start(1000);
+      // Sem timeslice de 1000ms: grava contêiner contínuo com cabeçalho de duração real completa (fim do bug de 1s!)
+      recorder.start();
       isRecording = true;
       recordStartAt = performance.now();
       btnRec.classList.add('is-recording');
@@ -6493,7 +6619,12 @@ if (canvas) {
         if (isRecording) recLabel.textContent = `■ ${formatDuration(performance.now() - recordStartAt)}`;
       }, 500);
     } catch (_) {
-      stopRecording();
+      releaseVideoTracks();
+      isRecording = false;
+      btnRec.classList.remove('is-recording');
+      btnRec.setAttribute('aria-pressed', 'false');
+      recLabel.textContent = 'ERRO REC';
+      window.setTimeout(() => { if (!isRecording) recLabel.textContent = '● REC'; }, 1600);
     }
   };
 
@@ -6527,24 +6658,7 @@ if (canvas) {
 
       out.toBlob((blob) => {
         if (!blob) return;
-        const isTouchDevice = ('ontouchstart' in window) || (navigator.maxTouchPoints > 0);
-        if (isTouchDevice && typeof File !== 'undefined' && navigator.share && navigator.canShare) {
-          try {
-            const file = new File([blob], filename, { type: 'image/png' });
-            if (navigator.canShare({ files: [file] })) {
-              navigator.share({ files: [file], title: '#BoraPraRuaOGame' }).catch(() => {});
-              return;
-            }
-          } catch (_) {}
-        }
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement('a');
-        a.href = url;
-        a.download = filename;
-        document.body.appendChild(a);
-        a.click();
-        a.remove();
-        window.setTimeout(() => URL.revokeObjectURL(url), 60000);
+        saveBlobSilently(blob, filename);
       }, 'image/png');
 
       if (printLabel) {
@@ -6668,19 +6782,31 @@ if (canvas) {
       spawnParticle('star5', hero.x, hero.y - 72, Math.cos(ang) * 5, Math.sin(ang) * 5, 11, 0, i % 2 === 0 ? '#ff4d6d' : '#ffd166', 16);
     }
   }
-  const btn = document.getElementById('btn-mary-tag');
-  if (btn) {
-    btn.addEventListener('pointerdown', (e) => {
-      e.preventDefault();
-      e.stopPropagation();
-      triggerMaryTag();
-    });
-    btn.addEventListener('click', (e) => {
-      e.preventDefault();
-      e.stopPropagation();
-      triggerMaryTag();
-    });
+  function declineMaryCall() {
+    if (!hero || !hero.profile || hero.profile.id !== 'MILLIPE') return;
+    if (hero.maryActive || hero.maryUsedThisRound) return;
+    hero.maryUsedThisRound = true;
+    const dock = document.getElementById('mary-call-dock');
+    if (dock) dock.hidden = true;
+    sound.unlock();
+    if (typeof sound.playUiCursor === 'function') sound.playUiCursor();
   }
+  const bindTap = (el, fn) => {
+    if (!el) return;
+    el.addEventListener('pointerdown', (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      fn();
+    });
+    el.addEventListener('click', (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      fn();
+    });
+  };
+  bindTap(document.getElementById('btn-mary-tag'), triggerMaryTag);
+  bindTap(document.getElementById('btn-mary-accept'), triggerMaryTag);
+  bindTap(document.getElementById('btn-mary-decline'), declineMaryCall);
   window.addEventListener('keydown', (e) => {
     if (e.code === 'KeyT' && !e.repeat) {
       triggerMaryTag();

@@ -3729,14 +3729,61 @@ html.has-gamepad .input-hint #ih-pad-status { color: var(--bpr-yellow); }
   .suggest-btn { font-size: 16px; padding: 7px 14px; }
 }
 
-/* === BOTÃO TAG-IN DA MARY — CELULAR VIBRANDO + BALÃO POP! NO RODAPÉ DA ARENA! === */
-.mary-tag-btn {
+/* === BOTÃO TAG-IN DA MARY — CELULAR VIBRANDO + DESLIGAR (VERMELHO) / ATENDER (VERDE)! === */
+.mary-call-dock {
   position: absolute;
   left: 50%;
   bottom: 4px;
   transform: translateX(-50%);
   z-index: 65;
+  display: inline-flex;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 8px;
   pointer-events: auto;
+}
+.mary-call-dock[hidden] { display: none !important; }
+.mary-call-dock.is-active {
+  bottom: 10px;
+  gap: 0;
+}
+.mary-call-dock.is-active .mary-call-action {
+  display: none !important;
+}
+.mary-call-action {
+  width: 40px;
+  height: 40px;
+  margin-bottom: 10px;
+  border-radius: 50%;
+  border: 2.5px solid #18141e;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: #fff8e6;
+  cursor: pointer;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  padding: 0;
+  transition: transform 0.1s ease;
+}
+.mary-call-action svg {
+  width: 22px;
+  height: 22px;
+  display: block;
+}
+.mary-call-action.is-decline {
+  background: #d70101;
+  box-shadow: 0 3px 0 #7a0000, 0 5px 0 rgba(9, 14, 31, 0.35);
+}
+.mary-call-action.is-accept {
+  background: #00a55a;
+  box-shadow: 0 3px 0 #006636, 0 5px 0 rgba(9, 14, 31, 0.35);
+}
+.mary-call-action:active {
+  transform: translateY(2px) scale(0.93);
+}
+.mary-tag-btn {
+  position: relative;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -3757,12 +3804,13 @@ html.has-gamepad .input-hint #ih-pad-status { color: var(--bpr-yellow); }
   display: block;
   width: 96px;
   height: 96px;
-  background-image: url('../assets/ui/mary-phone-7x2.webp?v=0.55.3');
+  background-image: url('../assets/ui/mary-phone-7x2.webp?v=0.55.4');
   background-size: 672px 192px;
   background-position: 0px 0px;
   background-repeat: no-repeat;
   filter: drop-shadow(0 4px 0 rgba(9, 14, 31, 0.45));
   animation: maryPhoneCall 5.2s step-end infinite;
+  pointer-events: none;
 }
 @keyframes maryPhoneCall {
   /* Celular vibrando (fileira 0: 6 quadros em loop rápido) */
@@ -3801,14 +3849,13 @@ html.has-gamepad .input-hint #ih-pad-status { color: var(--bpr-yellow); }
 }
 /* Quando a MARY já está em campo: mostra botão azul compacto pra voltar pro MILLIPE */
 .mary-tag-btn.is-active {
-  bottom: 10px;
   padding: 5px 14px 5px 6px;
   border-radius: 3px;
   background: #1454d6;
   color: #fff8e6;
   font: 900 15px/1 'Barlow Condensed', 'Impact', sans-serif;
   letter-spacing: 0.06em;
-  transform: translateX(-50%) skewY(-3deg);
+  transform: skewY(-3deg);
   box-shadow: 2px 2px 0 #0a2d7a, 4px 4px 0 #061c4d;
 }
 .mary-tag-btn.is-active .mary-phone-sprite {
@@ -3823,8 +3870,19 @@ html.has-gamepad .input-hint #ih-pad-status { color: var(--bpr-yellow); }
   background: #ffe9c8;
 }
 .mary-tag-btn.is-active:active {
-  transform: translateX(-50%) skewY(-3deg) translate(2px, 2px);
+  transform: skewY(-3deg) translate(2px, 2px);
   box-shadow: 1px 1px 0 #061c4d;
+}
+@media (max-width: 720px) {
+  .mary-call-action {
+    width: 36px;
+    height: 36px;
+    margin-bottom: 8px;
+  }
+  .mary-call-action svg {
+    width: 19px;
+    height: 19px;
+  }
 }
 
 /* === BOTÃO PRINT SOCIAL (#BoraPraRuaOGame) === */

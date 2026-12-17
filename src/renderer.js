@@ -910,18 +910,25 @@ export class GameRenderer {
   }
 
   resize() {
+    if (this._resizeLocked) return;
     const parent = this.canvas.parentElement;
     if (!parent) return;
     const rect = parent.getBoundingClientRect();
     const rawDpr = window.devicePixelRatio || 1;
     const maxDpr = rect.width > 700 ? 1.25 : 1.5;
     const dpr = Math.min(rawDpr, maxDpr);
-    const w = Math.max(1, Math.floor(rect.width * dpr));
-    const h = Math.max(1, Math.floor(rect.height * dpr));
+    // Dimensões sempre PARES (evita falha de encoder H.264/VP8 no MediaRecorder Android!)
+    const w = Math.max(2, Math.floor(rect.width * dpr) & ~1);
+    const h = Math.max(2, Math.floor(rect.height * dpr) & ~1);
     if (this.canvas.width !== w || this.canvas.height !== h) {
       this.canvas.width = w;
       this.canvas.height = h;
     }
+  }
+
+  setResizeLocked(locked) {
+    this._resizeLocked = Boolean(locked);
+    if (!this._resizeLocked) this.resize();
   }
 
   render(state) {
@@ -1985,7 +1992,7 @@ export class GameRenderer {
       { kind: 'val', text: 'PYX & KARAMELO • MALLIPE • FÁTIMA • MILLIPE & MARY' },
       { kind: 'gap' },
       { kind: 'label', text: 'SUB-CHEFE & CHEFÃO FINAL' },
-      { kind: 'val', text: 'NIKELE (A BRUXA DA PERUCA LOIRA) • MEGA BIRO QUÂNTICO' },
+      { kind: 'val', text: 'NIKELE (A BRUXA) • MEGA BIRO QUÂNTICO' },
       { kind: 'gap' },
       { kind: 'label', text: 'TRILHA SONORA & SOUND DESIGN' },
       { kind: 'val', text: 'MILES UNDER AN OPEN SKY • SONNISS GDC 2026 • SUNO 8-BIT' },
@@ -2087,15 +2094,15 @@ export class GameRenderer {
         const fch = this.portugalFlagImg.naturalHeight / 4;
         const col = fi % 4;
         const row = (fi / 4) | 0;
-        // Encaixa SOMENTE o pano da bandeira portuguesa colado no mastro prateado real da varanda!
-        const fx = stageX + stageW * 0.2225;
-        const fy = stageY + stageH * 0.178;
-        const fw = stageW * 0.1445;
-        const fh = stageH * 0.1541;
+        // Encaixa a ponteira e toda a borda verde da bandeira portuguesa alinhadas ao mastro prateado da varanda!
+        const fx = stageX + stageW * 0.2227;
+        const fy = stageY + stageH * 0.1681;
+        const fw = stageW * 0.165;
+        const fh = stageH * 0.165;
         ctx.save();
         ctx.translate(fx, fy);
-        ctx.rotate(0.24);
-        ctx.drawImage(this.portugalFlagImg, col * fcw, row * fch, fcw, fch, -fw * 0.46, -fh * 0.11, fw, fh);
+        ctx.rotate(0.55);
+        ctx.drawImage(this.portugalFlagImg, col * fcw, row * fch, fcw, fch, -fw * 0.356, -fh * 0.135, fw, fh);
         ctx.restore();
       }
     }
@@ -5312,9 +5319,13 @@ export class GameRenderer {
       }
       ctx.restore();
 
-      // 3) Bloco Azul 3D dinâmico com o nome do cenário ativo!
+      // 3) Bloco Azul 3D dinâmico com o número da Luta + nome do cenário ativo!
       const introStage = STAGE_BY_ID[state.stageId] || STAGE_BY_ID[DEFAULT_STAGE_ID];
-      const introStageLabel = `ROUND 1 • ${introStage ? introStage.shortName : 'BORA PRA RUA'}`;
+      const lutaKind = state.intro && state.intro.lutaKind ? state.intro.lutaKind : 1;
+      const lutaPrefix = lutaKind === 'final'
+        ? 'LUTA FINAL'
+        : (lutaKind === 2 ? 'SEGUNDA LUTA' : 'PRIMEIRA LUTA');
+      const introStageLabel = `${lutaPrefix} • ${introStage ? introStage.shortName : 'BORA PRA RUA'}`;
       ctx.save();
       ctx.translate(slideRight, 0);
       const bx = redW * 0.36;
@@ -5348,7 +5359,11 @@ export class GameRenderer {
       ctx.globalAlpha = alpha;
       ctx.scale(slamScale, slamScale);
 
-      const fW = Math.min(cw * 0.62, 300);
+      const lutaKind = state.intro && state.intro.lutaKind ? state.intro.lutaKind : 1;
+      const fightCallText = lutaKind === 'final'
+        ? 'VALENDO!'
+        : (lutaKind === 2 ? 'MACÊTA!' : 'TACA-LHE PAU!');
+      const fW = Math.min(cw * 0.72, lutaKind === 1 ? 370 : 310);
       const fH = Math.max(54, Math.round(ch * 0.16));
       const fx = -fW * 0.5;
       // Centro exato em (0, 0): fy = -fH/2 - (fW/2)*slope
@@ -5357,12 +5372,12 @@ export class GameRenderer {
 
       ctx.save();
       ctx.transform(1, slope, 0, 1, 0, 0);
-      const fightSize = Math.max(38, Math.round(fH * 0.84));
+      const fightSize = Math.max(36, Math.round(fH * 0.80));
       ctx.font = `900 ${fightSize}px ${fontStack}`;
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
       ctx.fillStyle = '#FFFFFF';
-      ctx.fillText('LUTAR!', 0, 1, fW - 20);
+      ctx.fillText(fightCallText, 0, 1, fW - 22);
       ctx.restore();
 
       ctx.restore();

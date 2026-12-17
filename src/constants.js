@@ -243,7 +243,7 @@ export const CHARACTERS = {
   },
   NIKELE: {
     id: 'NIKELE',
-    name: 'NIKELE • BRUXA VERMELHA',
+    name: 'NIKELE • BRUXA',
     shortName: 'NIKELE',
     rageReady: '★ FEITIÇO PRONTO!',
     rageBanner: 'FEITIÇO RUBI!!',

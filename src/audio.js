@@ -339,8 +339,11 @@ export const VOICE_MANIFEST = {
   voice_special_fireball: './assets/sfx/voice_special_fireball.ogg',
   voice_super_start: './assets/sfx/voice_super_start.ogg',
   announcer_round1: './assets/sfx/announcer_round1.ogg',
-  // Narrador de Arena estilo WWE x Killer Instinct (46 falas masterizadas!)
+  // Narrador de Arena estilo WWE x Killer Instinct (falas masterizadas!)
   announcer_bora_pra_rua: './assets/sfx/announcer_bora_pra_rua.ogg',
+  announcer_luta1: './assets/sfx/announcer_luta1.ogg',
+  announcer_luta2: './assets/sfx/announcer_luta2.ogg',
+  announcer_luta_final: './assets/sfx/announcer_luta_final.ogg',
   announcer_round1_lutar: './assets/sfx/announcer_round1_lutar.ogg',
   announcer_choose_fighter: './assets/sfx/announcer_choose_fighter.ogg',
   announcer_stage_rua: './assets/sfx/announcer_stage_rua.ogg',
@@ -820,6 +823,18 @@ export class AudioManager {
     if (!this._recordDest) {
       this._recordDest = this.ctx.createMediaStreamDestination();
       (this.masterSafetyLimiter || this.masterGain).connect(this._recordDest);
+      // Keep-alive silencioso (-100 dB) garante pacotes PCM contínuos para o muxer do MediaRecorder
+      // (evita travamento em ~1s no Chrome/Android quando BGM está pausada ou entre SFX!)
+      try {
+        const osc = this.ctx.createOscillator();
+        const tiny = this.ctx.createGain();
+        osc.frequency.value = 30;
+        tiny.gain.value = 0.00001;
+        osc.connect(tiny);
+        tiny.connect(this._recordDest);
+        osc.start();
+        this._recordKeepAliveOsc = osc;
+      } catch (_) {}
     }
     return this._recordDest.stream;
   }
@@ -1420,10 +1435,19 @@ export class AudioManager {
     return 0;
   }
 
-  playWweStageIntro(stageId) {
-    // No Boss Quântico PB toca o alerta máximo; nos demais cenários entra limpo só "ROUND UM, LUTAR!!"
-    const key = stageId === 'QUANTICO_NE' ? 'announcer_stage_quantico' : 'announcer_round1_lutar';
-    return this.playWweCall(key, { volume: 0.90, priority: true, delay: 0.10 });
+  playWweStageIntro(stageId, lutaKind = 1) {
+    // Novos anúncios brasileiros de Luta (fim do "Round"!):
+    // 1 -> "Primeira Luta! Taca-Lhe Pau!" | 2 -> "Segunda Luta! Macêta!" | 'final' / Boss -> "Luta Final! Valendo!"
+    let key = 'announcer_luta1';
+    if (lutaKind === 'final' || stageId === 'QUANTICO_NE') {
+      key = 'announcer_luta_final';
+    } else if (lutaKind === 2) {
+      key = 'announcer_luta2';
+    }
+    if (!this.buffers[key] && SFX_MANIFEST[key]) {
+      this._loadBuffer(key, SFX_MANIFEST[key]);
+    }
+    return this.playWweCall(key, { volume: 0.94, priority: true, delay: 0.55 });
   }
 
   playWweRosterOpen() {
@@ -2399,8 +2423,16 @@ export class AudioManager {
 
   _playRoundIntroVoice(delay = 0.06) {
     if (!this.ctx || this.ctx.state !== 'running') return false;
-    // Se o novo Narrador WWE já está carregado, evita sobreposição com o antigo announcer_round1!
-    if (this.buffers.announcer_round1_lutar || this._activeWweVoice) return true;
+    // Se os novos anúncios de Luta (Primeira/Segunda/Final) já estão carregados ou tocando, evita sobreposição com o antigo Round 1!
+    if (
+      this.buffers.announcer_luta1 ||
+      this.buffers.announcer_luta2 ||
+      this.buffers.announcer_luta_final ||
+      this.buffers.announcer_round1_lutar ||
+      this._activeWweVoice
+    ) {
+      return true;
+    }
     const played = this._playSample('announcer_round1', {
       volume: 1.24,
       pitchMin: 1.0,
@@ -2451,7 +2483,15 @@ export class AudioManager {
   }
 
   playFightCall() {
-    if (!this.playAnnouncer('announcer_fight')) {
+    // Os novos áudios de Luta já gritam "TACA-LHE PAU!" / "MACÊTA!" / "VALENDO!":
+    // toca apenas o sting percussivo de impacto, sem sobrepor outra voz "LUTAR!".
+    const hasNewLutaVoice = Boolean(
+      this.buffers.announcer_luta1 ||
+      this.buffers.announcer_luta2 ||
+      this.buffers.announcer_luta_final ||
+      this._activeWweVoice
+    );
+    if (hasNewLutaVoice || !this.playAnnouncer('announcer_fight')) {
       this._playSample('special_clash', {
         volume: 0.80,
         rate: 1.06,

@@ -149,8 +149,9 @@ export function resetAiForFloor(ai, floorConfig, opponent) {
     ai.curseIntroMax = 0;
   }
 
-  ai.wig.enabled = isNikele;
-  ai.wig.attached = isNikele;
+  // Peruca loira da Nikele pausada por decisão do autor (revisaremos depois)
+  ai.wig.enabled = false;
+  ai.wig.attached = false;
   ai.wig.flying = false;
   ai.wig.grounded = false;
   ai.wig.hitsTaken = 0;
@@ -401,7 +402,7 @@ function fireEnemyOrb(ai, dummy, dirToHero, floorConfig, callbacks, hero) {
   const spd = isBoss
     ? (ai.bossPhase === 3 ? 8.8 : 7.4)
     : isNikele
-      ? (ai.wig.attached ? 7.6 : 8.4)
+      ? (ai.wig.enabled && !ai.wig.attached ? 8.4 : 7.8)
       : 6.2;
   const dmg = isBoss ? 86 : isNikele ? 78 : 58 + ai.tier * 5;
   if (spawnEnemyProj(ai, dummy.x + dirToHero * 44, dummy.y - 88, dirToHero, spd, color, glow, dmg)) {
@@ -711,7 +712,7 @@ export function updateArcadeAi(ai, dummy, hero, floorConfig, callbacks) {
         ai.projBurstLeft = 1;
         ai.projBurstDelay = 14;
       }
-      const nikeleMult = isNikele && !ai.wig.attached ? 0.80 : 1.0;
+      const nikeleMult = isNikele && ai.wig.enabled && !ai.wig.attached ? 0.80 : 1.0;
       ai.projCooldown = Math.round(Math.max(58, 138 - tier * 11 - (ai.bossPhase - 1) * 16) * nikeleMult);
       ai.attackCooldown = 20;
     }
@@ -874,7 +875,7 @@ export function updateArcadeAi(ai, dummy, hero, floorConfig, callbacks) {
     ai.walkTimer--;
   }
 
-  const rageMult = isNikele && !ai.wig.attached ? 1.12 : 1.0;
+  const rageMult = isNikele && ai.wig.enabled && !ai.wig.attached ? 1.12 : 1.0;
   const moveSpd = (3.6 + tier * 0.34 + (ai.bossPhase - 1) * 0.45) * rageMult;
   dummy.vx = ai.walkDir * moveSpd;
   if (Math.abs(dummy.vx) > 0.2) {
