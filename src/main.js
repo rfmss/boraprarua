@@ -752,7 +752,12 @@ function triggerVictory(bannerText = 'K.O.!!') {
   state.combo.callout = '';
   clearRoundCombatOverlays();
   if (dummy.infectedVisual) {
-    dummy.infectedVisual = false;
+    // Mantém o personagem roxo até o fim (não revela cores originais da Nikele!), só evapora chama + burst de vírus!
+    if (state.ai) {
+      state.ai.flameEvapDone = true;
+      state.ai.flameEvapTimer = 26;
+      state.ai.flameBurstTimer = 0;
+    }
     triggerVirusCureBurst(state.ai, dummy);
   }
 
@@ -1951,6 +1956,21 @@ function stepSimulation() {
     const v = state.victory;
     v.timer++;
     v.phaseFrame++;
+    if (state.ai) {
+      if (state.ai.flameEvapTimer > 0) state.ai.flameEvapTimer--;
+      if (state.ai.virusPops) {
+        for (let i = 0; i < state.ai.virusPops.length; i++) {
+          const vp = state.ai.virusPops[i];
+          if (!vp.active) continue;
+          vp.x += vp.vx;
+          vp.y += vp.vy;
+          vp.vy += 0.14;
+          vp.vx *= 0.96;
+          vp.timer--;
+          if (vp.timer <= 0) vp.active = false;
+        }
+      }
+    }
     hero.updateHero(input, dummy, state.tick, fighterCallbacks);
     const exAftermath = getExplodeAftermath(state.explode.aftermathPid);
     if (exAftermath && exAftermath.keepBiroStanding) {
@@ -4525,9 +4545,9 @@ const SVG_SIL_FIGHTER = `<svg viewBox="0 0 64 64" width="54" height="54" aria-hi
 const SVG_SIL_SUBBOSS = `<svg viewBox="0 0 64 64" width="54" height="54" aria-hidden="true"><path fill="currentColor" d="M22 18c0-7 4.5-12 10-12s10 5 10 12c0 4-2 8-4 10l12 34H14l12-34c-2-2-4-6-4-10z"/><circle cx="32" cy="31" r="3.5" fill="#f43f5e"/></svg>`;
 const SVG_SIL_BOSS = `<svg viewBox="0 0 76 64" width="66" height="56" aria-hidden="true"><path fill="#050814" d="M18 17h40l-4-10H22l-4 10zm-8 2h56v5H10v-5z"/><circle cx="38" cy="31" r="10" fill="#050814"/><circle cx="34" cy="30" r="2.2" fill="#22d3ee"/><circle cx="42" cy="30" r="2.2" fill="#22d3ee"/><path fill="#050814" d="M4 47l15-10h38l15 10-6 17H10L4 47z"/></svg>`;
 const SVG_SIL_BONUS = `<svg viewBox="0 0 64 64" width="52" height="52" aria-hidden="true"><path fill="currentColor" d="M6 12h52v11H6zm0 15h24v11H6zm28 0h24v11H34zM6 42h52v11H6z"/><path stroke="#facc15" stroke-width="3" fill="none" d="M32 10l-4 14 7 9-5 19"/></svg>`;
-// Silhuetas de combate que saltam PRA CIMA das barras bloqueadas na Torre (em escadinha!)
-const SVG_POP_FIGHTER = `<svg viewBox="0 0 80 86" width="76" height="82" aria-hidden="true"><path fill="#080d1e" d="M40 8c7 0 12 5 12 12 0 4-2 8-5 10l11 9 8-9 7 6-11 16-8-5 6 39H24l5-34-12 6-6-9 17-12c-2-3-3-6-3-10 0-7 7-19 15-19z"/></svg>`;
-const SVG_POP_SUBBOSS = `<svg viewBox="0 0 84 88" width="80" height="84" aria-hidden="true"><path fill="#080d1e" d="M42 6c9 0 15 6 15 15 0 5-2 9-5 12 6 3 10 9 11 16l-10 2 9 37H22l9-37-10-2c1-7 5-13 11-16-3-3-5-7-5-12 0-9 6-15 15-15z"/><path fill="#080d1e" d="M27 16c-7 5-10 14-8 24 4-3 8-7 10-12zm30 0c7 5 10 14 8 24-4-3-8-7-10-12z"/></svg>`;
+// Silhuetas de combate estilo arcade que saltam PRA CIMA das barras bloqueadas na Torre (em escadinha!)
+const SVG_POP_FIGHTER = `<svg viewBox="0 0 88 86" width="84" height="82" aria-hidden="true"><path fill="#080d1e" d="M46 10c7 0 11 5 11 11 0 3-1 6-3 8l10 7 9-8 6 7-12 15-8-4 5 40H26l6-33-11-4-6-11 7-6 8 7 8-7c-2-2-3-5-3-9 0-7 5-13 11-13z"/></svg>`;
+const SVG_POP_SUBBOSS = `<svg viewBox="0 0 90 88" width="86" height="84" aria-hidden="true"><path fill="#080d1e" d="M46 8c9 0 14 6 14 14 0 5-2 9-4 12 7 4 11 10 12 18l-10 3 10 33H24l10-33-10-3c1-8 5-14 12-18-3-3-5-7-5-12 0-8 6-14 15-14z"/><path fill="#080d1e" d="M31 14c-9 5-13 16-10 29 5-4 10-9 12-15zm30 0c9 5 13 16 10 29-5-4-10-9-12-15z"/></svg>`;
 const SVG_POP_BOSS = `<svg viewBox="0 0 96 90" width="90" height="84" aria-hidden="true"><path fill="#080d1e" d="M24 22h48l-6-14H30l-6 14zm-10 2h68v6H14v-6z"/><circle cx="48" cy="40" r="12" fill="#080d1e"/><circle cx="43" cy="39" r="2.6" fill="#e879f9"/><circle cx="53" cy="39" r="2.6" fill="#e879f9"/><path fill="#080d1e" d="M8 62l19-12h42l19 12-8 28H16L8 62z"/></svg>`;
 
 function clearTowerTimers() {

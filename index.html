@@ -65,7 +65,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@300;700;900&display=swap" />
-  <link rel="stylesheet" href="./styles/main.css?v=0.54.5" />
+  <link rel="stylesheet" href="./styles/main.css?v=0.54.6" />
   <style>
     /* Pré-carregamento minimalista 3D extrudado — barra e texto no MESMO ângulo diagonal (-6deg)! */
     #boot-loader {
@@ -497,7 +497,7 @@
     <div id="suggest-modal" class="suggest-modal" hidden role="dialog" aria-modal="true" aria-labelledby="suggest-title">
       <form id="suggest-form" class="suggest-card" autocomplete="off">
         <div class="suggest-header">
-          <span class="suggest-kicker">OFICINA DO BETA • DESENVOLVIDO POR @XRAFAMASS</span>
+          <span class="suggest-kicker">OFICINA DO BETA • @XRAFAMASS</span>
           <h2 id="suggest-title">AJUDE A LAPIDAR O FLIPERAMA</h2>
         </div>
 
@@ -514,7 +514,7 @@
           class="suggest-input"
           type="text"
           maxlength="70"
-          placeholder="Ex.: Capivara Ninja, Tia do Zap, Sambista..."
+          placeholder="O que deixaria esse fliperama ainda melhor?"
           aria-label="Mensagem de feedback do Beta"
           required
         />
@@ -522,7 +522,7 @@
         <!-- Honeypot anti-bot invisível -->
         <input type="text" id="suggest-hp" name="website" class="sr-honeypot" tabindex="-1" autocomplete="off" aria-hidden="true" />
 
-        <p id="suggest-note" class="suggest-note">Desenvolvido por @xrafamass no tempo livre • leio tudo no ritmo da oficina.</p>
+        <p id="suggest-note" class="suggest-note" hidden></p>
         <p id="suggest-status" class="suggest-status" hidden role="status" aria-live="polite"></p>
 
         <div class="suggest-actions">
@@ -531,14 +531,18 @@
         </div>
 
         <div class="suggest-pix-bar" aria-label="Doação voluntária via PIX para infraestrutura">
+          <img class="suggest-pix-mascot" src="./assets/ui/pyx-pix-avatar.webp" alt="" width="68" height="68" />
           <div class="suggest-pix-info">
-            <strong><svg class="ui-ico" viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M8 14.2l-1-.9C3.4 10.1 1.2 8 1.2 5.4A3.6 3.6 0 014.8 1.8c1.3 0 2.5.6 3.2 1.6.7-1 1.9-1.6 3.2-1.6a3.6 3.6 0 013.6 3.6c0 2.6-2.2 4.7-5.8 7.9l-1 .9z"/></svg> DOAÇÃO P/ ESTRUTURA • PIX DE R$ 13</strong>
-            <small>Ajuda com domínio, hospedagem e manutenção do site gratuito (prestação de contas em @xrafamass). <em>Doação civil espontânea sem contraprestação (CC, Lei 10.406/02, arts. 538 e 541, p. único).</em></small>
+            <strong><svg class="ui-ico" viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M8 14.2l-1-.9C3.4 10.1 1.2 8 1.2 5.4A3.6 3.6 0 014.8 1.8c1.3 0 2.5.6 3.2 1.6.7-1 1.9-1.6 3.2-1.6a3.6 3.6 0 013.6 3.6c0 2.6-2.2 4.7-5.8 7.9l-1 .9z"/></svg> APOIE O SITE • PIX R$ 13</strong>
+            <small>Mantém o fliperama grátis no ar. <em>Doação espontânea (CC arts. 538/541).</em></small>
+            <button id="btn-copy-pix" class="suggest-pix-btn" type="button" title="Copiar chave PIX rafamass@proton.me">
+              <svg class="ui-ico" viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M5.5 2h7A1.5 1.5 0 0114 3.5v7a1.5 1.5 0 01-1.5 1.5H11v-1.6h1.4V3.6H5.6V5H4V3.5A1.5 1.5 0 015.5 2zM3.5 5.5h6A1.5 1.5 0 0111 7v5.5A1.5 1.5 0 019.5 14h-6A1.5 1.5 0 012 12.5V7a1.5 1.5 0 011.5-1.5z"/></svg>
+              <span id="copy-pix-label">COPIAR PIX</span>
+            </button>
           </div>
-          <button id="btn-copy-pix" class="suggest-pix-btn" type="button" title="Copiar chave PIX rafamass@proton.me">
-            <svg class="ui-ico" viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M5.5 2h7A1.5 1.5 0 0114 3.5v7a1.5 1.5 0 01-1.5 1.5H11v-1.6h1.4V3.6H5.6V5H4V3.5A1.5 1.5 0 015.5 2zM3.5 5.5h6A1.5 1.5 0 0111 7v5.5A1.5 1.5 0 019.5 14h-6A1.5 1.5 0 012 12.5V7a1.5 1.5 0 011.5-1.5z"/></svg>
-            <span id="copy-pix-label">COPIAR PIX</span>
-          </button>
+          <div class="suggest-pix-qr-wrap" title="Escaneie para doar R$ 13 via PIX">
+            <img class="suggest-pix-qr" src="./assets/ui/pix-qrcode.png" alt="QR Code PIX R$ 13" width="80" height="80" />
+          </div>
         </div>
       </form>
     </div>
@@ -615,24 +619,24 @@
             <h3 class="guide-sec-title sec-blue">1. OS 6 BOTÕES</h3>
             <div class="guide-btn-grid">
               <div class="guide-btn-item tone-lp">
-                <span class="mini-cap cap-lp">LP</span>
-                <div><strong>Soco</strong><small>2× vira Médio</small></div>
+                <span class="mini-cap cap-lp">SB</span>
+                <div><strong>Soco Baixo</strong><small>2× vira Médio</small></div>
               </div>
               <div class="guide-btn-item tone-hp">
-                <span class="mini-cap cap-hp">HP</span>
-                <div><strong>Forte</strong><small><img class="dir-arrow inline-arrow" src="./assets/ui/arrow-down.webp" alt="↓" />+HP sobe!</small></div>
+                <span class="mini-cap cap-hp">SA</span>
+                <div><strong>Soco Alto</strong><small><img class="dir-arrow inline-arrow" src="./assets/ui/arrow-down.webp" alt="↓" />+SA sobe!</small></div>
               </div>
               <div class="guide-btn-item tone-sp">
-                <span class="mini-cap cap-sp">SP</span>
+                <span class="mini-cap cap-sp">SM</span>
                 <div><strong>Rajada</strong><small>4 golpes c/ seta</small></div>
               </div>
               <div class="guide-btn-item tone-lk">
-                <span class="mini-cap cap-lk">LK</span>
-                <div><strong>Chute</strong><small>2× vira Médio</small></div>
+                <span class="mini-cap cap-lk">CB</span>
+                <div><strong>Chute Baixo</strong><small>2× vira Médio</small></div>
               </div>
               <div class="guide-btn-item tone-hk">
-                <span class="mini-cap cap-hk">HK</span>
-                <div><strong>Subir!</strong><small>Joga pro ar</small></div>
+                <span class="mini-cap cap-hk">CA</span>
+                <div><strong>Chute Alto</strong><small>Joga pro ar!</small></div>
               </div>
               <div class="guide-btn-item tone-super">
                 <span class="mini-cap cap-super">★</span>
@@ -646,19 +650,19 @@
             <h3 id="guide-fighter-title" class="guide-sec-title sec-red">2. ESPECIAIS — GOSTOSO DA PAULISTA</h3>
             <div class="guide-moves-list">
               <div class="guide-move-row move-tone-sp">
-                <div class="cmd-seq"><span class="mini-cap cap-sp">SP</span></div>
+                <div class="cmd-seq"><span class="mini-cap cap-sp">SM</span></div>
                 <div class="move-info"><strong id="guide-sp-name">RAJADA ESTRELA</strong><small id="guide-sp-desc">Estrela Vermelha • Granada • Gancho Aéreo • Chute Furacão (funciona no ar!)</small></div>
               </div>
               <div class="guide-move-row move-tone-down">
-                <div class="cmd-seq"><img class="dir-arrow" src="./assets/ui/arrow-down.webp" alt="↓" /><span class="cmd-plus">+</span><span class="mini-cap cap-sp">SP</span></div>
+                <div class="cmd-seq"><img class="dir-arrow" src="./assets/ui/arrow-down.webp" alt="↓" /><span class="cmd-plus">+</span><span class="mini-cap cap-sp">SM</span></div>
                 <div class="move-info"><strong>GRANADA!</strong><small>Explode bomba estrela pros 2 lados</small></div>
               </div>
               <div class="guide-move-row move-tone-fwd">
-                <div class="cmd-seq"><img class="dir-arrow" src="./assets/ui/arrow-right.webp" alt="→" /><span class="cmd-plus">+</span><span class="mini-cap cap-sp">SP</span></div>
+                <div class="cmd-seq"><img class="dir-arrow" src="./assets/ui/arrow-right.webp" alt="→" /><span class="cmd-plus">+</span><span class="mini-cap cap-sp">SM</span></div>
                 <div class="move-info"><strong>GANCHO AÉREO!</strong><small>Anti-aéreo subindo pro céu</small></div>
               </div>
               <div class="guide-move-row move-tone-back">
-                <div class="cmd-seq"><img class="dir-arrow" src="./assets/ui/arrow-left.webp" alt="←" /><span class="cmd-plus">+</span><span class="mini-cap cap-sp">SP</span></div>
+                <div class="cmd-seq"><img class="dir-arrow" src="./assets/ui/arrow-left.webp" alt="←" /><span class="cmd-plus">+</span><span class="mini-cap cap-sp">SM</span></div>
                 <div class="move-info"><strong>CHUTE FURACÃO!</strong><small>Chute giratório multi-hit (3 hits)</small></div>
               </div>
               <div class="guide-move-row move-super-row">
@@ -678,11 +682,11 @@
                   <span class="combo-label">COMBO DE CHÃO</span>
                 </div>
                 <div class="cmd-seq seq-pulse">
-                  <span class="mini-cap cap-lp">LP</span><img class="dir-arrow chain-arrow" src="./assets/ui/arrow-chain.webp" alt="→" />
-                  <span class="mini-cap cap-lk">LK</span><img class="dir-arrow chain-arrow" src="./assets/ui/arrow-chain.webp" alt="→" />
-                  <span class="mini-cap cap-lp">LP</span><img class="dir-arrow chain-arrow" src="./assets/ui/arrow-chain.webp" alt="→" />
-                  <span class="mini-cap cap-lk">LK</span><img class="dir-arrow chain-arrow" src="./assets/ui/arrow-chain.webp" alt="→" />
-                  <span class="mini-cap cap-hp">HP</span>
+                  <span class="mini-cap cap-lp">SB</span><img class="dir-arrow chain-arrow" src="./assets/ui/arrow-chain.webp" alt="→" />
+                  <span class="mini-cap cap-lk">CB</span><img class="dir-arrow chain-arrow" src="./assets/ui/arrow-chain.webp" alt="→" />
+                  <span class="mini-cap cap-lp">SB</span><img class="dir-arrow chain-arrow" src="./assets/ui/arrow-chain.webp" alt="→" />
+                  <span class="mini-cap cap-lk">CB</span><img class="dir-arrow chain-arrow" src="./assets/ui/arrow-chain.webp" alt="→" />
+                  <span class="mini-cap cap-hp">SA</span>
                 </div>
               </div>
 
@@ -692,13 +696,13 @@
                   <span class="combo-label">SUBIU, BATEU, DERRUBOU</span>
                 </div>
                 <div class="cmd-seq seq-pulse">
-                  <span class="mini-cap cap-hk">HK</span><img class="dir-arrow chain-arrow" src="./assets/ui/arrow-chain.webp" alt="→" />
+                  <span class="mini-cap cap-hk">CA</span><img class="dir-arrow chain-arrow" src="./assets/ui/arrow-chain.webp" alt="→" />
                   <img class="dir-arrow" src="./assets/ui/arrow-up.webp" alt="↑" /><img class="dir-arrow chain-arrow" src="./assets/ui/arrow-chain.webp" alt="→" />
-                  <span class="mini-cap cap-lp">LP</span><img class="dir-arrow chain-arrow" src="./assets/ui/arrow-chain.webp" alt="→" />
-                  <span class="mini-cap cap-lk">LK</span><img class="dir-arrow chain-arrow" src="./assets/ui/arrow-chain.webp" alt="→" />
-                  <span class="mini-cap cap-hp">HP</span>
+                  <span class="mini-cap cap-lp">SB</span><img class="dir-arrow chain-arrow" src="./assets/ui/arrow-chain.webp" alt="→" />
+                  <span class="mini-cap cap-lk">CB</span><img class="dir-arrow chain-arrow" src="./assets/ui/arrow-chain.webp" alt="→" />
+                  <span class="mini-cap cap-hp">SA</span>
                 </div>
-                <p class="combo-tip">Aperte <strong>↑</strong> logo após o <strong>HK</strong> para colar no Biro no ar!</p>
+                <p class="combo-tip">Aperte <strong>↑</strong> logo após o <strong>CA</strong> para colar no rival no ar!</p>
               </div>
 
               <div class="combo-card combo-tone-super">
@@ -708,10 +712,10 @@
                 </div>
                 <div class="cmd-seq seq-pulse">
                   <span class="mini-pill">QUALQUER COMBO</span><img class="dir-arrow chain-arrow" src="./assets/ui/arrow-chain.webp" alt="→" />
-                  <span class="mini-cap cap-sp">SP</span><span class="cmd-plus">ou</span>
+                  <span class="mini-cap cap-sp">SM</span><span class="cmd-plus">ou</span>
                   <span class="mini-cap cap-super">★</span>
                 </div>
-                <p class="combo-tip">Acionar <strong>★</strong> no meio do combo congela o Biro e soma TODOS os hits!</p>
+                <p class="combo-tip">Acionar <strong>★</strong> no meio do combo congela o rival e soma TODOS os hits!</p>
               </div>
 
               <div class="combo-basics-grid">
@@ -725,7 +729,7 @@
                 </div>
                 <div class="basic-chip basic-chip-wide">
                   <strong>TECLADO</strong>
-                  <span><b>WASD/Setas</b> mover • <b>U/I/O</b> LP/HP/SP • <b>J/K/L</b> LK/HK/★ • <b>Shift</b> Rolar • <b>Espaço</b> Defesa</span>
+                  <span><b>WASD/Setas</b> mover • <b>U/I/O</b> SB/SA/SM • <b>J/K/L</b> CB/CA/★ • <b>Shift</b> Rolar • <b>Espaço</b> Defesa</span>
                 </div>
               </div>
             </div>
@@ -818,7 +822,7 @@
     </div>
   </div>
 
-  <script type="module" src="./src/main.js?v=0.54.5"></script>
+  <script type="module" src="./src/main.js?v=0.54.6"></script>
   <script data-goatcounter="https://boraprarua.goatcounter.com/count"
           async src="//gc.zgo.at/count.js"></script>
 </body>

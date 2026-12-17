@@ -78,7 +78,10 @@ export function createAiState() {
       { active: false, x: 0, y: 0, vx: 0, vy: 0, size: 36, timer: 0, maxTimer: 32 }
     ],
     // Labareda frontal rápida do pentagrama quando carrega projétil / entra em pressão
-    flameBurstTimer: 0
+    flameBurstTimer: 0,
+    // Evaporação da chama (frames 11..15) quando o infectado cai no chão / K.O.!
+    flameEvapTimer: 0,
+    flameEvapDone: false
   };
 }
 
@@ -110,6 +113,8 @@ export function resetAiForFloor(ai, floorConfig, opponent) {
     ai.enemyProjs[i].active = false;
   }
   ai.flameBurstTimer = 0;
+  ai.flameEvapTimer = 0;
+  ai.flameEvapDone = false;
   for (let i = 0; i < ai.virusSpots.length; i++) {
     const s = ai.virusSpots[i];
     s.active = false;
@@ -133,14 +138,15 @@ export function resetAiForFloor(ai, floorConfig, opponent) {
     ai.curseIntroTimer = 0;
     ai.curseIntroMax = 0;
   } else if (isNikele) {
-    ai.curseIntroTimer = 96; // 1.6s: Velhinha -> feitiço -> Nikele + Peruca Loira!
-    ai.curseIntroMax = 96;
+    ai.curseIntroTimer = 76; // Transformação Velhinha -> Bruxa Roxa + Peruca Loira!
+    ai.curseIntroMax = 76;
   } else if (isBoss) {
-    ai.curseIntroTimer = 68;
-    ai.curseIntroMax = 68;
+    ai.curseIntroTimer = 0;
+    ai.curseIntroMax = 0;
   } else {
-    ai.curseIntroTimer = 58; // ~1s: Pentagrama + Chama Roxa dramática subindo do chão!
-    ai.curseIntroMax = 58;
+    // Rivais já entram 100% infectados desde o frame 0 (sem chama paralisada no LUTAR!)
+    ai.curseIntroTimer = 0;
+    ai.curseIntroMax = 0;
   }
 
   ai.wig.enabled = isNikele;
@@ -415,6 +421,31 @@ export function updateArcadeAi(ai, dummy, hero, floorConfig, callbacks) {
   if (ai.antiAirCooldown > 0) ai.antiAirCooldown--;
   if (ai.retreatTimer > 0) ai.retreatTimer--;
   if (ai.flameBurstTimer > 0) ai.flameBurstTimer--;
+  if (ai.flameEvapTimer > 0) ai.flameEvapTimer--;
+
+  // Detecta inimigo no chão (KNOCKDOWN ou K.O.): evapora a chama (frames 11..15) e recolhe vírus de cima!
+  const downOnFloor = Boolean(dummy.koLocked || dummy.state === 'KNOCKDOWN');
+  if (downOnFloor) {
+    if (!ai.flameEvapDone) {
+      ai.flameEvapDone = true;
+      ai.flameEvapTimer = 26;
+      ai.flameBurstTimer = 0;
+    }
+    for (let i = 0; i < ai.virusSpots.length; i++) {
+      ai.virusSpots[i].active = false;
+      ai.virusSpots[i].phase = 'wait';
+      ai.virusSpots[i].timer = 35 + i * 25;
+    }
+    if (ai.virusMascot && ai.virusMascot.active) {
+      ai.virusMascot.active = false;
+      ai.virusMascot.phase = 'wait';
+      ai.virusMascot.timer = 120;
+    }
+  } else if (ai.flameEvapDone) {
+    // Levantou do chão: chama pode reacender normalmente
+    ai.flameEvapDone = false;
+    ai.flameEvapTimer = 0;
+  }
 
   // Atualiza explosões POP! de vírus voando (Zero-GC)
   for (let i = 0; i < ai.virusPops.length; i++) {
@@ -430,7 +461,7 @@ export function updateArcadeAi(ai, dummy, hero, floorConfig, callbacks) {
 
   // Atualiza Catapora Viva + Vírus Mascote provocador nos lutadores INFECTADOS (e emanação no Boss!)
   const isInfectedFloor = floorConfig.kind === 'rival' || floorConfig.kind === 'subboss';
-  if (isInfectedFloor && !dummy.koLocked && ai.curseIntroTimer <= 0) {
+  if (isInfectedFloor && !downOnFloor && ai.curseIntroTimer <= 0) {
     for (let i = 0; i < ai.virusSpots.length; i++) {
       const s = ai.virusSpots[i];
       s.timer--;

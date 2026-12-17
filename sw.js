@@ -1,4 +1,4 @@
-const CACHE_NAME = 'bora-pra-rua-v0.54.5';
+const CACHE_NAME = 'bora-pra-rua-v0.54.6';
 const CORE_ASSETS = [
   './',
   './index.html',
@@ -14,8 +14,8 @@ const CORE_ASSETS = [
   './assets/panama-hat.webp',
   './assets/sprites/logo-vfx-sheet.webp',
   './assets/logo-bone.webp',
-  './styles/main.css?v=0.54.5',
-  './src/main.js?v=0.54.5',
+  './styles/main.css?v=0.54.6',
+  './src/main.js?v=0.54.6',
   './src/constants.js',
   './src/audio.js',
   './src/ai.js',
@@ -373,6 +373,8 @@ const MEDIA_ASSETS = [
   './assets/vfx/assist-items-4x2.webp',
   './assets/vfx/curse-pentagram-4x4.webp',
   './assets/vfx/birolismo-virus-8x2.webp',
+  './assets/ui/pyx-pix-avatar.webp',
+  './assets/ui/pix-qrcode.png',
   './assets/sprites/mallipe-80s-sheet-1.webp',
   './assets/sprites/mallipe-80s-sheet-2.webp',
   './assets/sprites/mallipe-80s-sheet-3.webp',

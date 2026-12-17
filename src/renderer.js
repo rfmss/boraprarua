@@ -1298,8 +1298,10 @@ export class GameRenderer {
         drawW,
         drawH
       );
-      // Impacto arcade HQ real no lugar de retângulo amarelo!
+      // Impacto arcade HQ real (fundo preto -> 'screen'!) sem quadrado preto!
       if (dummy.hitFlash > 0 && this.hitArcadeImg && this.hitArcadeImg._ready && this.hitArcadeImg.naturalWidth > 0) {
+        ctx.save();
+        ctx.globalCompositeOperation = 'screen';
         this._drawSheetCell4x4(
           ctx,
           this.hitArcadeImg,
@@ -1310,6 +1312,7 @@ export class GameRenderer {
           136,
           1
         );
+        ctx.restore();
       }
     } else {
       ctx.fillStyle = '#475569';
@@ -1342,11 +1345,11 @@ export class GameRenderer {
     const d = state.dummy;
     const isBoss = floor.kind === 'boss';
     const isSub = floor.kind === 'subboss';
-
-    if (d.koLocked) return;
+    const downOnFloor = Boolean(d.koLocked || d.state === 'KNOCKDOWN');
 
     // 1. Boss Final Quântico: raios quânticos reais no chão (ZERO elipse primitiva!)
     if (isBoss) {
+      if (downOnFloor) return;
       if (this.teslaLightningImg && this.teslaLightningImg._ready && this.teslaLightningImg.naturalWidth > 0) {
         const fIdx = 3 + (Math.floor(state.tick / 3) % 8);
         ctx.save();
@@ -1360,12 +1363,24 @@ export class GameRenderer {
       return;
     }
 
-    // 2. Rivais Infectados & Sub-Boss Nikele: novo pentagrama 4×4 RGBA limpo sob os pés (source-over!)
-    if (ai.curseIntroTimer <= 0 && this.cursePentagramImg && this.cursePentagramImg._ready && this.cursePentagramImg.naturalWidth > 0) {
-      const fIdx = this._curseBaseFramesSeq[Math.floor(state.tick / 6) % 4];
-      const breathe = 1 + Math.sin(state.tick * 0.14) * 0.04;
-      const sz = (isSub ? 256 : 236) * breathe;
-      this._drawSheetCell4x4(ctx, this.cursePentagramImg, fIdx, d.x, STAGE.floorY + 26, sz, sz, 0.92);
+    // 2. Rivais Infectados & Sub-Boss Nikele:
+    // - Se caiu no chão / K.O.: toca evaporação (frames 11..15) e desaparece completamente!
+    // - Se em pé: pentagrama vivo animando sempre via state.tick (nunca paralisado no LUTAR!).
+    if (this.cursePentagramImg && this.cursePentagramImg._ready && this.cursePentagramImg.naturalWidth > 0) {
+      if (downOnFloor) {
+        if (ai.flameEvapTimer > 0) {
+          const ep = 1 - ai.flameEvapTimer / 26;
+          const evapIdx = 11 + Math.min(4, Math.floor(ep * 5));
+          this._drawSheetCell4x4(ctx, this.cursePentagramImg, evapIdx, d.x, STAGE.floorY + 26, 256, 256, 0.90);
+        }
+        return;
+      }
+      if (ai.curseIntroTimer <= 0) {
+        const fIdx = this._curseBaseFramesSeq[Math.floor(state.tick / 6) % 4];
+        const breathe = 1 + Math.sin(state.tick * 0.14) * 0.04;
+        const sz = (isSub ? 256 : 236) * breathe;
+        this._drawSheetCell4x4(ctx, this.cursePentagramImg, fIdx, d.x, STAGE.floorY + 26, sz, sz, 0.92);
+      }
     }
   }
 
@@ -1379,12 +1394,16 @@ export class GameRenderer {
     const d = state.dummy;
     const isBoss = floor.kind === 'boss';
     const isSub = floor.kind === 'subboss';
+    const downOnFloor = Boolean(d.koLocked || d.state === 'KNOCKDOWN');
 
-    // 1. Novo Pentagrama + Chama Roxa 4×4 RGBA animado NA FRENTE do infectado (entrada completa 0..15 ou labareda 5..10)!
-    if (!d.koLocked && !isBoss && this.cursePentagramImg && this.cursePentagramImg._ready && this.cursePentagramImg.naturalWidth > 0) {
+    // 1. Novo Pentagrama + Chama Roxa 4×4 RGBA animado NA FRENTE (transformação Nikele ou labareda 5..10)!
+    if (!downOnFloor && !isBoss && this.cursePentagramImg && this.cursePentagramImg._ready && this.cursePentagramImg.naturalWidth > 0) {
       if (ai.curseIntroTimer > 0) {
+        // Anima suavemente com state.tick mesmo antes do LUTAR! destravar (nunca congela!)
         const p = 1 - ai.curseIntroTimer / Math.max(1, ai.curseIntroMax);
-        const frameIdx = Math.min(15, Math.max(0, Math.floor(p * 16)));
+        const frameIdx = p <= 0.01
+          ? 2 + (Math.floor(state.tick / 5) % 4)
+          : Math.min(15, Math.max(0, Math.floor(p * 16)));
         const size = isSub ? 320 : 295;
         this._drawSheetCell4x4(ctx, this.cursePentagramImg, frameIdx, d.x, STAGE.floorY + 24, size, size, 0.96);
       } else if (ai.flameBurstTimer > 0) {
@@ -1420,10 +1439,9 @@ export class GameRenderer {
       }
     }
 
-    // 3. Catapora Viva do Birolismo + Vírus Mascote provocador + Explosões POP! (birolismo-virus-8x2.webp)
+    // 3. Catapora Viva do Birolismo + Vírus Mascote provocador + Explosões POP! (nunca fica em cima no chão!)
     if (this.virusSheetImg && this.virusSheetImg._ready && this.virusSheetImg.naturalWidth > 0) {
-      // Brotos de catapora vivos no corpo dos infectados (NÃO no Biro Boss!)
-      if (!isBoss && !d.koLocked && ai.curseIntroTimer <= 0 && ai.virusSpots) {
+      if (!isBoss && !downOnFloor && ai.curseIntroTimer <= 0 && ai.virusSpots) {
         for (let i = 0; i < ai.virusSpots.length; i++) {
           const s = ai.virusSpots[i];
           if (!s.active) continue;
@@ -1432,15 +1450,13 @@ export class GameRenderer {
           this._drawSheetCell8x2(ctx, this.virusSheetImg, s.frame, sx, sy, s.size, s.size, 0.94);
         }
       }
-      // Vírus Mascote maior rindo ao lado do infectado (ou emanando do Biro Boss!)
-      if (ai.virusMascot && ai.virusMascot.active && !d.koLocked) {
+      if (ai.virusMascot && ai.virusMascot.active && !downOnFloor) {
         const vm = ai.virusMascot;
         const bounce = vm.phase === 'laugh' ? Math.sin(state.tick * 0.45) * 6 : Math.sin(state.tick * 0.16) * 3;
         const mx = d.x + vm.ox * vm.side;
         const my = d.y + vm.oy + bounce;
         this._drawSheetCell8x2(ctx, this.virusSheetImg, vm.frame, mx, my, 48, 48, 0.98);
       }
-      // Vírus voando e estourando em POP! quando o infectado apanha ou é curado no K.O.!
       if (ai.virusPops) {
         for (let i = 0; i < ai.virusPops.length; i++) {
           const vp = ai.virusPops[i];
@@ -4561,6 +4577,15 @@ export class GameRenderer {
         const sc = normImg.naturalWidth / 1280;
         ctx.drawImage(normImg, 94 * sc, 44 * sc, 134 * sc, 134 * sc, -size * 0.5, -size * 0.5, size, size);
       }
+      ctx.restore();
+    }
+
+    if (fighter.infectedVisual) {
+      // Mantém o retrato do HUD também roxo (nunca revela a cor original da Nikele!)
+      ctx.save();
+      ctx.globalCompositeOperation = 'color';
+      ctx.fillStyle = 'rgba(139, 44, 245, 0.82)';
+      ctx.fillRect(x, y, size, size);
       ctx.restore();
     }
 

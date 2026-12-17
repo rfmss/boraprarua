@@ -1319,7 +1319,7 @@ export class SpriteSheetManager {
     const sx = col * cellW;
     const sy = row * cellH;
 
-    const infectedTint = Boolean(fighter.infectedVisual && !fighter.koLocked);
+    const infectedTint = Boolean(fighter.infectedVisual);
     ctx.save();
     if (rot !== 0 || isAirCentered || flipX !== 1) {
       ctx.translate(snapX, snapY);
