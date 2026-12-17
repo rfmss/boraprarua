@@ -4055,16 +4055,26 @@ html.has-gamepad .input-hint #ih-pad-status { color: var(--bpr-yellow); }
   background: #00703B;
   border-right-color: #FFFFFF;
 }
-.tcard-sil {
+.tcard-art-mark {
   transform: skewX(6deg);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 100%;
-  height: 100%;
+  font-family: "Barlow Condensed", "Arial Black", Impact, sans-serif;
+  font-size: 32px;
+  font-weight: 900;
   color: #FED501;
+  text-shadow: 2px 2px 0 #090e1f;
 }
-.tcard.is-boss .tcard-sil { color: #002497; }
+.tcard.is-boss .tcard-art-mark {
+  color: #FD0002;
+  text-shadow: 2px 2px 0 #FFFFFF;
+}
+.tcard-sprite-sil.in-box {
+  width: 112%;
+  height: 112%;
+  background-size: 400% 400%;
+  background-repeat: no-repeat;
+  transform: skewX(6deg) scaleX(-1);
+  filter: brightness(0) saturate(0);
+}
 
 .tcard-main {
   flex: 1;
@@ -4107,18 +4117,25 @@ html.has-gamepad .input-hint #ih-pad-status { color: var(--bpr-yellow); }
   padding: 0;
 }
 
-/* Silhueta preta estilizada saltando PRA CIMA das barras bloqueadas (em escadinha!) */
+/* SILHUETA REAL DO SPRITE DO PERSONAGEM saltando PRA CIMA das barras bloqueadas! */
 .tcard-pop-sil {
   position: absolute;
-  bottom: 0;
-  transform: translateX(-50%) skewX(6deg);
+  bottom: -4px;
+  background-size: 400% 400%;
+  background-repeat: no-repeat;
+  transform: translateX(-50%) skewX(6deg) scaleX(-1);
   pointer-events: none;
   z-index: 3;
-  line-height: 0;
-  filter: drop-shadow(3px 2px 0 rgba(0, 36, 151, 0.55));
+  filter: brightness(0) saturate(0) drop-shadow(3px 2px 0 rgba(0, 36, 151, 0.72));
+}
+.tcard-pop-sil.is-wall {
+  transform: translateX(-50%) skewX(6deg);
+  bottom: -2px;
 }
 .tcard-pop-sil.is-boss {
   z-index: 5;
+  bottom: -6px;
+  filter: brightness(0) saturate(0) drop-shadow(0 0 6px rgba(192, 38, 211, 0.95)) drop-shadow(3px 2px 0 #002497);
 }
 
 /* Vírus do Birolismo animado rindo na lateral do andar atual! */
@@ -4170,10 +4187,10 @@ html.has-gamepad .input-hint #ih-pad-status { color: var(--bpr-yellow); }
 }
 .tcard-q {
   font-family: "Barlow Condensed", "Arial Black", Impact, sans-serif;
-  font-size: clamp(26px, 3.2vw, 36px);
+  font-size: clamp(18px, 2.2vw, 24px);
   font-weight: 900;
   color: #FED501;
-  text-shadow: 3px 3px 0 #002497;
+  text-shadow: 2px 2px 0 #002497;
   letter-spacing: 0.08em;
 }
 .tcard.is-boss .tcard-q {

@@ -4541,14 +4541,19 @@ const TOWER_PORTRAITS = {
   BONUS_WALL: './assets/explode/janeral-explode-muro.webp'
 };
 
-const SVG_SIL_FIGHTER = `<svg viewBox="0 0 64 64" width="54" height="54" aria-hidden="true"><circle cx="32" cy="17" r="10" fill="currentColor"/><path fill="currentColor" d="M12 62c2-17 9-29 20-29s18 12 20 29H12z"/></svg>`;
-const SVG_SIL_SUBBOSS = `<svg viewBox="0 0 64 64" width="54" height="54" aria-hidden="true"><path fill="currentColor" d="M22 18c0-7 4.5-12 10-12s10 5 10 12c0 4-2 8-4 10l12 34H14l12-34c-2-2-4-6-4-10z"/><circle cx="32" cy="31" r="3.5" fill="#f43f5e"/></svg>`;
-const SVG_SIL_BOSS = `<svg viewBox="0 0 76 64" width="66" height="56" aria-hidden="true"><path fill="#050814" d="M18 17h40l-4-10H22l-4 10zm-8 2h56v5H10v-5z"/><circle cx="38" cy="31" r="10" fill="#050814"/><circle cx="34" cy="30" r="2.2" fill="#22d3ee"/><circle cx="42" cy="30" r="2.2" fill="#22d3ee"/><path fill="#050814" d="M4 47l15-10h38l15 10-6 17H10L4 47z"/></svg>`;
-const SVG_SIL_BONUS = `<svg viewBox="0 0 64 64" width="52" height="52" aria-hidden="true"><path fill="currentColor" d="M6 12h52v11H6zm0 15h24v11H6zm28 0h24v11H34zM6 42h52v11H6z"/><path stroke="#facc15" stroke-width="3" fill="none" d="M32 10l-4 14 7 9-5 19"/></svg>`;
-// Silhuetas de combate estilo arcade que saltam PRA CIMA das barras bloqueadas na Torre (em escadinha!)
-const SVG_POP_FIGHTER = `<svg viewBox="0 0 88 86" width="84" height="82" aria-hidden="true"><path fill="#080d1e" d="M46 10c7 0 11 5 11 11 0 3-1 6-3 8l10 7 9-8 6 7-12 15-8-4 5 40H26l6-33-11-4-6-11 7-6 8 7 8-7c-2-2-3-5-3-9 0-7 5-13 11-13z"/></svg>`;
-const SVG_POP_SUBBOSS = `<svg viewBox="0 0 90 88" width="86" height="84" aria-hidden="true"><path fill="#080d1e" d="M46 8c9 0 14 6 14 14 0 5-2 9-4 12 7 4 11 10 12 18l-10 3 10 33H24l10-33-10-3c1-8 5-14 12-18-3-3-5-7-5-12 0-8 6-14 15-14z"/><path fill="#080d1e" d="M31 14c-9 5-13 16-10 29 5-4 10-9 12-15zm30 0c9 5 13 16 10 29-5-4-10-9-12-15z"/></svg>`;
-const SVG_POP_BOSS = `<svg viewBox="0 0 96 90" width="90" height="84" aria-hidden="true"><path fill="#080d1e" d="M24 22h48l-6-14H30l-6 14zm-10 2h68v6H14v-6z"/><circle cx="48" cy="40" r="12" fill="#080d1e"/><circle cx="43" cy="39" r="2.6" fill="#e879f9"/><circle cx="53" cy="39" r="2.6" fill="#e879f9"/><path fill="#080d1e" d="M8 62l19-12h42l19 12-8 28H16L8 62z"/></svg>`;
+const TOWER_SILHOUETTES = {
+  GOSTOSO_DA_PAULISTA: { url: './assets/sprites/gostoso-sheet-1.webp', pos: '0% 0%', size: 94 },
+  LULY:                { url: './assets/sprites/luly-sheet-1.webp', pos: '0% 0%', size: 92 },
+  JANERAL:             { url: './assets/sprites/janeral-sheet-1.webp', pos: '0% 0%', size: 94 },
+  NAMASTREZE:          { url: './assets/sprites/namastreze-sheet-1.webp', pos: '0% 0%', size: 96 },
+  PYX_KARAMELO:        { url: './assets/sprites/pyx-karamelo-sheet-1.webp', pos: '0% 0%', size: 102 },
+  MALLIPE:             { url: './assets/sprites/mallipe-salao-sheet-1.webp', pos: '0% 0%', size: 104 },
+  FATIMA:              { url: './assets/sprites/fatima-burca-sheet-1.webp', pos: '0% 0%', size: 94 },
+  MILLIPE:             { url: './assets/sprites/milipe-sheet-1.webp', pos: '0% 0%', size: 104 },
+  NIKELE:              { url: './assets/sprites/nikele-transform-4x4.webp', pos: '100% 33.33%', size: 104 },
+  BIRO:                { url: './assets/sprites/biro-sheet-1.webp', pos: '0% 0%', size: 112 },
+  BONUS_WALL:          { url: './assets/explode/janeral-explode-muro.webp', pos: '0% 0%', size: 84 }
+};
 
 function clearTowerTimers() {
   if (towerAutoLaunchTimer) { clearTimeout(towerAutoLaunchTimer); towerAutoLaunchTimer = 0; }
@@ -4642,11 +4647,7 @@ function renderTowerModal(justClearedIdx = -1) {
       (fl.kind === 'boss' ? ' is-boss' : fl.kind === 'subboss' ? ' is-subboss' : fl.kind === 'bonus' ? ' is-bonus' : '');
 
     const portrait = TOWER_PORTRAITS[fl.opponentId];
-    const silSvg =
-      fl.kind === 'boss' ? SVG_SIL_BOSS :
-      fl.kind === 'subboss' ? SVG_SIL_SUBBOSS :
-      fl.kind === 'bonus' ? SVG_SIL_BONUS :
-      SVG_SIL_FIGHTER;
+    const silSpec = TOWER_SILHOUETTES[fl.opponentId] || TOWER_SILHOUETTES.BIRO;
 
     const oppProf = CHARACTERS[fl.opponentId] || CHARACTERS.BIRO;
     const shortLabel =
@@ -4655,13 +4656,15 @@ function renderTowerModal(justClearedIdx = -1) {
       fl.kind === 'subboss' ? (isCleared ? oppProf.shortName : 'SURPRESA!') :
       oppProf.shortName;
 
-    // Só revela imagem real no andar atual ou vencido (Boss mantém mistério até vencer!)
+    // Só revela retrato colorido no andar atual ou vencido; bloqueados mostram '?' limpo (sem pino de boliche!)
     const showArt = (isCurrent || isCleared) && portrait && fl.kind !== 'boss';
     const artHtml = showArt
       ? (fl.kind === 'bonus'
           ? `<div class="tcard-wall-thumb${isCleared ? ' smashed' : ''}" style="background-image:url('${portrait}')"></div>`
           : `<img src="${portrait}" alt="" />`)
-      : `<div class="tcard-sil">${silSvg}</div>`;
+      : (fl.kind === 'boss' && isCurrent
+          ? `<div class="tcard-sprite-sil in-box" style="background-image:url('${silSpec.url}');background-position:${silSpec.pos}"></div>`
+          : `<span class="tcard-art-mark">${fl.kind === 'bonus' ? '★' : '?'}</span>`);
 
     let statusHtml = '';
     if (isCurrent && (fl.kind === 'rival' || fl.kind === 'subboss')) {
@@ -4675,7 +4678,7 @@ function renderTowerModal(justClearedIdx = -1) {
     }
 
     const mainHtml = isLocked
-      ? `<span class="tcard-q">${fl.kind === 'bonus' ? '★' : '?'}</span>`
+      ? `<span class="tcard-q">${fl.kind === 'bonus' ? 'FASE BÔNUS' : fl.kind === 'boss' ? 'CHEFÃO FINAL' : fl.kind === 'subboss' ? 'SUB-BOSS' : '???'}</span>`
       : `<div class="tcard-name-group"><span class="tcard-title">${shortLabel}</span>${statusHtml}</div>`;
 
     const stampHtml = isCleared
@@ -4687,13 +4690,14 @@ function renderTowerModal(justClearedIdx = -1) {
       ? `<span class="tcard-virus-anim" aria-hidden="true"></span>`
       : '';
 
-    // Silhuetas estilizadas saltando PRA CIMA das barras bloqueadas em escadinha (mockup do autor!)
-    const popOffsets = [32, 46, 60, 40, 56, 70, 76, 48];
+    // SILHUETA REAL DO SPRITE DO PERSONAGEM saltando PRA CIMA das barras bloqueadas em escadinha!
+    const popOffsets = [68, 76, 82, 74, 66, 74, 82, 74];
     let popSilHtml = '';
-    if (isLocked && fl.kind !== 'bonus') {
-      const popSvg = fl.kind === 'boss' ? SVG_POP_BOSS : fl.kind === 'subboss' ? SVG_POP_SUBBOSS : SVG_POP_FIGHTER;
-      const leftPct = popOffsets[i] || 52;
-      popSilHtml = `<div class="tcard-pop-sil${fl.kind === 'boss' ? ' is-boss' : ''}" style="left:${leftPct}%">${popSvg}</div>`;
+    if (isLocked && silSpec) {
+      const leftPct = popOffsets[i] || 74;
+      const sz = silSpec.size || 96;
+      const isWall = fl.kind === 'bonus';
+      popSilHtml = `<div class="tcard-pop-sil${fl.kind === 'boss' ? ' is-boss' : ''}${isWall ? ' is-wall' : ''}" style="left:${leftPct}%;width:${sz}px;height:${sz}px;background-image:url('${silSpec.url}');background-position:${silSpec.pos}" aria-hidden="true"></div>`;
     }
 
     el.innerHTML = `
