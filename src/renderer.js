@@ -836,7 +836,7 @@ export class GameRenderer {
     this.maryExitImg = this._loadImage('./assets/sprites/mary-exit-sheet.webp');
     this.cursePentagramImg = this._loadImage('./assets/vfx/curse-pentagram-4x4.webp');
     this.virusSheetImg = this._loadImage('./assets/vfx/birolismo-virus-8x2.webp');
-    this.saiQuebrandoImg = this._loadImage('./assets/vfx/sai-quebrando.webp');
+    this.quebraTudoImg = this._loadImage('./assets/vfx/quebra-tudo.webp');
     this.assistItemsImg = this._loadImage('./assets/vfx/assist-items-4x2.webp');
     this.nikeleWigImg = this._loadImage('./assets/sprites/nikele-wig.webp');
     this.bonusWallImg = this._loadImage('./assets/explode/janeral-explode-muro.webp');
@@ -1857,11 +1857,11 @@ export class GameRenderer {
       ctx.translate(cw * 0.5, cy);
       ctx.scale(popScale, popScale);
 
-      if (this.saiQuebrandoImg && this.saiQuebrandoImg._ready && this.saiQuebrandoImg.naturalWidth > 0) {
-        // Arte WebP oficial de SAI QUEBRANDO!! (plug-and-play assim que existir!)
+      if (this.quebraTudoImg && this.quebraTudoImg._ready && this.quebraTudoImg.naturalWidth > 0) {
+        // Arte WebP oficial de QUEBRA TUDO!! (plug-and-play assim que existir!)
         const dw = Math.min(cw * 0.72, 460);
-        const dh = dw * (this.saiQuebrandoImg.naturalHeight / this.saiQuebrandoImg.naturalWidth);
-        ctx.drawImage(this.saiQuebrandoImg, -dw * 0.5, -dh * 0.5, dw, dh);
+        const dh = dw * (this.quebraTudoImg.naturalHeight / this.quebraTudoImg.naturalWidth);
+        ctx.drawImage(this.quebraTudoImg, -dw * 0.5, -dh * 0.5, dw, dh);
       } else {
         // Fallback Bíblia 3D Extrudada rachando em 2 blocos deslocados (cores sólidas HQ, ZERO gradiente!)
         const slope = -0.08;
@@ -1892,7 +1892,7 @@ export class GameRenderer {
         ctx.font = `900 34px ${fontStack}`;
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
-        ctx.fillText('SAI QUEBRANDO!!', 0, -1);
+        ctx.fillText('QUEBRA TUDO!!', 0, -1);
         ctx.restore();
 
         // Selo de cura recuperada (+50% do dano do combo!)

@@ -1483,9 +1483,9 @@ export class AudioManager {
   }
 
   playSaiQuebrando(x = STAGE.width * 0.5) {
-    // Pronto para usar ./assets/sfx/sai_quebrando.ogg assim que o áudio Suno entrar!
-    if (this.buffers.sai_quebrando) {
-      this._playSample('sai_quebrando', { volume: 0.95, pitchMin: 0.99, pitchMax: 1.01, x });
+    // Pronto para usar ./assets/sfx/quebra_tudo.ogg assim que o áudio Suno entrar!
+    if (this.buffers.quebra_tudo) {
+      this._playSample('quebra_tudo', { volume: 0.95, pitchMin: 0.99, pitchMax: 1.01, x });
     }
     this._playSample(this._pickSfxVariant('special_clash'), { volume: 0.82, pitchMin: 0.92, pitchMax: 1.04, x });
     this._playSample(this._pickSfxVariant('special_super_flash'), { volume: 0.76, pitchMin: 1.04, pitchMax: 1.12, x });
