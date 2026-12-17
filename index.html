@@ -65,7 +65,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@300;700;900&display=swap" />
-  <link rel="stylesheet" href="./styles/main.css?v=0.53.3" />
+  <link rel="stylesheet" href="./styles/main.css?v=0.54.5" />
   <style>
     /* Pré-carregamento minimalista 3D extrudado — barra e texto no MESMO ângulo diagonal (-6deg)! */
     #boot-loader {
@@ -183,6 +183,7 @@
             </div>
             <!-- Ações minimalistas pós-contagem SF2 (sem fundo, sem modal — 100% foco na pose de vitória!) -->
             <div id="victory-actions-bar" class="victory-actions-bar" hidden aria-label="Opções pós-round">
+              <button id="btn-victory-next-floor" class="victory-arcade-btn primary" type="button" hidden>▶ PRÓXIMO ANDAR</button>
               <button id="btn-victory-rematch" class="victory-arcade-btn primary" type="button">↻ REVANCHE</button>
               <button id="btn-victory-roster" class="victory-arcade-btn secondary" type="button">★ ELENCO</button>
             </div>
@@ -424,12 +425,17 @@
           </div>
 
           <nav class="title-menu-col" aria-label="Menu Principal">
-            <button id="btn-title-roster" class="comic-menu-btn primary" type="button">
-              <span class="cmb-tag">01</span>
-              <span class="cmb-text"><strong>ESCOLHER LUTADOR</strong><small>8 LUTADORES • 7 CENÁRIOS</small></span>
+            <button id="btn-title-tower" class="comic-menu-btn primary tower-cta" type="button">
+              <span class="cmb-tag">★</span>
+              <span class="cmb-text"><strong id="title-tower-label">MODO TORRE</strong><small id="title-tower-sub">8 FASES • BÔNUS • NIKELE • BOSS QUÂNTICO</small></span>
               <span class="cmb-arrow">▶</span>
             </button>
-            <button id="btn-title-suggest" class="comic-menu-btn secondary" type="button">
+            <button id="btn-title-roster" class="comic-menu-btn secondary" type="button">
+              <span class="cmb-tag">01</span>
+              <span class="cmb-text"><strong>LUTA LIVRE / TREINO</strong><small>8 LUTADORES • 7 CENÁRIOS</small></span>
+              <span class="cmb-arrow">▶</span>
+            </button>
+            <button id="btn-title-suggest" class="comic-menu-btn neutral" type="button">
               <span class="cmb-tag">02</span>
               <span class="cmb-text"><strong>OFICINA DO BETA</strong><small>IDEIAS, LUTADORES &amp; BUGS</small></span>
               <span class="cmb-arrow">★</span>
@@ -779,7 +785,40 @@
     </div>
   </div>
 
-  <script type="module" src="./src/main.js?v=0.53.3"></script>
+  <div id="tower-modal" class="tower-stage-overlay" hidden role="dialog" aria-modal="true" aria-label="Torre Bora Pra Rua">
+    <div class="tower-bg-stripes" aria-hidden="true"></div>
+    <div class="tower-bg-glow" aria-hidden="true"></div>
+    <button id="btn-tower-close" class="tower-exit-chip" type="button" title="Voltar ao Menu">✕</button>
+
+    <div class="tower-cinema-grid">
+      <!-- Cartaz 3D gigante do SEU lutador (Esquerda) -->
+      <div class="tower-hero-poster" id="tower-hero-poster">
+        <div class="thp-frame">
+          <img id="tower-hero-img" class="thp-img" src="./assets/fazol-closeup.webp" alt="" />
+          <div class="thp-halftone" aria-hidden="true"></div>
+          <div class="thp-name-bar">
+            <span id="tower-hero-name" class="thp-name">GOSTOSO</span>
+          </div>
+        </div>
+        <div id="tower-pips" class="tower-pips" aria-hidden="true"></div>
+      </div>
+
+      <!-- Emblema VS elétrico central -->
+      <div class="tower-vs-bolt" aria-hidden="true">
+        <span class="tvb-text">VS</span>
+      </div>
+
+      <!-- A TORRE: 8 Cartelados 3D Extrudados Inclinados (Direita) -->
+      <div id="tower-stack" class="tower-totem" aria-label="Torre de Lutas"></div>
+    </div>
+
+    <!-- Barra elétrica automática de entrada na luta (toque em qualquer lugar para pular) -->
+    <div class="tower-charge-wrap" aria-hidden="true">
+      <div id="tower-charge-bar" class="tower-charge-bar"></div>
+    </div>
+  </div>
+
+  <script type="module" src="./src/main.js?v=0.54.5"></script>
   <script data-goatcounter="https://boraprarua.goatcounter.com/count"
           async src="//gc.zgo.at/count.js"></script>
 </body>

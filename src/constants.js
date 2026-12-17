@@ -240,6 +240,28 @@ export const CHARACTERS = {
     specialTag: 'RAJADÃO!',
     victoryLine: '',
     portrait: null
+  },
+  NIKELE: {
+    id: 'NIKELE',
+    name: 'NIKELE • BRUXA VERMELHA',
+    shortName: 'NIKELE',
+    rageReady: '★ FEITIÇO PRONTO!',
+    rageBanner: 'FEITIÇO RUBI!!',
+    rageFinish: 'EXPLODE!!',
+    specialTag: 'FEITIÇO!',
+    victoryLine: '',
+    portrait: './assets/arma-secreta-vovo.webp'
+  },
+  BONUS_WALL: {
+    id: 'BONUS_WALL',
+    name: 'MURO DAS FAKE NEWS',
+    shortName: 'MURO FAKE',
+    rageReady: '',
+    rageBanner: '',
+    rageFinish: '',
+    specialTag: '',
+    victoryLine: '',
+    portrait: null
   }
 };
 

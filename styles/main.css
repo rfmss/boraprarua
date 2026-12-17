@@ -3728,3 +3728,520 @@ html.has-gamepad .input-hint #ih-pad-status { color: var(--bpr-yellow); }
   color: #fff8e6 !important;
   border-color: #18141e !important;
 }
+
+
+/* =========================================================
+   MODO TORRE — BÍBLIA 3D EXTRUDADA BRASILEIRA (ZERO DARK MODE!)
+   ========================================================= */
+.tower-stage-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 64;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  background: #002EB2;
+  user-select: none;
+  cursor: pointer;
+}
+.tower-stage-overlay[hidden] { display: none; }
+
+.tower-stage-overlay[data-tier="subboss"] {
+  background: #BE0000;
+}
+.tower-stage-overlay[data-tier="boss"] {
+  background: #002497;
+}
+.tower-stage-overlay[data-tier="bonus"] {
+  background: #008C4A;
+}
+
+/* Faixas diagonais dinâmicas da Bíblia (cores sólidas chapadas, ZERO gradiente!) */
+.tower-bg-stripes {
+  position: absolute;
+  inset: -40%;
+  background-color: transparent;
+  background-image: repeating-linear-gradient(
+    -12deg,
+    rgba(254, 213, 1, 0.08) 0px,
+    rgba(254, 213, 1, 0.08) 28px,
+    transparent 28px,
+    transparent 76px
+  );
+  animation: towerStripesDrift 6s linear infinite;
+  pointer-events: none;
+}
+@keyframes towerStripesDrift {
+  from { transform: translateX(0); }
+  to { transform: translateX(78px); }
+}
+
+.tower-bg-glow {
+  display: none;
+}
+
+.tower-exit-chip {
+  position: absolute;
+  top: 14px;
+  right: 16px;
+  z-index: 10;
+  width: 42px;
+  height: 42px;
+  border-radius: 0;
+  background: #FD0002;
+  color: #FFFFFF;
+  border: 0;
+  box-shadow: 4px 4px 0 #BE0000, 8px 8px 0 #002497;
+  transform: rotate(-4deg);
+  font-weight: 900;
+  font-size: 18px;
+  cursor: pointer;
+}
+.tower-exit-chip:hover { background: #FED501; color: #FD0002; }
+
+.tower-cinema-grid {
+  position: relative;
+  z-index: 2;
+  width: min(1060px, 94vw);
+  height: min(640px, 88vh);
+  display: grid;
+  grid-template-columns: minmax(240px, 0.92fr) auto minmax(300px, 1.18fr);
+  align-items: center;
+  gap: clamp(14px, 2.6vw, 34px);
+}
+
+/* CARTAZ 3D EXTRUDADO DO SEU HERÓI (ESQUERDA) */
+.tower-hero-poster {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+  transform: rotate(-5deg);
+  animation: towerHeroEnter 0.42s cubic-bezier(0.2, 1.25, 0.4, 1) both;
+}
+@keyframes towerHeroEnter {
+  from { opacity: 0; transform: translateX(-48px) rotate(-9deg) scale(0.92); }
+  to { opacity: 1; transform: translateX(0) rotate(-5deg) scale(1); }
+}
+
+.thp-frame {
+  position: relative;
+  width: clamp(210px, 26vw, 320px);
+  aspect-ratio: 3 / 4;
+  background: #FED501;
+  border: 8px solid #FED501;
+  box-shadow:
+    5px 5px 0 #DF9A00,
+    10px 10px 0 #FD0002,
+    16px 16px 0 #002497;
+  overflow: hidden;
+}
+.thp-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center top;
+  display: block;
+  filter: contrast(1.06) saturate(1.1);
+}
+.thp-halftone {
+  display: none;
+}
+.thp-name-bar {
+  position: absolute;
+  left: -8px;
+  right: -8px;
+  bottom: 12px;
+  background: #FD0002;
+  padding: 8px 14px;
+  transform: skewX(-6deg);
+  box-shadow: 0 5px 0 #BE0000;
+  text-align: center;
+}
+.thp-name {
+  display: inline-block;
+  transform: skewX(6deg);
+  color: #FFFFFF;
+  font-family: "Barlow Condensed", "Arial Black", Impact, sans-serif;
+  font-size: clamp(22px, 2.8vw, 32px);
+  font-weight: 900;
+  letter-spacing: 0.04em;
+  text-shadow: 3px 3px 0 #BE0000;
+}
+
+.tower-pips {
+  display: flex;
+  gap: 7px;
+  padding: 7px 14px;
+  background: #00A859;
+  box-shadow: 4px 4px 0 #00703B, 8px 8px 0 #002497;
+  transform: skewX(-8deg);
+}
+.tower-pip {
+  width: 15px;
+  height: 11px;
+  background: #00703B;
+}
+.tower-pip.done { background: #FFFFFF; }
+.tower-pip.now { background: #FED501; transform: scale(1.18); }
+.tower-pip.boss { background: #FD0002; }
+
+/* EMBLEMA VS — BLOCO 3D AMARELO COM TEXTO VERMELHO (ESTILO 13 DA BÍBLIA!) */
+.tower-vs-bolt {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 78px;
+  height: 78px;
+  background: #FED501;
+  box-shadow:
+    5px 5px 0 #DF9A00,
+    10px 10px 0 #FD0002,
+    14px 14px 0 #002497;
+  transform: rotate(-7deg) skewX(-5deg);
+  animation: towerVsPulse 0.85s ease-in-out infinite alternate;
+}
+@keyframes towerVsPulse {
+  from { transform: rotate(-7deg) skewX(-5deg) scale(1); }
+  to { transform: rotate(-5deg) skewX(-5deg) scale(1.1); }
+}
+.tvb-text {
+  font-family: "Barlow Condensed", "Arial Black", Impact, sans-serif;
+  font-size: 38px;
+  font-weight: 900;
+  color: #FD0002;
+  text-shadow: 2px 2px 0 #FFFFFF;
+}
+
+/* A TORRE: 8 BLOCOS 3D EXTRUDADOS EMPILHADOS (DIREITA) */
+.tower-totem {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  width: 100%;
+  max-height: 84vh;
+  padding-bottom: 12px;
+  justify-content: center;
+  transform: rotate(-3deg);
+}
+
+.tcard {
+  position: relative;
+  display: flex;
+  align-items: center;
+  height: clamp(48px, 7.8vh, 62px);
+  padding: 0 14px 0 0;
+  background: #0034D0;
+  border: 0;
+  box-shadow: 5px 5px 0 #002497;
+  transform: skewX(-6deg);
+  overflow: visible;
+  transition: transform 0.35s cubic-bezier(0.2, 1.35, 0.4, 1), box-shadow 0.3s ease;
+}
+
+/* Chefão no topo: bloco maior amarelo/azul extrudado! */
+.tcard.is-boss {
+  height: clamp(60px, 9.6vh, 76px);
+  background: #FED501;
+  box-shadow: 6px 6px 0 #DF9A00, 11px 11px 0 #002497;
+}
+.tcard.is-subboss {
+  background: #D70101;
+  box-shadow: 5px 5px 0 #990000;
+}
+.tcard.is-bonus {
+  background: #00A859;
+  box-shadow: 5px 5px 0 #00703B;
+}
+
+/* Oculto: azul vibrante da Bíblia (sem cara de dark mode apagado!) */
+.tcard.locked {
+  opacity: 0.92;
+}
+
+/* ANDAR ATUAL: BLOCO GIGANTE VERMELHO EXTRUDADO (ESTILO LOGO DA BÍBLIA!) */
+.tcard.current {
+  height: clamp(70px, 11.4vh, 88px);
+  background: #FD0002;
+  box-shadow:
+    6px 6px 0 #BE0000,
+    12px 12px 0 #FED501,
+    17px 17px 0 #002497;
+  transform: skewX(-6deg) scale(1.06) translateX(-12px);
+  z-index: 4;
+}
+.tcard.current.is-boss,
+.tcard.current.is-bonus {
+  background: #FED501;
+  box-shadow:
+    6px 6px 0 #DF9A00,
+    12px 12px 0 #FD0002,
+    17px 17px 0 #002497;
+}
+.tcard.current.reveal-pop {
+  animation: towerRevealPop 0.55s cubic-bezier(0.18, 1.4, 0.38, 1) both;
+}
+@keyframes towerRevealPop {
+  0% { transform: skewX(-6deg) scale(0.92) translateX(24px); }
+  55% { transform: skewX(-6deg) scale(1.11) translateX(-16px); }
+  100% { transform: skewX(-6deg) scale(1.06) translateX(-12px); }
+}
+
+/* ANDAR VENCIDO: VERDE BANDEIRA VIBRANTE + CARIMBO AMARELO K.O.! */
+.tcard.cleared {
+  background: #00A859;
+  box-shadow: 5px 5px 0 #00703B;
+}
+
+.tcard-art {
+  position: relative;
+  width: clamp(68px, 9vw, 94px);
+  height: 100%;
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #002497;
+  border-right: 5px solid #FED501;
+  overflow: hidden;
+}
+.tcard-art img {
+  width: 112%;
+  height: 112%;
+  object-fit: cover;
+  object-position: center top;
+  transform: skewX(6deg);
+}
+/* Recorte exato 1 célula da folha 4×4 do Muro das Fake News! */
+.tcard-wall-thumb {
+  width: 114%;
+  height: 114%;
+  background-size: 400% 400%;
+  background-position: 0% 0%;
+  background-repeat: no-repeat;
+  transform: skewX(6deg);
+}
+.tcard-wall-thumb.smashed {
+  background-position: 100% 100%;
+}
+.tcard.current .tcard-art {
+  background: #FED501;
+  border-right-color: #FFFFFF;
+}
+.tcard.cleared .tcard-art {
+  background: #00703B;
+  border-right-color: #FFFFFF;
+}
+.tcard-sil {
+  transform: skewX(6deg);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  color: #FED501;
+}
+.tcard.is-boss .tcard-sil { color: #002497; }
+
+.tcard-main {
+  flex: 1;
+  min-width: 0;
+  padding-left: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  transform: skewX(6deg);
+}
+.tcard-name-group {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  min-width: 0;
+  flex-wrap: nowrap;
+}
+.tcard-status {
+  font-family: "Barlow Condensed", "Arial Black", sans-serif;
+  font-size: clamp(12px, 1.4vw, 15px);
+  font-weight: 900;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  padding: 1px 8px;
+}
+.tcard-status.is-infected {
+  background: #6d28d9;
+  color: #FED501;
+  box-shadow: 3px 3px 0 #090e1f;
+}
+.tcard-status.is-boss-tag {
+  background: #FD0002;
+  color: #FFFFFF;
+  box-shadow: 3px 3px 0 #090e1f;
+}
+.tcard-status.is-cured {
+  color: #fef08a;
+  text-shadow: 2px 2px 0 #00703B;
+  padding: 0;
+}
+
+/* Silhueta preta estilizada saltando PRA CIMA das barras bloqueadas (em escadinha!) */
+.tcard-pop-sil {
+  position: absolute;
+  bottom: 0;
+  transform: translateX(-50%) skewX(6deg);
+  pointer-events: none;
+  z-index: 3;
+  line-height: 0;
+  filter: drop-shadow(3px 2px 0 rgba(0, 36, 151, 0.55));
+}
+.tcard-pop-sil.is-boss {
+  z-index: 5;
+}
+
+/* Vírus do Birolismo animado rindo na lateral do andar atual! */
+.tcard-virus-anim {
+  position: absolute;
+  right: 12px;
+  top: 50%;
+  width: 56px;
+  height: 56px;
+  margin-top: -28px;
+  background-image: url('../assets/vfx/birolismo-virus-8x2.webp');
+  background-size: 800% 200%;
+  background-position: 57.14% 0%;
+  background-repeat: no-repeat;
+  transform: skewX(6deg);
+  z-index: 6;
+  pointer-events: none;
+  animation: tcardVirusLaugh 0.48s steps(4) infinite, tcardVirusBob 0.7s ease-in-out infinite alternate;
+}
+@keyframes tcardVirusLaugh {
+  from { background-position: 57.14% 0%; }
+  to { background-position: 114.28% 0%; }
+}
+@keyframes tcardVirusBob {
+  from { transform: skewX(6deg) translateY(-4px) rotate(-6deg); }
+  to { transform: skewX(6deg) translateY(4px) rotate(6deg); }
+}
+.tcard-title {
+  font-family: "Barlow Condensed", "Arial Black", Impact, sans-serif;
+  font-size: clamp(20px, 2.5vw, 28px);
+  font-weight: 900;
+  letter-spacing: 0.04em;
+  color: #FFFFFF;
+  text-shadow: 3px 3px 0 #002497;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.tcard.current .tcard-title {
+  font-size: clamp(24px, 3vw, 34px);
+  color: #FFFFFF;
+  text-shadow: 3px 3px 0 #BE0000;
+}
+.tcard.current.is-boss .tcard-title,
+.tcard.current.is-bonus .tcard-title,
+.tcard.is-boss .tcard-title {
+  color: #FD0002;
+  text-shadow: 2px 2px 0 #FFFFFF;
+}
+.tcard-q {
+  font-family: "Barlow Condensed", "Arial Black", Impact, sans-serif;
+  font-size: clamp(26px, 3.2vw, 36px);
+  font-weight: 900;
+  color: #FED501;
+  text-shadow: 3px 3px 0 #002497;
+  letter-spacing: 0.08em;
+}
+.tcard.is-boss .tcard-q {
+  color: #FD0002;
+  text-shadow: 2px 2px 0 #FFFFFF;
+}
+.tcard.is-bonus .tcard-q {
+  color: #FED501;
+  text-shadow: 3px 3px 0 #00703B;
+}
+
+/* CARIMBO DIAGONAL K.O. EM BLOCO AMARELO 3D! */
+.tcard-stamp {
+  position: absolute;
+  right: 14px;
+  top: 50%;
+  transform: translateY(-50%) rotate(-8deg) skewX(6deg);
+  padding: 2px 12px;
+  background: #FED501;
+  color: #FD0002;
+  border: 0;
+  box-shadow: 3px 3px 0 #DF9A00, 6px 6px 0 #00703B;
+  font-family: "Barlow Condensed", "Arial Black", Impact, sans-serif;
+  font-size: 18px;
+  font-weight: 900;
+  letter-spacing: 0.06em;
+}
+.tcard-stamp.just-stamped {
+  animation: koStampSlam 0.42s cubic-bezier(0.15, 1.5, 0.4, 1) both;
+}
+@keyframes koStampSlam {
+  0% { opacity: 0; transform: translateY(-50%) rotate(-24deg) scale(2.8); }
+  70% { opacity: 1; transform: translateY(-50%) rotate(-6deg) scale(0.92); }
+  100% { opacity: 1; transform: translateY(-50%) rotate(-8deg) scale(1); }
+}
+
+/* Barra automática vibrante na base */
+.tower-charge-wrap {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 10px;
+  background: #002497;
+  z-index: 8;
+}
+.tower-charge-bar {
+  height: 100%;
+  width: 0%;
+  background: #FED501;
+}
+.tower-charge-bar.charging {
+  animation: towerAutoCharge 2.65s linear forwards;
+}
+@keyframes towerAutoCharge {
+  from { width: 0%; }
+  to { width: 100%; }
+}
+
+/* Mobile retrato: cartaz compacto no topo + torre cheia embaixo */
+@media (max-width: 760px) {
+  .tower-cinema-grid {
+    grid-template-columns: 1fr;
+    grid-template-rows: auto auto 1fr;
+    height: 92vh;
+    gap: 8px;
+    padding-top: 8px;
+  }
+  .tower-hero-poster {
+    flex-direction: row;
+    justify-content: center;
+    transform: rotate(-2deg);
+    gap: 10px;
+  }
+  .thp-frame {
+    width: 96px;
+    aspect-ratio: 1 / 1;
+    border-width: 5px;
+    box-shadow: 4px 4px 0 #DF9A00, 8px 8px 0 #FD0002;
+  }
+  .thp-name-bar { bottom: 4px; padding: 3px 6px; }
+  .thp-name { font-size: 13px; }
+  .tower-vs-bolt {
+    width: 48px;
+    height: 40px;
+    margin: -6px auto;
+  }
+  .tvb-text { font-size: 20px; }
+  .tower-totem { transform: rotate(-1.5deg); gap: 7px; }
+  .tcard { height: 46px; }
+  .tcard.current { height: 64px; transform: skewX(-5deg) scale(1.03); }
+  .tcard.is-boss { height: 54px; }
+}

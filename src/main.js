@@ -23,6 +23,9 @@ import { HudEditor } from './hud-editor.js';
 import { Fighter, rectsOverlap } from './fighter.js';
 import { GameRenderer } from './renderer.js';
 import { hasExplode, explodeDuration, explodeTick, getExplodeAftermath, resolveExplodeId, preloadExplodeAssets, drawExplodeNukeOutro } from './explode-director.js';
+import { createAiState, resetAiForFloor, updateArcadeAi, notifyNikeleHit, notifyVirusPop, triggerVirusCureBurst } from './ai.js';
+import { createAssistState, resetAssistForRound, triggerAntiDefeatAssist, updateAssistState } from './anti-defeat.js';
+import { createArcadeState, buildTowerFloors, POSSESSED_QUOTES, saveTowerProgress, loadTowerProgress, clearTowerProgress, recordTowerCrown } from './arcade.js';
 
 const appShell = document.getElementById('app');
 const canvas = document.getElementById('game-canvas');
@@ -49,6 +52,17 @@ const splashFlash = document.getElementById('splash-flash');
 const splashTransitionCanvas = document.getElementById('splash-transition-canvas');
 const titleModal = document.getElementById('title-modal');
 const btnTitleRoster = document.getElementById('btn-title-roster');
+const btnTitleTower = document.getElementById('btn-title-tower');
+const titleTowerLabel = document.getElementById('title-tower-label');
+const titleTowerSub = document.getElementById('title-tower-sub');
+const towerModal = document.getElementById('tower-modal');
+const towerStack = document.getElementById('tower-stack');
+const towerHeroImg = document.getElementById('tower-hero-img');
+const towerHeroName = document.getElementById('tower-hero-name');
+const towerPips = document.getElementById('tower-pips');
+const towerChargeBar = document.getElementById('tower-charge-bar');
+const btnTowerClose = document.getElementById('btn-tower-close');
+const btnVictoryNextFloor = document.getElementById('btn-victory-next-floor');
 const btnTitleSuggest = document.getElementById('btn-title-suggest');
 const suggestModal = document.getElementById('suggest-modal');
 const suggestForm = document.getElementById('suggest-form');
@@ -179,10 +193,14 @@ const state = {
   hyperFinishMax: 96,
   spCallout: { active: false, text: '', timer: 0, maxTimer: 84 },
   combatTags: Array.from({ length: 4 }, () => ({
-    active: false, text: '', fg: '#f2ede2', bg: '#151824', x: 0, y: 0, timer: 0, maxTimer: 54
+    active: false, text: '', baseText: '', count: 1, lane: 0, fg: '#f2ede2', bg: '#151824', x: 0, y: 0, timer: 0, maxTimer: 54
   })),
+  combatTagLastFrame: Object.create(null),
   hero,
   dummy,
+  arcade: createArcadeState(),
+  ai: createAiState(),
+  assist: createAssistState(),
   projectiles,
   particles,
   hitstop: 0,
@@ -352,12 +370,12 @@ function syncBgmContext(forceReselect = false) {
     sound.setBgmContext('roster');
   } else if (titleOpen || pauseOpen || guideOpen || suggestOpen || (hudEditor && hudEditor.editing)) {
     sound.setBgmContext('menu');
+  } else if (state.arcade && state.arcade.creditsActive) {
+    sound.setBgmContext('ending');
   } else if (state.victory && state.victory.active) {
-    // Na vitória, respeita o outro de finalização do cenário já disparado (ou ending no zeramento!)
+    // Na vitória normal, toca APENAS o outro do cenário (ending-theme.mp3 é reservada 100% pros Créditos Finais da Torre!)
     if (sound._bgmContext !== 'outro' && sound._bgmContext !== 'ending') {
-      if (state.sessionWins >= 7) {
-        sound.setBgmContext('ending');
-      } else if (!sound.playStageOutro(state.stageId)) {
+      if (!sound.playStageOutro(state.stageId)) {
         sound.setBgmContext('stage', state.stageId, false);
       }
     }
@@ -368,7 +386,7 @@ function syncBgmContext(forceReselect = false) {
 }
 
 function syncPausedState() {
-  state.paused = Boolean(splashOpen || titleOpen || rosterOpen || guideOpen || pauseOpen || suggestOpen || (hudEditor && hudEditor.editing));
+  state.paused = Boolean(splashOpen || titleOpen || rosterOpen || guideOpen || pauseOpen || suggestOpen || (state.arcade && state.arcade.towerOverlayOpen) || (hudEditor && hudEditor.editing));
   syncBgmContext(false);
 }
 
@@ -493,6 +511,16 @@ function queueOrOpenFinishWindow() {
 }
 
 function openFinishWindow() {
+  // Fase Bônus (Muro das Fake News): nunca abre EXPLODE! — vence a fase direto!
+  if (dummy.profile && dummy.profile.id === 'BONUS_WALL') {
+    dummy.koLocked = true;
+    dummy.stateFrame = 0;
+    state.shakeFrames = Math.max(state.shakeFrames, 14);
+    state.shakeStrength = Math.max(state.shakeStrength, 8);
+    sound.playSplashThunder(0.75);
+    triggerVictory(true);
+    return;
+  }
   sound.stopSpecialAudio(0.08, false);
   const btnMaryEl = document.getElementById('btn-mary-tag');
   if (btnMaryEl) btnMaryEl.hidden = true;
@@ -542,9 +570,24 @@ function hideVictoryActions() {
   state.victory.actionsShown = false;
 }
 
+let towerAutoAdvanceTimer = 0;
+
 function showVictoryActions() {
   state.victory.actionsShown = true;
+  // MODO TORRE: fluxo 100% automático de fliperama — zero cliques de burocracia!
+  if (state.arcade && state.arcade.active && !state.arcade.creditsActive) {
+    if (victoryActionsBar) victoryActionsBar.hidden = true;
+    if (towerAutoAdvanceTimer) clearTimeout(towerAutoAdvanceTimer);
+    towerAutoAdvanceTimer = window.setTimeout(() => {
+      towerAutoAdvanceTimer = 0;
+      if (state.arcade && state.arcade.active && state.victory && state.victory.active && !state.arcade.creditsActive) {
+        advanceTowerAfterVictory();
+      }
+    }, 1500);
+    return;
+  }
   if (victoryActionsBar) victoryActionsBar.hidden = false;
+  if (btnVictoryNextFloor) btnVictoryNextFloor.hidden = true;
 }
 
 function syncSuperButtonLabel() {
@@ -683,13 +726,11 @@ function triggerVictory(bannerText = 'K.O.!!') {
   if (typeof sound.playWweVictory === 'function') {
     sound.playWweVictory({ timeOver: isTimeOverWin, perfect: isPerfectWin, isBoss: isBossWin });
   }
-  // 2. Final de finalização da música do cenário (outro-stage-*.mp3) — ou tema de zeramento nas 7 vitórias!
-  if (state.sessionWins >= 7 && !isBossWin) {
-    sound.setBgmContext('ending');
-  } else if (typeof sound.playStageOutro === 'function' && sound.playStageOutro(state.stageId)) {
+  // 2. Final de finalização da música do cenário (outro-stage-*.mp3) — ending-theme.mp3 reservada 100% pros Créditos Finais!
+  if (typeof sound.playStageOutro === 'function' && sound.playStageOutro(state.stageId)) {
     // Outro do cenário tocando limpo sem loop!
-  } else if (isBossWin) {
-    sound.setBgmContext('ending');
+  } else if (typeof sound.playVictoryCrowd === 'function') {
+    sound.playVictoryCrowd();
   }
   state.victory.timeShown = 0;
   state.victory.vitalTarget = Math.max(0, Math.round((hero.hp / Math.max(1, hero.maxHp)) * 100)) * 100;
@@ -699,11 +740,21 @@ function triggerVictory(bannerText = 'K.O.!!') {
   state.victory.pendingKo = false;
   hideVictoryActions();
 
-  // Limpa poluição visual de combo na tela assim que o round termina
+  if (state.arcade && state.arcade.active) {
+    state.arcade.totalScore += Math.max(0, state.victory.timeTarget + state.victory.vitalTarget);
+    if (state.combo.best > state.arcade.maxCombo) state.arcade.maxCombo = state.combo.best;
+  }
+
+  // Limpa poluição visual de combo, floats e overlays de ajuda assim que o round termina
   state.combo.hits = 0;
   state.combo.displayHits = 0;
   state.combo.displayTimer = 0;
   state.combo.callout = '';
+  clearRoundCombatOverlays();
+  if (dummy.infectedVisual) {
+    dummy.infectedVisual = false;
+    triggerVirusCureBurst(state.ai, dummy);
+  }
 
   const exAftermath = getExplodeAftermath(state.explode.aftermathPid);
   dummy.hp = 0;
@@ -789,6 +840,33 @@ function resetRound(playIntro = true) {
   sound.stopAllCinemaAudio(0.08);
   hero.resetForRound(280, 1);
   dummy.resetForRound(560, -1);
+  resetAssistForRound(state.assist);
+  if (state.arcade && state.arcade.active && state.arcade.floors[state.arcade.floorIndex]) {
+    const fl = state.arcade.floors[state.arcade.floorIndex];
+    const oppProfile = CHARACTERS[fl.opponentId] || CHARACTERS.BIRO;
+    dummy.profile = oppProfile;
+    dummy.name = fl.kind === 'rival' ? `${oppProfile.shortName} • INFECTADO` : oppProfile.name;
+    dummy.infectedVisual = Boolean(fl.kind === 'rival' || fl.kind === 'subboss');
+    dummy.maxHp = fl.maxHp || 2200;
+    dummy.hp = dummy.maxHp;
+    dummy.displayHp = dummy.maxHp;
+    dummy.bossScaleMult = fl.kind === 'boss' ? 1.24 : 1;
+    dummy.nikeleIntroFrame = fl.kind === 'subboss' ? 0 : -1;
+    dummy.autoRegen = false;
+    resetAiForFloor(state.ai, fl, dummy);
+    state.timer.framesLeft = (fl.roundSeconds || ROUND_TIME_SECONDS) * FPS;
+    state.timer.seconds = fl.roundSeconds || ROUND_TIME_SECONDS;
+  } else {
+    dummy.profile = CHARACTERS.BIRO;
+    dummy.name = CHARACTERS.BIRO.name;
+    dummy.infectedVisual = false;
+    dummy.maxHp = 2400;
+    dummy.hp = dummy.maxHp;
+    dummy.displayHp = dummy.maxHp;
+    dummy.bossScaleMult = 1;
+    dummy.nikeleIntroFrame = -1;
+    state.ai.active = false;
+  }
 
   for (let i = 0; i < PROJECTILE_POOL_SIZE; i++) {
     projectiles[i].active = false;
@@ -1095,7 +1173,59 @@ function getComboTitle(hits) {
   return '';
 }
 
+function clearRoundCombatOverlays() {
+  for (let i = 0; i < state.combatTags.length; i++) {
+    state.combatTags[i].active = false;
+  }
+  state.assist.active = false;
+  state.assist.timer = 0;
+  state.assist.shieldFrames = 0;
+  state.assist.flashFrames = 0;
+  if (state.ai) {
+    state.ai.bossBannerTimer = 0;
+    if (state.ai.wig) state.ai.wig.bannerTimer = 0;
+  }
+}
+
 function spawnCombatTag(text, x, y, fg, bg) {
+  if (
+    (state.victory && (state.victory.active || state.victory.pendingKo)) ||
+    (state.timer && state.timer.timeOver) ||
+    (state.explode && state.explode.active)
+  ) {
+    return;
+  }
+
+  // Deduplicação ativa: evita empilhar o mesmo texto (ex: ESCUDO ZEN!) no mesmo pixel
+  for (let i = 0; i < state.combatTags.length; i++) {
+    const t = state.combatTags[i];
+    if (t.active && t.baseText === text && Math.abs(t.x - x) < 160) {
+      t.timer = t.maxTimer;
+      t.x = (t.x + x) * 0.5;
+      t.count = Math.min(9, (t.count || 1) + 1);
+      t.text = t.count > 1 ? `${text} ×${t.count}` : text;
+      state.combatTagLastFrame[text] = state.simFrame;
+      return;
+    }
+  }
+
+  // Cooldown curto para texto repetido
+  const lastF = state.combatTagLastFrame[text];
+  if (typeof lastF === 'number' && state.simFrame - lastF < 22) {
+    return;
+  }
+
+  // Escalonamento vertical (Lanes 0..3) para nunca amontoar floats
+  let usedMask = 0;
+  for (let i = 0; i < state.combatTags.length; i++) {
+    const o = state.combatTags[i];
+    if (o.active && Math.abs(o.x - x) < 155) {
+      usedMask |= 1 << (o.lane || 0);
+    }
+  }
+  let lane = 0;
+  while (lane < 3 && (usedMask & (1 << lane))) lane++;
+
   let slot = state.combatTags[0];
   for (let i = 0; i < state.combatTags.length; i++) {
     const t = state.combatTags[i];
@@ -1103,13 +1233,17 @@ function spawnCombatTag(text, x, y, fg, bg) {
     if (t.timer < slot.timer) slot = t;
   }
   slot.active = true;
+  slot.baseText = text;
   slot.text = text;
+  slot.count = 1;
+  slot.lane = lane;
   slot.x = x;
-  slot.y = y;
+  slot.y = y - lane * 28;
   slot.fg = fg;
   slot.bg = bg;
-  slot.timer = 54;
-  slot.maxTimer = 54;
+  slot.timer = 46;
+  slot.maxTimer = 46;
+  state.combatTagLastFrame[text] = state.simFrame;
 }
 
 function showSpCallout(text) {
@@ -1147,6 +1281,22 @@ function registerHitOnDummy(hitSpec, impactX, impactY, moveTag) {
     hero.superMeter = Math.min(100, hero.superMeter + (hitSpec.meterGain || 6) * 0.45);
   } else {
     const nextCombo = state.combo.hits + 1;
+    if (state.arcade && state.arcade.active && nextCombo > state.arcade.maxCombo) {
+      state.arcade.maxCombo = nextCombo;
+    }
+    if (state.ai && state.ai.active) {
+      if (dummy.infectedVisual) {
+        notifyVirusPop(state.ai, dummy, heavy);
+      }
+      if (state.ai.wig && state.ai.wig.enabled) {
+        notifyNikeleHit(state.ai, dummy, heavy, {
+          onWigDrop: (opp) => {
+            sound.playParry(opp.x);
+            spawnCombatTag('A PERUCA CAIU!!', opp.x, opp.y - 165, '#fef08a', '#db2777');
+          }
+        });
+      }
+    }
     const mid = String(hitSpec.id || '');
     const limb = (mid.includes('K') || hitSpec.pose === 'sweep' || mid === 'SP_TATSUMAKI') ? 'kick' : 'punch';
     const airborne = Boolean(!hero.grounded || mid.startsWith('AIR_'));
@@ -1451,10 +1601,129 @@ function resolvePushboxes() {
   const overlapX = Math.min(a.x + a.w, b.x + b.w) - Math.max(a.x, b.x);
   if (overlapX <= 0) return;
 
-  const pushDir = hero.x <= dummy.x ? -1 : 1;
-  hero.x = Math.max(STAGE.leftWall, Math.min(STAGE.rightWall, hero.x + pushDir * overlapX * 0.5));
-  dummy.x = Math.max(STAGE.leftWall, Math.min(STAGE.rightWall, dummy.x - pushDir * overlapX * 0.5));
+  const isBonusWall = Boolean(dummy.profile && dummy.profile.id === 'BONUS_WALL');
+  const pushDir = Math.abs(hero.x - dummy.x) < 1 ? -hero.facing : (hero.x < dummy.x ? -1 : 1);
+
+  if (isBonusWall) {
+    // Muro das Fake News é imóvel: 100% do empurrão vai pro herói
+    hero.x = Math.max(STAGE.leftWall, Math.min(STAGE.rightWall, hero.x + pushDir * overlapX));
+    return;
+  }
+
+  // 1ª passada: divide 50/50
+  const half = overlapX * 0.5;
+  hero.x = Math.max(STAGE.leftWall, Math.min(STAGE.rightWall, hero.x + pushDir * half));
+  dummy.x = Math.max(STAGE.leftWall, Math.min(STAGE.rightWall, dummy.x - pushDir * half));
+
+  // 2ª passada (canto da tela): se um bateu na parede, empurra o OUTRO pelo restante!
+  const a2 = hero.pushbox;
+  const b2 = dummy.pushbox;
+  const rem = Math.min(a2.x + a2.w, b2.x + b2.w) - Math.max(a2.x, b2.x);
+  if (rem > 0.25) {
+    const heroAtWall = hero.x <= STAGE.leftWall + 1 || hero.x >= STAGE.rightWall - 1;
+    const dummyAtWall = dummy.x <= STAGE.leftWall + 1 || dummy.x >= STAGE.rightWall - 1;
+    if (dummyAtWall && !heroAtWall) {
+      hero.x = Math.max(STAGE.leftWall, Math.min(STAGE.rightWall, hero.x + pushDir * rem));
+    } else if (heroAtWall && !dummyAtWall) {
+      dummy.x = Math.max(STAGE.leftWall, Math.min(STAGE.rightWall, dummy.x - pushDir * rem));
+    }
+  }
 }
+
+// Callbacks pré-alocados (Zero-GC no loop 60 Hz!)
+const assistCallbacks = {
+  onDashIn(x, y, dir, color) {
+    sound.playLand(x);
+    spawnParticle('vfxDashDust', x, y, dir * 1.4, 0, 148, 0, color, 18);
+  },
+  onItemImpact(x, y, color) {
+    spawnParticle('ring', x, y, 0, 0, 52, 0, color, 14);
+    for (let i = 0; i < 6; i++) {
+      const ang = (i / 6) * Math.PI * 2;
+      spawnParticle('star5', x, y, Math.cos(ang) * 4.5, Math.sin(ang) * 4.5 - 1.5, 11, 0, color, 20);
+    }
+    sound.playParry(x);
+    state.shakeFrames = Math.max(state.shakeFrames, 6);
+    state.shakeStrength = Math.max(state.shakeStrength, 4.5);
+  },
+  onDashOut(x, y, dir, color) {
+    spawnParticle('vfxDashDust', x, y, dir * 1.4, 0, 140, 0, color, 16);
+    sound.playDash(false, x);
+  }
+};
+
+function applyDamageToHero(dmg) {
+  // Invulnerabilidade limpa durante Rolamento KOF ou Super Cinema!
+  if (
+    hero.state === 'ROLL' ||
+    (state.crowdRush && state.crowdRush.active) ||
+    (state.lulySuper && state.lulySuper.active) ||
+    (state.rosterSuper && state.rosterSuper.active) ||
+    (state.explode && state.explode.active)
+  ) {
+    return false;
+  }
+  if (state.assist.shieldFrames > 0) {
+    sound.playBlock('light', hero.x);
+    spawnCombatTag('ESCUDO ZEN!', hero.x, hero.y - 125, '#fde047', '#0f172a');
+    return false;
+  }
+  const inp = input.getState();
+  const holdingBack = (hero.facing === 1 && inp.left) || (hero.facing === -1 && inp.right);
+  if ((holdingBack || hero.guardActive) && hero.grounded && hero.state !== 'ATTACK') {
+    sound.playParry(hero.x);
+    hero.superMeter = Math.min(100, hero.superMeter + 8);
+    hero.vx = -hero.facing * 2.5;
+    spawnCombatTag('PARRY! +8 ★', hero.x, hero.y - 125, '#38bdf8', '#0f172a');
+    return false;
+  }
+  hero.hp = Math.max(1, hero.hp - dmg);
+  hero.hitFlash = 8;
+  // Hitstun curto e justo pra combos da IA terem peso sem travar o jogador
+  if (hero.grounded && !hero.koLocked) {
+    hero.state = 'HITSTUN';
+    hero.stunFrames = hero.stunFrames > 0 ? 9 : 11;
+    hero.currentMove = null;
+    hero.moveFrame = 0;
+    hero.vx = dummy.facing * 4.2;
+  }
+  sound.playHit('medium', hero.x, 1);
+  state.shakeFrames = Math.max(state.shakeFrames, 6);
+  state.shakeStrength = Math.max(state.shakeStrength, 5);
+  // PIADA META: Vitória Garantida — Aliado do Elenco entra com momentum pra salvar!
+  if ((hero.hp <= hero.maxHp * 0.24 && state.assist.cooldownFrames <= 0) || hero.hp <= 1) {
+    const spec = triggerAntiDefeatAssist(state.assist, hero, dummy);
+    state.hitstop = Math.max(state.hitstop, 9);
+    state.shakeFrames = Math.max(state.shakeFrames, 12);
+    state.shakeStrength = Math.max(state.shakeStrength, 7.5);
+    state.tableShake = Math.max(state.tableShake, 14);
+    state.tableShakeStrength = Math.max(state.tableShakeStrength, 0.75);
+    sound.playDash(true, state.assist.allyStopX);
+    sound.playRevealChime(spec.fighterId, hero.x);
+    sound.playVoice('voice_special_fireball', state.assist.allyStopX, spec.fighterId);
+    sound.playPixChime(hero.x);
+  }
+  return true;
+}
+
+const arcadeAiCallbacks = {
+  ...fighterCallbacks,
+  onEnemyProjectileCast(opp, kind) {
+    if (kind === 'boss') sound.playTeslaZap(opp.x, 0.72);
+    else sound.playBurnIgnite(opp.x);
+  },
+  onEnemyProjectileHit(proj) {
+    applyDamageToHero(proj.damage || 75);
+  },
+  onBossTeleport(opp) {
+    sound.playTeslaZap(opp.x, 0.80);
+  },
+  onBossPhaseShift() {
+    sound.playSplashThunder(0.75);
+    state.shakeFrames = 14;
+    state.shakeStrength = 8;
+  }
+};
 
 function stepSimulation() {
   state.tick++;
@@ -1502,49 +1771,51 @@ function stepSimulation() {
       if (state.intro.frame === 2) {
         sound.playIntroSlash();
       }
-      // Entrada acrobática do Mallipe: entra pulando em bolinha giratória 360° -> aterrissa -> beijo com corações -> guarda!
-      if (hero.profile && hero.profile.id === 'MALLIPE') {
-        const f = state.intro.frame;
-        if (f <= 34) {
-          const p = f / 34;
-          hero.x = 64 + (280 - 64) * p;
-          hero.y = STAGE.floorY - Math.sin(p * Math.PI) * 148;
-          hero.vx = 0;
-          hero.vy = 0;
-          hero.state = 'JUMP';
-          hero.stateFrame = f + 4; // >= 2 para disparar JUMP_SPIN_BALL girando 360°!
-          hero.facing = 1;
-        } else if (f <= 43) {
-          if (f === 35) sound.playLand(hero.x);
-          hero.x = 280;
-          hero.y = STAGE.floorY;
-          hero.vx = 0;
-          hero.vy = 0;
-          hero.state = 'CROUCH';
-          hero.stateFrame = f - 34;
-          hero.facing = 1;
-        } else if (f <= 122) {
-          hero.x = 280;
-          hero.y = STAGE.floorY;
-          hero.vx = 0;
-          hero.vy = 0;
-          hero.state = 'VICTORY';
-          hero.stateFrame = f - 43;
-          hero.facing = 1;
-          if (f === 46 || f === 58 || f === 70 || f === 84 || f === 98 || f === 110) {
-            const side = (f % 4 === 0 ? 1 : -1) * (8 + (f % 7) * 3);
-            const hColor = f % 4 === 0 ? '#ff48b0' : '#ff7be2';
-            spawnParticle('heart', hero.x + side, STAGE.floorY - 152, side * 0.08, -1.9, 10, 0, hColor, 26);
-          }
-        } else {
-          hero.x = 280;
-          hero.y = STAGE.floorY;
-          hero.vx = 0;
-          hero.vy = 0;
-          hero.state = 'IDLE';
-          hero.stateFrame = f - 122;
-          hero.facing = 1;
+      // TODOS os personagens entram pulando na arena (Mallipe completa com beijo + corações!)
+      const f = state.intro.frame;
+      const isMallipe = Boolean(hero.profile && hero.profile.id === 'MALLIPE');
+      if (f <= 34) {
+        const p = f / 34;
+        hero.x = 64 + (280 - 64) * p;
+        hero.y = STAGE.floorY - Math.sin(p * Math.PI) * 148;
+        hero.vx = 0;
+        hero.vy = 0;
+        hero.state = 'JUMP';
+        hero.stateFrame = f + 4;
+        hero.facing = 1;
+      } else if (f <= 43) {
+        if (f === 35) {
+          sound.playLand(hero.x);
+          spawnParticle('vfxDashDust', hero.x, STAGE.floorY - 14, 0, 0, 128, 0, '#FED501', 16);
         }
+        hero.x = 280;
+        hero.y = STAGE.floorY;
+        hero.vx = 0;
+        hero.vy = 0;
+        hero.state = 'CROUCH';
+        hero.stateFrame = f - 34;
+        hero.facing = 1;
+      } else if (isMallipe && f <= 122) {
+        hero.x = 280;
+        hero.y = STAGE.floorY;
+        hero.vx = 0;
+        hero.vy = 0;
+        hero.state = 'VICTORY';
+        hero.stateFrame = f - 43;
+        hero.facing = 1;
+        if (f === 46 || f === 58 || f === 70 || f === 84 || f === 98 || f === 110) {
+          const side = (f % 4 === 0 ? 1 : -1) * (8 + (f % 7) * 3);
+          const hColor = f % 4 === 0 ? '#ff48b0' : '#ff7be2';
+          spawnParticle('heart', hero.x + side, STAGE.floorY - 152, side * 0.08, -1.9, 10, 0, hColor, 26);
+        }
+      } else {
+        hero.x = 280;
+        hero.y = STAGE.floorY;
+        hero.vx = 0;
+        hero.vy = 0;
+        hero.state = 'IDLE';
+        hero.stateFrame = f - (isMallipe ? 122 : 43);
+        hero.facing = 1;
       }
       if (state.intro.frame >= INTRO_TITLE_FRAMES) {
         sound.clearPendingRoundIntro();
@@ -1556,6 +1827,27 @@ function stepSimulation() {
         sound.playFightCall();
       }
     } else if (state.intro.phase === 'fight') {
+      // No Modo Torre (que pula direto pra 'fight'), também entra pulando nos primeiros 24 frames!
+      if (state.arcade && state.arcade.active) {
+        const f = state.intro.frame;
+        if (f <= 22) {
+          const p = f / 22;
+          hero.x = 64 + (280 - 64) * p;
+          hero.y = STAGE.floorY - Math.sin(p * Math.PI) * 142;
+          hero.vx = 0;
+          hero.vy = 0;
+          hero.state = 'JUMP';
+          hero.stateFrame = f + 4;
+          hero.facing = 1;
+        } else if (f === 23) {
+          hero.x = 280;
+          hero.y = STAGE.floorY;
+          hero.state = 'IDLE';
+          hero.stateFrame = 0;
+          sound.playLand(hero.x);
+          spawnParticle('vfxDashDust', hero.x, STAGE.floorY - 14, 0, 0, 128, 0, '#FED501', 16);
+        }
+      }
       if (state.intro.frame >= INTRO_FIGHT_LOCK_FRAMES) {
         state.intro.controlsLocked = false;
       }
@@ -1820,7 +2112,12 @@ function stepSimulation() {
         sound.playTimerTick();
       }
       if (nextSec <= 0) {
-        // Regra de Ouro: o bem sempre vence o mal (nunca dar vitória nem empate ao Biro!)
+        // Regra de Ouro: o bem sempre vence o mal (no Modo Torre, Recontagem dos Votos se o jogador estiver atrás!)
+        const inTowerNonBonus = Boolean(state.arcade && state.arcade.active && state.arcade.floors[state.arcade.floorIndex] && state.arcade.floors[state.arcade.floorIndex].kind !== 'bonus');
+        if (inTowerNonBonus && (hero.hp / Math.max(1, hero.maxHp)) <= (dummy.hp / Math.max(1, dummy.maxHp))) {
+          triggerAntiDefeatAssist(state.assist, hero, dummy, { timeOverRecount: true });
+          sound.playPixChime(hero.x);
+        }
         state.timer.timeOver = true;
         state.timer.timeOverTimer = 42;
         state.timer.winnerText = `${hero.name} VENCEU!`;
@@ -1838,6 +2135,7 @@ function stepSimulation() {
         for (let i = 0; i < PROJECTILE_POOL_SIZE; i++) {
           projectiles[i].active = false;
         }
+        clearRoundCombatOverlays();
         sound.stopSpecialAudio(0.10, false);
         state.shakeFrames = Math.max(state.shakeFrames, 8);
         state.shakeStrength = Math.max(state.shakeStrength, 5);
@@ -1852,9 +2150,54 @@ function stepSimulation() {
     return;
   }
 
+  if (state.arcade && state.arcade.creditsActive) {
+    state.arcade.creditsScrollY += 0.85;
+    if (state.arcade.creditsScrollY > 1150) {
+      state.arcade.creditsScrollY = 0;
+    }
+    return;
+  }
+
   state.simFrame++;
   hero.updateHero(input, dummy, state.simFrame, fighterCallbacks);
-  dummy.updateDummy(hero, fighterCallbacks);
+  if (state.arcade && state.arcade.active && state.ai && state.ai.active) {
+    const fl = state.arcade.floors[state.arcade.floorIndex];
+    updateAssistState(state.assist, hero, assistCallbacks);
+    // Animação de transformação da Nikele na intro (Velhinha -> Bruxa Vermelha!)
+    if (fl && fl.kind === 'subboss') {
+      if (state.ai.curseIntroTimer > 0) {
+        const p = 1 - state.ai.curseIntroTimer / Math.max(1, state.ai.curseIntroMax);
+        dummy.nikeleIntroFrame = Math.min(7, Math.floor(p * 8));
+      } else {
+        dummy.nikeleIntroFrame = -1;
+      }
+    }
+    if (dummy.koLocked || dummy.state === 'HITSTUN' || dummy.state === 'BLOCKSTUN' || dummy.state === 'KNOCKDOWN') {
+      dummy.updateDummy(hero, fighterCallbacks);
+    } else {
+      dummy.stateFrame++;
+      dummy.hitFlash = Math.max(0, dummy.hitFlash - 1);
+      if (dummy.teleportFlash > 0) dummy.teleportFlash--;
+      dummy.scaleX += (1 - dummy.scaleX) * 0.22;
+      dummy.scaleY += (1 - dummy.scaleY) * 0.22;
+      dummy.displayHp += (dummy.hp - dummy.displayHp) * 0.12;
+      dummy.updateAfterimages();
+      dummy.faceOpponent(hero);
+    }
+    updateArcadeAi(state.ai, dummy, hero, fl, arcadeAiCallbacks);
+    if (fl && fl.kind !== 'bonus' && state.ai.curseIntroTimer <= 0) {
+      const enemyHitbox = dummy.getActiveHitbox();
+      if (enemyHitbox && !dummy.moveHasHit && rectsOverlap(enemyHitbox, hero.hurtbox)) {
+        dummy.moveHasHit = true;
+        const dmg = Math.round((dummy.currentMove && dummy.currentMove.damage ? dummy.currentMove.damage : 55) * 0.85);
+        const connected = applyDamageToHero(dmg);
+        // Dar Parry ou Escudo interrompe o combo encadeado da IA!
+        dummy.moveHitConnected = Boolean(connected);
+      }
+    }
+  } else {
+    dummy.updateDummy(hero, fighterCallbacks);
+  }
   resolvePushboxes();
 
   input.updateSuperReadyUI(hero.superMeter >= 100);
@@ -3993,6 +4336,13 @@ function confirmRosterSelection() {
 
     setTitleOpen(false);
     setRosterOpen(false);
+    if (towerPickPending) {
+      towerPickPending = false;
+      startNewTowerRun(profile.id);
+      return;
+    }
+    state.arcade.active = false;
+    state.arcade.creditsActive = false;
     resetRound();
   };
 
@@ -4145,9 +4495,339 @@ function openRosterWithBomb() {
 if (btnTitleRoster) {
   btnTitleRoster.addEventListener('click', () => {
     sound.unlock();
+    towerPickPending = false;
+    state.arcade.active = false;
     openRosterWithBomb();
   });
 }
+
+// =========================================================
+// MODO TORRE — CARTAZ 3D EXTRUDADO FULL-SCREEN & ESCALADA AUTOMÁTICA
+// =========================================================
+let towerPickPending = false;
+let towerAutoLaunchTimer = 0;
+let towerRevealSfxTimer = 0;
+
+const TOWER_PORTRAITS = {
+  GOSTOSO_DA_PAULISTA: './assets/fazol-closeup.webp',
+  LULY: './assets/luly-closeup.webp',
+  JANERAL: './assets/janeral-closeup.webp',
+  NAMASTREZE: './assets/namastreze-closeup.webp',
+  PYX_KARAMELO: './assets/pyx-karamelo-closeup.webp',
+  MALLIPE: './assets/mallipe-closeup.webp',
+  FATIMA: './assets/fatima-closeup.webp',
+  MILLIPE: './assets/milipe-closeup.webp',
+  NIKELE: './assets/arma-secreta-vovo.webp',
+  BONUS_WALL: './assets/explode/janeral-explode-muro.webp'
+};
+
+const SVG_SIL_FIGHTER = `<svg viewBox="0 0 64 64" width="54" height="54" aria-hidden="true"><circle cx="32" cy="17" r="10" fill="currentColor"/><path fill="currentColor" d="M12 62c2-17 9-29 20-29s18 12 20 29H12z"/></svg>`;
+const SVG_SIL_SUBBOSS = `<svg viewBox="0 0 64 64" width="54" height="54" aria-hidden="true"><path fill="currentColor" d="M22 18c0-7 4.5-12 10-12s10 5 10 12c0 4-2 8-4 10l12 34H14l12-34c-2-2-4-6-4-10z"/><circle cx="32" cy="31" r="3.5" fill="#f43f5e"/></svg>`;
+const SVG_SIL_BOSS = `<svg viewBox="0 0 76 64" width="66" height="56" aria-hidden="true"><path fill="#050814" d="M18 17h40l-4-10H22l-4 10zm-8 2h56v5H10v-5z"/><circle cx="38" cy="31" r="10" fill="#050814"/><circle cx="34" cy="30" r="2.2" fill="#22d3ee"/><circle cx="42" cy="30" r="2.2" fill="#22d3ee"/><path fill="#050814" d="M4 47l15-10h38l15 10-6 17H10L4 47z"/></svg>`;
+const SVG_SIL_BONUS = `<svg viewBox="0 0 64 64" width="52" height="52" aria-hidden="true"><path fill="currentColor" d="M6 12h52v11H6zm0 15h24v11H6zm28 0h24v11H34zM6 42h52v11H6z"/><path stroke="#facc15" stroke-width="3" fill="none" d="M32 10l-4 14 7 9-5 19"/></svg>`;
+// Silhuetas de combate que saltam PRA CIMA das barras bloqueadas na Torre (em escadinha!)
+const SVG_POP_FIGHTER = `<svg viewBox="0 0 80 86" width="76" height="82" aria-hidden="true"><path fill="#080d1e" d="M40 8c7 0 12 5 12 12 0 4-2 8-5 10l11 9 8-9 7 6-11 16-8-5 6 39H24l5-34-12 6-6-9 17-12c-2-3-3-6-3-10 0-7 7-19 15-19z"/></svg>`;
+const SVG_POP_SUBBOSS = `<svg viewBox="0 0 84 88" width="80" height="84" aria-hidden="true"><path fill="#080d1e" d="M42 6c9 0 15 6 15 15 0 5-2 9-5 12 6 3 10 9 11 16l-10 2 9 37H22l9-37-10-2c1-7 5-13 11-16-3-3-5-7-5-12 0-9 6-15 15-15z"/><path fill="#080d1e" d="M27 16c-7 5-10 14-8 24 4-3 8-7 10-12zm30 0c7 5 10 14 8 24-4-3-8-7-10-12z"/></svg>`;
+const SVG_POP_BOSS = `<svg viewBox="0 0 96 90" width="90" height="84" aria-hidden="true"><path fill="#080d1e" d="M24 22h48l-6-14H30l-6 14zm-10 2h68v6H14v-6z"/><circle cx="48" cy="40" r="12" fill="#080d1e"/><circle cx="43" cy="39" r="2.6" fill="#e879f9"/><circle cx="53" cy="39" r="2.6" fill="#e879f9"/><path fill="#080d1e" d="M8 62l19-12h42l19 12-8 28H16L8 62z"/></svg>`;
+
+function clearTowerTimers() {
+  if (towerAutoLaunchTimer) { clearTimeout(towerAutoLaunchTimer); towerAutoLaunchTimer = 0; }
+  if (towerRevealSfxTimer) { clearTimeout(towerRevealSfxTimer); towerRevealSfxTimer = 0; }
+  if (towerAutoAdvanceTimer) { clearTimeout(towerAutoAdvanceTimer); towerAutoAdvanceTimer = 0; }
+}
+
+function syncTowerTitleButton() {
+  const saved = loadTowerProgress();
+  if (titleTowerLabel && titleTowerSub) {
+    if (saved && saved.floorIndex > 0 && saved.floorIndex < 8) {
+      titleTowerLabel.textContent = `CONTINUAR TORRE`;
+      titleTowerSub.textContent = `ANDAR ${saved.floorIndex + 1} / 8`;
+    } else {
+      titleTowerLabel.textContent = 'MODO TORRE';
+      titleTowerSub.textContent = 'ESCALADA ARCADE • 8 ANDARES';
+    }
+  }
+}
+
+function setTowerOverlayOpen(open, justClearedIdx = -1) {
+  clearTowerTimers();
+  state.arcade.towerOverlayOpen = Boolean(open);
+  if (towerModal) towerModal.hidden = !open;
+  if (open) {
+    renderTowerModal(justClearedIdx);
+    // Coreografia sonora + entrada automática na luta!
+    if (justClearedIdx >= 0) {
+      sound.playGroundSlam(STAGE.width * 0.5);
+    }
+    const curFl = state.arcade.floors[state.arcade.floorIndex];
+    towerRevealSfxTimer = window.setTimeout(() => {
+      towerRevealSfxTimer = 0;
+      if (!state.arcade.towerOverlayOpen) return;
+      if (curFl && curFl.kind === 'boss') {
+        sound.playSplashThunder(0.82);
+        sound.playTeslaZap(STAGE.width * 0.5, 0.76);
+      } else if (curFl && curFl.kind === 'subboss') {
+        sound.playRevealChime('FATIMA', STAGE.width * 0.5);
+      } else {
+        sound.playRevealChime(state.arcade.heroId, STAGE.width * 0.5);
+      }
+      const activeCard = towerStack && towerStack.querySelector('.tcard.current');
+      if (activeCard) activeCard.classList.add('reveal-pop');
+      if (towerChargeBar) {
+        towerChargeBar.classList.remove('charging');
+        void towerChargeBar.offsetWidth;
+        towerChargeBar.classList.add('charging');
+      }
+    }, justClearedIdx >= 0 ? 440 : 120);
+
+    towerAutoLaunchTimer = window.setTimeout(() => {
+      towerAutoLaunchTimer = 0;
+      if (state.arcade && state.arcade.towerOverlayOpen) {
+        launchCurrentTowerFloor();
+      }
+    }, justClearedIdx >= 0 ? 3100 : 2750);
+  }
+  syncPausedState();
+}
+
+function renderTowerModal(justClearedIdx = -1) {
+  if (!towerStack || !state.arcade.floors.length) return;
+  const arc = state.arcade;
+  const heroProf = CHARACTERS[arc.heroId] || CHARACTERS.GOSTOSO_DA_PAULISTA;
+  const curFloor = arc.floors[arc.floorIndex] || arc.floors[0];
+
+  if (towerModal) towerModal.dataset.tier = curFloor.kind || 'rival';
+  if (towerHeroImg) towerHeroImg.src = TOWER_PORTRAITS[arc.heroId] || './assets/fazol-closeup.webp';
+  if (towerHeroName) towerHeroName.textContent = heroProf.shortName;
+
+  if (towerPips) {
+    towerPips.innerHTML = '';
+    for (let i = 0; i < arc.floors.length; i++) {
+      const pip = document.createElement('span');
+      pip.className = 'tower-pip' + (i < arc.floorIndex ? ' done' : i === arc.floorIndex ? ' now' : i === arc.floors.length - 1 ? ' boss' : '');
+      towerPips.appendChild(pip);
+    }
+  }
+
+  towerStack.innerHTML = '';
+  for (let i = arc.floors.length - 1; i >= 0; i--) {
+    const fl = arc.floors[i];
+    const isCleared = i < arc.floorIndex;
+    const isCurrent = i === arc.floorIndex;
+    const isLocked = i > arc.floorIndex;
+
+    const el = document.createElement('div');
+    el.className = 'tcard' +
+      (isCleared ? ' cleared' : isCurrent ? ' current' : ' locked') +
+      (fl.kind === 'boss' ? ' is-boss' : fl.kind === 'subboss' ? ' is-subboss' : fl.kind === 'bonus' ? ' is-bonus' : '');
+
+    const portrait = TOWER_PORTRAITS[fl.opponentId];
+    const silSvg =
+      fl.kind === 'boss' ? SVG_SIL_BOSS :
+      fl.kind === 'subboss' ? SVG_SIL_SUBBOSS :
+      fl.kind === 'bonus' ? SVG_SIL_BONUS :
+      SVG_SIL_FIGHTER;
+
+    const oppProf = CHARACTERS[fl.opponentId] || CHARACTERS.BIRO;
+    const shortLabel =
+      fl.kind === 'bonus' ? '★ BÔNUS' :
+      fl.kind === 'boss' ? (isCleared ? oppProf.shortName : 'BIRO') :
+      fl.kind === 'subboss' ? (isCleared ? oppProf.shortName : 'SURPRESA!') :
+      oppProf.shortName;
+
+    // Só revela imagem real no andar atual ou vencido (Boss mantém mistério até vencer!)
+    const showArt = (isCurrent || isCleared) && portrait && fl.kind !== 'boss';
+    const artHtml = showArt
+      ? (fl.kind === 'bonus'
+          ? `<div class="tcard-wall-thumb${isCleared ? ' smashed' : ''}" style="background-image:url('${portrait}')"></div>`
+          : `<img src="${portrait}" alt="" />`)
+      : `<div class="tcard-sil">${silSvg}</div>`;
+
+    let statusHtml = '';
+    if (isCurrent && (fl.kind === 'rival' || fl.kind === 'subboss')) {
+      statusHtml = `<span class="tcard-status is-infected">INFECTADO</span>`;
+    } else if (isCurrent && fl.kind === 'boss') {
+      statusHtml = `<span class="tcard-status is-boss-tag">ORIGEM DO VÍRUS!</span>`;
+    } else if (isCleared && (fl.kind === 'rival' || fl.kind === 'subboss')) {
+      statusHtml = `<span class="tcard-status is-cured">CURADO DO BIROLISMO</span>`;
+    } else if (isCleared && fl.kind === 'bonus') {
+      statusHtml = `<span class="tcard-status is-cured">MURO DETONADO!</span>`;
+    }
+
+    const mainHtml = isLocked
+      ? `<span class="tcard-q">${fl.kind === 'bonus' ? '★' : '?'}</span>`
+      : `<div class="tcard-name-group"><span class="tcard-title">${shortLabel}</span>${statusHtml}</div>`;
+
+    const stampHtml = isCleared
+      ? `<span class="tcard-stamp${i === justClearedIdx ? ' just-stamped' : ''}">${fl.kind === 'bonus' ? '★' : 'K.O.'}</span>`
+      : '';
+
+    // Vírus do Birolismo animado rindo na lateral do card atual (infectados & Boss)!
+    const virusBadgeHtml = (isCurrent && fl.kind !== 'bonus')
+      ? `<span class="tcard-virus-anim" aria-hidden="true"></span>`
+      : '';
+
+    // Silhuetas estilizadas saltando PRA CIMA das barras bloqueadas em escadinha (mockup do autor!)
+    const popOffsets = [32, 46, 60, 40, 56, 70, 76, 48];
+    let popSilHtml = '';
+    if (isLocked && fl.kind !== 'bonus') {
+      const popSvg = fl.kind === 'boss' ? SVG_POP_BOSS : fl.kind === 'subboss' ? SVG_POP_SUBBOSS : SVG_POP_FIGHTER;
+      const leftPct = popOffsets[i] || 52;
+      popSilHtml = `<div class="tcard-pop-sil${fl.kind === 'boss' ? ' is-boss' : ''}" style="left:${leftPct}%">${popSvg}</div>`;
+    }
+
+    el.innerHTML = `
+      <div class="tcard-art">${artHtml}</div>
+      <div class="tcard-main">${mainHtml}</div>
+      ${virusBadgeHtml}
+      ${popSilHtml}
+      ${stampHtml}
+    `;
+    towerStack.appendChild(el);
+  }
+}
+
+function startNewTowerRun(heroId) {
+  const hId = String(heroId || 'GOSTOSO_DA_PAULISTA').toUpperCase();
+  state.arcade.active = true;
+  state.arcade.heroId = hId;
+  state.arcade.floors = buildTowerFloors(hId);
+  state.arcade.floorIndex = 0;
+  state.arcade.totalScore = 0;
+  state.arcade.maxCombo = 0;
+  state.arcade.cleared = false;
+  state.arcade.creditsActive = false;
+  state.arcade.creditsScrollY = 0;
+  state.assist.totalCampaignSaves = 0;
+  saveTowerProgress(state.arcade, 0);
+  setTowerOverlayOpen(true, -1);
+}
+
+function launchCurrentTowerFloor() {
+  clearTowerTimers();
+  const arc = state.arcade;
+  const fl = arc.floors[arc.floorIndex];
+  if (!fl) return;
+  const heroProf = CHARACTERS[arc.heroId] || CHARACTERS.GOSTOSO_DA_PAULISTA;
+  hero.profile = heroProf;
+  hero.name = heroProf.name;
+  state.stageId = fl.stageId;
+  syncStageSelectorUI();
+  setTitleOpen(false);
+  setRosterOpen(false);
+  setTowerOverlayOpen(false);
+  if (typeof sound.setBgmForStage === 'function') {
+    sound.setBgmForStage(state.stageId, true);
+    if (bgmTrackLabel) bgmTrackLabel.textContent = sound.getBgmTitle();
+  }
+  resetRound();
+}
+
+function advanceTowerAfterVictory() {
+  clearTowerTimers();
+  const arc = state.arcade;
+  if (!arc.active) return;
+  const clearedIdx = arc.floorIndex;
+  if (arc.floorIndex >= arc.floors.length - 1) {
+    arc.cleared = true;
+    arc.creditsActive = true;
+    arc.creditsScrollY = 0;
+    hideVictoryActions();
+    recordTowerCrown(arc.heroId);
+    clearTowerProgress();
+    syncTowerTitleButton();
+    sound.stopAllCinemaAudio(0.10);
+    sound.setBgmContext('ending');
+    if (bgmTrackLabel) bgmTrackLabel.textContent = sound.getBgmTitle();
+    return;
+  }
+  arc.floorIndex++;
+  saveTowerProgress(arc, state.assist.totalCampaignSaves);
+  syncTowerTitleButton();
+  hideVictoryActions();
+  setTowerOverlayOpen(true, clearedIdx);
+}
+
+if (btnTitleTower) {
+  btnTitleTower.addEventListener('click', () => {
+    sound.unlock();
+    sound.playUiConfirm();
+    const saved = loadTowerProgress();
+    if (saved && saved.floorIndex > 0 && saved.floorIndex < 8) {
+      state.arcade.active = true;
+      state.arcade.heroId = saved.heroId;
+      state.arcade.floors = buildTowerFloors(saved.heroId);
+      if (Array.isArray(saved.floors) && saved.floors.length === state.arcade.floors.length) {
+        for (let i = 0; i < saved.floors.length; i++) {
+          state.arcade.floors[i].opponentId = saved.floors[i];
+        }
+      }
+      state.arcade.floorIndex = saved.floorIndex;
+      state.arcade.totalScore = saved.totalScore || 0;
+      state.arcade.maxCombo = saved.maxCombo || 0;
+      state.assist.totalCampaignSaves = saved.totalSaves || 0;
+      state.arcade.cleared = false;
+      state.arcade.creditsActive = false;
+      setTitleOpen(false);
+      setTowerOverlayOpen(true, -1);
+    } else {
+      towerPickPending = true;
+      openRosterWithBomb();
+    }
+  });
+}
+
+// Toque/clique em qualquer lugar da Torre pula a espera e já joga na luta!
+if (towerModal) {
+  towerModal.addEventListener('pointerdown', (e) => {
+    if (btnTowerClose && (e.target === btnTowerClose || btnTowerClose.contains(e.target))) return;
+    if (state.arcade && state.arcade.towerOverlayOpen) {
+      sound.unlock();
+      sound.playUiConfirm();
+      launchCurrentTowerFloor();
+    }
+  });
+}
+
+if (btnTowerClose) {
+  btnTowerClose.addEventListener('click', (e) => {
+    e.stopPropagation();
+    clearTowerTimers();
+    sound.playUiCursor();
+    setTowerOverlayOpen(false);
+    setTitleOpen(true);
+    syncTowerTitleButton();
+  });
+}
+
+function exitTowerCreditsToMenu() {
+  if (!state.arcade || !state.arcade.creditsActive) return;
+  state.arcade.creditsActive = false;
+  state.arcade.active = false;
+  sound.playUiConfirm();
+  setTitleOpen(true);
+  syncTowerTitleButton();
+}
+if (canvas) {
+  canvas.addEventListener('pointerdown', () => {
+    if (state.arcade && state.arcade.creditsActive) exitTowerCreditsToMenu();
+  });
+}
+window.addEventListener('keydown', (e) => {
+  if (state.arcade && state.arcade.towerOverlayOpen && (e.code === 'Enter' || e.code === 'Space')) {
+    e.preventDefault();
+    sound.unlock();
+    sound.playUiConfirm();
+    launchCurrentTowerFloor();
+    return;
+  }
+  if (state.arcade && state.arcade.creditsActive && (e.code === 'Enter' || e.code === 'Space' || e.code === 'Escape')) {
+    e.preventDefault();
+    exitTowerCreditsToMenu();
+  }
+});
+
+syncTowerTitleButton();
 
 // =========================================================
 // OFICINA DO BETA (Ideias / Lutadores / Cenários / Bugs / Nota)

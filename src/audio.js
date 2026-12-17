@@ -135,6 +135,8 @@ export const SFX_MANIFEST = {
   movement_step_02: './assets/sfx/movement_step_02.ogg',
   movement_step_03: './assets/sfx/movement_step_03.ogg',
   movement_step_04: './assets/sfx/movement_step_04.ogg',
+  movement_step_05: './assets/sfx/movement_step_05.ogg',
+  movement_step_06: './assets/sfx/movement_step_06.ogg',
   movement_dash_forward: './assets/sfx/movement_dash_forward.ogg',
   movement_dash_forward_02: './assets/sfx/movement_dash_forward_02.ogg',
   movement_dash_back: './assets/sfx/movement_dash_back.ogg',
@@ -144,6 +146,7 @@ export const SFX_MANIFEST = {
   movement_jump_03: './assets/sfx/movement_jump_03.ogg',
   movement_land: './assets/sfx/movement_land.ogg',
   movement_land_02: './assets/sfx/movement_land_02.ogg',
+  movement_land_03: './assets/sfx/movement_land_03.ogg',
   movement_knockdown: './assets/sfx/movement_knockdown.ogg',
   movement_knockdown_02: './assets/sfx/movement_knockdown_02.ogg',
   movement_getup: './assets/sfx/movement_getup.ogg',
@@ -152,10 +155,13 @@ export const SFX_MANIFEST = {
   // Whooshes (Camada 1 — Frame 1 do Startup)
   whoosh_light: './assets/sfx/whoosh_light.ogg',
   whoosh_light_02: './assets/sfx/whoosh_light_02.ogg',
+  whoosh_light_03: './assets/sfx/whoosh_light_03.ogg',
   whoosh_medium: './assets/sfx/whoosh_medium.ogg',
   whoosh_medium_02: './assets/sfx/whoosh_medium_02.ogg',
+  whoosh_medium_03: './assets/sfx/whoosh_medium_03.ogg',
   whoosh_heavy: './assets/sfx/whoosh_heavy.ogg',
   whoosh_heavy_02: './assets/sfx/whoosh_heavy_02.ogg',
+  whoosh_heavy_03: './assets/sfx/whoosh_heavy_03.ogg',
   whoosh_special: './assets/sfx/whoosh_special.ogg',
   whoosh_special_02: './assets/sfx/whoosh_special_02.ogg',
 
@@ -163,16 +169,26 @@ export const SFX_MANIFEST = {
   hit_light: './assets/sfx/hit_light.ogg',
   hit_light_02: './assets/sfx/hit_light_02.ogg',
   hit_light_03: './assets/sfx/hit_light_03.ogg',
+  hit_light_04: './assets/sfx/hit_light_04.ogg',
+  hit_light_05: './assets/sfx/hit_light_05.ogg',
   hit_medium: './assets/sfx/hit_medium.ogg',
   hit_medium_02: './assets/sfx/hit_medium_02.ogg',
   hit_medium_03: './assets/sfx/hit_medium_03.ogg',
+  hit_medium_04: './assets/sfx/hit_medium_04.ogg',
+  hit_medium_05: './assets/sfx/hit_medium_05.ogg',
   hit_heavy: './assets/sfx/hit_heavy.ogg',
   hit_heavy_02: './assets/sfx/hit_heavy_02.ogg',
   hit_heavy_03: './assets/sfx/hit_heavy_03.ogg',
+  hit_heavy_04: './assets/sfx/hit_heavy_04.ogg',
+  hit_heavy_05: './assets/sfx/hit_heavy_05.ogg',
   hit_snap_light: './assets/sfx/hit_snap_light.ogg',
   hit_snap_light_02: './assets/sfx/hit_snap_light_02.ogg',
+  hit_snap_light_03: './assets/sfx/hit_snap_light_03.ogg',
+  hit_snap_light_04: './assets/sfx/hit_snap_light_04.ogg',
   hit_snap_heavy: './assets/sfx/hit_snap_heavy.ogg',
   hit_snap_heavy_02: './assets/sfx/hit_snap_heavy_02.ogg',
+  hit_snap_heavy_03: './assets/sfx/hit_snap_heavy_03.ogg',
+  hit_snap_heavy_04: './assets/sfx/hit_snap_heavy_04.ogg',
   hit_counter: './assets/sfx/hit_counter.ogg',
   hit_counter_02: './assets/sfx/hit_counter_02.ogg',
   hit_sweep: './assets/sfx/hit_sweep.ogg',
@@ -209,18 +225,28 @@ export const SFX_MANIFEST = {
   // Defesa
   guard_light: './assets/sfx/guard_light.ogg',
   guard_light_02: './assets/sfx/guard_light_02.ogg',
+  guard_light_03: './assets/sfx/guard_light_03.ogg',
   guard_heavy: './assets/sfx/guard_heavy.ogg',
   guard_heavy_02: './assets/sfx/guard_heavy_02.ogg',
+  guard_heavy_03: './assets/sfx/guard_heavy_03.ogg',
   guard_crush: './assets/sfx/guard_crush.ogg',
+  guard_crush_02: './assets/sfx/guard_crush_02.ogg',
 
   // Especiais
   special_fireball_cast: './assets/sfx/special_fireball_cast.ogg',
+  special_fireball_cast_02: './assets/sfx/special_fireball_cast_02.ogg',
   special_fireball_hit: './assets/sfx/special_fireball_hit.ogg',
+  special_fireball_hit_02: './assets/sfx/special_fireball_hit_02.ogg',
   special_clash: './assets/sfx/special_clash.ogg',
+  special_clash_02: './assets/sfx/special_clash_02.ogg',
   special_super_flash: './assets/sfx/special_super_flash.ogg',
+  special_super_flash_02: './assets/sfx/special_super_flash_02.ogg',
   special_optic_beam: './assets/sfx/special_optic_beam.ogg',
   special_beam_tick: './assets/sfx/special_beam_tick.ogg',
   special_hyper_finish: './assets/sfx/special_hyper_finish.ogg',
+  special_hyper_finish_02: './assets/sfx/special_hyper_finish_02.ogg',
+  lock_snap: './assets/sfx/lock_snap.ogg',
+  burn_ignite: './assets/sfx/burn_ignite.ogg',
   special_fazol_call: './assets/sfx/special_fazol_call.ogg',
   special_fazol_brasil: './assets/sfx/special_fazol_brasil.ogg',
   special_urna_pililim: './assets/sfx/special_urna_pililim.ogg',
@@ -257,9 +283,14 @@ export const SFX_MANIFEST = {
 
   // Interface & Cenários Especiais
   tesla_zap: './assets/sfx/tesla_zap.ogg',
+  tesla_zap_02: './assets/sfx/tesla_zap_02.ogg',
+  tesla_zap_03: './assets/sfx/tesla_zap_03.ogg',
   splash_thunder: './assets/sfx/splash_thunder.ogg',
+  splash_thunder_02: './assets/sfx/splash_thunder_02.ogg',
   ui_cursor: './assets/sfx/ui_cursor.ogg',
+  ui_cursor_02: './assets/sfx/ui_cursor_02.ogg',
   ui_confirm: './assets/sfx/ui_confirm.ogg',
+  ui_confirm_02: './assets/sfx/ui_confirm_02.ogg',
   ui_time_over: './assets/sfx/ui_time_over.ogg'
 };
 
@@ -303,6 +334,7 @@ export const VOICE_MANIFEST = {
   voice_dog_hurt_01: './assets/sfx/voice_dog_hurt_01.ogg',
   voice_dog_hurt_02: './assets/sfx/voice_dog_hurt_02.ogg',
   voice_ko: './assets/sfx/voice_ko.ogg',
+  voice_ko_02: './assets/sfx/voice_ko_02.ogg',
   voice_special_fireball: './assets/sfx/voice_special_fireball.ogg',
   voice_super_start: './assets/sfx/voice_super_start.ogg',
   announcer_round1: './assets/sfx/announcer_round1.ogg',
@@ -364,11 +396,11 @@ export const VOICE_MANIFEST = {
 const AVAILABLE_VOICE_SLOTS = Object.keys(VOICE_MANIFEST);
 
 const SFX_VARIANTS = {
-  hit_light: ['hit_light', 'hit_light_02', 'hit_light_03'],
-  hit_medium: ['hit_medium', 'hit_medium_02', 'hit_medium_03'],
-  hit_heavy: ['hit_heavy', 'hit_heavy_02', 'hit_heavy_03'],
-  hit_snap_light: ['hit_snap_light', 'hit_snap_light_02'],
-  hit_snap_heavy: ['hit_snap_heavy', 'hit_snap_heavy_02'],
+  hit_light: ['hit_light', 'hit_light_02', 'hit_light_03', 'hit_light_04', 'hit_light_05'],
+  hit_medium: ['hit_medium', 'hit_medium_02', 'hit_medium_03', 'hit_medium_04', 'hit_medium_05'],
+  hit_heavy: ['hit_heavy', 'hit_heavy_02', 'hit_heavy_03', 'hit_heavy_04', 'hit_heavy_05'],
+  hit_snap_light: ['hit_snap_light', 'hit_snap_light_02', 'hit_snap_light_03', 'hit_snap_light_04'],
+  hit_snap_heavy: ['hit_snap_heavy', 'hit_snap_heavy_02', 'hit_snap_heavy_03', 'hit_snap_heavy_04'],
   hit_counter: ['hit_counter', 'hit_counter_02'],
   hit_sweep: ['hit_sweep', 'hit_sweep_02'],
   hit_launcher: ['hit_launcher', 'hit_launcher_02'],
@@ -377,15 +409,25 @@ const SFX_VARIANTS = {
   millipe_paint_hit: ['millipe_paint_hit', 'millipe_paint_hit_02'],
   mary_teacup_hit: ['mary_teacup_hit', 'mary_teacup_hit_02'],
   parry_perfect: ['parry_perfect', 'parry_perfect_02'],
-  whoosh_light: ['whoosh_light', 'whoosh_light_02'],
-  whoosh_medium: ['whoosh_medium', 'whoosh_medium_02'],
-  whoosh_heavy: ['whoosh_heavy', 'whoosh_heavy_02'],
+  whoosh_light: ['whoosh_light', 'whoosh_light_02', 'whoosh_light_03'],
+  whoosh_medium: ['whoosh_medium', 'whoosh_medium_02', 'whoosh_medium_03'],
+  whoosh_heavy: ['whoosh_heavy', 'whoosh_heavy_02', 'whoosh_heavy_03'],
   whoosh_special: ['whoosh_special', 'whoosh_special_02'],
-  guard_light: ['guard_light', 'guard_light_02'],
-  guard_heavy: ['guard_heavy', 'guard_heavy_02'],
-  movement_step: ['movement_step_01', 'movement_step_02', 'movement_step_03', 'movement_step_04'],
+  guard_light: ['guard_light', 'guard_light_02', 'guard_light_03'],
+  guard_heavy: ['guard_heavy', 'guard_heavy_02', 'guard_heavy_03'],
+  guard_crush: ['guard_crush', 'guard_crush_02'],
+  special_fireball_cast: ['special_fireball_cast', 'special_fireball_cast_02'],
+  special_fireball_hit: ['special_fireball_hit', 'special_fireball_hit_02'],
+  special_clash: ['special_clash', 'special_clash_02'],
+  special_super_flash: ['special_super_flash', 'special_super_flash_02'],
+  special_hyper_finish: ['special_hyper_finish', 'special_hyper_finish_02'],
+  tesla_zap: ['tesla_zap', 'tesla_zap_02', 'tesla_zap_03'],
+  splash_thunder: ['splash_thunder', 'splash_thunder_02'],
+  ui_cursor: ['ui_cursor', 'ui_cursor_02'],
+  ui_confirm: ['ui_confirm', 'ui_confirm_02'],
+  movement_step: ['movement_step_01', 'movement_step_02', 'movement_step_03', 'movement_step_04', 'movement_step_05', 'movement_step_06'],
   movement_jump: ['movement_jump', 'movement_jump_02', 'movement_jump_03'],
-  movement_land: ['movement_land', 'movement_land_02'],
+  movement_land: ['movement_land', 'movement_land_02', 'movement_land_03'],
   movement_knockdown: ['movement_knockdown', 'movement_knockdown_02'],
   movement_getup: ['movement_getup', 'movement_getup_02'],
   movement_dash_forward: ['movement_dash_forward', 'movement_dash_forward_02'],
@@ -407,7 +449,8 @@ const VOICE_VARIANTS = {
   voice_mary_hurt: ['voice_mary_hurt_01', 'voice_mary_hurt_02'],
   voice_dog_attack_light: ['voice_dog_attack_light', 'voice_dog_attack_light_02', 'voice_dog_attack_light_03'],
   voice_dog_attack_heavy: ['voice_dog_attack_heavy', 'voice_dog_attack_heavy_02'],
-  voice_dog_hurt: ['voice_dog_hurt_01', 'voice_dog_hurt_02']
+  voice_dog_hurt: ['voice_dog_hurt_01', 'voice_dog_hurt_02'],
+  voice_ko: ['voice_ko', 'voice_ko_02']
 };
 
 function clamp(v, min, max) {
@@ -434,6 +477,7 @@ export class AudioManager {
     this._voiceReadyScratch = [];
     this._sfxReadyScratch = [];
     this.lastSfxPick = Object.create(null);
+    this.prevSfxPick = Object.create(null);
     this._lastBeamTickAt = 0;
     this._lastWhooshChannel = null;
     this.channels = [];
@@ -1404,7 +1448,7 @@ export class AudioManager {
   }
 
   playTeslaZap(x, volume = 0.62) {
-    this._playSample('tesla_zap', {
+    this._playSample(this._pickSfxVariant('tesla_zap'), {
       volume,
       pitchMin: 0.92,
       pitchMax: 1.14,
@@ -1413,7 +1457,7 @@ export class AudioManager {
   }
 
   playSplashThunder(volume = 0.42) {
-    this._playSample('splash_thunder', {
+    this._playSample(this._pickSfxVariant('splash_thunder'), {
       volume,
       pitchMin: 0.94,
       pitchMax: 1.04,
@@ -1437,7 +1481,7 @@ export class AudioManager {
     }
   }
 
-  // Seleciona variação de SFX sem repetir o mesmo sample duas vezes seguidas (Zero-GC!)
+  // Seleciona variação de SFX com anti-repetição de janela-2 (evita repetir os 2 últimos em pools >= 4, Zero-GC!)
   _pickSfxVariant(key) {
     const variants = SFX_VARIANTS[key];
     if (!variants || variants.length === 0) return key;
@@ -1448,10 +1492,16 @@ export class AudioManager {
     }
     if (ready.length === 0) return key;
     if (ready.length === 1) return ready[0];
-    const prev = this.lastSfxPick[key];
+    const last = this.lastSfxPick[key];
+    const prev = ready.length >= 4 ? this.prevSfxPick[key] : null;
     let idx = Math.floor(Math.random() * ready.length);
-    if (ready[idx] === prev) idx = (idx + 1) % ready.length;
+    for (let tries = 0; tries < ready.length; tries++) {
+      const cand = ready[idx];
+      if (cand !== last && cand !== prev) break;
+      idx = (idx + 1) % ready.length;
+    }
     const pick = ready[idx];
+    this.prevSfxPick[key] = last;
     this.lastSfxPick[key] = pick;
     return pick;
   }
@@ -1488,7 +1538,7 @@ export class AudioManager {
   playTeleport(x) {
     // Teleporte flutuante do Namastreze (suave e espacial, zero grito agudo!)
     this._playSample(this._pickSfxVariant('whoosh_light'), { volume: 0.44, rate: 1.04, pitchMin: 0.96, pitchMax: 1.04, panOffset: -0.22, x });
-    this._playSample('tesla_zap', { volume: 0.14, rate: 1.06, pitchMin: 0.96, pitchMax: 1.05, panOffset: 0.22, x });
+    this._playSample(this._pickSfxVariant('tesla_zap'), { volume: 0.14, rate: 1.06, pitchMin: 0.96, pitchMax: 1.05, panOffset: 0.22, x });
   }
 
   playRoll(x) {
@@ -1615,7 +1665,7 @@ export class AudioManager {
   }
 
   playGuardCrush(x) {
-    this._playSample('guard_crush', { volume: 1.02, x });
+    this._playSample(this._pickSfxVariant('guard_crush'), { volume: 1.02, x });
     this.duckBgm(0.55, 0.32);
   }
 
@@ -1654,7 +1704,7 @@ export class AudioManager {
       this._playSample(this._pickSfxVariant('whoosh_light'), { volume: 0.52, rate: 1.16, delay: 0.02, panOffset: 0.12, x });
       this.playVoice('voice_attack_heavy', x, 'MARY');
     } else {
-      this._playSample('special_fireball_cast', { volume: 1.08, pitchMin: 0.96, pitchMax: 1.04, x });
+      this._playSample(this._pickSfxVariant('special_fireball_cast'), { volume: 1.04, pitchMin: 0.96, pitchMax: 1.04, x });
       this.playVoice('voice_special_fireball', x, id);
     }
     this.duckBgm(0.18, 0.66);
@@ -1693,7 +1743,7 @@ export class AudioManager {
       this._playSample('sp_namastreze_incense_hit', { volume: 0.92, panOffset: -0.12, x });
       this._playSample('special_fireball_hit', { volume: 0.58, rate: 1.04, panOffset: 0.14, delay: 0.008, x });
     } else {
-      this._playSample('special_fireball_hit', { volume: 1.08, x });
+      this._playSample(this._pickSfxVariant('special_fireball_hit'), { volume: 1.06, x });
       this._playSample(this._pickSfxVariant('hit_snap_heavy'), { volume: 0.76, rate: 1.10, x });
     }
   }
@@ -1703,7 +1753,7 @@ export class AudioManager {
   }
 
   playBombExplode(x) {
-    this._playSample('special_fireball_hit', { volume: 1.04, rate: 0.90, pitchMin: 0.97, pitchMax: 1.03, x });
+    this._playSample(this._pickSfxVariant('special_fireball_hit'), { volume: 1.04, rate: 0.90, pitchMin: 0.97, pitchMax: 1.03, x });
     this._playSample(this._pickSfxVariant('hit_ground_slam'), { volume: 0.82, rate: 0.84, x });
     this.duckBgm(0.45, 0.34);
   }
@@ -1720,11 +1770,11 @@ export class AudioManager {
   }
 
   playFireballHit(x) {
-    this._playSample('special_fireball_hit', { volume: 1.08, x });
+    this._playSample(this._pickSfxVariant('special_fireball_hit'), { volume: 1.06, x });
   }
 
   playProjectileClash(x) {
-    this._playSample('special_clash', { volume: 0.88, x });
+    this._playSample(this._pickSfxVariant('special_clash'), { volume: 0.90, x });
   }
 
   playSuperCrowdHit(pid, x, comboHits = 0) {
@@ -1752,17 +1802,22 @@ export class AudioManager {
     const id = String(pid || '').toUpperCase();
     if (id === 'FATIMA') {
       this._playSample(this._pickSfxVariant('whoosh_special'), { volume: 0.82, rate: 0.86, x });
-      this._playSample('special_super_flash', { volume: 0.66, rate: 1.18, x });
+      this._playSample(this._pickSfxVariant('special_super_flash'), { volume: 0.66, rate: 1.18, x });
     } else if (id === 'MALLIPE') {
-      this._playSample('special_super_flash', { volume: 0.72, rate: 1.28, x });
+      this._playSample(this._pickSfxVariant('special_super_flash'), { volume: 0.72, rate: 1.28, x });
       this._playSample('ui_confirm', { volume: 0.62, rate: 1.44, delay: 0.04, x });
     } else {
-      this._playSample('special_super_flash', { volume: 0.72, rate: 1.12, x });
+      this._playSample(this._pickSfxVariant('special_super_flash'), { volume: 0.72, rate: 1.12, x });
       this._playSample(this._pickSfxVariant('whoosh_light'), { volume: 0.56, rate: 1.32, x });
     }
   }
 
   playLockSnap(x) {
+    if (this.buffers.lock_snap) {
+      this._playSample('lock_snap', { volume: 1.00, pitchMin: 0.97, pitchMax: 1.03, x });
+      this._playSample(this._pickSfxVariant('hit_snap_heavy'), { volume: 0.46, rate: 1.34, delay: 0.015, x });
+      return;
+    }
     this._playSample(this._pickSfxVariant('guard_heavy'), { volume: 0.96, rate: 1.26, x });
     this._playSample(this._pickSfxVariant('hit_snap_heavy'), { volume: 0.72, rate: 1.48, delay: 0.02, x });
   }
@@ -1874,14 +1929,14 @@ export class AudioManager {
   }
 
   playHyperDrama(x) {
-    this._playSample('special_super_flash', { volume: 0.92, pitchMin: 0.99, pitchMax: 1.01, x });
+    this._playSample(this._pickSfxVariant('special_super_flash'), { volume: 0.92, pitchMin: 0.99, pitchMax: 1.01, x });
     this.duckBgm(2.6, 0.25);
     this.playVoice('voice_super_start', x);
   }
 
   playFazOLStart(x) {
     this.stopSpecialAudio(0.06, false);
-    this._playSample('special_super_flash', { volume: 0.86, pitchMin: 0.99, pitchMax: 1.01, x });
+    this._playSample(this._pickSfxVariant('special_super_flash'), { volume: 0.86, pitchMin: 0.99, pitchMax: 1.01, x });
     this._playSample('special_fazol_call', {
       volume: 1.05,
       pitchMin: 1.0,
@@ -1978,7 +2033,7 @@ export class AudioManager {
   }
 
   playHyperFinish(x) {
-    this._playSample('special_hyper_finish', { volume: 0.96, pitchMin: 0.99, pitchMax: 1.01, x });
+    this._playSample(this._pickSfxVariant('special_hyper_finish'), { volume: 0.96, pitchMin: 0.99, pitchMax: 1.01, x });
     this.duckBgm(1.2, 0.30);
     this.playAnnouncer('announcer_hyper_finish');
   }
@@ -2010,7 +2065,7 @@ export class AudioManager {
 
   playLulySpecial(kind, x) {
     this.stopSpecialAudio(0.06, false);
-    this._playSample('special_super_flash', { volume: 0.86, pitchMin: 0.99, pitchMax: 1.01, x });
+    this._playSample(this._pickSfxVariant('special_super_flash'), { volume: 0.86, pitchMin: 0.99, pitchMax: 1.01, x });
     if (kind === 1) {
       // Especial 1 (Luly 4 — Urna): coro de estádio "OLÊ, OLÊ, OLÊ, OLÁ, LULA!" + pililililim!
       this._playProtectedTheme('special_luly_ole', 5.2, 1.08, 0.04, 'special');
@@ -2025,7 +2080,7 @@ export class AudioManager {
 
   playRosterSpecial(pid, x) {
     this.stopSpecialAudio(0.06, false);
-    this._playSample('special_super_flash', { volume: 0.86, pitchMin: 0.99, pitchMax: 1.01, x });
+    this._playSample(this._pickSfxVariant('special_super_flash'), { volume: 0.86, pitchMin: 0.99, pitchMax: 1.01, x });
     if (pid === 'PYX_KARAMELO') {
       this._playProtectedTheme('special_dogs_orig', 5.2, 1.12, 0.03, 'special', 0.45);
     } else if (pid === 'FATIMA') {
@@ -2086,6 +2141,10 @@ export class AudioManager {
   }
 
   playBurnIgnite(x) {
+    if (this.buffers.burn_ignite) {
+      this._playSample('burn_ignite', { volume: 0.78, pitchMin: 0.95, pitchMax: 1.05, x });
+      return;
+    }
     this._playSample(this._pickSfxVariant('whoosh_special'), { volume: 0.62, rate: 1.24, pitchMin: 0.96, pitchMax: 1.06, x });
   }
 
@@ -2210,20 +2269,20 @@ export class AudioManager {
   // 7. INTERFACE / UI
   // =========================================================
   playUiCursor() {
-    this._playSample('ui_cursor', { volume: 0.42, pitchMin: 0.98, pitchMax: 1.02, volMin: 0.96, volMax: 1.0 });
+    this._playSample(this._pickSfxVariant('ui_cursor'), { volume: 0.42, pitchMin: 0.98, pitchMax: 1.02, volMin: 0.96, volMax: 1.0 });
   }
 
   playUiConfirm() {
-    this._playSample('ui_confirm', { volume: 0.54, pitchMin: 0.99, pitchMax: 1.01, volMin: 0.98, volMax: 1.0 });
+    this._playSample(this._pickSfxVariant('ui_confirm'), { volume: 0.54, pitchMin: 0.99, pitchMax: 1.01, volMin: 0.98, volMax: 1.0 });
   }
 
   playSplashToMenuTransition() {
     // Transição elétrica da tela de abertura -> menu principal (faíscas nos cantos -> arco fechando -> estalo revelando o menu!)
-    this._playSample('tesla_zap', { volume: 0.58, rate: 1.12, panOffset: -0.22, pitchMin: 0.98, pitchMax: 1.03 });
+    this._playSample(this._pickSfxVariant('tesla_zap'), { volume: 0.58, rate: 1.12, panOffset: -0.22, pitchMin: 0.98, pitchMax: 1.03 });
     this._playSample(this._pickSfxVariant('whoosh_special'), { volume: 0.52, rate: 1.18, delay: 0.02, panOffset: 0.08 });
-    this._playSample('tesla_zap', { volume: 0.50, rate: 1.36, delay: 0.14, panOffset: 0.22, pitchMin: 0.98, pitchMax: 1.04 });
-    this._playSample('special_super_flash', { volume: 0.54, rate: 1.24, delay: 0.26 });
-    this._playSample('ui_confirm', { volume: 0.68, rate: 1.06, delay: 0.27, volMin: 1, volMax: 1 });
+    this._playSample(this._pickSfxVariant('tesla_zap'), { volume: 0.50, rate: 1.36, delay: 0.14, panOffset: 0.22, pitchMin: 0.98, pitchMax: 1.04 });
+    this._playSample(this._pickSfxVariant('special_super_flash'), { volume: 0.54, rate: 1.24, delay: 0.26 });
+    this._playSample(this._pickSfxVariant('ui_confirm'), { volume: 0.68, rate: 1.06, delay: 0.27, volMin: 1, volMax: 1 });
   }
 
   playToggle(on) {

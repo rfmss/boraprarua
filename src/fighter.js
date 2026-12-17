@@ -161,9 +161,22 @@ export class Fighter {
     return this.y >= STAGE.floorY - 0.5;
   }
 
+  isDuo() {
+    const pid = this.profile ? this.profile.id : '';
+    return pid === 'MALLIPE' || pid === 'PYX_KARAMELO' || (pid === 'MILLIPE' && !this.maryActive);
+  }
+
   get hurtbox() {
-    const h = this.crouching ? 96 : this.state === 'KNOCKDOWN' ? 52 : 146;
-    const w = this.state === 'KNOCKDOWN' ? 92 : 62;
+    const pid = this.profile ? this.profile.id : '';
+    const isWall = pid === 'BONUS_WALL';
+    const isDuo = this.isDuo();
+    const isBoss = this.bossScaleMult > 1.1;
+    const h = isWall ? 168 : this.crouching ? 96 : this.state === 'KNOCKDOWN' ? 52 : 146;
+    const w = isWall
+      ? 148
+      : this.state === 'KNOCKDOWN'
+        ? (isDuo ? 120 : isBoss ? 104 : 92)
+        : (isDuo ? 104 : isBoss ? 78 : 66);
     this._hurtbox.x = this.x - w * 0.5;
     this._hurtbox.y = this.y - h;
     this._hurtbox.w = w;
@@ -172,9 +185,17 @@ export class Fighter {
   }
 
   get pushbox() {
-    this._pushbox.x = this.x - 28;
+    const pid = this.profile ? this.profile.id : '';
+    const w = pid === 'BONUS_WALL'
+      ? 136
+      : this.isDuo()
+        ? 108
+        : this.bossScaleMult > 1.1
+          ? 78
+          : 66;
+    this._pushbox.x = this.x - w * 0.5;
     this._pushbox.y = this.y - 120;
-    this._pushbox.w = 56;
+    this._pushbox.w = w;
     this._pushbox.h = 120;
     return this._pushbox;
   }
@@ -186,9 +207,11 @@ export class Fighter {
     if (!inActive || this.moveHasHit) return null;
 
     const hb = m.hitbox;
-    this._activeHitbox.x = this.facing === 1 ? this.x + hb.x : this.x - hb.x - hb.w;
+    const reachBonus = this.isDuo() ? 18 : (this.bossScaleMult > 1.1 ? 10 : 0);
+    const w = hb.w + reachBonus;
+    this._activeHitbox.x = this.facing === 1 ? this.x + hb.x : this.x - hb.x - w;
     this._activeHitbox.y = this.y + hb.y;
-    this._activeHitbox.w = hb.w;
+    this._activeHitbox.w = w;
     this._activeHitbox.h = hb.h;
     return this._activeHitbox;
   }

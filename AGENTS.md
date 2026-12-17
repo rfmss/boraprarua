@@ -16,6 +16,7 @@ Quando o autor disser **`bora pra rua`** (mesmo sem contexto extra, em qualquer 
 3. **Sprites & Animação ([`docs/BIBLIA-SPRITES-ANIMACAO.md`](docs/BIBLIA-SPRITES-ANIMACAO.md)):**
    - Padrão ouro **`ask64`** (4 folhas `4×4` = 64 poses, `LP ≠ MP ≠ HP` e `LK ≠ MK ≠ HK`, *smear frames* elásticos, `--ref-h` travado da Folha 1 nas Folhas 2–4 e entre atos de Reveal).
    - **Lei Permanente do Contorno:** lutadores principais (jogáveis + Biro) sempre têm **contorno preto grosso de HQ**; projéteis, objetos, especiais, NPCs e cenários seguem estilo pictórico **Fiona Staples sem contorno grosso**.
+   - **Lei Permanente da Linha de Piso Gravitacional Única (`STAGE.floorY`):** TODOS os cenários, lutadores, NPCs, sombras e objetos pousados (ex: Muro das Fake News, aliados em Ajudas) devem encostar exatamente na mesma linha de piso gravitacional `STAGE.floorY` usando `footRatio` medido do bbox opaco real (nunca deixar objeto/sprite flutuando acima da sombra!).
    - **Nunca** usar a palavra `"Tatsumaki"` em prompts de geração de imagem.
    - Recortar sempre via `tools/slice_clean_sheet.py` e auditar visualmente o preview escuro (`#123c42`) antes de publicar.
 4. **Áudio & Performance:** Zero-GC no loop 60 Hz; BGM normal nas faixas 8-bit do Suno com *ducking* durante Especiais/EXPLODE; corte limpo com fade-out ao trocar/terminar especial (zero sobreposição); **nunca** usar faixas com direitos autorais comerciais.

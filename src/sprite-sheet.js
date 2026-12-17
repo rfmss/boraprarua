@@ -250,6 +250,17 @@ export const SPRITE_SHEET_REGISTRY = {
     footRatio: 0.935,
     offsetX: 0
   },
+  NIKELE: {
+    layout: 'nikele16',
+    sheets: [
+      './assets/sprites/nikele-transform-4x4.webp'
+    ],
+    cols: 4,
+    rows: 4,
+    drawHeight: 204,
+    footRatio: 0.935,
+    offsetX: 0
+  },
   LULY: {
     layout: 'ask64',
     sheets: [
@@ -1123,8 +1134,8 @@ export class SpriteSheetManager {
     return (Math.floor(tick / 16) % 2 === 0) ? SPRITE_CELLS.IDLE_1 : SPRITE_CELLS.IDLE_2;
   }
 
-  _drawSpriteWithOptionalFlash(ctx, activeImg, sx, sy, sw, sh, dx, dy, dw, dh, hitFlash) {
-    if (hitFlash > 0 && this._flashCanvas && this._flashCtx) {
+  _drawSpriteWithOptionalFlash(ctx, activeImg, sx, sy, sw, sh, dx, dy, dw, dh, hitFlash, infectedTint = false) {
+    if ((hitFlash > 0 || infectedTint) && this._flashCanvas && this._flashCtx) {
       const fCanvas = this._flashCanvas;
       const fCtx = this._flashCtx;
       const bw = Math.max(1, Math.min(320, Math.ceil(sw)));
@@ -1136,9 +1147,28 @@ export class SpriteSheetManager {
       fCtx.globalCompositeOperation = 'source-over';
       fCtx.clearRect(0, 0, bw, bh);
       fCtx.drawImage(activeImg, sx, sy, sw, sh, 0, 0, bw, bh);
-      fCtx.globalCompositeOperation = 'source-atop';
-      fCtx.fillStyle = 'rgba(255, 244, 210, 0.58)';
-      fCtx.fillRect(0, 0, bw, bh);
+
+      // Efeito Photoshop em camadas para lutadores INFECTADOS pelo Vírus do Birolismo:
+      // 1) "color" puxa toda a paleta pro roxo-vírus mantendo luminância & contornos pretos HQ;
+      // 2) "source-atop" aplica um banho violeta/magenta sutil + clipa 100% na silhueta do sprite!
+      if (infectedTint) {
+        fCtx.globalCompositeOperation = 'color';
+        fCtx.fillStyle = 'rgba(139, 44, 245, 0.78)';
+        fCtx.fillRect(0, 0, bw, bh);
+        fCtx.globalCompositeOperation = 'source-atop';
+        fCtx.fillStyle = 'rgba(168, 85, 247, 0.24)';
+        fCtx.fillRect(0, 0, bw, bh);
+        // Preserva o canal alpha original do sprite (evita vazamento do 'color' nas bordas transparentes)
+        fCtx.globalCompositeOperation = 'destination-in';
+        fCtx.drawImage(activeImg, sx, sy, sw, sh, 0, 0, bw, bh);
+      }
+
+      if (hitFlash > 0) {
+        fCtx.globalCompositeOperation = 'source-atop';
+        fCtx.fillStyle = 'rgba(255, 244, 210, 0.58)';
+        fCtx.fillRect(0, 0, bw, bh);
+      }
+
       fCtx.globalCompositeOperation = 'source-over';
       ctx.drawImage(fCanvas, 0, 0, bw, bh, dx, dy, dw, dh);
       return;
@@ -1157,17 +1187,43 @@ export class SpriteSheetManager {
     const isAsk48 = cfg.layout === 'ask48';
     const isModernAsk = isAsk64 || isAsk48;
     const isCompact16 = cfg.layout === 'compact16';
+    const isNikele16 = cfg.layout === 'nikele16';
     const hasSheet2 = this._isImgReady(imgs[1]);
     const hasSheet3 = this._isImgReady(imgs[2]);
     const hasSheet4 = this._isImgReady(imgs[3]);
 
-    const cell = isAsk64
-      ? this.resolveCell64(fighter, tick, hasSheet2, hasSheet3, hasSheet4)
-      : isAsk48
-        ? this.resolveCell48(fighter, tick, hasSheet2, hasSheet3)
-        : isCompact16
-          ? this.resolveCell16(fighter, tick)
-          : this.resolveCell(fighter, tick, hasSheet2);
+    let cell;
+    if (isNikele16) {
+      if (typeof fighter.nikeleIntroFrame === 'number' && fighter.nikeleIntroFrame >= 0) {
+        cell = Math.max(0, Math.min(7, fighter.nikeleIntroFrame));
+      } else if (fighter.koLocked) {
+        const koAge = fighter.stateFrame || 0;
+        cell = koAge < 10 ? 12 : koAge < 22 ? 13 : koAge < 36 ? 14 : 15;
+      } else if (fighter.state === 'KNOCKDOWN') {
+        cell = fighter.grounded ? 15 : 14;
+      } else if (fighter.state === 'HITSTUN') {
+        cell = 12;
+      } else if (fighter.state === 'BLOCKSTUN' || fighter.guardActive) {
+        cell = 6;
+      } else if (fighter.state === 'ATTACK' && fighter.currentMove) {
+        const mf = fighter.moveFrame || 0;
+        const st = fighter.currentMove.startup || 5;
+        const ac = fighter.currentMove.active || 6;
+        cell = mf < st ? 9 : mf < st + ac ? 10 : 11;
+      } else if (fighter.state === 'WALK') {
+        cell = Math.floor(tick / 10) % 2 === 0 ? 7 : 8;
+      } else {
+        cell = Math.floor(tick / 16) % 2 === 0 ? 7 : 8;
+      }
+    } else {
+      cell = isAsk64
+        ? this.resolveCell64(fighter, tick, hasSheet2, hasSheet3, hasSheet4)
+        : isAsk48
+          ? this.resolveCell48(fighter, tick, hasSheet2, hasSheet3)
+          : isCompact16
+            ? this.resolveCell16(fighter, tick)
+            : this.resolveCell(fighter, tick, hasSheet2);
+    }
 
     const sheetIdx = Math.floor(cell / 16);
     const activeImg = (sheetIdx < imgs.length && this._isImgReady(imgs[sheetIdx]))
@@ -1185,6 +1241,9 @@ export class SpriteSheetManager {
       scaleMult = cfg.cellScales[cell];
     } else if (cfg.sheetScales && cfg.sheetScales[sheetIdx] != null) {
       scaleMult = cfg.sheetScales[sheetIdx];
+    }
+    if (fighter.bossScaleMult && fighter.bossScaleMult > 0) {
+      scaleMult *= fighter.bossScaleMult;
     }
     const drawH = cfg.drawHeight * scaleMult;
     const drawW = drawH * (cellW / cellH);
@@ -1260,6 +1319,7 @@ export class SpriteSheetManager {
     const sx = col * cellW;
     const sy = row * cellH;
 
+    const infectedTint = Boolean(fighter.infectedVisual && !fighter.koLocked);
     ctx.save();
     if (rot !== 0 || isAirCentered || flipX !== 1) {
       ctx.translate(snapX, snapY);
@@ -1268,13 +1328,13 @@ export class SpriteSheetManager {
       this._drawSpriteWithOptionalFlash(
         ctx, activeImg, sx, sy, cellW, cellH,
         -drawW * 0.5, -drawH * 0.5, drawW, drawH,
-        fighter.hitFlash
+        fighter.hitFlash, infectedTint
       );
     } else {
       this._drawSpriteWithOptionalFlash(
         ctx, activeImg, sx, sy, cellW, cellH,
         snapX - drawW * 0.5, snapY - drawH * cfg.footRatio, drawW, drawH,
-        fighter.hitFlash
+        fighter.hitFlash, infectedTint
       );
     }
     ctx.restore();

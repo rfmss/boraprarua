@@ -834,6 +834,34 @@ export class GameRenderer {
     this.milipeCloseupImg = this._loadImage('./assets/milipe-closeup.webp');
     this.maryIconImg = this._loadImage('./assets/mary-icon.webp');
     this.maryExitImg = this._loadImage('./assets/sprites/mary-exit-sheet.webp');
+    this.cursePentagramImg = this._loadImage('./assets/vfx/curse-pentagram-4x4.webp');
+    this.virusSheetImg = this._loadImage('./assets/vfx/birolismo-virus-8x2.webp');
+    this.assistItemsImg = this._loadImage('./assets/vfx/assist-items-4x2.webp');
+    this.nikeleWigImg = this._loadImage('./assets/sprites/nikele-wig.webp');
+    this.bonusWallImg = this._loadImage('./assets/explode/janeral-explode-muro.webp');
+    this._assistThrowMove = { id: 'ASSIST_THROW', pose: 'hadouken', projectile: true, startup: 6, active: 40, recovery: 12 };
+    this._assistProfileObj = { id: '' };
+    this._assistDummyFighter = {
+      x: 100,
+      y: STAGE.floorY,
+      facing: 1,
+      state: 'ATTACK',
+      stateFrame: 0,
+      moveFrame: 8,
+      currentMove: this._assistThrowMove,
+      dashForward: true,
+      grounded: true,
+      crouching: false,
+      hitFlash: 0,
+      scaleX: 1,
+      scaleY: 1,
+      profile: this._assistProfileObj,
+      isDummy: false,
+      outfit: 'default',
+      afterimages: []
+    };
+    this._shieldFramesSeq = [5, 6, 7, 8, 9, 8, 7, 6];
+    this._curseBaseFramesSeq = [2, 3, 4, 3];
     this.milipeVanAnimImg = this._loadImage('./assets/sprites/milipe-van-anim.webp');
     this.milipeVanEmptyImg = this._loadImage('./assets/sprites/milipe-van-empty.webp');
     this.milipeProjectilesImg = this._loadImage('./assets/sprites/milipe-projectiles.webp');
@@ -970,6 +998,18 @@ export class GameRenderer {
       this._drawStage(ctx, state, camOffsetX);
       // Camada Acetato: torcida firme no chão + mesa de bar com cerveja/bolinhos que chacoalha + caramelo!
       this._drawAcetateCrowdLayer(ctx, state);
+      // Boss Final (Biro — Paciente Zero): cenário inteiro emana a coloração roxo-vírus do Birolismo!
+      const bossFloor = state.arcade && state.arcade.active ? state.arcade.floors[state.arcade.floorIndex] : null;
+      if (bossFloor && bossFloor.kind === 'boss' && state.dummy && !state.dummy.koLocked) {
+        ctx.save();
+        ctx.globalCompositeOperation = 'color';
+        ctx.fillStyle = 'rgba(139, 44, 245, 0.56)';
+        ctx.fillRect(-200, -100, STAGE.width + 400, STAGE.height + 240);
+        ctx.globalCompositeOperation = 'multiply';
+        ctx.fillStyle = 'rgba(168, 85, 247, 0.24)';
+        ctx.fillRect(-200, -100, STAGE.width + 400, STAGE.height + 240);
+        ctx.restore();
+      }
     }
 
     // Rajadão nas cores da Bandeira da Palestina ATRÁS DE TUDO no FAZ O L
@@ -1064,7 +1104,23 @@ export class GameRenderer {
       drawExplodeAftermathWorld(ctx, exAftermath, state.dummy);
       this._drawFighter(ctx, state.hero, state.tick, state.combo.hits);
     } else {
-      this._drawFighter(ctx, state.dummy, state.tick, 0);
+      const isBonusWall = Boolean(state.arcade && state.arcade.active && state.arcade.floors[state.arcade.floorIndex] && state.arcade.floors[state.arcade.floorIndex].kind === 'bonus');
+      this._drawTowerOpponentUnderlay(ctx, state);
+      if (isBonusWall) {
+        this._drawBonusFakeNewsWall(ctx, state.dummy, state.tick);
+      } else {
+        this._drawFighter(ctx, state.dummy, state.tick, 0);
+      }
+      this._drawTowerOpponentOverlay(ctx, state);
+      this._drawAssistCameoWorld(ctx, state);
+      const isRoundOverWorld = Boolean(
+        (state.victory && (state.victory.active || state.victory.pendingKo)) ||
+        (state.timer && state.timer.timeOver) ||
+        (state.explode && state.explode.active)
+      );
+      if (state.assist && state.assist.shieldFrames > 0 && !isRoundOverWorld) {
+        this._drawHeroAssistShield(ctx, state.hero, state.tick, state.assist.shieldFrames);
+      }
       this._drawFighter(ctx, state.hero, state.tick, state.combo.hits);
     }
 
@@ -1182,6 +1238,644 @@ export class GameRenderer {
     if ((!state.explode || !state.explode.active) && !fullScreenCinema) {
       this._drawHUD(ctx, cw, ch, state);
     }
+
+    // Flash curto de impacto ao entrar Ajuda do Bonde
+    const isRoundOverFx = Boolean(
+      (state.victory && (state.victory.active || state.victory.pendingKo)) ||
+      (state.timer && state.timer.timeOver) ||
+      (state.explode && state.explode.active)
+    );
+    if (state.assist && state.assist.flashFrames > 0 && !this._reduceFlash && !isRoundOverFx) {
+      ctx.fillStyle = 'rgba(254, 213, 1, 0.20)';
+      ctx.fillRect(0, 0, cw, ch);
+    }
+
+    // Callouts 3D do Modo Torre (Ajuda do Elenco, Peruca Loira, Fase do Boss Quântico)
+    this._drawTowerScreenOverlays(ctx, cw, ch, state);
+
+    // Créditos Finais estilo Fliperama (ao som exclusivo de ending-theme.mp3!)
+    if (state.arcade && state.arcade.creditsActive) {
+      this._drawTowerCreditsScreen(ctx, cw, ch, state);
+    }
+  }
+
+  _drawBonusFakeNewsWall(ctx, dummy, tick) {
+    const x = dummy.x;
+    const y = STAGE.floorY;
+    const ratio = Math.max(0, dummy.hp / Math.max(1, dummy.maxHp));
+    const shakeX = dummy.hitFlash > 0 ? Math.sin(tick * 2.3) * 8 : 0;
+    const shakeY = dummy.hitFlash > 0 ? Math.cos(tick * 1.9) * 4 : 0;
+
+    ctx.save();
+    // Sombra na calçada
+    ctx.fillStyle = 'rgba(10, 14, 24, 0.42)';
+    ctx.beginPath();
+    ctx.ellipse(x, y + 4, 118, 18, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    if (this.bonusWallImg && this.bonusWallImg._ready && this.bonusWallImg.naturalWidth > 0) {
+      // Folha 4×4 (16 quadros de destruição progressiva!)
+      const iw = this.bonusWallImg.naturalWidth / 4;
+      const ih = this.bonusWallImg.naturalHeight / 4;
+      let frameIdx = 0;
+      if (dummy.koLocked || ratio <= 0) {
+        frameIdx = Math.min(15, 11 + Math.floor((dummy.stateFrame || 0) / 5));
+      } else if (dummy.hitFlash > 0) {
+        frameIdx = ratio > 0.65 ? 1 : ratio > 0.35 ? 2 : 4;
+      } else {
+        frameIdx = ratio > 0.78 ? 0 : ratio > 0.52 ? 3 : ratio > 0.28 ? 6 : 9;
+      }
+      const col = frameIdx % 4;
+      const row = Math.floor(frameIdx / 4);
+      // Piso Gravitacional Único (STAGE.floorY): footRatio=0.905 assenta a base real do muro cravada na sombra!
+      const drawH = 236;
+      const drawW = drawH * (iw / ih);
+      ctx.drawImage(
+        this.bonusWallImg,
+        col * iw, row * ih, iw, ih,
+        x - drawW * 0.5 + shakeX,
+        y - drawH * 0.905 + shakeY,
+        drawW,
+        drawH
+      );
+      // Impacto arcade HQ real no lugar de retângulo amarelo!
+      if (dummy.hitFlash > 0 && this.hitArcadeImg && this.hitArcadeImg._ready && this.hitArcadeImg.naturalWidth > 0) {
+        this._drawSheetCell4x4(
+          ctx,
+          this.hitArcadeImg,
+          2 + (dummy.hitFlash % 4),
+          x - 18 + shakeX,
+          y - 52 + shakeY,
+          136,
+          136,
+          1
+        );
+      }
+    } else {
+      ctx.fillStyle = '#475569';
+      ctx.fillRect(x - 90 + shakeX, y - 190 + shakeY, 180, 190);
+    }
+    ctx.restore();
+  }
+
+  _drawSheetCell8x2(ctx, img, idx, cx, cy, w, h, alpha = 1, rot = 0) {
+    if (!img || !img._ready || img.naturalWidth <= 0) return;
+    const cw = img.naturalWidth / 8;
+    const ch = img.naturalHeight / 2;
+    const c = Math.max(0, Math.min(15, idx)) % 8;
+    const r = Math.floor(Math.max(0, Math.min(15, idx)) / 8);
+    ctx.save();
+    ctx.globalAlpha = alpha;
+    ctx.translate(cx, cy);
+    if (rot !== 0) ctx.rotate(rot);
+    ctx.drawImage(img, c * cw, r * ch, cw, ch, -w * 0.5, -h * 0.5, w, h);
+    ctx.restore();
+  }
+
+  _drawTowerOpponentUnderlay(ctx, state) {
+    const ai = state.ai;
+    const arcade = state.arcade;
+    if (!arcade || !arcade.active || !ai || !ai.active) return;
+    const floor = arcade.floors[arcade.floorIndex];
+    if (!floor || floor.kind === 'bonus') return;
+
+    const d = state.dummy;
+    const isBoss = floor.kind === 'boss';
+    const isSub = floor.kind === 'subboss';
+
+    if (d.koLocked) return;
+
+    // 1. Boss Final Quântico: raios quânticos reais no chão (ZERO elipse primitiva!)
+    if (isBoss) {
+      if (this.teslaLightningImg && this.teslaLightningImg._ready && this.teslaLightningImg.naturalWidth > 0) {
+        const fIdx = 3 + (Math.floor(state.tick / 3) % 8);
+        ctx.save();
+        ctx.translate(d.x, STAGE.floorY + 6);
+        ctx.scale(1, 0.34);
+        ctx.globalCompositeOperation = 'screen';
+        ctx.globalAlpha = 0.85;
+        this._drawSheetCell4x4(ctx, this.teslaLightningImg, fIdx, 0, 90, 280, 220, 1);
+        ctx.restore();
+      }
+      return;
+    }
+
+    // 2. Rivais Infectados & Sub-Boss Nikele: novo pentagrama 4×4 RGBA limpo sob os pés (source-over!)
+    if (ai.curseIntroTimer <= 0 && this.cursePentagramImg && this.cursePentagramImg._ready && this.cursePentagramImg.naturalWidth > 0) {
+      const fIdx = this._curseBaseFramesSeq[Math.floor(state.tick / 6) % 4];
+      const breathe = 1 + Math.sin(state.tick * 0.14) * 0.04;
+      const sz = (isSub ? 256 : 236) * breathe;
+      this._drawSheetCell4x4(ctx, this.cursePentagramImg, fIdx, d.x, STAGE.floorY + 26, sz, sz, 0.92);
+    }
+  }
+
+  _drawTowerOpponentOverlay(ctx, state) {
+    const ai = state.ai;
+    const arcade = state.arcade;
+    if (!arcade || !arcade.active || !ai || !ai.active) return;
+    const floor = arcade.floors[arcade.floorIndex];
+    if (!floor || floor.kind === 'bonus') return;
+
+    const d = state.dummy;
+    const isBoss = floor.kind === 'boss';
+    const isSub = floor.kind === 'subboss';
+
+    // 1. Novo Pentagrama + Chama Roxa 4×4 RGBA animado NA FRENTE do infectado (entrada completa 0..15 ou labareda 5..10)!
+    if (!d.koLocked && !isBoss && this.cursePentagramImg && this.cursePentagramImg._ready && this.cursePentagramImg.naturalWidth > 0) {
+      if (ai.curseIntroTimer > 0) {
+        const p = 1 - ai.curseIntroTimer / Math.max(1, ai.curseIntroMax);
+        const frameIdx = Math.min(15, Math.max(0, Math.floor(p * 16)));
+        const size = isSub ? 320 : 295;
+        this._drawSheetCell4x4(ctx, this.cursePentagramImg, frameIdx, d.x, STAGE.floorY + 24, size, size, 0.96);
+      } else if (ai.flameBurstTimer > 0) {
+        const p = 1 - ai.flameBurstTimer / 34;
+        const frameIdx = 5 + Math.min(6, Math.floor(p * 7));
+        this._drawSheetCell4x4(ctx, this.cursePentagramImg, frameIdx, d.x, STAGE.floorY + 22, 268, 268, 0.88);
+      }
+    }
+
+    // 2. Peruca Loira da Sub-Boss Nikele (vestida na cabeça ou voando/quicando no chão!)
+    if (ai.wig && ai.wig.enabled && this.nikeleWigImg && this.nikeleWigImg._ready && this.nikeleWigImg.naturalWidth > 0) {
+      if (ai.wig.attached && !d.koLocked && (typeof d.nikeleIntroFrame !== 'number' || d.nikeleIntroFrame < 0 || d.nikeleIntroFrame >= 5)) {
+        const wigW = 60;
+        const wigH = 60;
+        const isAtk = d.state === 'ATTACK';
+        const isWalk = d.state === 'WALK';
+        const dx = isAtk ? -3 : 2;
+        const dy = isAtk ? -154 : isWalk ? -156 : -160;
+        const bob = Math.sin(state.tick * 0.18) * 1.4;
+        ctx.save();
+        ctx.translate(d.x + d.facing * dx, d.y + dy + bob);
+        ctx.scale(d.facing >= 0 ? 1 : -1, 1);
+        ctx.drawImage(this.nikeleWigImg, -wigW * 0.60, -wigH * 0.14, wigW, wigH);
+        ctx.restore();
+      } else if (ai.wig.flying || ai.wig.grounded) {
+        const wigW = 56;
+        const wigH = 56;
+        ctx.save();
+        ctx.translate(ai.wig.x, ai.wig.y - 12);
+        ctx.rotate(ai.wig.rot);
+        ctx.drawImage(this.nikeleWigImg, -wigW * 0.5, -wigH * 0.5, wigW, wigH);
+        ctx.restore();
+      }
+    }
+
+    // 3. Catapora Viva do Birolismo + Vírus Mascote provocador + Explosões POP! (birolismo-virus-8x2.webp)
+    if (this.virusSheetImg && this.virusSheetImg._ready && this.virusSheetImg.naturalWidth > 0) {
+      // Brotos de catapora vivos no corpo dos infectados (NÃO no Biro Boss!)
+      if (!isBoss && !d.koLocked && ai.curseIntroTimer <= 0 && ai.virusSpots) {
+        for (let i = 0; i < ai.virusSpots.length; i++) {
+          const s = ai.virusSpots[i];
+          if (!s.active) continue;
+          const sx = d.x + s.ox * d.facing;
+          const sy = d.y + s.oy + Math.sin(state.tick * 0.18 + i * 1.7) * 2.5;
+          this._drawSheetCell8x2(ctx, this.virusSheetImg, s.frame, sx, sy, s.size, s.size, 0.94);
+        }
+      }
+      // Vírus Mascote maior rindo ao lado do infectado (ou emanando do Biro Boss!)
+      if (ai.virusMascot && ai.virusMascot.active && !d.koLocked) {
+        const vm = ai.virusMascot;
+        const bounce = vm.phase === 'laugh' ? Math.sin(state.tick * 0.45) * 6 : Math.sin(state.tick * 0.16) * 3;
+        const mx = d.x + vm.ox * vm.side;
+        const my = d.y + vm.oy + bounce;
+        this._drawSheetCell8x2(ctx, this.virusSheetImg, vm.frame, mx, my, 48, 48, 0.98);
+      }
+      // Vírus voando e estourando em POP! quando o infectado apanha ou é curado no K.O.!
+      if (ai.virusPops) {
+        for (let i = 0; i < ai.virusPops.length; i++) {
+          const vp = ai.virusPops[i];
+          if (!vp.active) continue;
+          const p = 1 - vp.timer / Math.max(1, vp.maxTimer);
+          const fIdx = 8 + Math.min(7, Math.floor(p * 8));
+          this._drawSheetCell8x2(ctx, this.virusSheetImg, fIdx, vp.x, vp.y, vp.size, vp.size, 1);
+        }
+      }
+    }
+
+    // 4. Boss Final Mega Biro Quântico: raios quânticos reais + cósmico Fase 3 + fagulhas HQ (ZERO círculo!)
+    if (isBoss && !d.koLocked) {
+      if (this.teslaLightningImg && this.teslaLightningImg._ready && this.teslaLightningImg.naturalWidth > 0) {
+        const fIdx = 2 + (Math.floor(state.tick / 3) % 10);
+        ctx.save();
+        ctx.globalCompositeOperation = 'screen';
+        ctx.globalAlpha = ai.bossPhase === 3 ? 0.90 : 0.70;
+        this._drawSheetCell4x4(ctx, this.teslaLightningImg, fIdx, d.x, d.y - 18, 268, 238, 1);
+        ctx.restore();
+      }
+      if (ai.bossPhase === 3 && this.hitCosmicImg && this.hitCosmicImg._ready && this.hitCosmicImg.naturalWidth > 0) {
+        const cIdx = 6 + (Math.floor(state.tick / 4) % 6);
+        ctx.save();
+        ctx.globalCompositeOperation = 'screen';
+        ctx.globalAlpha = 0.52;
+        this._drawSheetCell4x4(ctx, this.hitCosmicImg, cIdx, d.x, d.y - 10, 245, 245, 1);
+        ctx.restore();
+      }
+    }
+
+    // 5. Projéteis Inimigos: Vírus do Birolismo ANIMADO girando e rindo (ZERO bola roxa primitiva!)
+    for (let i = 0; i < ai.enemyProjs.length; i++) {
+      const p = ai.enemyProjs[i];
+      if (!p.active) continue;
+      if (this.virusSheetImg && this.virusSheetImg._ready && this.virusSheetImg.naturalWidth > 0) {
+        const vFrame = 4 + (Math.floor(state.tick / 5 + i) % 4); // frames 4..7 rindo diabólico!
+        const rot = Math.sin(state.tick * 0.25 + i) * 0.22;
+        this._drawSheetCell8x2(ctx, this.virusSheetImg, vFrame, p.x, p.y, 58, 58, 1, rot);
+      } else {
+        ctx.save();
+        ctx.fillStyle = p.color;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.radius, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+    }
+  }
+
+  _drawAssistCameoWorld(ctx, state) {
+    const assist = state.assist;
+    const isRoundOver = Boolean(
+      (state.victory && (state.victory.active || state.victory.pendingKo)) ||
+      (state.timer && state.timer.timeOver) ||
+      (state.explode && state.explode.active)
+    );
+    if (!assist || !assist.active || isRoundOver) return;
+
+    const drawPid = assist.spriteId || assist.allyId;
+
+    // 1. Lutador aliado PULANDO estilo Mallipe na arena -> Pose de Arremesso -> Pulando embora!
+    if (this.spriteSheets && drawPid) {
+      const df = this._assistDummyFighter;
+      this._assistProfileObj.id = drawPid;
+      df.profile = this._assistProfileObj;
+      df.facing = assist.allyFacing;
+      df.stateFrame = state.tick;
+
+      if (assist.phase === 'in') {
+        df.state = 'JUMP';
+        df.currentMove = null;
+        df.grounded = false;
+        df.stateFrame = assist.elapsed + 4;
+      } else if (assist.phase === 'throw') {
+        df.state = 'ATTACK';
+        df.currentMove = this._assistThrowMove;
+        df.moveFrame = Math.max(0, assist.elapsed - 23);
+        df.grounded = true;
+      } else {
+        df.state = 'JUMP';
+        df.currentMove = null;
+        df.grounded = false;
+        df.stateFrame = assist.elapsed + 4;
+      }
+
+      // Sombra no chão (STAGE.floorY) acompanhando o salto do aliado!
+      const altRatio = Math.max(0.35, 1 - Math.max(0, STAGE.floorY - assist.allyY) / 260);
+      ctx.save();
+      ctx.fillStyle = 'rgba(10, 14, 24, 0.34)';
+      ctx.beginPath();
+      ctx.ellipse(assist.allyX, STAGE.floorY + 3, 44 * altRatio, 9 * altRatio, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+
+      // Afterimages do salto de entrada / saída (com translate/scale corretos!)
+      for (let i = 0; i < assist.trail.length; i++) {
+        const tr = assist.trail[i];
+        if (!tr.active || tr.alpha <= 0.04) continue;
+        df.x = tr.x;
+        df.y = tr.y;
+        df.scaleX = 1;
+        df.scaleY = 1;
+        ctx.save();
+        ctx.globalAlpha = tr.alpha * 0.42;
+        ctx.translate(tr.x, tr.y);
+        ctx.scale(df.facing, 1);
+        this.spriteSheets.draw(ctx, df, state.tick, drawPid);
+        ctx.restore();
+      }
+
+      // Sprite principal do aliado (com translate/scale corretos — AGORA APARECE 100%!)
+      df.x = assist.allyX;
+      df.y = assist.allyY;
+      df.scaleX = assist.allyScaleX;
+      df.scaleY = assist.allyScaleY;
+      ctx.save();
+      ctx.translate(assist.allyX, assist.allyY);
+      ctx.scale(df.facing * assist.allyScaleX, assist.allyScaleY);
+      this.spriteSheets.draw(ctx, df, state.tick, drawPid);
+      ctx.restore();
+    }
+
+    // 2. Item de Ajuda voando em arco girando até o herói (assist-items-4x2.webp)
+    if (
+      assist.elapsed >= 28 &&
+      !assist.itemDelivered &&
+      this.assistItemsImg &&
+      this.assistItemsImg._ready &&
+      this.assistItemsImg.naturalWidth > 0
+    ) {
+      const cw = this.assistItemsImg.naturalWidth / 4;
+      const ch = this.assistItemsImg.naturalHeight / 2;
+      const drawSize = 86;
+      // 3 estrelinhas de rastro chapadas HQ (zero gradiente!)
+      ctx.save();
+      ctx.fillStyle = assist.accent || '#FED501';
+      for (let i = 1; i <= 3; i++) {
+        const rx = assist.itemX - assist.allyFacing * i * 16;
+        const ry = assist.itemY + i * 7;
+        const r = 8 - i * 1.8;
+        ctx.globalAlpha = 0.8 - i * 0.2;
+        ctx.fillRect(rx - r * 0.5, ry - r * 0.5, r, r);
+      }
+      ctx.restore();
+
+      ctx.save();
+      ctx.translate(assist.itemX, assist.itemY);
+      ctx.rotate(assist.itemRot);
+      ctx.drawImage(
+        this.assistItemsImg,
+        assist.col * cw, assist.row * ch, cw, ch,
+        -drawSize * 0.5,
+        -drawSize * 0.5,
+        drawSize,
+        drawSize
+      );
+      ctx.restore();
+    }
+  }
+
+  _drawHeroAssistShield(ctx, hero, tick, shieldFrames = 99) {
+    // Barreira translúcida atrás do herói (parry-4x4.webp em screen + 4 losangos dourados HQ — nunca tampa o lutador!)
+    if (this.parryImg && this.parryImg._ready && this.parryImg.naturalWidth > 0) {
+      const fIdx = this._shieldFramesSeq[Math.floor(tick / 4) % 8];
+      const sz = 166 * (1 + Math.sin(tick * 0.22) * 0.04);
+      const blinkAlpha = shieldFrames < 30 ? (tick % 8 < 4 ? 0.18 : 0.44) : 0.40;
+      ctx.save();
+      ctx.globalCompositeOperation = 'screen';
+      ctx.globalAlpha = blinkAlpha;
+      this._drawSheetCell4x4(ctx, this.parryImg, fIdx, hero.x, hero.y + 8, sz, sz, 1);
+      ctx.restore();
+    }
+    ctx.save();
+    ctx.fillStyle = '#FED501';
+    ctx.strokeStyle = '#0f172a';
+    ctx.lineWidth = 2;
+    for (let i = 0; i < 4; i++) {
+      const ang = tick * 0.11 + i * 1.5708;
+      const ox = hero.x + Math.cos(ang) * 58;
+      const oy = hero.y - 86 + Math.sin(ang) * 74;
+      ctx.beginPath();
+      ctx.moveTo(ox, oy - 5);
+      ctx.lineTo(ox + 4, oy);
+      ctx.lineTo(ox, oy + 5);
+      ctx.lineTo(ox - 4, oy);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
+
+  _getFighterCloseupImg(pid, fighter = null) {
+    switch (pid) {
+      case 'GOSTOSO_DA_PAULISTA': return this.fazolCloseupImg;
+      case 'LULY': return this.lulyCloseupImg;
+      case 'JANERAL': return this.janeralCloseupImg;
+      case 'NAMASTREZE': return this.namastrezeCloseupImg;
+      case 'PYX_KARAMELO': return this.pyxKarameloCloseupImg;
+      case 'MALLIPE': return this.mallipeCloseupImg;
+      case 'FATIMA': return this.fatimaCloseupImg;
+      case 'MILLIPE': return (fighter && fighter.maryActive) ? this.maryIconImg : this.milipeCloseupImg;
+      case 'MARY': return this.maryIconImg;
+      case 'BONUS_WALL': return this.bonusWallImg;
+      default: return null;
+    }
+  }
+
+  _drawTowerScreenOverlays(ctx, cw, ch, state) {
+    // Guard absoluto: nunca sobrepõe tela de vitória, TIME OVER, EXPLODE ou Créditos!
+    const isRoundOver = Boolean(
+      (state.victory && (state.victory.active || state.victory.pendingKo)) ||
+      (state.timer && state.timer.timeOver) ||
+      (state.explode && state.explode.active) ||
+      (state.arcade && state.arcade.creditsActive)
+    );
+    if (isRoundOver) return;
+
+    const fontStack = '"Barlow Condensed", "Impact", "Arial Narrow", sans-serif';
+
+    // 1. Callout Compacto Bíblia 3D Extrudada para Ajuda do Bonde (canto superior esquerdo abaixo do HUD!)
+    if (state.assist && state.assist.active) {
+      const assist = state.assist;
+      const el = assist.elapsed;
+      const rem = assist.timer;
+      let slideT = 1;
+      if (el < 10) {
+        const t = el / 10;
+        slideT = 1 - (1 - t) * (1 - t) * (1 - t);
+      } else if (rem < 12) {
+        slideT = Math.max(0, rem / 12);
+      }
+      ctx.save();
+      ctx.font = `900 15px ${fontStack}`;
+      const titleW = ctx.measureText(assist.shortTitle || assist.title || '').width;
+      ctx.font = `800 11px ${fontStack}`;
+      const subW = ctx.measureText(assist.sub || '').width;
+      const boxW = Math.max(194, Math.min(cw * 0.48, Math.max(titleW, subW) + 28));
+      ctx.restore();
+      const boxH = 44;
+      const portSz = 44;
+      const totalW = portSz + 6 + boxW;
+      const baseX = 16 - (1 - slideT) * (totalW + 24);
+      const baseY = Math.max(92, Math.round(ch * 0.215));
+      const slope = -0.055;
+
+      ctx.save();
+      // Kicker verde 3D no topo ("★ AJUDA DO BONDE")
+      this._drawBpr3D(ctx, baseX + portSz + 8, baseY - 16, 118, 15, 3, 3, '#00A859', '#008C4A', '#00703B', slope);
+      ctx.save();
+      ctx.translate(baseX + portSz + 15, baseY - 8);
+      ctx.transform(1, slope, 0, 1, 0, 0);
+      ctx.fillStyle = '#FFFFFF';
+      ctx.font = `900 10px ${fontStack}`;
+      ctx.textAlign = 'left';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('★ AJUDA DO BONDE', 0, 0);
+      ctx.restore();
+
+      // Retrato 3D do aliado que enviou a ajuda
+      this._drawBpr3D(ctx, baseX - 2, baseY - 2, portSz + 4, portSz + 4, 4, 4, '#FED501', '#F1B600', '#DF9A00', 0);
+      const allyImg = this._getFighterCloseupImg(assist.spriteId || assist.allyId);
+      ctx.save();
+      ctx.beginPath();
+      ctx.rect(baseX, baseY, portSz, portSz);
+      ctx.clip();
+      ctx.fillStyle = '#002497';
+      ctx.fillRect(baseX, baseY, portSz, portSz);
+      if (allyImg && allyImg._ready && allyImg.naturalWidth > 0) {
+        const s = Math.max(portSz / allyImg.naturalWidth, portSz / allyImg.naturalHeight);
+        const dw = allyImg.naturalWidth * s;
+        const dh = allyImg.naturalHeight * s;
+        ctx.drawImage(allyImg, baseX + (portSz - dw) * 0.5, baseY + (portSz - dh) * 0.18, dw, dh);
+      }
+      ctx.restore();
+
+      // Bloco 3D principal azul Bíblia
+      const bx = baseX + portSz + 6;
+      this._drawBpr3D(ctx, bx, baseY, boxW, boxH, 6, 5, '#0034D0', '#002EB2', '#002497', slope);
+      ctx.save();
+      ctx.translate(bx + 12, baseY + 14);
+      ctx.transform(1, slope, 0, 1, 0, 0);
+      ctx.textAlign = 'left';
+      ctx.textBaseline = 'middle';
+      ctx.fillStyle = '#FED501';
+      ctx.font = `900 15px ${fontStack}`;
+      ctx.fillText(assist.shortTitle || assist.title, 0, 0);
+      ctx.fillStyle = '#FFFFFF';
+      ctx.font = `800 11px ${fontStack}`;
+      ctx.fillText(assist.sub || '', 0, 16);
+      ctx.restore();
+      ctx.restore();
+    }
+
+    // 2. Callout compacto Bíblia 3D para Peruca Loira da Nikele & Fase do Boss Final
+    const drawCompactCallout = (kicker, headline, palMain, palSub, yPos) => {
+      ctx.save();
+      ctx.font = `900 18px ${fontStack}`;
+      const tw = Math.max(190, Math.min(cw - 48, ctx.measureText(headline).width + 38));
+      const th = 34;
+      const bx = cw * 0.5 - tw * 0.5;
+      const slope = -0.05;
+      if (kicker) {
+        this._drawBpr3D(ctx, bx + 8, yPos - 15, Math.min(180, tw * 0.65), 15, 3, 3, palSub[0], palSub[1], palSub[2], slope);
+        ctx.save();
+        ctx.translate(bx + 16, yPos - 7);
+        ctx.transform(1, slope, 0, 1, 0, 0);
+        ctx.fillStyle = '#FFFFFF';
+        ctx.font = `900 10px ${fontStack}`;
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(kicker, 0, 0);
+        ctx.restore();
+      }
+      this._drawBpr3D(ctx, bx, yPos, tw, th, 6, 5, palMain[0], palMain[1], palMain[2], slope);
+      ctx.save();
+      ctx.translate(cw * 0.5, yPos + th * 0.5 - 2);
+      ctx.transform(1, slope, 0, 1, 0, 0);
+      ctx.fillStyle = '#FFFFFF';
+      ctx.font = `900 18px ${fontStack}`;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(headline, 0, 0);
+      ctx.restore();
+      ctx.restore();
+    };
+
+    if (state.ai && state.ai.wig && state.ai.wig.bannerTimer > 0) {
+      drawCompactCallout(
+        'DESMASCARADA!',
+        'A PERUCA LOIRA CAIU!!',
+        ['#FD0002', '#D70101', '#BE0000'],
+        ['#FED501', '#F1B600', '#DF9A00'],
+        Math.round(ch * 0.22)
+      );
+    }
+    if (state.ai && state.ai.bossBannerTimer > 0 && state.ai.bossBannerText) {
+      drawCompactCallout(
+        'BOSS FINAL • QUÂNTICO PB',
+        state.ai.bossBannerText,
+        ['#0034D0', '#002EB2', '#002497'],
+        ['#FD0002', '#D70101', '#BE0000'],
+        Math.round(ch * 0.22)
+      );
+    }
+  }
+
+  _drawTowerCreditsScreen(ctx, cw, ch, state) {
+    const arc = state.arcade;
+    ctx.save();
+    // Fundo sólido chapado noturno (ZERO gradiente, sem #000000 absoluto!)
+    ctx.fillStyle = '#0f172a';
+    ctx.fillRect(0, 0, cw, ch);
+
+    // Estrelinhas sutis
+    ctx.fillStyle = 'rgba(250, 204, 21, 0.55)';
+    for (let i = 0; i < 28; i++) {
+      const sx = ((i * 197 + 43) % cw);
+      const sy = ((i * 131 + Math.floor(state.tick * 0.35)) % ch);
+      ctx.fillRect(sx, sy, 3, 3);
+    }
+
+    const saves = state.assist ? state.assist.totalCampaignSaves : 0;
+    const medal = saves === 0 ? '★ VITÓRIA RAIZ (0 AJUDAS!)' : `🤝 SALVO PELO BONDE (${saves}× AJUDAS!)`;
+    const rank = saves === 0 && arc.maxCombo >= 15 ? 'S+' : saves === 0 ? 'S' : saves <= 3 ? 'A' : 'LENDÁRIO';
+    const heroName = state.hero && state.hero.profile ? state.hero.profile.name : 'CAMPEÃO';
+
+    const lines = [
+      { kind: 'head', text: '★ TORRE ZERADA!! ★' },
+      { kind: 'sub', text: 'O FEITIÇO DO BIRO FOI QUEBRADO!' },
+      { kind: 'gap' },
+      { kind: 'label', text: 'CAMPEÃO DA RUA' },
+      { kind: 'val', text: heroName },
+      { kind: 'label', text: 'SELO DA CAMPANHA' },
+      { kind: 'val', text: medal },
+      { kind: 'label', text: 'PONTUAÇÃO TOTAL • MAIOR COMBO • RANK' },
+      { kind: 'val', text: `${arc.totalScore.toLocaleString('pt-BR')} PTS  •  ${arc.maxCombo} HITS  •  RANK ${rank}` },
+      { kind: 'gap' },
+      { kind: 'head', text: 'DONA ZELI GAMES™' },
+      { kind: 'sub', text: 'UM JOGO SATÍRICO BRASILEIRO POR @xrafamass' },
+      { kind: 'gap' },
+      { kind: 'label', text: 'ELENCO LIBERTADO' },
+      { kind: 'val', text: 'GOSTOSO DA PAULISTA • LULY • JANERAL • NAMASTREZE' },
+      { kind: 'val', text: 'PYX & KARAMELO • MALLIPE • FÁTIMA • MILLIPE & MARY' },
+      { kind: 'gap' },
+      { kind: 'label', text: 'SUB-BOSS & BOSS FINAL' },
+      { kind: 'val', text: 'NIKELE (A BRUXA DA PERUCA LOIRA) • MEGA BIRO QUÂNTICO' },
+      { kind: 'gap' },
+      { kind: 'label', text: 'TRILHA SONORA & SOUND DESIGN' },
+      { kind: 'val', text: 'MILES UNDER AN OPEN SKY • SONNISS GDC 2026 • SUNO 8-BIT' },
+      { kind: 'gap' },
+      { kind: 'head', text: 'OBRIGADO POR JOGAR!' },
+      { kind: 'sub', text: '#BoraPraRuaOGame — APERTE QUALQUER BOTÃO PARA VOLTAR' }
+    ];
+
+    const startY = ch + 30 - arc.creditsScrollY;
+    let y = startY;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    for (let i = 0; i < lines.length; i++) {
+      const ln = lines[i];
+      if (ln.kind === 'gap') {
+        y += 26;
+        continue;
+      }
+      if (y > -40 && y < ch + 40) {
+        if (ln.kind === 'head') {
+          ctx.fillStyle = '#facc15';
+          ctx.font = '900 30px "Arial Black", Impact, sans-serif';
+          ctx.fillText(ln.text, cw * 0.5, y);
+        } else if (ln.kind === 'sub') {
+          ctx.fillStyle = '#38bdf8';
+          ctx.font = '800 16px "Arial Black", sans-serif';
+          ctx.fillText(ln.text, cw * 0.5, y);
+        } else if (ln.kind === 'label') {
+          ctx.fillStyle = '#94a3b8';
+          ctx.font = '700 13px "Arial Black", sans-serif';
+          ctx.fillText(ln.text, cw * 0.5, y);
+        } else {
+          ctx.fillStyle = '#f8fafc';
+          ctx.font = '800 18px "Arial Black", sans-serif';
+          ctx.fillText(ln.text, cw * 0.5, y);
+        }
+      }
+      y += ln.kind === 'head' ? 40 : 28;
+    }
+
+    // Rodapé fixo discreto para sair/printar
+    ctx.fillStyle = 'rgba(15, 23, 42, 0.85)';
+    ctx.fillRect(0, ch - 38, cw, 38);
+    ctx.fillStyle = '#facc15';
+    ctx.font = '800 13px "Arial Black", sans-serif';
+    ctx.fillText('F8 = PRINT #BoraPraRuaOGame   •   CLIQUE OU ENTER = VOLTAR AO MENU', cw * 0.5, ch - 19);
+    ctx.restore();
   }
 
   _drawStage(ctx, state, camOffset) {
@@ -3742,7 +4436,11 @@ export class GameRenderer {
 
   _drawCombatTags(ctx, state) {
     const tags = state.combatTags;
-    if (!tags) return;
+    if (
+      !tags ||
+      (state.victory && (state.victory.active || state.victory.pendingKo)) ||
+      (state.timer && state.timer.timeOver)
+    ) return;
     const fontStack = '"Barlow Condensed", "Impact", "Arial Narrow", sans-serif';
     for (let i = 0; i < tags.length; i++) {
       const t = tags[i];
@@ -3803,27 +4501,51 @@ export class GameRenderer {
     ctx.fillStyle = '#002497';
     ctx.fillRect(x, y, size, size);
 
-    if (!fighter.isDummy) {
-      const pid = fighter.profile ? fighter.profile.id : 'GOSTOSO_DA_PAULISTA';
-      const imgMap = {
-        GOSTOSO_DA_PAULISTA: this.fazolCloseupImg,
-        LULY: this.lulyCloseupImg,
-        JANERAL: this.janeralCloseupImg,
-        NAMASTREZE: this.namastrezeCloseupImg,
-        PYX_KARAMELO: this.pyxKarameloCloseupImg,
-        MALLIPE: this.mallipeCloseupImg,
-        FATIMA: this.fatimaCloseupImg,
-        MILLIPE: (fighter && fighter.maryActive) ? this.maryIconImg : this.milipeCloseupImg
-      };
-      const img = imgMap[pid];
-      if (img && img._ready && img.naturalWidth > 0) {
-        const iw = img.naturalWidth;
-        const ih = img.naturalHeight;
-        const s = Math.max(size / iw, size / ih);
-        const dw = iw * s;
-        const dh = ih * s;
-        ctx.drawImage(img, x + (size - dw) * 0.5, y + (size - dh) * 0.25, dw, dh);
+    const pid = fighter.profile ? fighter.profile.id : (fighter.isDummy ? 'BIRO' : 'GOSTOSO_DA_PAULISTA');
+    const img = (pid !== 'BIRO' && pid !== 'NIKELE') ? this._getFighterCloseupImg(pid, fighter) : null;
+
+    if (pid === 'BONUS_WALL' && img && img._ready && img.naturalWidth > 0) {
+      // Muro das Fake News 4×4: 1 célula inteira sem espelhar o texto "FAKE NEWS"!
+      const iw = img.naturalWidth * 0.25;
+      const ih = img.naturalHeight * 0.25;
+      const cell = pct > 0.52 ? 0 : pct > 0.22 ? 3 : 6;
+      const sx = (cell % 4) * iw;
+      const sy = Math.floor(cell / 4) * ih;
+      const s = Math.max(size / iw, size / ih);
+      const dw = iw * s;
+      const dh = ih * s;
+      ctx.drawImage(img, sx, sy, iw, ih, x + (size - dw) * 0.5, y + (size - dh) * 0.5, dw, dh);
+    } else if (pid === 'NIKELE') {
+      // Retrato recortado direto de nikele-transform-4x4.webp (célula 6 normal / célula 12 chocada)
+      const nEntry = this.spriteSheets && this.spriteSheets.sheets && this.spriteSheets.sheets.NIKELE;
+      const nImg = nEntry && nEntry.imgs && nEntry.imgs[0] && nEntry.imgs[0]._ready ? nEntry.imgs[0] : null;
+      if (nImg && nImg.naturalWidth > 0) {
+        const sc = nImg.naturalWidth / 1280;
+        const sx = (hurt || lowHp) ? 94 * sc : (640 + 98) * sc;
+        const sy = (hurt || lowHp) ? (960 + 34) * sc : (320 + 38) * sc;
+        const sw = 128 * sc;
+        const sh = 128 * sc;
+        ctx.save();
+        ctx.translate(x + size * 0.5, y + size * 0.5);
+        ctx.scale(-1, 1);
+        ctx.drawImage(nImg, sx, sy, sw, sh, -size * 0.5, -size * 0.5, size, size);
+        ctx.restore();
       }
+    } else if (img && img._ready && img.naturalWidth > 0) {
+      const iw = img.naturalWidth;
+      const ih = img.naturalHeight;
+      const s = Math.max(size / iw, size / ih);
+      const dw = iw * s;
+      const dh = ih * s;
+      ctx.save();
+      if (fighter.isDummy) {
+        ctx.translate(x + size * 0.5, y + size * 0.5);
+        ctx.scale(-1, 1);
+        ctx.drawImage(img, 0, 0, iw, ih, -dw * 0.5, -dh * 0.35, dw, dh);
+      } else {
+        ctx.drawImage(img, 0, 0, iw, ih, x + (size - dw) * 0.5, y + (size - dh) * 0.25, dw, dh);
+      }
+      ctx.restore();
     } else {
       const biroEntry = this.spriteSheets && this.spriteSheets.sheets && this.spriteSheets.sheets.BIRO;
       const imgs = biroEntry && biroEntry.imgs;
