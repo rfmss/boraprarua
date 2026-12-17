@@ -3261,12 +3261,12 @@ function stepSimulation() {
     );
     btnMaryEl.hidden = !canShowMary;
     btnMaryEl.classList.toggle('is-active', Boolean(hero.maryActive));
-    const lbl = btnMaryEl.querySelector('span');
+    btnMaryEl.setAttribute('aria-label', hero.maryActive ? 'Voltar pro Millipe' : 'Chamar Mary');
+    const lbl = btnMaryEl.querySelector('.mary-tag-label');
     if (lbl) lbl.textContent = hero.maryActive ? 'VOLTAR MILLIPE' : 'CHAMAR MARY';
     const imgEl = document.getElementById('mary-tag-img');
-    if (imgEl) {
-      const wantSrc = hero.maryActive ? './assets/milipe-closeup.webp' : './assets/mary-icon.webp';
-      if (imgEl.getAttribute('src') !== wantSrc) imgEl.setAttribute('src', wantSrc);
+    if (imgEl && hero.maryActive && imgEl.getAttribute('src') !== './assets/milipe-closeup.webp') {
+      imgEl.setAttribute('src', './assets/milipe-closeup.webp');
     }
   }
   if (state.maryTagCooldown > 0) state.maryTagCooldown--;

@@ -3729,30 +3729,91 @@ html.has-gamepad .input-hint #ih-pad-status { color: var(--bpr-yellow); }
   .suggest-btn { font-size: 16px; padding: 7px 14px; }
 }
 
-/* === BOTÃO TAG-IN DA MARY (MILLIPE — BÍBLIA 3D VERMELHO NO RODAPÉ DA ARENA!) === */
+/* === BOTÃO TAG-IN DA MARY — CELULAR VIBRANDO + BALÃO POP! NO RODAPÉ DA ARENA! === */
 .mary-tag-btn {
   position: absolute;
   left: 50%;
-  bottom: 10px;
-  transform: translateX(-50%) skewY(-3deg);
+  bottom: 4px;
+  transform: translateX(-50%);
   z-index: 65;
   pointer-events: auto;
   display: inline-flex;
   align-items: center;
+  justify-content: center;
   gap: 8px;
-  padding: 5px 14px 5px 6px;
+  padding: 0;
   border: none;
-  border-radius: 3px;
-  background: #e52432;
-  color: #fff8e6;
-  font: 900 15px/1 'Bangers', 'Impact', sans-serif;
-  letter-spacing: 0.06em;
-  box-shadow: 2px 2px 0 #8a0f1a, 4px 4px 0 #5c0710;
+  background: transparent;
   cursor: pointer;
   user-select: none;
   -webkit-tap-highlight-color: transparent;
 }
 .mary-tag-btn[hidden] { display: none !important; }
+.mary-tag-btn:not(.is-active) img,
+.mary-tag-btn:not(.is-active) .mary-tag-label {
+  display: none;
+}
+.mary-phone-sprite {
+  display: block;
+  width: 96px;
+  height: 96px;
+  background-image: url('../assets/ui/mary-phone-7x2.webp?v=0.55.3');
+  background-size: 672px 192px;
+  background-position: 0px 0px;
+  background-repeat: no-repeat;
+  filter: drop-shadow(0 4px 0 rgba(9, 14, 31, 0.45));
+  animation: maryPhoneCall 5.2s step-end infinite;
+}
+@keyframes maryPhoneCall {
+  /* Celular vibrando (fileira 0: 6 quadros em loop rápido) */
+  0%        { background-position:    0px   0px; }
+  2.8%      { background-position:  -96px   0px; }
+  5.6%      { background-position: -192px   0px; }
+  8.4%      { background-position: -288px   0px; }
+  11.2%     { background-position: -384px   0px; }
+  14.0%     { background-position: -480px   0px; }
+  16.8%     { background-position:    0px   0px; }
+  19.6%     { background-position:  -96px   0px; }
+  22.4%     { background-position: -192px   0px; }
+  25.2%     { background-position: -288px   0px; }
+  28.0%     { background-position: -384px   0px; }
+  30.8%     { background-position: -480px   0px; }
+  33.6%     { background-position:    0px   0px; }
+  36.4%     { background-position:  -96px   0px; }
+  39.2%     { background-position: -192px   0px; }
+  42.0%     { background-position: -288px   0px; }
+  44.8%     { background-position: -384px   0px; }
+  47.6%     { background-position: -480px   0px; }
+  /* Balão POP! com o rostinho da Mary (fileira 1: 7 quadros!) */
+  52.0%     { background-position:    0px -96px; }
+  55.5%     { background-position:  -96px -96px; }
+  59.0%     { background-position: -192px -96px; }
+  63.5%     { background-position: -288px -96px; }
+  68.0%     { background-position: -384px -96px; }
+  73.0%     { background-position: -480px -96px; }
+  80.0%     { background-position: -576px -96px; }
+  87.0%     { background-position: -480px -96px; }
+  94.0%     { background-position: -576px -96px; }
+  100%      { background-position:    0px   0px; }
+}
+.mary-tag-btn:not(.is-active):active .mary-phone-sprite {
+  transform: scale(0.92);
+}
+/* Quando a MARY já está em campo: mostra botão azul compacto pra voltar pro MILLIPE */
+.mary-tag-btn.is-active {
+  bottom: 10px;
+  padding: 5px 14px 5px 6px;
+  border-radius: 3px;
+  background: #1454d6;
+  color: #fff8e6;
+  font: 900 15px/1 'Barlow Condensed', 'Impact', sans-serif;
+  letter-spacing: 0.06em;
+  transform: translateX(-50%) skewY(-3deg);
+  box-shadow: 2px 2px 0 #0a2d7a, 4px 4px 0 #061c4d;
+}
+.mary-tag-btn.is-active .mary-phone-sprite {
+  display: none;
+}
 .mary-tag-btn img {
   width: 34px;
   height: 34px;
@@ -3761,13 +3822,9 @@ html.has-gamepad .input-hint #ih-pad-status { color: var(--bpr-yellow); }
   border: 2px solid #fff8e6;
   background: #ffe9c8;
 }
-.mary-tag-btn.is-active {
-  background: #1454d6;
-  box-shadow: 2px 2px 0 #0a2d7a, 4px 4px 0 #061c4d;
-}
-.mary-tag-btn:active {
+.mary-tag-btn.is-active:active {
   transform: translateX(-50%) skewY(-3deg) translate(2px, 2px);
-  box-shadow: 1px 1px 0 #5c0710;
+  box-shadow: 1px 1px 0 #061c4d;
 }
 
 /* === BOTÃO PRINT SOCIAL (#BoraPraRuaOGame) === */

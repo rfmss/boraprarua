@@ -65,7 +65,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@300;700;900&display=swap" />
-  <link rel="stylesheet" href="./styles/main.css?v=0.55.2" />
+  <link rel="stylesheet" href="./styles/main.css?v=0.55.3" />
   <style>
     /* Pré-carregamento minimalista 3D extrudado — barra e texto no MESMO ângulo diagonal (-6deg)! */
     #boot-loader {
@@ -187,9 +187,10 @@
               <button id="btn-victory-rematch" class="victory-arcade-btn primary" type="button">↻ REVANCHE</button>
               <button id="btn-victory-roster" class="victory-arcade-btn secondary" type="button">★ ELENCO</button>
             </div>
-            <button id="btn-mary-tag" class="mary-tag-btn" type="button" hidden title="Chamar MARY / Voltar pro MILLIPE (Tecla T)">
-              <img id="mary-tag-img" src="./assets/mary-icon.webp" alt="MARY" />
-              <span>CHAMAR MARY</span>
+            <button id="btn-mary-tag" class="mary-tag-btn" type="button" hidden title="Chamar MARY / Voltar pro MILLIPE (Tecla T)" aria-label="Chamar MARY">
+              <span class="mary-phone-sprite" aria-hidden="true"></span>
+              <img id="mary-tag-img" src="./assets/milipe-closeup.webp" alt="MILLIPE" />
+              <span class="mary-tag-label">VOLTAR MILLIPE</span>
             </button>
           </div>
         </div>
@@ -837,7 +838,7 @@
     </div>
   </div>
 
-  <script type="module" src="./src/main.js?v=0.55.2"></script>
+  <script type="module" src="./src/main.js?v=0.55.3"></script>
   <script data-goatcounter="https://boraprarua.goatcounter.com/count"
           async src="//gc.zgo.at/count.js"></script>
 </body>
