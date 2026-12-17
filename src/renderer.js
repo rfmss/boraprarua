@@ -1796,7 +1796,7 @@ export class GameRenderer {
     }
     if (state.ai && state.ai.bossBannerTimer > 0 && state.ai.bossBannerText) {
       drawCompactCallout(
-        'BOSS FINAL • QUÂNTICO PB',
+        'CHEFÃO FINAL • QUÂNTICO PB',
         state.ai.bossBannerText,
         ['#0034D0', '#002EB2', '#002497'],
         ['#FD0002', '#D70101', '#BE0000'],
@@ -1843,7 +1843,7 @@ export class GameRenderer {
       { kind: 'val', text: 'GOSTOSO DA PAULISTA • LULY • JANERAL • NAMASTREZE' },
       { kind: 'val', text: 'PYX & KARAMELO • MALLIPE • FÁTIMA • MILLIPE & MARY' },
       { kind: 'gap' },
-      { kind: 'label', text: 'SUB-BOSS & BOSS FINAL' },
+      { kind: 'label', text: 'SUB-CHEFE & CHEFÃO FINAL' },
       { kind: 'val', text: 'NIKELE (A BRUXA DA PERUCA LOIRA) • MEGA BIRO QUÂNTICO' },
       { kind: 'gap' },
       { kind: 'label', text: 'TRILHA SONORA & SOUND DESIGN' },

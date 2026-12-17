@@ -735,7 +735,7 @@ export function updateArcadeAi(ai, dummy, hero, floorConfig, callbacks) {
     const nextPhase = ratio <= 0.34 ? 3 : ratio <= 0.67 ? 2 : 1;
     if (nextPhase > ai.bossPhase) {
       ai.bossPhase = nextPhase;
-      ai.bossBannerText = nextPhase === 2 ? 'OVERCLOCK • 50 QUBITS!!' : 'COLAPSO • 100 QUBITS!!';
+      ai.bossBannerText = nextPhase === 2 ? 'SOBRECARGA • 50 QUBITS!!' : 'COLAPSO • 100 QUBITS!!';
       ai.bossBannerTimer = 105;
       if (callbacks && callbacks.onBossPhaseShift) callbacks.onBossPhaseShift(nextPhase);
     }

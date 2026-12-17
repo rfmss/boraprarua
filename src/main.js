@@ -1278,7 +1278,6 @@ function registerHitOnDummy(hitSpec, impactX, impactY, moveTag) {
   spawnImpact(impactX, impactY, result.blocked, heavy);
 
   if (result.blocked) {
-    spawnCombatTag('BLOQUEIO!', impactX, impactY - 44, '#48b8e0', '#151824');
     if (!hitSpec.quietAudio) {
       const bTier = (heavy || Boolean(hitSpec.isProjectile)) ? 'heavy' : medium ? 'medium' : 'light';
       sound.playBlock(bTier, impactX);
@@ -1670,7 +1669,6 @@ function applyDamageToHero(dmg) {
   }
   if (state.assist.shieldFrames > 0) {
     sound.playBlock('light', hero.x);
-    spawnCombatTag('ESCUDO ZEN!', hero.x, hero.y - 125, '#fde047', '#0f172a');
     return false;
   }
   const inp = input.getState();
@@ -1679,7 +1677,6 @@ function applyDamageToHero(dmg) {
     sound.playParry(hero.x);
     hero.superMeter = Math.min(100, hero.superMeter + 8);
     hero.vx = -hero.facing * 2.5;
-    spawnCombatTag('PARRY! +8 ★', hero.x, hero.y - 125, '#38bdf8', '#0f172a');
     return false;
   }
   hero.hp = Math.max(1, hero.hp - dmg);
@@ -4045,7 +4042,7 @@ function syncGuideForActiveFighter() {
   if (guideFighterTitle) guideFighterTitle.textContent = `2. ESPECIAIS — ${entry.shortName}`;
   if (guideSpName) guideSpName.textContent = hero.profile && hero.profile.specialTag ? hero.profile.specialTag : 'RAJADA';
   if (guideSpDesc) guideSpDesc.textContent = entry.rajadao;
-  if (guideSuperName) guideSuperName.textContent = `SUPER: ${hero.profile && hero.profile.rageBanner ? hero.profile.rageBanner : 'RAJADÃO!!'}`;
+  if (guideSuperName) guideSuperName.textContent = `ESPECIAL: ${hero.profile && hero.profile.rageBanner ? hero.profile.rageBanner : 'RAJADÃO!!'}`;
   if (guideSuperDesc) guideSuperDesc.textContent = entry.especial;
 }
 
@@ -4678,7 +4675,7 @@ function renderTowerModal(justClearedIdx = -1) {
     }
 
     const mainHtml = isLocked
-      ? `<span class="tcard-q">${fl.kind === 'bonus' ? 'FASE BÔNUS' : fl.kind === 'boss' ? 'CHEFÃO FINAL' : fl.kind === 'subboss' ? 'SUB-BOSS' : '???'}</span>`
+      ? `<span class="tcard-q">${fl.kind === 'bonus' ? 'FASE BÔNUS' : fl.kind === 'boss' ? 'CHEFÃO FINAL' : fl.kind === 'subboss' ? 'SUB-CHEFE' : '???'}</span>`
       : `<div class="tcard-name-group"><span class="tcard-title">${shortLabel}</span>${statusHtml}</div>`;
 
     const stampHtml = isCleared
@@ -5118,11 +5115,25 @@ function submitBetaFeedback(rawText) {
   return { ok: true, msg: '★ ANOTADO NA OFICINA! VALEU!' };
 }
 
+function restartPyxMascotAnim() {
+  const el = document.getElementById('pyx-pix-mascot');
+  if (!el) return;
+  el.classList.remove('is-animating');
+  void el.offsetWidth;
+  el.classList.add('is-animating');
+}
+
+const pyxPixMascotEl = document.getElementById('pyx-pix-mascot');
+if (pyxPixMascotEl) {
+  pyxPixMascotEl.addEventListener('click', restartPyxMascotAnim);
+}
+
 if (btnTitleSuggest) {
   btnTitleSuggest.addEventListener('click', () => {
     sound.unlock();
     sound.playUiCursor();
     setSuggestOpen(true, { origin: 'title', tab: 'idea' });
+    restartPyxMascotAnim();
   });
 }
 
@@ -5131,6 +5142,7 @@ if (btnPauseFeedback) {
     sound.unlock();
     sound.playUiCursor();
     setSuggestOpen(true, { origin: 'pause', tab: 'bug' });
+    restartPyxMascotAnim();
   });
 }
 

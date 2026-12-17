@@ -3567,13 +3567,36 @@ html.has-gamepad .input-hint #ih-pad-status { color: var(--bpr-yellow); }
   box-shadow: 4px 4px 0 rgba(0, 24, 110, 0.9);
 }
 .suggest-pix-mascot {
-  width: 68px;
-  height: 68px;
+  width: 92px;
+  height: 92px;
   flex-shrink: 0;
-  object-fit: cover;
-  border: 3px solid var(--bpr-yellow);
-  box-shadow: 3px 3px 0 #090e1f;
-  transform: rotate(-3deg);
+  background-image: url('../assets/ui/pyx-lie-4x4.webp');
+  background-size: 400% 400%;
+  background-position: 0% 0%;
+  background-repeat: no-repeat;
+  filter: drop-shadow(0 4px 0 rgba(9, 14, 31, 0.55));
+  cursor: pointer;
+}
+.suggest-pix-mascot.is-animating {
+  animation: pyxSettleToSleep 4.2s step-end forwards;
+}
+@keyframes pyxSettleToSleep {
+  0%      { background-position: 0% 0%; }
+  6.25%   { background-position: 33.333% 0%; }
+  12.5%   { background-position: 66.666% 0%; }
+  18.75%  { background-position: 100% 0%; }
+  25%     { background-position: 0% 33.333%; }
+  31.25%  { background-position: 33.333% 33.333%; }
+  37.5%   { background-position: 66.666% 33.333%; }
+  43.75%  { background-position: 100% 33.333%; }
+  50%     { background-position: 0% 66.666%; }
+  56.25%  { background-position: 33.333% 66.666%; }
+  62.5%   { background-position: 66.666% 66.666%; }
+  68.75%  { background-position: 100% 66.666%; }
+  75%     { background-position: 0% 100%; }
+  81.25%  { background-position: 33.333% 100%; }
+  88.5%   { background-position: 66.666% 100%; }
+  95%, 100% { background-position: 100% 100%; }
 }
 .suggest-pix-info {
   display: flex;

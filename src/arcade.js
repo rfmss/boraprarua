@@ -141,7 +141,7 @@ export function buildTowerFloors(heroId) {
     },
     {
       index: 6,
-      label: 'SUB-BOSS',
+      label: 'SUB-CHEFE',
       stageId: 'BRASILIA',
       kind: 'subboss',
       opponentId: 'NIKELE',
@@ -152,7 +152,7 @@ export function buildTowerFloors(heroId) {
     },
     {
       index: 7,
-      label: 'BOSS FINAL',
+      label: 'CHEFÃO FINAL',
       stageId: 'QUANTICO_NE',
       kind: 'boss',
       opponentId: 'BIRO',
