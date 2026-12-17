@@ -1465,6 +1465,33 @@ export class AudioManager {
     });
   }
 
+  playBreakerLock(matched = true, x = STAGE.width * 0.5) {
+    if (matched) {
+      if (this.buffers.lock_snap) {
+        this._playSample('lock_snap', { volume: 0.72, pitchMin: 1.18, pitchMax: 1.28, x });
+      } else {
+        this.playParry(x);
+      }
+    } else {
+      this._playSample(this._pickSfxVariant('guard_light'), {
+        volume: 0.50,
+        pitchMin: 0.58,
+        pitchMax: 0.66,
+        x
+      });
+    }
+  }
+
+  playSaiQuebrando(x = STAGE.width * 0.5) {
+    // Pronto para usar ./assets/sfx/sai_quebrando.ogg assim que o áudio Suno entrar!
+    if (this.buffers.sai_quebrando) {
+      this._playSample('sai_quebrando', { volume: 0.95, pitchMin: 0.99, pitchMax: 1.01, x });
+    }
+    this._playSample(this._pickSfxVariant('special_clash'), { volume: 0.82, pitchMin: 0.92, pitchMax: 1.04, x });
+    this._playSample(this._pickSfxVariant('special_super_flash'), { volume: 0.76, pitchMin: 1.04, pitchMax: 1.12, x });
+    this.playSplashThunder(0.58);
+  }
+
   stopBgm() {
     this.pauseBgm();
     if (this.bgmEl) {

@@ -201,6 +201,34 @@ const state = {
   arcade: createArcadeState(),
   ai: createAiState(),
   assist: createAssistState(),
+  // Mecânica Core Global: SAI QUEBRANDO!! (Combo Breaker 2 tempos Soco/Chute + Anti-Mash, Zero-GC!)
+  breaker: {
+    active: false,
+    timer: 0,
+    maxTimer: 54,
+    who: 'p1', // 'p1' | 'p2'
+    healAmount: 0,
+    x: 400,
+    y: 300,
+    lockFxTimer: 0,
+    lockFxOk: true,
+    lockFxX: 0,
+    lockFxY: 0,
+    p1: {
+      comboHits: 0,
+      comboDamage: 0,
+      lastFamily: '',
+      lastHitFrame: -999,
+      hitConsumed: false,
+      stage: 0,
+      lockoutFrames: 0,
+      cooldownFrames: 0
+    },
+    p2: {
+      comboDamage: 0,
+      cooldownFrames: 0
+    }
+  },
   projectiles,
   particles,
   hitstop: 0,
@@ -1186,9 +1214,182 @@ function clearRoundCombatOverlays() {
   state.assist.timer = 0;
   state.assist.shieldFrames = 0;
   state.assist.flashFrames = 0;
+  state.breaker.active = false;
+  state.breaker.timer = 0;
+  state.breaker.lockFxTimer = 0;
+  state.breaker.p1.stage = 0;
+  state.breaker.p1.comboHits = 0;
+  state.breaker.p1.comboDamage = 0;
+  state.breaker.p1.lockoutFrames = 0;
+  state.breaker.p2.comboDamage = 0;
   if (state.ai) {
     state.ai.bossBannerTimer = 0;
     if (state.ai.wig) state.ai.wig.bannerTimer = 0;
+  }
+}
+
+function getMoveFamily(move) {
+  if (!move) return 'punch';
+  const id = String(move.id || move.tag || '').toUpperCase();
+  const pose = String(move.pose || '').toLowerCase();
+  if (
+    id.includes('K') ||
+    id.includes('LAUNCH') ||
+    id.includes('SWEEP') ||
+    id.includes('TATSU') ||
+    pose.includes('kick') ||
+    pose === 'sweep'
+  ) {
+    return 'kick';
+  }
+  return 'punch';
+}
+
+function getActionFamily(action) {
+  if (action === 'LP' || action === 'HP') return 'punch';
+  if (action === 'LK' || action === 'HK') return 'kick';
+  return '';
+}
+
+function triggerSaiQuebrando(defender, attacker, who, comboDamageTaken) {
+  const b = state.breaker;
+  b.active = true;
+  b.timer = b.maxTimer;
+  b.who = who;
+  b.x = defender.x;
+  b.y = defender.y - 96;
+
+  // Recuperação de vida: 50% pro jogador, 30% pro bot (equilibrado e emocionante!)
+  const healRatio = who === 'p1' ? 0.50 : 0.30;
+  const heal = Math.max(0, Math.round(comboDamageTaken * healRatio));
+  b.healAmount = heal;
+  if (heal > 0 && !defender.koLocked) {
+    defender.hp = Math.min(defender.maxHp, defender.hp + heal);
+  }
+  if (who === 'p1') {
+    defender.superMeter = Math.min(100, defender.superMeter + 15);
+    b.p1.stage = 0;
+    b.p1.comboHits = 0;
+    b.p1.comboDamage = 0;
+    b.p1.lockoutFrames = 0;
+    b.p1.cooldownFrames = 180;
+  } else {
+    b.p2.comboDamage = 0;
+    b.p2.cooldownFrames = 420; // ~7s de cooldown pro bot
+    state.combo.hits = 0;
+    state.combo.damage = 0;
+    state.combo.displayTimer = Math.min(state.combo.displayTimer, 40);
+  }
+
+  // Liberta o defensor imediatamente!
+  defender.state = 'IDLE';
+  defender.stunFrames = 0;
+  defender.currentMove = null;
+  defender.moveFrame = 0;
+  defender.vx = 0;
+  defender.hitFlash = 0;
+  defender.triggerSquash(1.22, 0.84);
+
+  // Joga o atacante longe em Knockdown limpo + zera fila de combo!
+  const pushDir = attacker.x >= defender.x ? 1 : -1;
+  attacker.state = 'KNOCKDOWN';
+  attacker.currentMove = null;
+  attacker.moveFrame = 0;
+  attacker.moveHasHit = false;
+  attacker.moveHitConnected = false;
+  attacker.stunFrames = 34;
+  attacker.vx = pushDir * 10.5;
+  attacker.vy = -7.2;
+  attacker.hitFlash = 10;
+  if (who === 'p1' && state.ai) {
+    state.ai.comboIndex = 0;
+    state.ai.comboLen = 0;
+    state.ai.attackCooldown = 48;
+  }
+
+  // Impacto cinema AAA (Hit-stop + tremor + onda de choque + cacos + som KI!)
+  state.hitstop = Math.max(state.hitstop, 18);
+  state.shakeFrames = Math.max(state.shakeFrames, 18);
+  state.shakeStrength = Math.max(state.shakeStrength, 10);
+  state.tableShake = Math.max(state.tableShake, 18);
+  state.tableShakeStrength = Math.max(state.tableShakeStrength, 1.15);
+  sound.playSaiQuebrando(defender.x);
+
+  spawnParticle('ring', defender.x, defender.y - 88, 0, 0, 88, 0, '#FED501', 18);
+  for (let i = 0; i < 12; i++) {
+    const ang = (i / 12) * Math.PI * 2;
+    const spd = 5.5 + (i % 3) * 2.4;
+    const col = i % 3 === 0 ? '#FD0002' : i % 3 === 1 ? '#FED501' : '#FFFFFF';
+    spawnParticle('star5', defender.x, defender.y - 88, Math.cos(ang) * spd, Math.sin(ang) * spd - 1.5, 13, 0, col, 24);
+  }
+}
+
+function stepPlayerComboBreakerInput() {
+  const bp = state.breaker.p1;
+  if (bp.lockoutFrames > 0) bp.lockoutFrames--;
+  if (bp.cooldownFrames > 0) bp.cooldownFrames--;
+  if (state.breaker.lockFxTimer > 0) state.breaker.lockFxTimer--;
+
+  if (hero.state !== 'HITSTUN' && state.simFrame - bp.lastHitFrame > 38) {
+    bp.comboHits = 0;
+    bp.comboDamage = 0;
+    bp.stage = 0;
+    bp.lastFamily = '';
+    return;
+  }
+
+  const inComboWindow = hero.state === 'HITSTUN' || (state.simFrame - bp.lastHitFrame <= 14);
+  if (!inComboWindow || bp.comboHits <= 0 || bp.cooldownFrames > 0 || bp.lockoutFrames > 0) return;
+  if (!input || !input.buffer || input.buffer.length === 0) return;
+
+  let matchedIdx = -1;
+  let pressedFam = '';
+  for (let i = input.buffer.length - 1; i >= 0; i--) {
+    const ev = input.buffer[i];
+    if (state.simFrame - ev.frame <= 10) {
+      const fam = getActionFamily(ev.action);
+      if (fam) {
+        matchedIdx = i;
+        pressedFam = fam;
+        break;
+      }
+    }
+  }
+  if (matchedIdx < 0) return;
+  input.buffer.splice(matchedIdx, 1);
+
+  if (bp.hitConsumed) {
+    bp.lockoutFrames = 28;
+    bp.stage = 0;
+    state.breaker.lockFxTimer = 18;
+    state.breaker.lockFxOk = false;
+    state.breaker.lockFxX = hero.x;
+    state.breaker.lockFxY = hero.y - 102;
+    sound.playBreakerLock(false, hero.x);
+    return;
+  }
+
+  if (pressedFam === bp.lastFamily) {
+    bp.hitConsumed = true;
+    bp.stage++;
+    if (bp.stage >= 2) {
+      triggerSaiQuebrando(hero, dummy, 'p1', bp.comboDamage);
+    } else {
+      state.breaker.lockFxTimer = 22;
+      state.breaker.lockFxOk = true;
+      state.breaker.lockFxX = hero.x;
+      state.breaker.lockFxY = hero.y - 102;
+      sound.playBreakerLock(true, hero.x);
+      spawnParticle('ring', hero.x, hero.y - 94, 0, 0, 42, 0, '#FED501', 12);
+    }
+  } else {
+    bp.lockoutFrames = 28;
+    bp.stage = 0;
+    state.breaker.lockFxTimer = 18;
+    state.breaker.lockFxOk = false;
+    state.breaker.lockFxX = hero.x;
+    state.breaker.lockFxY = hero.y - 102;
+    sound.playBreakerLock(false, hero.x);
   }
 }
 
@@ -1377,6 +1578,29 @@ function registerHitOnDummy(hitSpec, impactX, impactY, moveTag) {
 
     state.victory.maxCombo = Math.max(state.victory.maxCombo, state.combo.hits);
     state.victory.totalDamage += result.damage;
+
+    // Mecânica Core Global: Bots também podem dar SAI QUEBRANDO!! em combos longos (5+ hits, nunca em Especial/EXPLODE/Muro)!
+    const bp2 = state.breaker.p2;
+    const isBonusWall = Boolean(dummy.profile && dummy.profile.id === 'BONUS_WALL');
+    const inCinemaSuper = Boolean(
+      hitSpec.isSuper ||
+      hitSpec.isHyperFinish ||
+      (state.crowdRush && state.crowdRush.active) ||
+      (state.lulySuper && state.lulySuper.active) ||
+      (state.rosterSuper && state.rosterSuper.active) ||
+      (state.explode && state.explode.active)
+    );
+    if (!isBonusWall && !inCinemaSuper && dummy.hp > 180 && !dummy.koLocked) {
+      bp2.comboDamage = state.combo.hits <= 1 ? result.damage : (bp2.comboDamage + result.damage);
+      if (state.combo.hits >= 5 && bp2.cooldownFrames <= 0) {
+        const aiTier = (state.arcade && state.arcade.active && state.ai) ? state.ai.tier : 2;
+        const chance = Math.min(0.14, 0.035 + aiTier * 0.015);
+        if (Math.random() < chance) {
+          triggerSaiQuebrando(dummy, hero, 'p2', bp2.comboDamage);
+          return result;
+        }
+      }
+    }
   }
 
   // Vitória Garantida + Janela EXPLODE: só abre quando todos estiverem no chão (nunca no ar!)
@@ -1656,7 +1880,7 @@ const assistCallbacks = {
   }
 };
 
-function applyDamageToHero(dmg) {
+function applyDamageToHero(dmg, moveFamily = 'punch') {
   // Invulnerabilidade limpa durante Rolamento KOF ou Super Cinema!
   if (
     hero.state === 'ROLL' ||
@@ -1681,10 +1905,24 @@ function applyDamageToHero(dmg) {
   }
   hero.hp = Math.max(1, hero.hp - dmg);
   hero.hitFlash = 8;
+
+  // Registra o golpe recebido pro sistema SAI QUEBRANDO!! (2 tempos por família Soco/Chute)
+  const bp = state.breaker.p1;
+  if (state.simFrame - bp.lastHitFrame > 42) {
+    bp.comboHits = 0;
+    bp.comboDamage = 0;
+    bp.stage = 0;
+  }
+  bp.comboHits++;
+  bp.comboDamage += dmg;
+  bp.lastFamily = moveFamily || 'punch';
+  bp.lastHitFrame = state.simFrame;
+  bp.hitConsumed = false;
+
   // Hitstun curto e justo pra combos da IA terem peso sem travar o jogador
   if (hero.grounded && !hero.koLocked) {
     hero.state = 'HITSTUN';
-    hero.stunFrames = hero.stunFrames > 0 ? 9 : 11;
+    hero.stunFrames = hero.stunFrames > 0 ? 11 : 13;
     hero.currentMove = null;
     hero.moveFrame = 0;
     hero.vx = dummy.facing * 4.2;
@@ -2162,6 +2400,12 @@ function stepSimulation() {
     }
   }
 
+  if (state.breaker.timer > 0) {
+    state.breaker.timer--;
+    if (state.breaker.timer <= 0) state.breaker.active = false;
+  }
+  if (state.breaker.p2.cooldownFrames > 0) state.breaker.p2.cooldownFrames--;
+
   if (state.hitstop > 0) {
     state.hitstop--;
     return;
@@ -2176,6 +2420,7 @@ function stepSimulation() {
   }
 
   state.simFrame++;
+  stepPlayerComboBreakerInput();
   hero.updateHero(input, dummy, state.simFrame, fighterCallbacks);
   if (state.arcade && state.arcade.active && state.ai && state.ai.active) {
     const fl = state.arcade.floors[state.arcade.floorIndex];
@@ -2207,7 +2452,8 @@ function stepSimulation() {
       if (enemyHitbox && !dummy.moveHasHit && rectsOverlap(enemyHitbox, hero.hurtbox)) {
         dummy.moveHasHit = true;
         const dmg = Math.round((dummy.currentMove && dummy.currentMove.damage ? dummy.currentMove.damage : 55) * 0.85);
-        const connected = applyDamageToHero(dmg);
+        const fam = getMoveFamily(dummy.currentMove);
+        const connected = applyDamageToHero(dmg, fam);
         // Dar Parry ou Escudo interrompe o combo encadeado da IA!
         dummy.moveHitConnected = Boolean(connected);
       }
@@ -3239,7 +3485,7 @@ const SPLASH_AUDIO_OFFSET = 4.05;
 const splashLogoSvg = new Image();
 splashLogoSvg._ready = false;
 splashLogoSvg.onload = () => { splashLogoSvg._ready = true; };
-splashLogoSvg.src = './assets/logo-bora-pra-rua.webp?v=0.54.10';
+splashLogoSvg.src = './assets/logo-bora-pra-rua.webp?v=0.55.0';
 
 const splashVfxImg = new Image();
 splashVfxImg._ready = false;
@@ -5874,7 +6120,7 @@ if (canvas) {
 
   // 100% das imagens do jogo (5 cenários, retratos, especiais, 9 explodes e todas as folhas de sprites)
   const criticalUrls = [
-    './assets/logo-bora-pra-rua.webp?v=0.54.10',
+    './assets/logo-bora-pra-rua.webp?v=0.55.0',
     './assets/panama-hat.webp',
     './assets/sprites/logo-vfx-sheet.webp',
     './assets/logo-bone.webp',

@@ -836,6 +836,7 @@ export class GameRenderer {
     this.maryExitImg = this._loadImage('./assets/sprites/mary-exit-sheet.webp');
     this.cursePentagramImg = this._loadImage('./assets/vfx/curse-pentagram-4x4.webp');
     this.virusSheetImg = this._loadImage('./assets/vfx/birolismo-virus-8x2.webp');
+    this.saiQuebrandoImg = this._loadImage('./assets/vfx/sai-quebrando.webp');
     this.assistItemsImg = this._loadImage('./assets/vfx/assist-items-4x2.webp');
     this.nikeleWigImg = this._loadImage('./assets/sprites/nikele-wig.webp');
     this.bonusWallImg = this._loadImage('./assets/explode/janeral-explode-muro.webp');
@@ -1166,6 +1167,40 @@ export class GameRenderer {
     for (let i = 0; i < state.particles.length; i++) {
       const pt = state.particles[i];
       if (pt.active) this._drawParticle(ctx, pt);
+    }
+
+    // Feedback tátil discreto do 1º tempo (faísca dourada) / trava anti-mash (✕) de SAI QUEBRANDO!!
+    if (state.breaker && state.breaker.lockFxTimer > 0) {
+      const b = state.breaker;
+      const a = Math.min(1, b.lockFxTimer / 12);
+      ctx.save();
+      ctx.globalAlpha = a;
+      ctx.translate(b.lockFxX, b.lockFxY);
+      if (b.lockFxOk) {
+        // Estrela/faísca dourada 1/2 engatilhada (sem texto!)
+        ctx.fillStyle = '#FED501';
+        ctx.strokeStyle = '#090e1f';
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        for (let i = 0; i < 8; i++) {
+          const r = i % 2 === 0 ? 18 : 7;
+          const ang = (i * Math.PI) / 4 + state.tick * 0.15;
+          if (i === 0) ctx.moveTo(Math.cos(ang) * r, Math.sin(ang) * r);
+          else ctx.lineTo(Math.cos(ang) * r, Math.sin(ang) * r);
+        }
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+      } else {
+        // Pequeno X vermelho de trava anti-mash (sem texto!)
+        ctx.strokeStyle = '#FD0002';
+        ctx.lineWidth = 4;
+        ctx.beginPath();
+        ctx.moveTo(-10, -10); ctx.lineTo(10, 10);
+        ctx.moveTo(10, -10); ctx.lineTo(-10, 10);
+        ctx.stroke();
+      }
+      ctx.restore();
     }
 
     this._drawCombatTags(ctx, state);
@@ -1802,6 +1837,79 @@ export class GameRenderer {
         ['#FD0002', '#D70101', '#BE0000'],
         Math.round(ch * 0.22)
       );
+    }
+
+    // 3. EXPLOSÃO GLOBAL: S-S-S-SAI QUEBRANDO!! (funciona na Torre, Luta Livre e Versus!)
+    if (state.breaker && state.breaker.active && state.breaker.timer > 0) {
+      const b = state.breaker;
+      const el = b.maxTimer - b.timer;
+      const popScale = el < 6 ? 1.55 - (el / 6) * 0.55 : b.timer < 10 ? 0.92 + (b.timer / 10) * 0.08 : 1;
+      const alpha = b.timer < 10 ? b.timer / 10 : 1;
+      const cy = Math.round(ch * 0.34);
+
+      ctx.save();
+      ctx.globalAlpha = alpha;
+      // Flash de impacto nos primeiros 5 frames
+      if (el < 5 && !this._reduceFlash) {
+        ctx.fillStyle = b.who === 'p1' ? 'rgba(254, 213, 1, 0.26)' : 'rgba(253, 0, 2, 0.24)';
+        ctx.fillRect(0, 0, cw, ch);
+      }
+      ctx.translate(cw * 0.5, cy);
+      ctx.scale(popScale, popScale);
+
+      if (this.saiQuebrandoImg && this.saiQuebrandoImg._ready && this.saiQuebrandoImg.naturalWidth > 0) {
+        // Arte WebP oficial de SAI QUEBRANDO!! (plug-and-play assim que existir!)
+        const dw = Math.min(cw * 0.72, 460);
+        const dh = dw * (this.saiQuebrandoImg.naturalHeight / this.saiQuebrandoImg.naturalWidth);
+        ctx.drawImage(this.saiQuebrandoImg, -dw * 0.5, -dh * 0.5, dw, dh);
+      } else {
+        // Fallback Bíblia 3D Extrudada rachando em 2 blocos deslocados (cores sólidas HQ, ZERO gradiente!)
+        const slope = -0.08;
+        const bw = Math.min(cw - 48, 368);
+        const bh = 54;
+        const split = el < 10 ? 0 : Math.min(8, (el - 10) * 0.7);
+        const mainPal = b.who === 'p1'
+          ? ['#FD0002', '#D70101', '#BE0000']
+          : ['#6d28d9', '#5b21b6', '#4c1d95'];
+
+        // Kicker amarelo/verde acima
+        this._drawBpr3D(ctx, -bw * 0.44, -bh * 0.5 - 22, 166, 20, 4, 4, '#FED501', '#F1B600', '#DF9A00', slope);
+        ctx.save();
+        ctx.translate(-bw * 0.44 + 83, -bh * 0.5 - 12);
+        ctx.transform(1, slope, 0, 1, 0, 0);
+        ctx.fillStyle = '#FD0002';
+        ctx.font = `900 13px ${fontStack}`;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(b.who === 'p1' ? 'QUEBRA DE COMBO!' : 'RIVAL QUEBROU!', 0, 0);
+        ctx.restore();
+
+        // Bloco principal 3D rachado
+        this._drawBpr3D(ctx, -bw * 0.5 - split * 0.5, -bh * 0.5, bw, bh, 8, 7, mainPal[0], mainPal[1], mainPal[2], slope);
+        ctx.save();
+        ctx.transform(1, slope, 0, 1, 0, 0);
+        ctx.fillStyle = '#FFFFFF';
+        ctx.font = `900 34px ${fontStack}`;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('SAI QUEBRANDO!!', 0, -1);
+        ctx.restore();
+
+        // Selo de cura recuperada (+50% do dano do combo!)
+        if (b.healAmount > 0) {
+          this._drawBpr3D(ctx, bw * 0.14, bh * 0.5 - 4, 134, 22, 4, 4, '#00A859', '#008C4A', '#00703B', slope);
+          ctx.save();
+          ctx.translate(bw * 0.14 + 67, bh * 0.5 + 7);
+          ctx.transform(1, slope, 0, 1, 0, 0);
+          ctx.fillStyle = '#FFFFFF';
+          ctx.font = `900 13px ${fontStack}`;
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(`+${b.healAmount} VIDA • +15 ★`, 0, 0);
+          ctx.restore();
+        }
+      }
+      ctx.restore();
     }
   }
 

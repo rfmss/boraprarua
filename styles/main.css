@@ -1761,6 +1761,7 @@ body {
 .combo-card.combo-tone-ground { background: #ecfdf2; border-left-color: var(--bpr-green); }
 .combo-card.combo-tone-air    { background: #ecf4ff; border-left-color: var(--bpr-blue); }
 .combo-card.combo-tone-super  { background: #fff6db; border-left-color: var(--bpr-red); }
+.combo-card.combo-tone-breaker { background: #fff0f1; border-left-color: var(--bpr-yellow); }
 
 .combo-head {
   display: flex;
@@ -1781,6 +1782,7 @@ body {
 .badge-green { background: var(--bpr-green); box-shadow: 2px 2px 0 var(--bpr-green-b); }
 .badge-blue  { background: var(--bpr-blue);  box-shadow: 2px 2px 0 var(--bpr-blue-b); }
 .badge-red   { background: var(--bpr-red);   box-shadow: 2px 2px 0 var(--bpr-red-b); }
+.badge-yellow { background: var(--bpr-yellow); color: var(--bpr-red); box-shadow: 2px 2px 0 var(--bpr-yellow-b); }
 
 .combo-label {
   font-size: 14px;
