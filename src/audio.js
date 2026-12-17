@@ -246,6 +246,7 @@ export const SFX_MANIFEST = {
   special_hyper_finish: './assets/sfx/special_hyper_finish.ogg',
   special_hyper_finish_02: './assets/sfx/special_hyper_finish_02.ogg',
   lock_snap: './assets/sfx/lock_snap.ogg',
+  quebra_tudo: './assets/sfx/quebra_tudo.ogg',
   burn_ignite: './assets/sfx/burn_ignite.ogg',
   special_fazol_call: './assets/sfx/special_fazol_call.ogg',
   special_fazol_brasil: './assets/sfx/special_fazol_brasil.ogg',
@@ -1483,9 +1484,11 @@ export class AudioManager {
   }
 
   playSaiQuebrando(x = STAGE.width * 0.5) {
-    // Pronto para usar ./assets/sfx/quebra_tudo.ogg assim que o áudio Suno entrar!
     if (this.buffers.quebra_tudo) {
-      this._playSample('quebra_tudo', { volume: 0.95, pitchMin: 0.99, pitchMax: 1.01, x });
+      // Voz + impacto masterizado oficial ("QUE-QUE-QUE-QUEBRA TUDO!!") com choque leve no ataque!
+      this._playSample('quebra_tudo', { volume: 1.0, pitchMin: 0.99, pitchMax: 1.01, x: STAGE.width * 0.5 });
+      this._playSample(this._pickSfxVariant('special_clash'), { volume: 0.42, pitchMin: 0.96, pitchMax: 1.04, x });
+      return;
     }
     this._playSample(this._pickSfxVariant('special_clash'), { volume: 0.82, pitchMin: 0.92, pitchMax: 1.04, x });
     this._playSample(this._pickSfxVariant('special_super_flash'), { volume: 0.76, pitchMin: 1.04, pitchMax: 1.12, x });

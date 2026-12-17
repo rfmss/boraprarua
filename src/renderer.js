@@ -836,7 +836,7 @@ export class GameRenderer {
     this.maryExitImg = this._loadImage('./assets/sprites/mary-exit-sheet.webp');
     this.cursePentagramImg = this._loadImage('./assets/vfx/curse-pentagram-4x4.webp');
     this.virusSheetImg = this._loadImage('./assets/vfx/birolismo-virus-8x2.webp');
-    this.quebraTudoImg = this._loadImage('./assets/vfx/quebra-tudo.webp');
+    this.quebraTudoSheetImg = this._loadImage('./assets/vfx/quebra-tudo-4x3.webp');
     this.assistItemsImg = this._loadImage('./assets/vfx/assist-items-4x2.webp');
     this.nikeleWigImg = this._loadImage('./assets/sprites/nikele-wig.webp');
     this.bonusWallImg = this._loadImage('./assets/explode/janeral-explode-muro.webp');
@@ -1857,11 +1857,44 @@ export class GameRenderer {
       ctx.translate(cw * 0.5, cy);
       ctx.scale(popScale, popScale);
 
-      if (this.quebraTudoImg && this.quebraTudoImg._ready && this.quebraTudoImg.naturalWidth > 0) {
-        // Arte WebP oficial de QUEBRA TUDO!! (plug-and-play assim que existir!)
-        const dw = Math.min(cw * 0.72, 460);
-        const dh = dw * (this.quebraTudoImg.naturalHeight / this.quebraTudoImg.naturalWidth);
-        ctx.drawImage(this.quebraTudoImg, -dw * 0.5, -dh * 0.5, dw, dh);
+      if (this.quebraTudoSheetImg && this.quebraTudoSheetImg._ready && this.quebraTudoSheetImg.naturalWidth > 0) {
+        // Spritesheet animado 4×3 (12 quadros): frames 0..4 rachando/tremendo + 5..11 explodindo em mil cacos!
+        const p = el / Math.max(1, b.maxTimer);
+        let frameIdx;
+        if (p < 0.46) {
+          // Primeiros ~0.5s: segura legível nos frames 0..4 com micro-tremor de impacto!
+          frameIdx = Math.min(4, Math.floor((p / 0.46) * 5));
+        } else {
+          // Restante: explode e estilhaça dos frames 5..11!
+          frameIdx = 5 + Math.min(6, Math.floor(((p - 0.46) / 0.54) * 7));
+        }
+        const cwCell = this.quebraTudoSheetImg.naturalWidth / 4;
+        const chCell = this.quebraTudoSheetImg.naturalHeight / 3;
+        const col = frameIdx % 4;
+        const row = Math.floor(frameIdx / 4);
+        const dw = Math.min(cw * 0.78, 520);
+        const dh = dw * (chCell / cwCell);
+        const jx = frameIdx <= 4 ? Math.sin(state.tick * 2.8) * 3 : 0;
+        const jy = frameIdx <= 4 ? Math.cos(state.tick * 3.1) * 2 : 0;
+        ctx.drawImage(
+          this.quebraTudoSheetImg,
+          col * cwCell, row * chCell, cwCell, chCell,
+          -dw * 0.5 + jx, -dh * 0.5 + jy, dw, dh
+        );
+        // Selo discreto da vida recuperada enquanto o texto está visível (frames 0..6)
+        if (b.healAmount > 0 && frameIdx <= 6) {
+          const slope = -0.06;
+          this._drawBpr3D(ctx, -74, dh * 0.36, 148, 22, 4, 4, '#00A859', '#008C4A', '#00703B', slope);
+          ctx.save();
+          ctx.translate(0, dh * 0.36 + 11);
+          ctx.transform(1, slope, 0, 1, 0, 0);
+          ctx.fillStyle = '#FFFFFF';
+          ctx.font = `900 13px ${fontStack}`;
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(b.who === 'p1' ? `+${b.healAmount} VIDA • +15 ★` : `+${b.healAmount} VIDA`, 0, 0);
+          ctx.restore();
+        }
       } else {
         // Fallback Bíblia 3D Extrudada rachando em 2 blocos deslocados (cores sólidas HQ, ZERO gradiente!)
         const slope = -0.08;

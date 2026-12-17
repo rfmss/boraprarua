@@ -205,7 +205,7 @@ const state = {
   breaker: {
     active: false,
     timer: 0,
-    maxTimer: 54,
+    maxTimer: 66,
     who: 'p1', // 'p1' | 'p2'
     healAmount: 0,
     x: 400,
