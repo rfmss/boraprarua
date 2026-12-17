@@ -3567,36 +3567,37 @@ html.has-gamepad .input-hint #ih-pad-status { color: var(--bpr-yellow); }
   box-shadow: 4px 4px 0 rgba(0, 24, 110, 0.9);
 }
 .suggest-pix-mascot {
+  position: relative;
   width: 92px;
   height: 92px;
   flex-shrink: 0;
-  background-image: url('../assets/ui/pyx-lie-4x4.webp');
-  background-size: 400% 400%;
-  background-position: 0% 0%;
+  background-image: url('../assets/ui/pyx-lie-4x4.webp?v=0.54.9');
+  background-size: 368px 368px;
+  background-position: 0px 0px;
   background-repeat: no-repeat;
-  filter: drop-shadow(0 4px 0 rgba(9, 14, 31, 0.55));
+  filter: drop-shadow(0 3px 0 rgba(9, 14, 31, 0.55));
   cursor: pointer;
 }
 .suggest-pix-mascot.is-animating {
   animation: pyxSettleToSleep 4.2s step-end forwards;
 }
 @keyframes pyxSettleToSleep {
-  0%      { background-position: 0% 0%; }
-  6.25%   { background-position: 33.333% 0%; }
-  12.5%   { background-position: 66.666% 0%; }
-  18.75%  { background-position: 100% 0%; }
-  25%     { background-position: 0% 33.333%; }
-  31.25%  { background-position: 33.333% 33.333%; }
-  37.5%   { background-position: 66.666% 33.333%; }
-  43.75%  { background-position: 100% 33.333%; }
-  50%     { background-position: 0% 66.666%; }
-  56.25%  { background-position: 33.333% 66.666%; }
-  62.5%   { background-position: 66.666% 66.666%; }
-  68.75%  { background-position: 100% 66.666%; }
-  75%     { background-position: 0% 100%; }
-  81.25%  { background-position: 33.333% 100%; }
-  88.5%   { background-position: 66.666% 100%; }
-  95%, 100% { background-position: 100% 100%; }
+  0%        { background-position:    0px    0px; }
+  6.25%     { background-position:  -92px    0px; }
+  12.5%     { background-position: -184px    0px; }
+  18.75%    { background-position: -276px    0px; }
+  25%       { background-position:    0px  -92px; }
+  31.25%    { background-position:  -92px  -92px; }
+  37.5%     { background-position: -184px  -92px; }
+  43.75%    { background-position: -276px  -92px; }
+  50%       { background-position:    0px -184px; }
+  56.25%    { background-position:  -92px -184px; }
+  62.5%     { background-position: -184px -184px; }
+  68.75%    { background-position: -276px -184px; }
+  75%       { background-position:    0px -276px; }
+  81.25%    { background-position:  -92px -276px; }
+  88.5%     { background-position: -184px -276px; }
+  95%, 100% { background-position: -276px -276px; }
 }
 .suggest-pix-info {
   display: flex;
