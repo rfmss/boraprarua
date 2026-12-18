@@ -121,6 +121,7 @@ export const BGM_TRACKS = [
 ];
 
 export const STAGE_OUTRO_MAP = {
+  RUA_BRASILEIRA: './assets/bgm/outro-stage-paulista.mp3',
   CABANA: './assets/bgm/outro-stage-cabana.mp3',
   PAULISTA: './assets/bgm/outro-stage-paulista.mp3',
   PRAIA_NORDESTE: './assets/bgm/outro-stage-praia-nordeste.mp3',
@@ -131,292 +132,336 @@ export const STAGE_OUTRO_MAP = {
 
 export const SFX_MANIFEST = {
   // Movimentação
-  movement_step_01: './assets/sfx/movement_step_01.ogg',
-  movement_step_02: './assets/sfx/movement_step_02.ogg',
-  movement_step_03: './assets/sfx/movement_step_03.ogg',
-  movement_step_04: './assets/sfx/movement_step_04.ogg',
-  movement_step_05: './assets/sfx/movement_step_05.ogg',
-  movement_step_06: './assets/sfx/movement_step_06.ogg',
-  movement_dash_forward: './assets/sfx/movement_dash_forward.ogg',
-  movement_dash_forward_02: './assets/sfx/movement_dash_forward_02.ogg',
-  movement_dash_back: './assets/sfx/movement_dash_back.ogg',
-  movement_dash_back_02: './assets/sfx/movement_dash_back_02.ogg',
-  movement_jump: './assets/sfx/movement_jump.ogg',
-  movement_jump_02: './assets/sfx/movement_jump_02.ogg',
-  movement_jump_03: './assets/sfx/movement_jump_03.ogg',
-  movement_land: './assets/sfx/movement_land.ogg',
-  movement_land_02: './assets/sfx/movement_land_02.ogg',
-  movement_land_03: './assets/sfx/movement_land_03.ogg',
-  movement_knockdown: './assets/sfx/movement_knockdown.ogg',
-  movement_knockdown_02: './assets/sfx/movement_knockdown_02.ogg',
-  movement_getup: './assets/sfx/movement_getup.ogg',
-  movement_getup_02: './assets/sfx/movement_getup_02.ogg',
+  movement_step_01: './assets/sfx/movement_step_01.mp3',
+  movement_step_02: './assets/sfx/movement_step_02.mp3',
+  movement_step_03: './assets/sfx/movement_step_03.mp3',
+  movement_step_04: './assets/sfx/movement_step_04.mp3',
+  movement_step_05: './assets/sfx/movement_step_05.mp3',
+  movement_step_06: './assets/sfx/movement_step_06.mp3',
+  movement_step_07: './assets/sfx/movement_step_07.mp3',
+  movement_step_08: './assets/sfx/movement_step_08.mp3',
+  movement_dash_forward: './assets/sfx/movement_dash_forward.mp3',
+  movement_dash_forward_02: './assets/sfx/movement_dash_forward_02.mp3',
+  movement_dash_forward_03: './assets/sfx/movement_dash_forward_03.mp3',
+  movement_dash_back: './assets/sfx/movement_dash_back.mp3',
+  movement_dash_back_02: './assets/sfx/movement_dash_back_02.mp3',
+  movement_dash_back_03: './assets/sfx/movement_dash_back_03.mp3',
+  movement_jump: './assets/sfx/movement_jump.mp3',
+  movement_jump_02: './assets/sfx/movement_jump_02.mp3',
+  movement_jump_03: './assets/sfx/movement_jump_03.mp3',
+  movement_land: './assets/sfx/movement_land.mp3',
+  movement_land_02: './assets/sfx/movement_land_02.mp3',
+  movement_land_03: './assets/sfx/movement_land_03.mp3',
+  movement_knockdown: './assets/sfx/movement_knockdown.mp3',
+  movement_knockdown_02: './assets/sfx/movement_knockdown_02.mp3',
+  movement_knockdown_03: './assets/sfx/movement_knockdown_03.mp3',
+  movement_getup: './assets/sfx/movement_getup.mp3',
+  movement_getup_02: './assets/sfx/movement_getup_02.mp3',
 
   // Whooshes (Camada 1 — Frame 1 do Startup)
-  whoosh_light: './assets/sfx/whoosh_light.ogg',
-  whoosh_light_02: './assets/sfx/whoosh_light_02.ogg',
-  whoosh_light_03: './assets/sfx/whoosh_light_03.ogg',
-  whoosh_medium: './assets/sfx/whoosh_medium.ogg',
-  whoosh_medium_02: './assets/sfx/whoosh_medium_02.ogg',
-  whoosh_medium_03: './assets/sfx/whoosh_medium_03.ogg',
-  whoosh_heavy: './assets/sfx/whoosh_heavy.ogg',
-  whoosh_heavy_02: './assets/sfx/whoosh_heavy_02.ogg',
-  whoosh_heavy_03: './assets/sfx/whoosh_heavy_03.ogg',
-  whoosh_special: './assets/sfx/whoosh_special.ogg',
-  whoosh_special_02: './assets/sfx/whoosh_special_02.ogg',
+  whoosh_light: './assets/sfx/whoosh_light.mp3',
+  whoosh_light_02: './assets/sfx/whoosh_light_02.mp3',
+  whoosh_light_03: './assets/sfx/whoosh_light_03.mp3',
+  whoosh_light_04: './assets/sfx/whoosh_light_04.mp3',
+  whoosh_light_05: './assets/sfx/whoosh_light_05.mp3',
+  whoosh_medium: './assets/sfx/whoosh_medium.mp3',
+  whoosh_medium_02: './assets/sfx/whoosh_medium_02.mp3',
+  whoosh_medium_03: './assets/sfx/whoosh_medium_03.mp3',
+  whoosh_medium_04: './assets/sfx/whoosh_medium_04.mp3',
+  whoosh_medium_05: './assets/sfx/whoosh_medium_05.mp3',
+  whoosh_heavy: './assets/sfx/whoosh_heavy.mp3',
+  whoosh_heavy_02: './assets/sfx/whoosh_heavy_02.mp3',
+  whoosh_heavy_03: './assets/sfx/whoosh_heavy_03.mp3',
+  whoosh_heavy_04: './assets/sfx/whoosh_heavy_04.mp3',
+  whoosh_heavy_05: './assets/sfx/whoosh_heavy_05.mp3',
+  whoosh_special: './assets/sfx/whoosh_special.mp3',
+  whoosh_special_02: './assets/sfx/whoosh_special_02.mp3',
+  whoosh_special_03: './assets/sfx/whoosh_special_03.mp3',
 
   // Impactos (Camada 2 — Frame exato de Colisão / Hitstop + Camada Snap CPS-2 + Variações Sonniss!)
-  hit_light: './assets/sfx/hit_light.ogg',
-  hit_light_02: './assets/sfx/hit_light_02.ogg',
-  hit_light_03: './assets/sfx/hit_light_03.ogg',
-  hit_light_04: './assets/sfx/hit_light_04.ogg',
-  hit_light_05: './assets/sfx/hit_light_05.ogg',
-  hit_medium: './assets/sfx/hit_medium.ogg',
-  hit_medium_02: './assets/sfx/hit_medium_02.ogg',
-  hit_medium_03: './assets/sfx/hit_medium_03.ogg',
-  hit_medium_04: './assets/sfx/hit_medium_04.ogg',
-  hit_medium_05: './assets/sfx/hit_medium_05.ogg',
-  hit_heavy: './assets/sfx/hit_heavy.ogg',
-  hit_heavy_02: './assets/sfx/hit_heavy_02.ogg',
-  hit_heavy_03: './assets/sfx/hit_heavy_03.ogg',
-  hit_heavy_04: './assets/sfx/hit_heavy_04.ogg',
-  hit_heavy_05: './assets/sfx/hit_heavy_05.ogg',
-  hit_snap_light: './assets/sfx/hit_snap_light.ogg',
-  hit_snap_light_02: './assets/sfx/hit_snap_light_02.ogg',
-  hit_snap_light_03: './assets/sfx/hit_snap_light_03.ogg',
-  hit_snap_light_04: './assets/sfx/hit_snap_light_04.ogg',
-  hit_snap_heavy: './assets/sfx/hit_snap_heavy.ogg',
-  hit_snap_heavy_02: './assets/sfx/hit_snap_heavy_02.ogg',
-  hit_snap_heavy_03: './assets/sfx/hit_snap_heavy_03.ogg',
-  hit_snap_heavy_04: './assets/sfx/hit_snap_heavy_04.ogg',
-  hit_counter: './assets/sfx/hit_counter.ogg',
-  hit_counter_02: './assets/sfx/hit_counter_02.ogg',
-  hit_sweep: './assets/sfx/hit_sweep.ogg',
-  hit_sweep_02: './assets/sfx/hit_sweep_02.ogg',
-  hit_launcher: './assets/sfx/hit_launcher.ogg',
-  hit_launcher_02: './assets/sfx/hit_launcher_02.ogg',
-  hit_ground_slam: './assets/sfx/hit_ground_slam.ogg',
-  hit_ground_slam_02: './assets/sfx/hit_ground_slam_02.ogg',
+  hit_light: './assets/sfx/hit_light.mp3',
+  hit_light_02: './assets/sfx/hit_light_02.mp3',
+  hit_light_03: './assets/sfx/hit_light_03.mp3',
+  hit_light_04: './assets/sfx/hit_light_04.mp3',
+  hit_light_05: './assets/sfx/hit_light_05.mp3',
+  hit_light_06: './assets/sfx/hit_light_06.mp3',
+  hit_medium: './assets/sfx/hit_medium.mp3',
+  hit_medium_02: './assets/sfx/hit_medium_02.mp3',
+  hit_medium_03: './assets/sfx/hit_medium_03.mp3',
+  hit_medium_04: './assets/sfx/hit_medium_04.mp3',
+  hit_medium_05: './assets/sfx/hit_medium_05.mp3',
+  hit_medium_06: './assets/sfx/hit_medium_06.mp3',
+  hit_heavy: './assets/sfx/hit_heavy.mp3',
+  hit_heavy_02: './assets/sfx/hit_heavy_02.mp3',
+  hit_heavy_03: './assets/sfx/hit_heavy_03.mp3',
+  hit_heavy_04: './assets/sfx/hit_heavy_04.mp3',
+  hit_heavy_05: './assets/sfx/hit_heavy_05.mp3',
+  hit_heavy_06: './assets/sfx/hit_heavy_06.mp3',
+  hit_snap_light: './assets/sfx/hit_snap_light.mp3',
+  hit_snap_light_02: './assets/sfx/hit_snap_light_02.mp3',
+  hit_snap_light_03: './assets/sfx/hit_snap_light_03.mp3',
+  hit_snap_light_04: './assets/sfx/hit_snap_light_04.mp3',
+  hit_snap_heavy: './assets/sfx/hit_snap_heavy.mp3',
+  hit_snap_heavy_02: './assets/sfx/hit_snap_heavy_02.mp3',
+  hit_snap_heavy_03: './assets/sfx/hit_snap_heavy_03.mp3',
+  hit_snap_heavy_04: './assets/sfx/hit_snap_heavy_04.mp3',
+  hit_counter: './assets/sfx/hit_counter.mp3',
+  hit_counter_02: './assets/sfx/hit_counter_02.mp3',
+  hit_counter_03: './assets/sfx/hit_counter_03.mp3',
+  hit_sweep: './assets/sfx/hit_sweep.mp3',
+  hit_sweep_02: './assets/sfx/hit_sweep_02.mp3',
+  hit_sweep_03: './assets/sfx/hit_sweep_03.mp3',
+  hit_launcher: './assets/sfx/hit_launcher.mp3',
+  hit_launcher_02: './assets/sfx/hit_launcher_02.mp3',
+  hit_launcher_03: './assets/sfx/hit_launcher_03.mp3',
+  hit_ground_slam: './assets/sfx/hit_ground_slam.mp3',
+  hit_ground_slam_02: './assets/sfx/hit_ground_slam_02.mp3',
+  hit_ground_slam_03: './assets/sfx/hit_ground_slam_03.mp3',
 
-  // Assinaturas Millipe (Violãozada + Pincel/Tinta), Mary (Porcelana + Champanhe) & Foley Real dos 6 SPs
-  millipe_guitar_hit: './assets/sfx/millipe_guitar_hit.ogg',
-  millipe_guitar_hit_02: './assets/sfx/millipe_guitar_hit_02.ogg',
-  millipe_guitar_cast: './assets/sfx/millipe_guitar_cast.ogg',
-  millipe_paint_hit: './assets/sfx/millipe_paint_hit.ogg',
-  millipe_paint_hit_02: './assets/sfx/millipe_paint_hit_02.ogg',
-  millipe_paint_cast: './assets/sfx/millipe_paint_cast.ogg',
-  mary_teacup_hit: './assets/sfx/mary_teacup_hit.ogg',
-  mary_teacup_hit_02: './assets/sfx/mary_teacup_hit_02.ogg',
-  mary_champagne_pop: './assets/sfx/mary_champagne_pop.ogg',
-  mary_champagne_fizz: './assets/sfx/mary_champagne_fizz.ogg',
-  sp_luly_hat_cast: './assets/sfx/sp_luly_hat_cast.ogg',
-  sp_luly_hat_hit: './assets/sfx/sp_luly_hat_hit.ogg',
-  sp_janeral_bubble_cast: './assets/sfx/sp_janeral_bubble_cast.ogg',
-  sp_janeral_bubble_hit: './assets/sfx/sp_janeral_bubble_hit.ogg',
-  sp_mallipe_disco_cast: './assets/sfx/sp_mallipe_disco_cast.ogg',
-  sp_mallipe_disco_hit: './assets/sfx/sp_mallipe_disco_hit.ogg',
-  sp_fatima_cloak_cast: './assets/sfx/sp_fatima_cloak_cast.ogg',
-  sp_fatima_cloak_hit: './assets/sfx/sp_fatima_cloak_hit.ogg',
-  sp_pyx_eagle_cast: './assets/sfx/sp_pyx_eagle_cast.ogg',
-  sp_pyx_eagle_hit: './assets/sfx/sp_pyx_eagle_hit.ogg',
-  sp_namastreze_incense_cast: './assets/sfx/sp_namastreze_incense_cast.ogg',
-  sp_namastreze_incense_hit: './assets/sfx/sp_namastreze_incense_hit.ogg',
+  // Assinaturas Millipe (Violãozada + Pincel/Tinta), Mary (Porcelana + Champanhe + Celular) & Foley Real dos 6 SPs
+  millipe_guitar_hit: './assets/sfx/millipe_guitar_hit.mp3',
+  millipe_guitar_hit_02: './assets/sfx/millipe_guitar_hit_02.mp3',
+  millipe_guitar_hit_03: './assets/sfx/millipe_guitar_hit_03.mp3',
+  millipe_guitar_cast: './assets/sfx/millipe_guitar_cast.mp3',
+  millipe_paint_hit: './assets/sfx/millipe_paint_hit.mp3',
+  millipe_paint_hit_02: './assets/sfx/millipe_paint_hit_02.mp3',
+  millipe_paint_cast: './assets/sfx/millipe_paint_cast.mp3',
+  mary_teacup_hit: './assets/sfx/mary_teacup_hit.mp3',
+  mary_teacup_hit_02: './assets/sfx/mary_teacup_hit_02.mp3',
+  mary_champagne_pop: './assets/sfx/mary_champagne_pop.mp3',
+  mary_champagne_fizz: './assets/sfx/mary_champagne_fizz.mp3',
+  mary_phone_ring: './assets/sfx/mary_phone_ring.mp3',
+  mary_phone_accept: './assets/sfx/mary_phone_accept.mp3',
+  mary_phone_decline: './assets/sfx/mary_phone_decline.mp3',
+
+  // Modo Torre (Muro das Fake News, Nikele Bruxa, Boss Braam, Card Flip, Vírus do Birolismo)
+  wall_hit_01: './assets/sfx/wall_hit_01.mp3',
+  wall_hit_02: './assets/sfx/wall_hit_02.mp3',
+  wall_hit_03: './assets/sfx/wall_hit_03.mp3',
+  wall_break: './assets/sfx/wall_break.mp3',
+  nikele_transform: './assets/sfx/nikele_transform.mp3',
+  nikele_cast: './assets/sfx/nikele_cast.mp3',
+  tower_boss_braam: './assets/sfx/tower_boss_braam.mp3',
+  tower_card_flip: './assets/sfx/tower_card_flip.mp3',
+  virus_glitch_01: './assets/sfx/virus_glitch_01.mp3',
+  virus_glitch_02: './assets/sfx/virus_glitch_02.mp3',
+  sp_luly_hat_cast: './assets/sfx/sp_luly_hat_cast.mp3',
+  sp_luly_hat_hit: './assets/sfx/sp_luly_hat_hit.mp3',
+  sp_janeral_bubble_cast: './assets/sfx/sp_janeral_bubble_cast.mp3',
+  sp_janeral_bubble_hit: './assets/sfx/sp_janeral_bubble_hit.mp3',
+  sp_mallipe_disco_cast: './assets/sfx/sp_mallipe_disco_cast.mp3',
+  sp_mallipe_disco_hit: './assets/sfx/sp_mallipe_disco_hit.mp3',
+  sp_fatima_cloak_cast: './assets/sfx/sp_fatima_cloak_cast.mp3',
+  sp_fatima_cloak_hit: './assets/sfx/sp_fatima_cloak_hit.mp3',
+  sp_pyx_eagle_cast: './assets/sfx/sp_pyx_eagle_cast.mp3',
+  sp_pyx_eagle_hit: './assets/sfx/sp_pyx_eagle_hit.mp3',
+  sp_namastreze_incense_cast: './assets/sfx/sp_namastreze_incense_cast.mp3',
+  sp_namastreze_incense_hit: './assets/sfx/sp_namastreze_incense_hit.mp3',
 
   // Defesa
-  guard_light: './assets/sfx/guard_light.ogg',
-  guard_light_02: './assets/sfx/guard_light_02.ogg',
-  guard_light_03: './assets/sfx/guard_light_03.ogg',
-  guard_heavy: './assets/sfx/guard_heavy.ogg',
-  guard_heavy_02: './assets/sfx/guard_heavy_02.ogg',
-  guard_heavy_03: './assets/sfx/guard_heavy_03.ogg',
-  guard_crush: './assets/sfx/guard_crush.ogg',
-  guard_crush_02: './assets/sfx/guard_crush_02.ogg',
+  guard_light: './assets/sfx/guard_light.mp3',
+  guard_light_02: './assets/sfx/guard_light_02.mp3',
+  guard_light_03: './assets/sfx/guard_light_03.mp3',
+  guard_heavy: './assets/sfx/guard_heavy.mp3',
+  guard_heavy_02: './assets/sfx/guard_heavy_02.mp3',
+  guard_heavy_03: './assets/sfx/guard_heavy_03.mp3',
+  guard_crush: './assets/sfx/guard_crush.mp3',
+  guard_crush_02: './assets/sfx/guard_crush_02.mp3',
 
   // Especiais
-  special_fireball_cast: './assets/sfx/special_fireball_cast.ogg',
-  special_fireball_cast_02: './assets/sfx/special_fireball_cast_02.ogg',
-  special_fireball_hit: './assets/sfx/special_fireball_hit.ogg',
-  special_fireball_hit_02: './assets/sfx/special_fireball_hit_02.ogg',
-  special_clash: './assets/sfx/special_clash.ogg',
-  special_clash_02: './assets/sfx/special_clash_02.ogg',
-  special_super_flash: './assets/sfx/special_super_flash.ogg',
-  special_super_flash_02: './assets/sfx/special_super_flash_02.ogg',
-  special_optic_beam: './assets/sfx/special_optic_beam.ogg',
-  special_beam_tick: './assets/sfx/special_beam_tick.ogg',
-  special_hyper_finish: './assets/sfx/special_hyper_finish.ogg',
-  special_hyper_finish_02: './assets/sfx/special_hyper_finish_02.ogg',
-  lock_snap: './assets/sfx/lock_snap.ogg',
-  quebra_tudo: './assets/sfx/quebra_tudo.ogg',
-  burn_ignite: './assets/sfx/burn_ignite.ogg',
-  special_fazol_call: './assets/sfx/special_fazol_call.ogg',
-  special_fazol_brasil: './assets/sfx/special_fazol_brasil.ogg',
-  special_urna_pililim: './assets/sfx/special_urna_pililim.ogg',
-  special_luly_ole: './assets/sfx/special_luly_ole.ogg',
-  special_luly_olhala: './assets/sfx/special_luly_olhala.ogg',
-  special_luly_trump: './assets/sfx/special_luly_trump.ogg',
-  special_dogs_theme: './assets/sfx/special_dogs_theme.ogg',
-  special_dogs_orig: './assets/sfx/special_dogs_orig.ogg',
-  special_fatima_march: './assets/sfx/special_fatima_march.ogg',
-  special_fatima_speech: './assets/sfx/special_fatima_speech.ogg',
-  special_mallipe_80s: './assets/sfx/special_mallipe_80s.ogg',
-  special_mallipe_explode: './assets/sfx/special_mallipe_explode.ogg',
-  special_millipe_explode: './assets/sfx/special_millipe_explode.ogg',
-  special_millipe_autocaravana: './assets/sfx/special_millipe_autocaravana.ogg',
-  parry_perfect: './assets/sfx/parry_perfect.ogg',
-  parry_perfect_02: './assets/sfx/parry_perfect_02.ogg',
-  rain_victory: './assets/sfx/rain_victory.ogg',
-  meteor_rumble: './assets/sfx/meteor_rumble.ogg',
-  camera_shutter: './assets/sfx/camera_shutter.ogg',
-  van_horn: './assets/sfx/van_horn.ogg',
-  van_skid: './assets/sfx/van_skid.ogg',
-  van_engine_passby: './assets/sfx/van_engine_passby.ogg',
-  van_crash_hit: './assets/sfx/van_crash_hit.ogg',
-  explode_millipe_sparkle: './assets/sfx/explode_millipe_sparkle.ogg',
-  explode_millipe_pop: './assets/sfx/explode_millipe_pop.ogg',
-  explode_millipe_blast: './assets/sfx/explode_millipe_blast.ogg',
-  explode_millipe_happy: './assets/sfx/explode_millipe_happy.ogg',
-  mary_tag_yell: './assets/sfx/mary_tag_yell.ogg',
-  special_namastreze_zen: './assets/sfx/special_namastreze_zen.ogg',
-  special_janeral_urgente: './assets/sfx/special_janeral_urgente.ogg',
-  janeral_boom: './assets/sfx/janeral_boom.ogg',
-  explode_universal: './assets/sfx/explode_universal.ogg',
-  victory_crowd: './assets/sfx/victory_crowd.ogg',
+  special_fireball_cast: './assets/sfx/special_fireball_cast.mp3',
+  special_fireball_cast_02: './assets/sfx/special_fireball_cast_02.mp3',
+  special_fireball_hit: './assets/sfx/special_fireball_hit.mp3',
+  special_fireball_hit_02: './assets/sfx/special_fireball_hit_02.mp3',
+  special_clash: './assets/sfx/special_clash.mp3',
+  special_clash_02: './assets/sfx/special_clash_02.mp3',
+  special_super_flash: './assets/sfx/special_super_flash.mp3',
+  special_super_flash_02: './assets/sfx/special_super_flash_02.mp3',
+  special_optic_beam: './assets/sfx/special_optic_beam.mp3',
+  special_beam_tick: './assets/sfx/special_beam_tick.mp3',
+  special_hyper_finish: './assets/sfx/special_hyper_finish.mp3',
+  special_hyper_finish_02: './assets/sfx/special_hyper_finish_02.mp3',
+  lock_snap: './assets/sfx/lock_snap.mp3',
+  quebra_tudo: './assets/sfx/quebra_tudo.mp3',
+  burn_ignite: './assets/sfx/burn_ignite.mp3',
+  special_fazol_call: './assets/sfx/special_fazol_call.mp3',
+  special_fazol_brasil: './assets/sfx/special_fazol_brasil.mp3',
+  special_urna_pililim: './assets/sfx/special_urna_pililim.mp3',
+  special_luly_ole: './assets/sfx/special_luly_ole.mp3',
+  special_luly_olhala: './assets/sfx/special_luly_olhala.mp3',
+  special_luly_trump: './assets/sfx/special_luly_trump.mp3',
+  special_dogs_theme: './assets/sfx/special_dogs_theme.mp3',
+  special_dogs_orig: './assets/sfx/special_dogs_orig.mp3',
+  special_fatima_march: './assets/sfx/special_fatima_march.mp3',
+  special_fatima_speech: './assets/sfx/special_fatima_speech.mp3',
+  special_mallipe_80s: './assets/sfx/special_mallipe_80s.mp3',
+  special_mallipe_explode: './assets/sfx/special_mallipe_explode.mp3',
+  special_millipe_explode: './assets/sfx/special_millipe_explode.mp3',
+  special_millipe_autocaravana: './assets/sfx/special_millipe_autocaravana.mp3',
+  parry_perfect: './assets/sfx/parry_perfect.mp3',
+  parry_perfect_02: './assets/sfx/parry_perfect_02.mp3',
+  rain_victory: './assets/sfx/rain_victory.mp3',
+  meteor_rumble: './assets/sfx/meteor_rumble.mp3',
+  camera_shutter: './assets/sfx/camera_shutter.mp3',
+  van_horn: './assets/sfx/van_horn.mp3',
+  van_skid: './assets/sfx/van_skid.mp3',
+  van_engine_passby: './assets/sfx/van_engine_passby.mp3',
+  van_crash_hit: './assets/sfx/van_crash_hit.mp3',
+  explode_millipe_sparkle: './assets/sfx/explode_millipe_sparkle.mp3',
+  explode_millipe_pop: './assets/sfx/explode_millipe_pop.mp3',
+  explode_millipe_blast: './assets/sfx/explode_millipe_blast.mp3',
+  explode_millipe_happy: './assets/sfx/explode_millipe_happy.mp3',
+  mary_tag_yell: './assets/sfx/mary_tag_yell.mp3',
+  special_namastreze_zen: './assets/sfx/special_namastreze_zen.mp3',
+  special_janeral_urgente: './assets/sfx/special_janeral_urgente.mp3',
+  janeral_boom: './assets/sfx/janeral_boom.mp3',
+  explode_universal: './assets/sfx/explode_universal.mp3',
+  victory_crowd: './assets/sfx/victory_crowd.mp3',
 
   // Interface & Cenários Especiais
-  tesla_zap: './assets/sfx/tesla_zap.ogg',
-  tesla_zap_02: './assets/sfx/tesla_zap_02.ogg',
-  tesla_zap_03: './assets/sfx/tesla_zap_03.ogg',
-  splash_thunder: './assets/sfx/splash_thunder.ogg',
-  splash_thunder_02: './assets/sfx/splash_thunder_02.ogg',
-  ui_cursor: './assets/sfx/ui_cursor.ogg',
-  ui_cursor_02: './assets/sfx/ui_cursor_02.ogg',
-  ui_confirm: './assets/sfx/ui_confirm.ogg',
-  ui_confirm_02: './assets/sfx/ui_confirm_02.ogg',
-  ui_time_over: './assets/sfx/ui_time_over.ogg'
+  tesla_zap: './assets/sfx/tesla_zap.mp3',
+  tesla_zap_02: './assets/sfx/tesla_zap_02.mp3',
+  tesla_zap_03: './assets/sfx/tesla_zap_03.mp3',
+  splash_thunder: './assets/sfx/splash_thunder.mp3',
+  splash_thunder_02: './assets/sfx/splash_thunder_02.mp3',
+  ui_cursor: './assets/sfx/ui_cursor.mp3',
+  ui_cursor_02: './assets/sfx/ui_cursor_02.mp3',
+  ui_confirm: './assets/sfx/ui_confirm.mp3',
+  ui_confirm_02: './assets/sfx/ui_confirm_02.mp3',
+  ui_time_over: './assets/sfx/ui_time_over.mp3'
 };
 
 // Vozes de combate CC0 + Sonniss GDC 2026 (masculinas, femininas p/ Fátima, anime p/ Mary, latidos reais p/ Pyx & Karamelo)
 export const VOICE_MANIFEST = {
-  voice_attack_light: './assets/sfx/voice_attack_light.ogg',
-  voice_attack_light_02: './assets/sfx/voice_attack_light_02.ogg',
-  voice_attack_light_03: './assets/sfx/voice_attack_light_03.ogg',
-  voice_attack_light_04: './assets/sfx/voice_attack_light_04.ogg',
-  voice_attack_heavy: './assets/sfx/voice_attack_heavy.ogg',
-  voice_attack_heavy_02: './assets/sfx/voice_attack_heavy_02.ogg',
-  voice_attack_heavy_03: './assets/sfx/voice_attack_heavy_03.ogg',
-  voice_hurt_light: './assets/sfx/voice_hurt_light.ogg',
-  voice_hurt_light_02: './assets/sfx/voice_hurt_light_02.ogg',
-  voice_hurt_light_03: './assets/sfx/voice_hurt_light_03.ogg',
-  voice_hurt_heavy: './assets/sfx/voice_hurt_heavy.ogg',
-  voice_hurt_heavy_02: './assets/sfx/voice_hurt_heavy_02.ogg',
-  voice_hurt_heavy_03: './assets/sfx/voice_hurt_heavy_03.ogg',
-  voice_female_attack_light: './assets/sfx/voice_female_attack_light.ogg',
-  voice_female_attack_light_02: './assets/sfx/voice_female_attack_light_02.ogg',
-  voice_female_attack_light_03: './assets/sfx/voice_female_attack_light_03.ogg',
-  voice_female_attack_heavy: './assets/sfx/voice_female_attack_heavy.ogg',
-  voice_female_attack_heavy_02: './assets/sfx/voice_female_attack_heavy_02.ogg',
-  voice_female_hurt_light: './assets/sfx/voice_female_hurt_light.ogg',
-  voice_female_hurt_light_02: './assets/sfx/voice_female_hurt_light_02.ogg',
-  voice_female_hurt_heavy: './assets/sfx/voice_female_hurt_heavy.ogg',
-  voice_female_hurt_heavy_02: './assets/sfx/voice_female_hurt_heavy_02.ogg',
-  voice_female_special: './assets/sfx/voice_female_special.ogg',
-  voice_female_special_02: './assets/sfx/voice_female_special_02.ogg',
-  voice_mary_attack_light_01: './assets/sfx/voice_mary_attack_light_01.ogg',
-  voice_mary_attack_light_02: './assets/sfx/voice_mary_attack_light_02.ogg',
-  voice_mary_attack_heavy_01: './assets/sfx/voice_mary_attack_heavy_01.ogg',
-  voice_mary_attack_heavy_02: './assets/sfx/voice_mary_attack_heavy_02.ogg',
-  voice_mary_hurt_01: './assets/sfx/voice_mary_hurt_01.ogg',
-  voice_mary_hurt_02: './assets/sfx/voice_mary_hurt_02.ogg',
-  voice_dog_attack_light: './assets/sfx/voice_dog_attack_light.ogg',
-  voice_dog_attack_light_02: './assets/sfx/voice_dog_attack_light_02.ogg',
-  voice_dog_attack_light_03: './assets/sfx/voice_dog_attack_light_03.ogg',
-  voice_dog_attack_heavy: './assets/sfx/voice_dog_attack_heavy.ogg',
-  voice_dog_attack_heavy_02: './assets/sfx/voice_dog_attack_heavy_02.ogg',
-  voice_dog_hurt_01: './assets/sfx/voice_dog_hurt_01.ogg',
-  voice_dog_hurt_02: './assets/sfx/voice_dog_hurt_02.ogg',
-  voice_ko: './assets/sfx/voice_ko.ogg',
-  voice_ko_02: './assets/sfx/voice_ko_02.ogg',
-  voice_special_fireball: './assets/sfx/voice_special_fireball.ogg',
-  voice_super_start: './assets/sfx/voice_super_start.ogg',
-  announcer_round1: './assets/sfx/announcer_round1.ogg',
+  voice_attack_light: './assets/sfx/voice_attack_light.mp3',
+  voice_attack_light_02: './assets/sfx/voice_attack_light_02.mp3',
+  voice_attack_light_03: './assets/sfx/voice_attack_light_03.mp3',
+  voice_attack_light_04: './assets/sfx/voice_attack_light_04.mp3',
+  voice_attack_heavy: './assets/sfx/voice_attack_heavy.mp3',
+  voice_attack_heavy_02: './assets/sfx/voice_attack_heavy_02.mp3',
+  voice_attack_heavy_03: './assets/sfx/voice_attack_heavy_03.mp3',
+  voice_attack_heavy_04: './assets/sfx/voice_attack_heavy_04.mp3',
+  voice_hurt_light: './assets/sfx/voice_hurt_light.mp3',
+  voice_hurt_light_02: './assets/sfx/voice_hurt_light_02.mp3',
+  voice_hurt_light_03: './assets/sfx/voice_hurt_light_03.mp3',
+  voice_hurt_light_04: './assets/sfx/voice_hurt_light_04.mp3',
+  voice_hurt_heavy: './assets/sfx/voice_hurt_heavy.mp3',
+  voice_hurt_heavy_02: './assets/sfx/voice_hurt_heavy_02.mp3',
+  voice_hurt_heavy_03: './assets/sfx/voice_hurt_heavy_03.mp3',
+  voice_female_attack_light: './assets/sfx/voice_female_attack_light.mp3',
+  voice_female_attack_light_02: './assets/sfx/voice_female_attack_light_02.mp3',
+  voice_female_attack_light_03: './assets/sfx/voice_female_attack_light_03.mp3',
+  voice_female_attack_heavy: './assets/sfx/voice_female_attack_heavy.mp3',
+  voice_female_attack_heavy_02: './assets/sfx/voice_female_attack_heavy_02.mp3',
+  voice_female_hurt_light: './assets/sfx/voice_female_hurt_light.mp3',
+  voice_female_hurt_light_02: './assets/sfx/voice_female_hurt_light_02.mp3',
+  voice_female_hurt_heavy: './assets/sfx/voice_female_hurt_heavy.mp3',
+  voice_female_hurt_heavy_02: './assets/sfx/voice_female_hurt_heavy_02.mp3',
+  voice_female_special: './assets/sfx/voice_female_special.mp3',
+  voice_female_special_02: './assets/sfx/voice_female_special_02.mp3',
+  voice_mary_attack_light_01: './assets/sfx/voice_mary_attack_light_01.mp3',
+  voice_mary_attack_light_02: './assets/sfx/voice_mary_attack_light_02.mp3',
+  voice_mary_attack_heavy_01: './assets/sfx/voice_mary_attack_heavy_01.mp3',
+  voice_mary_attack_heavy_02: './assets/sfx/voice_mary_attack_heavy_02.mp3',
+  voice_mary_hurt_01: './assets/sfx/voice_mary_hurt_01.mp3',
+  voice_mary_hurt_02: './assets/sfx/voice_mary_hurt_02.mp3',
+  voice_dog_attack_light: './assets/sfx/voice_dog_attack_light.mp3',
+  voice_dog_attack_light_02: './assets/sfx/voice_dog_attack_light_02.mp3',
+  voice_dog_attack_light_03: './assets/sfx/voice_dog_attack_light_03.mp3',
+  voice_dog_attack_light_04: './assets/sfx/voice_dog_attack_light_04.mp3',
+  voice_dog_attack_heavy: './assets/sfx/voice_dog_attack_heavy.mp3',
+  voice_dog_attack_heavy_02: './assets/sfx/voice_dog_attack_heavy_02.mp3',
+  voice_dog_attack_heavy_03: './assets/sfx/voice_dog_attack_heavy_03.mp3',
+  voice_dog_hurt_01: './assets/sfx/voice_dog_hurt_01.mp3',
+  voice_dog_hurt_02: './assets/sfx/voice_dog_hurt_02.mp3',
+  voice_ko: './assets/sfx/voice_ko.mp3',
+  voice_ko_02: './assets/sfx/voice_ko_02.mp3',
+  voice_special_fireball: './assets/sfx/voice_special_fireball.mp3',
+  voice_special_fireball_02: './assets/sfx/voice_special_fireball_02.mp3',
+  voice_special_fireball_03: './assets/sfx/voice_special_fireball_03.mp3',
+  voice_super_start: './assets/sfx/voice_super_start.mp3',
+  voice_super_start_02: './assets/sfx/voice_super_start_02.mp3',
+  announcer_round1: './assets/sfx/announcer_round1.mp3',
   // Narrador de Arena estilo WWE x Killer Instinct (falas masterizadas!)
-  announcer_bora_pra_rua: './assets/sfx/announcer_bora_pra_rua.ogg',
-  announcer_luta1: './assets/sfx/announcer_luta1.ogg',
-  announcer_luta2: './assets/sfx/announcer_luta2.ogg',
-  announcer_luta_final: './assets/sfx/announcer_luta_final.ogg',
-  announcer_round1_lutar: './assets/sfx/announcer_round1_lutar.ogg',
-  announcer_choose_fighter: './assets/sfx/announcer_choose_fighter.ogg',
-  announcer_stage_rua: './assets/sfx/announcer_stage_rua.ogg',
-  announcer_stage_paulista: './assets/sfx/announcer_stage_paulista.ogg',
-  announcer_stage_brasilia: './assets/sfx/announcer_stage_brasilia.ogg',
-  announcer_stage_praia: './assets/sfx/announcer_stage_praia.ogg',
-  announcer_stage_quantico: './assets/sfx/announcer_stage_quantico.ogg',
-  announcer_stage_cascais: './assets/sfx/announcer_stage_cascais.ogg',
-  announcer_stage_cabana: './assets/sfx/announcer_stage_cabana.ogg',
-  announcer_rajadao: './assets/sfx/announcer_rajadao.ogg',
-  announcer_arremesso: './assets/sfx/announcer_arremesso.ogg',
-  announcer_parry: './assets/sfx/announcer_parry.ogg',
-  announcer_granada: './assets/sfx/announcer_granada.ogg',
-  announcer_gancho: './assets/sfx/announcer_gancho.ogg',
-  announcer_furacao: './assets/sfx/announcer_furacao.ogg',
-  announcer_explode_now: './assets/sfx/announcer_explode_now.ogg',
-  announcer_gostoso: './assets/sfx/announcer_gostoso.ogg',
-  announcer_luly: './assets/sfx/announcer_luly.ogg',
-  announcer_janeral: './assets/sfx/announcer_janeral.ogg',
-  announcer_namastreze: './assets/sfx/announcer_namastreze.ogg',
-  announcer_pyx: './assets/sfx/announcer_pyx.ogg',
-  announcer_mallipe: './assets/sfx/announcer_mallipe.ogg',
-  announcer_fatima: './assets/sfx/announcer_fatima.ogg',
-  announcer_millipe: './assets/sfx/announcer_millipe.ogg',
-  announcer_mary_in: './assets/sfx/announcer_mary_in.ogg',
-  announcer_millipe_back: './assets/sfx/announcer_millipe_back.ogg',
-  announcer_biro: './assets/sfx/announcer_biro.ogg',
-  announcer_combo_03: './assets/sfx/announcer_combo_03.ogg',
-  announcer_combo_04: './assets/sfx/announcer_combo_04.ogg',
-  announcer_combo_05: './assets/sfx/announcer_combo_05.ogg',
-  announcer_combo_08: './assets/sfx/announcer_combo_08.ogg',
-  announcer_combo_09: './assets/sfx/announcer_combo_09.ogg',
-  announcer_combo_10: './assets/sfx/announcer_combo_10.ogg',
-  announcer_combo_11: './assets/sfx/announcer_combo_11.ogg',
-  announcer_combo_12: './assets/sfx/announcer_combo_12.ogg',
-  announcer_combo_14: './assets/sfx/announcer_combo_14.ogg',
-  announcer_combo_15: './assets/sfx/announcer_combo_15.ogg',
-  announcer_combo_16: './assets/sfx/announcer_combo_16.ogg',
-  announcer_combo_17: './assets/sfx/announcer_combo_17.ogg',
-  announcer_combo_18: './assets/sfx/announcer_combo_18.ogg',
-  announcer_combo_19: './assets/sfx/announcer_combo_19.ogg',
-  announcer_combo_20: './assets/sfx/announcer_combo_20.ogg',
-  announcer_combo_21: './assets/sfx/announcer_combo_21.ogg',
-  announcer_combo_22: './assets/sfx/announcer_combo_22.ogg',
-  announcer_combo_28: './assets/sfx/announcer_combo_28.ogg',
-  announcer_combo_50: './assets/sfx/announcer_combo_50.ogg',
-  announcer_ko_wwe: './assets/sfx/announcer_ko_wwe.ogg',
-  announcer_time_over_wwe: './assets/sfx/announcer_time_over_wwe.ogg',
-  announcer_perfect_wwe: './assets/sfx/announcer_perfect_wwe.ogg',
-  announcer_victory_wwe: './assets/sfx/announcer_victory_wwe.ogg',
-  announcer_game_over_wwe: './assets/sfx/announcer_game_over_wwe.ogg'
+  announcer_bora_pra_rua: './assets/sfx/announcer_bora_pra_rua.mp3',
+  announcer_luta1: './assets/sfx/announcer_luta1.mp3',
+  announcer_luta2: './assets/sfx/announcer_luta2.mp3',
+  announcer_luta_final: './assets/sfx/announcer_luta_final.mp3',
+  announcer_round1_lutar: './assets/sfx/announcer_round1_lutar.mp3',
+  announcer_choose_fighter: './assets/sfx/announcer_choose_fighter.mp3',
+  announcer_stage_rua: './assets/sfx/announcer_stage_rua.mp3',
+  announcer_stage_paulista: './assets/sfx/announcer_stage_paulista.mp3',
+  announcer_stage_brasilia: './assets/sfx/announcer_stage_brasilia.mp3',
+  announcer_stage_praia: './assets/sfx/announcer_stage_praia.mp3',
+  announcer_stage_quantico: './assets/sfx/announcer_stage_quantico.mp3',
+  announcer_stage_cascais: './assets/sfx/announcer_stage_cascais.mp3',
+  announcer_stage_cabana: './assets/sfx/announcer_stage_cabana.mp3',
+  announcer_rajadao: './assets/sfx/announcer_rajadao.mp3',
+  announcer_arremesso: './assets/sfx/announcer_arremesso.mp3',
+  announcer_parry: './assets/sfx/announcer_parry.mp3',
+  announcer_granada: './assets/sfx/announcer_granada.mp3',
+  announcer_gancho: './assets/sfx/announcer_gancho.mp3',
+  announcer_furacao: './assets/sfx/announcer_furacao.mp3',
+  announcer_explode_now: './assets/sfx/announcer_explode_now.mp3',
+  announcer_gostoso: './assets/sfx/announcer_gostoso.mp3',
+  announcer_luly: './assets/sfx/announcer_luly.mp3',
+  announcer_janeral: './assets/sfx/announcer_janeral.mp3',
+  announcer_namastreze: './assets/sfx/announcer_namastreze.mp3',
+  announcer_pyx: './assets/sfx/announcer_pyx.mp3',
+  announcer_mallipe: './assets/sfx/announcer_mallipe.mp3',
+  announcer_fatima: './assets/sfx/announcer_fatima.mp3',
+  announcer_millipe: './assets/sfx/announcer_millipe.mp3',
+  announcer_mary_in: './assets/sfx/announcer_mary_in.mp3',
+  announcer_millipe_back: './assets/sfx/announcer_millipe_back.mp3',
+  announcer_biro: './assets/sfx/announcer_biro.mp3',
+  announcer_combo_03: './assets/sfx/announcer_combo_03.mp3',
+  announcer_combo_04: './assets/sfx/announcer_combo_04.mp3',
+  announcer_combo_05: './assets/sfx/announcer_combo_05.mp3',
+  announcer_combo_08: './assets/sfx/announcer_combo_08.mp3',
+  announcer_combo_09: './assets/sfx/announcer_combo_09.mp3',
+  announcer_combo_10: './assets/sfx/announcer_combo_10.mp3',
+  announcer_combo_11: './assets/sfx/announcer_combo_11.mp3',
+  announcer_combo_12: './assets/sfx/announcer_combo_12.mp3',
+  announcer_combo_14: './assets/sfx/announcer_combo_14.mp3',
+  announcer_combo_15: './assets/sfx/announcer_combo_15.mp3',
+  announcer_combo_16: './assets/sfx/announcer_combo_16.mp3',
+  announcer_combo_17: './assets/sfx/announcer_combo_17.mp3',
+  announcer_combo_18: './assets/sfx/announcer_combo_18.mp3',
+  announcer_combo_19: './assets/sfx/announcer_combo_19.mp3',
+  announcer_combo_20: './assets/sfx/announcer_combo_20.mp3',
+  announcer_combo_21: './assets/sfx/announcer_combo_21.mp3',
+  announcer_combo_22: './assets/sfx/announcer_combo_22.mp3',
+  announcer_combo_28: './assets/sfx/announcer_combo_28.mp3',
+  announcer_combo_50: './assets/sfx/announcer_combo_50.mp3',
+  announcer_ko_wwe: './assets/sfx/announcer_ko_wwe.mp3',
+  announcer_time_over_wwe: './assets/sfx/announcer_time_over_wwe.mp3',
+  announcer_perfect_wwe: './assets/sfx/announcer_perfect_wwe.mp3',
+  announcer_victory_wwe: './assets/sfx/announcer_victory_wwe.mp3',
+  announcer_game_over_wwe: './assets/sfx/announcer_game_over_wwe.mp3'
 };
 
 const AVAILABLE_VOICE_SLOTS = Object.keys(VOICE_MANIFEST);
 
 const SFX_VARIANTS = {
-  hit_light: ['hit_light', 'hit_light_02', 'hit_light_03', 'hit_light_04', 'hit_light_05'],
-  hit_medium: ['hit_medium', 'hit_medium_02', 'hit_medium_03', 'hit_medium_04', 'hit_medium_05'],
-  hit_heavy: ['hit_heavy', 'hit_heavy_02', 'hit_heavy_03', 'hit_heavy_04', 'hit_heavy_05'],
+  hit_light: ['hit_light', 'hit_light_02', 'hit_light_03', 'hit_light_04', 'hit_light_05', 'hit_light_06'],
+  hit_medium: ['hit_medium', 'hit_medium_02', 'hit_medium_03', 'hit_medium_04', 'hit_medium_05', 'hit_medium_06'],
+  hit_heavy: ['hit_heavy', 'hit_heavy_02', 'hit_heavy_03', 'hit_heavy_04', 'hit_heavy_05', 'hit_heavy_06'],
   hit_snap_light: ['hit_snap_light', 'hit_snap_light_02', 'hit_snap_light_03', 'hit_snap_light_04'],
   hit_snap_heavy: ['hit_snap_heavy', 'hit_snap_heavy_02', 'hit_snap_heavy_03', 'hit_snap_heavy_04'],
-  hit_counter: ['hit_counter', 'hit_counter_02'],
-  hit_sweep: ['hit_sweep', 'hit_sweep_02'],
-  hit_launcher: ['hit_launcher', 'hit_launcher_02'],
-  hit_ground_slam: ['hit_ground_slam', 'hit_ground_slam_02'],
-  millipe_guitar_hit: ['millipe_guitar_hit', 'millipe_guitar_hit_02'],
+  hit_counter: ['hit_counter', 'hit_counter_02', 'hit_counter_03'],
+  hit_sweep: ['hit_sweep', 'hit_sweep_02', 'hit_sweep_03'],
+  hit_launcher: ['hit_launcher', 'hit_launcher_02', 'hit_launcher_03'],
+  hit_ground_slam: ['hit_ground_slam', 'hit_ground_slam_02', 'hit_ground_slam_03'],
+  millipe_guitar_hit: ['millipe_guitar_hit', 'millipe_guitar_hit_02', 'millipe_guitar_hit_03'],
   millipe_paint_hit: ['millipe_paint_hit', 'millipe_paint_hit_02'],
   mary_teacup_hit: ['mary_teacup_hit', 'mary_teacup_hit_02'],
+  wall_hit: ['wall_hit_01', 'wall_hit_02', 'wall_hit_03'],
+  virus_glitch: ['virus_glitch_01', 'virus_glitch_02'],
   parry_perfect: ['parry_perfect', 'parry_perfect_02'],
-  whoosh_light: ['whoosh_light', 'whoosh_light_02', 'whoosh_light_03'],
-  whoosh_medium: ['whoosh_medium', 'whoosh_medium_02', 'whoosh_medium_03'],
-  whoosh_heavy: ['whoosh_heavy', 'whoosh_heavy_02', 'whoosh_heavy_03'],
-  whoosh_special: ['whoosh_special', 'whoosh_special_02'],
+  whoosh_light: ['whoosh_light', 'whoosh_light_02', 'whoosh_light_03', 'whoosh_light_04', 'whoosh_light_05'],
+  whoosh_medium: ['whoosh_medium', 'whoosh_medium_02', 'whoosh_medium_03', 'whoosh_medium_04', 'whoosh_medium_05'],
+  whoosh_heavy: ['whoosh_heavy', 'whoosh_heavy_02', 'whoosh_heavy_03', 'whoosh_heavy_04', 'whoosh_heavy_05'],
+  whoosh_special: ['whoosh_special', 'whoosh_special_02', 'whoosh_special_03'],
   guard_light: ['guard_light', 'guard_light_02', 'guard_light_03'],
   guard_heavy: ['guard_heavy', 'guard_heavy_02', 'guard_heavy_03'],
   guard_crush: ['guard_crush', 'guard_crush_02'],
@@ -429,19 +474,19 @@ const SFX_VARIANTS = {
   splash_thunder: ['splash_thunder', 'splash_thunder_02'],
   ui_cursor: ['ui_cursor', 'ui_cursor_02'],
   ui_confirm: ['ui_confirm', 'ui_confirm_02'],
-  movement_step: ['movement_step_01', 'movement_step_02', 'movement_step_03', 'movement_step_04', 'movement_step_05', 'movement_step_06'],
+  movement_step: ['movement_step_01', 'movement_step_02', 'movement_step_03', 'movement_step_04', 'movement_step_05', 'movement_step_06', 'movement_step_07', 'movement_step_08'],
   movement_jump: ['movement_jump', 'movement_jump_02', 'movement_jump_03'],
   movement_land: ['movement_land', 'movement_land_02', 'movement_land_03'],
-  movement_knockdown: ['movement_knockdown', 'movement_knockdown_02'],
+  movement_knockdown: ['movement_knockdown', 'movement_knockdown_02', 'movement_knockdown_03'],
   movement_getup: ['movement_getup', 'movement_getup_02'],
-  movement_dash_forward: ['movement_dash_forward', 'movement_dash_forward_02'],
-  movement_dash_back: ['movement_dash_back', 'movement_dash_back_02']
+  movement_dash_forward: ['movement_dash_forward', 'movement_dash_forward_02', 'movement_dash_forward_03'],
+  movement_dash_back: ['movement_dash_back', 'movement_dash_back_02', 'movement_dash_back_03']
 };
 
 const VOICE_VARIANTS = {
   voice_attack_light: ['voice_attack_light', 'voice_attack_light_02', 'voice_attack_light_03', 'voice_attack_light_04'],
-  voice_attack_heavy: ['voice_attack_heavy', 'voice_attack_heavy_02', 'voice_attack_heavy_03'],
-  voice_hurt_light: ['voice_hurt_light', 'voice_hurt_light_02', 'voice_hurt_light_03'],
+  voice_attack_heavy: ['voice_attack_heavy', 'voice_attack_heavy_02', 'voice_attack_heavy_03', 'voice_attack_heavy_04'],
+  voice_hurt_light: ['voice_hurt_light', 'voice_hurt_light_02', 'voice_hurt_light_03', 'voice_hurt_light_04'],
   voice_hurt_heavy: ['voice_hurt_heavy', 'voice_hurt_heavy_02', 'voice_hurt_heavy_03'],
   voice_female_attack_light: ['voice_female_attack_light', 'voice_female_attack_light_02', 'voice_female_attack_light_03'],
   voice_female_attack_heavy: ['voice_female_attack_heavy', 'voice_female_attack_heavy_02'],
@@ -451,9 +496,11 @@ const VOICE_VARIANTS = {
   voice_mary_attack_light: ['voice_mary_attack_light_01', 'voice_mary_attack_light_02'],
   voice_mary_attack_heavy: ['voice_mary_attack_heavy_01', 'voice_mary_attack_heavy_02'],
   voice_mary_hurt: ['voice_mary_hurt_01', 'voice_mary_hurt_02'],
-  voice_dog_attack_light: ['voice_dog_attack_light', 'voice_dog_attack_light_02', 'voice_dog_attack_light_03'],
-  voice_dog_attack_heavy: ['voice_dog_attack_heavy', 'voice_dog_attack_heavy_02'],
+  voice_dog_attack_light: ['voice_dog_attack_light', 'voice_dog_attack_light_02', 'voice_dog_attack_light_03', 'voice_dog_attack_light_04'],
+  voice_dog_attack_heavy: ['voice_dog_attack_heavy', 'voice_dog_attack_heavy_02', 'voice_dog_attack_heavy_03'],
   voice_dog_hurt: ['voice_dog_hurt_01', 'voice_dog_hurt_02'],
+  voice_special_fireball: ['voice_special_fireball', 'voice_special_fireball_02', 'voice_special_fireball_03'],
+  voice_super_start: ['voice_super_start', 'voice_super_start_02'],
   voice_ko: ['voice_ko', 'voice_ko_02']
 };
 
@@ -568,7 +615,7 @@ export class AudioManager {
     // Também aquece o elemento <audio> da BGM sem tocar ainda
     try {
       if (this.bgmEl && this.bgmEl.readyState < 1) {
-        this.bgmEl.preload = 'auto';
+        this.bgmEl.preload = 'metadata';
         this.bgmEl.load();
       }
     } catch (_) {}
@@ -769,35 +816,71 @@ export class AudioManager {
   _preloadAll() {
     if (!this.ctx) return;
 
-    // Prioridade máxima: vozes de abertura (ex.: announcer_round1 "Bora pra rua!")
+    // Prioridade máxima imediata: vozes de abertura e UI essenciais (sem travar main thread!)
+    const immediateVoiceKeys = new Set([
+      'announcer_round1', 'announcer_luta1', 'announcer_luta2', 'announcer_luta_final',
+      'announcer_choose_fighter', 'announcer_ko_wwe', 'announcer_victory_wwe',
+      'announcer_perfect_wwe', 'announcer_game_over_wwe', 'announcer_time_over_wwe',
+      'quebra_tudo'
+    ]);
+    const queue = [];
     for (let i = 0; i < AVAILABLE_VOICE_SLOTS.length; i++) {
       const key = AVAILABLE_VOICE_SLOTS[i];
-      if (VOICE_MANIFEST[key]) {
+      const url = VOICE_MANIFEST[key];
+      if (!url) continue;
+      if (immediateVoiceKeys.has(key)) {
         if (this.rawPreloadCache[key]) {
           this._decodeArrayBuffer(key, this.rawPreloadCache[key].slice(0));
         } else {
-          this._loadBuffer(key, VOICE_MANIFEST[key]);
+          this._loadBuffer(key, url);
         }
+      } else {
+        queue.push([key, url]);
       }
     }
 
     const sfxKeys = Object.keys(SFX_MANIFEST);
     for (let i = 0; i < sfxKeys.length; i++) {
       const key = sfxKeys[i];
-      if (this.rawPreloadCache[key]) {
-        this._decodeArrayBuffer(key, this.rawPreloadCache[key].slice(0));
+      const url = SFX_MANIFEST[key];
+      if (key.startsWith('ui_') || key.startsWith('hit_') || key.startsWith('whoosh_') || key === 'quebra_tudo') {
+        if (this.rawPreloadCache[key]) {
+          this._decodeArrayBuffer(key, this.rawPreloadCache[key].slice(0));
+        } else {
+          this._loadBuffer(key, url);
+        }
       } else {
-        this._loadBuffer(key, SFX_MANIFEST[key]);
+        queue.push([key, url]);
       }
     }
+
+    // Decodificação em lotes leves (6 arquivos / 24ms) para eliminar hitches de 50ms no Desktop/Mobile
+    let idx = 0;
+    const pumpQueue = () => {
+      if (!this.ctx || idx >= queue.length) return;
+      const end = Math.min(idx + 6, queue.length);
+      for (; idx < end; idx++) {
+        const [key, url] = queue[idx];
+        if (this.buffers[key]) continue;
+        if (this.rawPreloadCache[key]) {
+          this._decodeArrayBuffer(key, this.rawPreloadCache[key].slice(0));
+        } else {
+          this._loadBuffer(key, url);
+        }
+      }
+      if (idx < queue.length) {
+        setTimeout(pumpQueue, 24);
+      }
+    };
+    if (queue.length > 0) setTimeout(pumpQueue, 32);
 
     if (!this.missingVoicesLogged) {
       this.missingVoicesLogged = true;
       const pending = Object.keys(VOICE_MANIFEST).filter((k) => !AVAILABLE_VOICE_SLOTS.includes(k));
       if (pending.length > 0 && typeof console !== 'undefined' && console.info) {
         console.info(
-          '[Rellik Audio] 29 SFX CC0 carregados. Slots de voz/locução aguardando gravação (docs/ROTEIRO-VOZES.md):',
-          pending.map((k) => `${k}.ogg`).join(', ')
+          '[Rellik Audio] SFX carregados (MP3 universal 44.1 kHz). Slots aguardando gravação:',
+          pending.map((k) => `${k}.mp3`).join(', ')
         );
       }
     }
@@ -837,6 +920,22 @@ export class AudioManager {
       } catch (_) {}
     }
     return this._recordDest.stream;
+  }
+
+  releaseRecordAudioStream() {
+    if (this._recordKeepAliveOsc) {
+      try {
+        this._recordKeepAliveOsc.stop();
+        this._recordKeepAliveOsc.disconnect();
+      } catch (_) {}
+      this._recordKeepAliveOsc = null;
+    }
+    if (this._recordDest) {
+      try {
+        (this.masterSafetyLimiter || this.masterGain)?.disconnect(this._recordDest);
+      } catch (_) {}
+      this._recordDest = null;
+    }
   }
 
   setEnabled(value) {
@@ -1079,7 +1178,7 @@ export class AudioManager {
     if (this.bgmEl || typeof Audio === 'undefined') return this.bgmEl;
     const el = new Audio();
     el.loop = true;
-    el.preload = 'auto';
+    el.preload = 'metadata';
     el.src = this.bgmTrack ? this.bgmTrack.url : BGM_TRACKS[0].url;
     this.bgmEl = el;
 
@@ -1437,15 +1536,15 @@ export class AudioManager {
 
   playWweStageIntro(stageId, lutaKind = 1) {
     // Novos anúncios brasileiros de Luta (fim do "Round"!):
-    // 1 -> "Primeira Luta! Taca-Lhe Pau!" | 2 -> "Segunda Luta! Macêta!" | 'final' / Boss -> "Luta Final! Valendo!"
+    // 1 -> "Primeira Luta! Taca-Lhe Pau!" | 2 -> "Segunda Luta! Maceta!" | 'final' / Boss -> "Luta Final! Valendo!"
     let key = 'announcer_luta1';
     if (lutaKind === 'final' || stageId === 'QUANTICO_NE') {
       key = 'announcer_luta_final';
     } else if (lutaKind === 2) {
       key = 'announcer_luta2';
     }
-    if (!this.buffers[key] && SFX_MANIFEST[key]) {
-      this._loadBuffer(key, SFX_MANIFEST[key]);
+    if (!this.buffers[key] && VOICE_MANIFEST[key]) {
+      this._loadBuffer(key, VOICE_MANIFEST[key]);
     }
     return this.playWweCall(key, { volume: 0.94, priority: true, delay: 0.55 });
   }
@@ -1509,8 +1608,8 @@ export class AudioManager {
 
   playSaiQuebrando(x = STAGE.width * 0.5) {
     if (this.buffers.quebra_tudo) {
-      // Voz + impacto masterizado oficial ("QUE-QUE-QUE-QUEBRA TUDO!!") com choque leve no ataque!
-      this._playSample('quebra_tudo', { volume: 1.0, pitchMin: 0.99, pitchMax: 1.01, x: STAGE.width * 0.5 });
+      // Roteado pelo canal WWE exclusivo: auto-cancela announcer_combo_* ativo e aplica ducking limpo da BGM!
+      this.playWweCall('quebra_tudo', { volume: 0.96, priority: true, cooldownMs: 0, duckRatio: 0.36 });
       this._playSample(this._pickSfxVariant('special_clash'), { volume: 0.42, pitchMin: 0.96, pitchMax: 1.04, x });
       return;
     }
@@ -1567,8 +1666,9 @@ export class AudioManager {
     const now = performance.now();
     if (now - this.lastStepAt < 180) return;
     this.lastStepAt = now;
+    this.stepToggle = this.stepToggle ? 0 : 1;
     const key = this._pickSfxVariant('movement_step');
-    this._playSample(key, { volume: 0.28, x });
+    this._playSample(key, { volume: 0.30, panOffset: this.stepToggle ? 0.08 : -0.08, x });
   }
 
   playDash(forward = true, x) {
@@ -1977,9 +2077,62 @@ export class AudioManager {
     this._playSample('mary_tag_yell', { volume: 0.92, pitchMin: 0.98, pitchMax: 1.04, x });
   }
 
+  playMaryPhoneRing() {
+    this._playSample('mary_phone_ring', { volume: 0.56, pitchMin: 0.99, pitchMax: 1.01, volMin: 1, volMax: 1 });
+  }
+
+  playMaryPhoneAccept(x = STAGE.width * 0.5) {
+    this._playSample('mary_phone_accept', { volume: 0.72, pitchMin: 0.98, pitchMax: 1.02, volMin: 1, volMax: 1, x });
+  }
+
+  playMaryPhoneDecline(x = STAGE.width * 0.5) {
+    this._playSample('mary_phone_decline', { volume: 0.68, pitchMin: 0.98, pitchMax: 1.02, volMin: 1, volMax: 1, x });
+  }
+
+  playWallHit(x, tier = 'medium') {
+    const vol = tier === 'heavy' || tier === 'counter' ? 0.92 : tier === 'medium' ? 0.80 : 0.68;
+    const rate = tier === 'heavy' ? 0.94 : tier === 'light' ? 1.08 : 1.0;
+    this._playSample(this._pickSfxVariant('wall_hit'), { volume: vol, rate, panOffset: -0.10, x });
+  }
+
+  playWallBreak(x = STAGE.width * 0.65) {
+    this._playSample('wall_break', { volume: 1.00, pitchMin: 0.98, pitchMax: 1.02, priority: true, x });
+    this._playSample(this._pickSfxVariant('hit_ground_slam'), { volume: 0.78, rate: 0.88, delay: 0.02, x });
+    this.duckBgm(0.65, 0.30);
+  }
+
+  playNikeleTransform(x = STAGE.width * 0.65) {
+    this._playSample('nikele_transform', { volume: 0.94, pitchMin: 0.99, pitchMax: 1.01, priority: true, x });
+    this.duckBgm(1.2, 0.36);
+  }
+
+  playNikeleCast(x = STAGE.width * 0.65) {
+    this._playSample('nikele_cast', { volume: 0.84, pitchMin: 0.95, pitchMax: 1.06, x });
+  }
+
+  playTowerBossBraam(volume = 0.86) {
+    this._playSample('tower_boss_braam', {
+      volume,
+      pitchMin: 0.99,
+      pitchMax: 1.01,
+      volMin: 1,
+      volMax: 1,
+      priority: true,
+      x: STAGE.width * 0.5
+    });
+    this.duckBgm(1.6, 0.28);
+  }
+
+  playTowerCardFlip() {
+    this._playSample('tower_card_flip', { volume: 0.56, pitchMin: 0.96, pitchMax: 1.06 });
+  }
+
+  playVirusGlitch(x = STAGE.width * 0.65, volume = 0.66) {
+    this._playSample(this._pickSfxVariant('virus_glitch'), { volume, pitchMin: 0.94, pitchMax: 1.08, x });
+  }
+
   playPixChime(x) {
     this._playSample('special_urna_pililim', { volume: 0.82, rate: 1.24, x });
-    this.playVoice('voice_attack_heavy', x, 'PYX_KARAMELO');
   }
 
   playHyperDrama(x) {
@@ -2235,8 +2388,8 @@ export class AudioManager {
       if (key === 'voice_hurt_light') return 'voice_female_hurt_light';
       if (key === 'voice_hurt_heavy' || key === 'voice_ko') return 'voice_female_hurt_heavy';
       if (key === 'voice_special_fireball' || key === 'voice_super_start') return 'voice_female_special';
-    } else if (id === 'MARY') {
-      // Voz feminina madura (sem gritinho anime repetitivo!)
+    } else if (id === 'MARY' || id === 'NIKELE') {
+      // Voz feminina (Mary madura / Nikele Bruxa)
       if (key === 'voice_attack_light') return 'voice_female_attack_light';
       if (key === 'voice_attack_heavy' || key === 'voice_special_fireball' || key === 'voice_super_start') return 'voice_female_attack_heavy';
       if (key === 'voice_hurt_light') return 'voice_female_hurt_light';
@@ -2483,7 +2636,7 @@ export class AudioManager {
   }
 
   playFightCall() {
-    // Os novos áudios de Luta já gritam "TACA-LHE PAU!" / "MACÊTA!" / "VALENDO!":
+    // Os novos áudios de Luta já gritam "TACA-LHE PAU!" / "MACETA!" / "VALENDO!":
     // toca apenas o sting percussivo de impacto, sem sobrepor outra voz "LUTAR!".
     const hasNewLutaVoice = Boolean(
       this.buffers.announcer_luta1 ||

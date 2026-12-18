@@ -1,5 +1,9 @@
 # HANDOFF — Bora Pra Rua (Retomada Imediata em Qualquer Máquina)
 
+> [!IMPORTANT]
+> **SESSÃO MAIS RECENTE (18/12/2026, `beta-torre` `v0.56.5`, NÃO publicada no `main`):** leia primeiro
+> [`docs/handoff/2026-12-18/SESSAO-2026-12-18.md`](docs/handoff/2026-12-18/SESSAO-2026-12-18.md) — D-pad 10 estados e 6 botões arcade ilustrados (repouso/pressionado/brilho) integrados no HUD e no Manual, revisão visual desktop + mobile retrato/paisagem concluída e auditada, aguardando OK do autor para commit/push.
+
 > [!TIP]
 > **VERSÃO PUBLICADA AO VIVO (`v0.53.0`, 13/12/2026) — `https://boraprarua.games/`**
 > 8 lutadores jogáveis (`ask64`) + Mary Tag-In, 7 cenários vivos, Sound Design Killer Instinct × Natalie Holt com finais de round dedicados, Narrador WWE em 52 falas masterizadas, transparência cirúrgica (Bíblia v3), tela de Golpes & Combos TDAH-friendly com setas grossas 3D e PWA offline completo (`367 MEDIA_ASSETS`).

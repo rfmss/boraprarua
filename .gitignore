@@ -3,6 +3,9 @@ __pycache__/
 .DS_Store
 dist/
 media/
+pegar/
+docs/handoff/*/refs-usuario/
+docs/handoff/*/auditoria-visual/
 
 # Android / Capacitor wrapper (gerado localmente ou no GitHub Actions)
 android-app/node_modules/

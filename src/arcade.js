@@ -164,17 +164,182 @@ export function buildTowerFloors(heroId) {
   ];
 }
 
+export const CHARACTER_ENDINGS = {
+  GOSTOSO_DA_PAULISTA: {
+    title: 'A PAULISTA VOLTOU A SER DO POVO!',
+    stageId: 'PAULISTA',
+    portrait: './assets/fazol-closeup.webp',
+    slides: [
+      {
+        kicker: 'FINAL • ATO I',
+        text: 'COM O BIRO DERROTADO E O VÍRUS EXPURGADO, A AVENIDA PAULISTA INTEIRA ENTRA EM FESTA NO DOMINGO DE SOL!'
+      },
+      {
+        kicker: 'FINAL • ATO II',
+        text: '“NÃO TEM FEITIÇO QUE SEGURE A RUA UNIDA! HOJE A CERVEJA NO BARZINHO É POR CONTA DA DEMOCRACIA!”'
+      },
+      {
+        kicker: 'EPÍLOGO • GOSTOSO DA PAULISTA',
+        text: 'FAZENDO O L NO ALTO DO PONTO DE ÔNIBUS, ELE JÁ AVISA: “SE VOLTAR ZICA, A GENTE BORA PRA RUA DE NOVO!!”'
+      }
+    ]
+  },
+  LULY: {
+    title: 'O AMOR VENCEU O FEITIÇO!',
+    stageId: 'BRASILIA',
+    portrait: './assets/luly-closeup.webp',
+    slides: [
+      {
+        kicker: 'FINAL • ATO I',
+        text: 'DE CHAPÉU PANAMÁ E TERNO ALINHADO, LULY SOBE A RAMPA DE BRASÍLIA SOB OS APLAUSOS DA MULTIDÃO.'
+      },
+      {
+        kicker: 'FINAL • ATO II',
+        text: '“COMPANHEIRAS E COMPANHEIROS: A URNA CANTOU PILILIM, O VÍRUS ACABOU E O CHURRASQUINHO ESTÁ LIBERADO!”'
+      },
+      {
+        kicker: 'EPÍLOGO • LULY',
+        text: 'ATÉ A SENHORINHA DO ANDADOR RECEBEU MEDALHA DE HONRA — E O BIRO CONTINUA ATRÁS DAS GRADES PEDINDO RECONTAGEM.'
+      }
+    ]
+  },
+  JANERAL: {
+    title: 'PLANTÃO URGENTE: VITÓRIA TOTAL!',
+    stageId: 'BRASILIA',
+    portrait: './assets/janeral-closeup.webp',
+    slides: [
+      {
+        kicker: 'FINAL • ATO I',
+        text: 'EM EDIÇÃO EXTRAORDINÁRIA AO VIVO, JANERAL AJUSTA A FARDA DE GENERAL E ENCARA AS CÂMERAS DO PAÍS INTEIRO.'
+      },
+      {
+        kicker: 'FINAL • ATO II',
+        text: '“ATENÇÃO, BRASIL!! MURO DAS FAKE NEWS DEMOLIDO, FEITIÇO QUÂNTICO EXPLODIDO — CONTINÊNCIA PRO POVO!”'
+      },
+      {
+        kicker: 'EPÍLOGO • JANERAL',
+        text: 'A SELFIE DA VITÓRIA BATEU RECORDE NACIONAL DE COMPARTILHAMENTOS ANTES MESMO DO PLANTÃO TERMINAR!'
+      }
+    ]
+  },
+  NAMASTREZE: {
+    title: 'EQUILÍBRIO E PAZ EM TODO O TERRITÓRIO',
+    stageId: 'PRAIA_NORDESTE',
+    portrait: './assets/namastreze-closeup.webp',
+    slides: [
+      {
+        kicker: 'FINAL • ATO I',
+        text: 'FLUTUANDO SERENO SOBRE AS ONDAS DO NORDESTE, NAMASTREZE DISSIPA AS ÚLTIMAS CINZAS DO FEITIÇO NO VENTO.'
+      },
+      {
+        kicker: 'FINAL • ATO II',
+        text: '“QUANDO O CORAÇÃO ESTÁ EM LÓTUS, NENHUM VÍRUS ENTRA. RESPIRE FUNDO... NAMASTÊ, COMPANHEIRO.”'
+      },
+      {
+        kicker: 'EPÍLOGO • NAMASTREZE',
+        text: 'SEU STAND AZUL DESCANSA EM PAZ ENQUANTO O INCENSO MÍSTICO PERFUMA A PRAIA INTEIRA AO PÔR DO SOL.'
+      }
+    ]
+  },
+  PYX_KARAMELO: {
+    title: 'OS CÃES MAIS AMADOS DO BRASIL!',
+    stageId: 'RUA_BRASILEIRA',
+    portrait: './assets/pyx-karamelo-closeup.webp',
+    slides: [
+      {
+        kicker: 'FINAL • ATO I',
+        text: 'PYX E KARAMELO RETORNAM AO BARZINHO COMO HERÓIS NACIONAIS — RECEBIDOS COM CHUVA DE PETISCOS E BOLINHOS!'
+      },
+      {
+        kicker: 'FINAL • ATO II',
+        text: '“AU! AU!! (TRADUÇÃO OFICIAL: QUEM MANDA NA CALÇADA É A DUPLA CANINA — E O PIX TÁ NA CONTA!!)”'
+      },
+      {
+        kicker: 'EPÍLOGO • PYX & KARAMELO',
+        text: 'O MEGAZORD CANINO FOI ESTACIONADO NA PRAÇA E OS DOIS TIRAM A SONECA MAIS MERECIDA DA HISTÓRIA.'
+      }
+    ]
+  },
+  MALLIPE: {
+    title: 'A PISTA ANOS 80 BRILHA SEM PARAR!',
+    stageId: 'PAULISTA',
+    portrait: './assets/mallipe-closeup.webp',
+    slides: [
+      {
+        kicker: 'FINAL • ATO I',
+        text: 'GLOBOS ESPELHADOS DESCEM DO CÉU E A PAULISTA INTEIRA VIRA UMA PISTA DE PATINAÇÃO NEON EM FESTA!'
+      },
+      {
+        kicker: 'FINAL • ATO II',
+        text: '“ARRASA!! SEM ÓDIO, SEM FEITIÇO, SÓ AMOR, SYNTHWAVE E MUITO BRILHO NA PISTA ATÉ AMANHECER!”'
+      },
+      {
+        kicker: 'EPÍLOGO • MALLIPE',
+        text: 'COM UM BEIJO NEON SOB OS HOLOFOTES, A DUPLA ENCERRAM A NOITE NO TOPO DO PÓDIO DE GALA!'
+      }
+    ]
+  },
+  FATIMA: {
+    title: 'LIVRE, FORTE E INABALÁVEL!',
+    stageId: 'PRAIA_NORDESTE',
+    portrait: './assets/fatima-closeup.webp',
+    slides: [
+      {
+        kicker: 'FINAL • ATO I',
+        text: 'SEM AMARRAS E COM O VENTO NO ROSTO, FÁTIMA CAMINHA SERENA COM UM SORRISO VITORIOSO E INCONFUNDÍVEL.'
+      },
+      {
+        kicker: 'FINAL • ATO II',
+        text: '“MY NAME IS FATIMA. I AM NOT BIBI — E NENHUM AUTORITÁRIO VAI CALAR A NOSSA VOZ EM LUGAR NENHUM!”'
+      },
+      {
+        kicker: 'EPÍLOGO • FATIMA',
+        text: 'A MARCHA DA LIBERDADE ECOA PELO MUNDO INTEIRO ENQUANTO ELA SEGUE PARA SUA PRÓXIMA JORNADA.'
+      }
+    ]
+  },
+  MILLIPE: {
+    title: 'AUTOCARAVANA RUMO AO HORIZONTE!',
+    stageId: 'CASCAIS',
+    portrait: './assets/milipe-closeup.webp',
+    slides: [
+      {
+        kicker: 'FINAL • ATO I',
+        text: 'DE CASCAIS À CABANA NA FLORESTA, FILIPE TOCA VIOLÃO, MIGUEL PINTA A PAISAGEM E MARY ABRE O CHAMPANHE!'
+      },
+      {
+        kicker: 'FINAL • ATO II',
+        text: '“LEVO-TE COMIGO PRA ONDE EU FOR!! COM O FEITIÇO DERROTADO, A ESTRADA E O PIQUENIQUE SÃO NOSSOS!”'
+      },
+      {
+        kicker: 'EPÍLOGO • MILLIPE & MARY',
+        text: 'A AUTOCARAVANA PARTE AO SOM DE ACORDES FELIZES — E COM A BANDEIRA DE PORTUGAL TREMULANDO NA BRISA.'
+      }
+    ]
+  }
+};
+
 export function createArcadeState() {
   return {
     active: false, // true = Modo Torre (Fases); false = Luta Livre / Treino
+    mode: 'conquest', // 'conquest' (Melhor de 3 rounds + Final exclusivo) | 'quick' (1 round, sem final)
     heroId: 'GOSTOSO_DA_PAULISTA',
     floors: [],
     floorIndex: 0,
+    p1Rounds: 0,
+    p2Rounds: 0,
+    roundNumber: 1,
+    roundsToWin: 2,
     totalScore: 0,
     maxCombo: 0,
     startedAt: 0,
     elapsedSec: 0,
     towerOverlayOpen: false,
+    endingActive: false,
+    endingSlide: 0,
+    endingTimer: 0,
+    quickCompleteActive: false,
+    quickCompleteTimer: 0,
     creditsActive: false,
     creditsScrollY: 0,
     cleared: false
@@ -189,6 +354,7 @@ export function saveTowerProgress(arcade, totalSaves = 0) {
     }
     const payload = {
       heroId: arcade.heroId,
+      mode: arcade.mode || 'conquest',
       floorIndex: arcade.floorIndex,
       floors: arcade.floors.map((f) => f.opponentId),
       totalScore: arcade.totalScore,

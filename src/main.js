@@ -23,9 +23,10 @@ import { HudEditor } from './hud-editor.js';
 import { Fighter, rectsOverlap } from './fighter.js';
 import { GameRenderer } from './renderer.js';
 import { hasExplode, explodeDuration, explodeTick, getExplodeAftermath, resolveExplodeId, preloadExplodeAssets, drawExplodeNukeOutro } from './explode-director.js';
-import { createAiState, resetAiForFloor, updateArcadeAi, notifyNikeleHit, notifyVirusPop, triggerVirusCureBurst } from './ai.js';
+import { createAiState, resetAiForFloor, updateArcadeAi, notifyNikeleHit, notifyVirusPop, triggerVirusCureBurst, getDifficultyProfile, saveDifficulty } from './ai.js';
 import { createAssistState, resetAssistForRound, triggerAntiDefeatAssist, updateAssistState } from './anti-defeat.js';
-import { createArcadeState, buildTowerFloors, POSSESSED_QUOTES, saveTowerProgress, loadTowerProgress, clearTowerProgress, recordTowerCrown } from './arcade.js';
+import { createArcadeState, buildTowerFloors, POSSESSED_QUOTES, CHARACTER_ENDINGS, saveTowerProgress, loadTowerProgress, clearTowerProgress, recordTowerCrown } from './arcade.js';
+import { focusPrimaryInModal, bindKeyboardMenuNav } from './menu-nav.js';
 
 const appShell = document.getElementById('app');
 const canvas = document.getElementById('game-canvas');
@@ -63,6 +64,21 @@ const towerPips = document.getElementById('tower-pips');
 const towerChargeBar = document.getElementById('tower-charge-bar');
 const btnTowerClose = document.getElementById('btn-tower-close');
 const btnVictoryNextFloor = document.getElementById('btn-victory-next-floor');
+const towerSetupBar = document.getElementById('tower-setup-bar');
+const btnTmodeConquest = document.getElementById('btn-tmode-conquest');
+const btnTmodeQuick = document.getElementById('btn-tmode-quick');
+const btnPauseDifficulty = document.getElementById('btn-pause-difficulty');
+const pauseDifficultyLabel = document.getElementById('pause-difficulty-label');
+const continueModal = document.getElementById('continue-modal');
+const continueCard = continueModal ? continueModal.querySelector('.continue-card') : null;
+const continueKicker = document.getElementById('continue-kicker');
+const continueTitle = document.getElementById('continue-title');
+const continueCountdownEl = document.getElementById('continue-countdown');
+const continueSub = document.getElementById('continue-sub');
+const continueActions = document.getElementById('continue-actions');
+const btnContinueYes = document.getElementById('btn-continue-yes');
+const btnContinueSwap = document.getElementById('btn-continue-swap');
+const btnContinueQuit = document.getElementById('btn-continue-quit');
 const btnTitleSuggest = document.getElementById('btn-title-suggest');
 const suggestModal = document.getElementById('suggest-modal');
 const suggestForm = document.getElementById('suggest-form');
@@ -326,10 +342,20 @@ const state = {
   burn: {
     timer: 0
   },
+  roundBreak: {
+    active: false,
+    winner: 'p1', // 'p1' | 'p2'
+    timer: 0,
+    banner: 'K.O.!!'
+  },
   finishWindow: {
     active: false,
     timer: 0,
     introDur: 66
+  },
+  comboAcid: {
+    active: false,
+    frame: 0
   },
   explode: {
     active: false,
@@ -359,7 +385,7 @@ const state = {
     urgentPulse: 0
   },
   intro: {
-    phase: 'title', // 'title' (<3s: BORA pra RUA) | 'fight' (2s: TACA-LHE PAU! / MACÊTA! / VALENDO!) | 'done'
+    phase: 'title', // 'title' (<3s: BORA pra RUA) | 'fight' (2s: TACA-LHE PAU! / MACETA! / VALENDO!) | 'done'
     frame: 0,
     controlsLocked: true,
     lutaKind: 1 // 1 ('Primeira Luta') | 2 ('Segunda Luta') | 'final' ('Luta Final')
@@ -393,14 +419,172 @@ let selectedRosterId = 'GOSTOSO_DA_PAULISTA';
 let guideOpen = false;
 let pauseOpen = false;
 let suggestOpen = false;
+let continueOpen = false;
+let continueTimerId = 0;
+let continueSeconds = 9;
+let continueIsGameOver = false;
+let selectedTowerMode = 'conquest'; // 'conquest' (3 rounds + Final) | 'quick' (1 round)
+let towerSwapHeroPending = false;
+
+function isBiroGuaranteedWin() {
+  if (!state.arcade || !state.arcade.active) return true; // Luta Livre contra o Biro sempre mantém Vitória Garantida
+  const fl = state.arcade.floors[state.arcade.floorIndex];
+  return Boolean(fl && fl.kind === 'boss'); // Na Torre, SOMENTE contra o Chefão Final Biro!
+}
+
+function syncDifficultyUI() {
+  const diff = getDifficultyProfile(state.ai && state.ai.difficulty);
+  if (pauseDifficultyLabel) pauseDifficultyLabel.textContent = diff.label;
+  document.querySelectorAll('.tsb-diff').forEach((btn) => {
+    btn.classList.toggle('active', btn.dataset.diff === diff.id);
+  });
+}
+
+function setGameDifficulty(diffId) {
+  const clean = saveDifficulty(diffId);
+  if (state.ai) state.ai.difficulty = clean;
+  syncDifficultyUI();
+}
+
+function syncTowerModeUI() {
+  if (btnTmodeConquest) btnTmodeConquest.classList.toggle('active', selectedTowerMode === 'conquest');
+  if (btnTmodeQuick) btnTmodeQuick.classList.toggle('active', selectedTowerMode === 'quick');
+}
+
+function clearContinueTimer() {
+  if (continueTimerId) {
+    window.clearInterval(continueTimerId);
+    continueTimerId = 0;
+  }
+}
+
+function closeContinueModal() {
+  clearContinueTimer();
+  continueOpen = false;
+  continueIsGameOver = false;
+  if (continueModal) continueModal.hidden = true;
+  if (continueCard) continueCard.classList.remove('is-gameover');
+  if (continueActions) continueActions.hidden = false;
+  syncPausedState();
+}
+
+function triggerTowerGameOver() {
+  clearContinueTimer();
+  continueIsGameOver = true;
+  if (continueCard) continueCard.classList.add('is-gameover');
+  if (continueTitle) continueTitle.textContent = 'GAME OVER';
+  if (continueCountdownEl) continueCountdownEl.textContent = '0';
+  if (continueSub) continueSub.textContent = 'O FEITIÇO RESISTIU... VOLTE MAIS FORTE PRA RUA!';
+  if (continueActions) continueActions.hidden = true;
+  if (typeof sound.playWweCall === 'function') {
+    sound.playWweCall('announcer_game_over_wwe', { volume: 0.96, priority: true });
+  }
+  window.setTimeout(() => {
+    closeContinueModal();
+    state.arcade.active = false;
+    setTitleOpen(true);
+    syncTowerTitleButton();
+  }, 2400);
+}
+
+function openContinueModal() {
+  clearContinueTimer();
+  continueOpen = true;
+  continueIsGameOver = false;
+  continueSeconds = 9;
+  const arc = state.arcade;
+  const modeLabel = arc && arc.mode === 'quick' ? 'TORRE RÁPIDA' : 'MODO CONQUISTA';
+  const flNum = arc ? arc.floorIndex + 1 : 1;
+  if (continueKicker) continueKicker.textContent = `${modeLabel} • ANDAR ${flNum} / 8`;
+  if (continueCard) continueCard.classList.remove('is-gameover');
+  if (continueTitle) continueTitle.textContent = 'CONTINUE?';
+  if (continueCountdownEl) continueCountdownEl.textContent = String(continueSeconds);
+  if (continueSub) continueSub.textContent = 'APERTE CONTINUAR OU ENTER PRA TENTAR ESTE ANDAR DE NOVO!';
+  if (continueActions) continueActions.hidden = false;
+  if (continueModal) continueModal.hidden = false;
+  sound.duckBgm(10, 0.28);
+  syncPausedState();
+  requestAnimationFrame(() => focusPrimaryInModal(continueModal));
+
+  continueTimerId = window.setInterval(() => {
+    if (!continueOpen || continueIsGameOver) {
+      clearContinueTimer();
+      return;
+    }
+    continueSeconds--;
+    if (continueSeconds <= 0) {
+      triggerTowerGameOver();
+    } else {
+      if (continueCountdownEl) continueCountdownEl.textContent = String(continueSeconds);
+      sound.playTimerTick();
+    }
+  }, 1000);
+}
+
+function triggerRoundBreak(winner, bannerText) {
+  if (state.roundBreak.active || state.victory.active || state.finishWindow.active) return;
+  sound.stopSpecialAudio(0.08, false);
+  const maryDockEl = document.getElementById('mary-call-dock');
+  if (maryDockEl) maryDockEl.hidden = true;
+  state.comboAcid.active = false;
+  state.comboAcid.frame = 0;
+  // Limpa contador de combo, projéteis voando e overlays pra tela de K.O. ficar 100% limpa!
+  state.combo.hits = 0;
+  state.combo.displayHits = 0;
+  state.combo.displayTimer = 0;
+  state.combo.callout = '';
+  state.spCallout.active = false;
+  state.spCallout.timer = 0;
+  state.delayedProj = null;
+  for (let i = 0; i < PROJECTILE_POOL_SIZE; i++) {
+    projectiles[i].active = false;
+  }
+  if (state.ai && state.ai.enemyProjs) {
+    for (let i = 0; i < state.ai.enemyProjs.length; i++) {
+      state.ai.enemyProjs[i].active = false;
+    }
+  }
+  clearRoundCombatOverlays();
+  state.roundBreak.active = true;
+  state.roundBreak.winner = winner;
+  state.roundBreak.timer = 0;
+  state.roundBreak.banner = bannerText || (winner === 'p1' ? 'K.O.!!' : 'VOCÊ CAIU!');
+  if (state.arcade && state.arcade.active) {
+    if (winner === 'p1') state.arcade.p1Rounds++;
+    else state.arcade.p2Rounds++;
+  }
+  if (winner === 'p1') {
+    dummy.koLocked = true;
+    dummy.state = 'KNOCKDOWN';
+    dummy.vx = hero.facing * 4.5;
+    hero.startVictory();
+    if (typeof sound.playWweCall === 'function') {
+      sound.playWweCall('announcer_ko_wwe', { volume: 0.94, priority: true });
+    }
+  } else {
+    hero.koLocked = true;
+    hero.state = 'KNOCKDOWN';
+    hero.vx = dummy.facing * 4.5;
+    // Para o vencedor da CPU em pose limpa (sem continuar andando em cima do cadáver!)
+    dummy.state = 'IDLE';
+    dummy.currentMove = null;
+    dummy.moveFrame = 0;
+    dummy.vx = 0;
+    dummy.vy = 0;
+    sound.playVoice('voice_ko', hero.x, hero.profile ? hero.profile.id : '');
+    sound.playKnockdown(hero.x);
+  }
+  state.shakeFrames = Math.max(state.shakeFrames, 12);
+  state.shakeStrength = Math.max(state.shakeStrength, 8);
+}
 
 function syncBgmContext(forceReselect = false) {
   if (splashOpen || typeof sound.setBgmContext !== 'function') return;
   if (rosterOpen) {
     sound.setBgmContext('roster');
-  } else if (titleOpen || pauseOpen || guideOpen || suggestOpen || (hudEditor && hudEditor.editing)) {
+  } else if (titleOpen || pauseOpen || guideOpen || suggestOpen) {
     sound.setBgmContext('menu');
-  } else if (state.arcade && state.arcade.creditsActive) {
+  } else if (state.arcade && (state.arcade.creditsActive || state.arcade.endingActive || state.arcade.quickCompleteActive)) {
     sound.setBgmContext('ending');
   } else if (state.victory && state.victory.active) {
     // Na vitória normal, toca APENAS o outro do cenário (ending-theme.mp3 é reservada 100% pros Créditos Finais da Torre!)
@@ -416,7 +600,7 @@ function syncBgmContext(forceReselect = false) {
 }
 
 function syncPausedState() {
-  state.paused = Boolean(splashOpen || titleOpen || rosterOpen || guideOpen || pauseOpen || suggestOpen || (state.arcade && state.arcade.towerOverlayOpen) || (hudEditor && hudEditor.editing));
+  state.paused = Boolean(splashOpen || titleOpen || rosterOpen || guideOpen || pauseOpen || suggestOpen || continueOpen || (state.arcade && state.arcade.towerOverlayOpen) || (hudEditor && hudEditor.editing));
   syncBgmContext(false);
 }
 
@@ -424,14 +608,23 @@ function setPauseOpen(open) {
   pauseOpen = Boolean(open);
   if (pauseOpen) {
     if (hudEditor && hudEditor.editing) hudEditor.cancel();
+    const inTower = Boolean(state.arcade && state.arcade.active);
+    const pauseCardEl = pauseModal ? pauseModal.querySelector('.pause-card') : null;
+    if (pauseCardEl) pauseCardEl.classList.toggle('is-tower', inTower);
     if (pauseFighterName) {
-      const name = hero.profile ? hero.profile.name : 'GOSTOSO DA PAULISTA';
-      pauseFighterName.textContent = `${name} VS BIRO`;
+      const heroName = hero.profile ? hero.profile.name : 'GOSTOSO DA PAULISTA';
+      const oppName = inTower
+        ? (dummy && dummy.name ? dummy.name : 'TORRE')
+        : 'BIRO';
+      pauseFighterName.textContent = `${heroName} VS ${oppName}`;
     }
+    if (btnDummyMode) btnDummyMode.hidden = inTower;
+    if (btnPauseStage) btnPauseStage.hidden = inTower;
   }
   if (pauseModal) pauseModal.hidden = !pauseOpen;
   if (btnPause) btnPause.classList.toggle('active', pauseOpen);
   syncPausedState();
+  if (pauseOpen) requestAnimationFrame(() => focusPrimaryInModal(pauseModal));
 }
 
 // Editor livre de posição, tamanho e 2 presets (Arcade MvC2 / KOF Allstar)
@@ -470,6 +663,11 @@ input = new InputController({
 input.setPreset(hudEditor.preset);
 
 input.onAction = (action) => {
+  if (state.arcade && state.arcade.active && (state.arcade.endingActive || state.arcade.quickCompleteActive || state.arcade.creditsActive)) {
+    advanceEndingOrExit();
+    return;
+  }
+  if (state.roundBreak && state.roundBreak.active) return;
   if (state.victory.active && !rosterOpen) {
     // Arcade SF2: durante a contagem de pontos, qualquer botão pula para o total; após concluída, inicia revanche!
     const v = state.victory;
@@ -482,7 +680,11 @@ input.onAction = (action) => {
       sound.playScoreChime(true);
     } else if (v.phase === 'done' && v.phaseFrame >= 24) {
       sound.playUiConfirm();
-      resetRound();
+      if (state.arcade && state.arcade.active) {
+        advanceTowerAfterVictory();
+      } else {
+        resetRound();
+      }
     }
     return;
   }
@@ -491,16 +693,14 @@ input.onAction = (action) => {
   if (state.intro.phase !== 'done' && state.intro.controlsLocked) {
     if (state.intro.phase === 'title' && state.intro.frame >= 18) {
       sound.clearPendingRoundIntro();
-      // Garante que o herói (ex.: entrada pulando do Mallipe) aterrissa limpo no chão ao pular a intro!
-      if (hero.profile && hero.profile.id === 'MALLIPE') {
-        hero.x = 280;
-        hero.y = STAGE.floorY;
-        hero.vx = 0;
-        hero.vy = 0;
-        hero.state = 'IDLE';
-        hero.stateFrame = 0;
-        hero.facing = 1;
-      }
+      // Garante que qualquer lutador aterrissa limpo no chão ao pular a intro!
+      hero.x = 280;
+      hero.y = STAGE.floorY;
+      hero.vx = 0;
+      hero.vy = 0;
+      hero.state = 'IDLE';
+      hero.stateFrame = 0;
+      hero.facing = 1;
       state.intro.phase = 'fight';
       state.intro.frame = INTRO_FIGHT_LOCK_FRAMES;
       state.intro.controlsLocked = false;
@@ -527,6 +727,14 @@ function everyoneGrounded() {
 }
 
 function queueOrOpenFinishWindow() {
+  const isBonusWall = Boolean(dummy.profile && dummy.profile.id === 'BONUS_WALL');
+  // Dispara IMEDIATAMENTE no último golpe de um combo (2+ hits): Explosão Ácida + Chuva Ácida em loop atrás dos lutadores até o EXPLODE!
+  if (!isBonusWall && state.combo && state.combo.hits >= 2 && !state.comboAcid.active) {
+    state.comboAcid.active = true;
+    state.comboAcid.frame = 0;
+    sound.playBombExplode(dummy.x);
+    if (typeof sound.playRainVictory === 'function') sound.playRainVictory();
+  }
   const superCinemaRunning =
     (state.crowdRush && state.crowdRush.active) ||
     (state.lulySuper && state.lulySuper.active) ||
@@ -547,9 +755,20 @@ function openFinishWindow() {
     dummy.stateFrame = 0;
     state.shakeFrames = Math.max(state.shakeFrames, 14);
     state.shakeStrength = Math.max(state.shakeStrength, 8);
+    if (typeof sound.playWallBreak === 'function') sound.playWallBreak(dummy.x);
     sound.playSplashThunder(0.75);
-    triggerVictory(true);
+    triggerVictory('MURO DETONADO!!');
     return;
+  }
+  // Modo Conquista (Melhor de 3 rounds): se ainda NÃO for o round decisivo, fecha o round limpo e vai pro próximo!
+  if (state.arcade && state.arcade.active && state.arcade.mode === 'conquest') {
+    const fl = state.arcade.floors[state.arcade.floorIndex];
+    const needed = (fl && fl.kind === 'bonus') ? 1 : (state.arcade.roundsToWin || 2);
+    if (state.arcade.p1Rounds + 1 < needed) {
+      triggerRoundBreak('p1', 'K.O.!!');
+      return;
+    }
+    state.arcade.p1Rounds = needed;
   }
   sound.stopSpecialAudio(0.08, false);
   const maryDockEl = document.getElementById('mary-call-dock');
@@ -584,6 +803,8 @@ function openFinishWindow() {
 function hideFinishWindow() {
   state.finishWindow.active = false;
   state.finishWindow.timer = 0;
+  state.comboAcid.active = false;
+  state.comboAcid.frame = 0;
   if (explodePrompt) explodePrompt.hidden = true;
 }
 
@@ -618,6 +839,7 @@ function showVictoryActions() {
   }
   if (victoryActionsBar) victoryActionsBar.hidden = false;
   if (btnVictoryNextFloor) btnVictoryNextFloor.hidden = true;
+  requestAnimationFrame(() => focusPrimaryInModal(victoryActionsBar));
 }
 
 function syncSuperButtonLabel() {
@@ -750,7 +972,8 @@ function triggerVictory(bannerText = 'K.O.!!') {
   state.victory.banner = bannerText;
   state.victory.timeTarget = Math.max(0, state.timer.seconds) * 100;
   const isTimeOverWin = String(bannerText || '').toUpperCase().includes('TEMPO') || String(bannerText || '').toUpperCase().includes('TIME');
-  const isPerfectWin = Boolean(hero && hero.hp >= hero.maxHp * 0.99);
+  const usedAntiDefeat = Boolean(state.assist && state.assist.roundSaves > 0);
+  const isPerfectWin = Boolean(hero && hero.hp >= hero.maxHp * 0.99 && !usedAntiDefeat);
   const isBossWin = state.stageId === 'QUANTICO_NE';
   // 1. Locutor WWE anuncia o fim de round!
   if (typeof sound.playWweVictory === 'function') {
@@ -766,7 +989,7 @@ function triggerVictory(bannerText = 'K.O.!!') {
   state.victory.vitalTarget = Math.max(0, Math.round((hero.hp / Math.max(1, hero.maxHp)) * 100)) * 100;
   state.victory.vitalShown = 0;
   state.victory.totalShown = 0;
-  state.victory.perfect = hero.hp >= hero.maxHp;
+  state.victory.perfect = Boolean(hero.hp >= hero.maxHp && !usedAntiDefeat);
   state.victory.pendingKo = false;
   hideVictoryActions();
 
@@ -776,6 +999,8 @@ function triggerVictory(bannerText = 'K.O.!!') {
   }
 
   // Limpa poluição visual de combo, floats e overlays de ajuda assim que o round termina
+  state.roundBreak.active = false;
+  state.roundBreak.timer = 0;
   state.combo.hits = 0;
   state.combo.displayHits = 0;
   state.combo.displayTimer = 0;
@@ -789,6 +1014,7 @@ function triggerVictory(bannerText = 'K.O.!!') {
       state.ai.flameBurstTimer = 0;
     }
     triggerVirusCureBurst(state.ai, dummy);
+    if (typeof sound.playVirusGlitch === 'function') sound.playVirusGlitch(dummy.x, 0.72);
   }
 
   const exAftermath = getExplodeAftermath(state.explode.aftermathPid);
@@ -833,6 +1059,19 @@ function triggerVictory(bannerText = 'K.O.!!') {
   state.burkaTrap.active = false;
   state.burkaTrap.timer = 0;
   state.burn.timer = 0;
+  state.delayedProj = null;
+  state.breaker.active = false;
+  state.breaker.timer = 0;
+  state.breaker.lockFxTimer = 0;
+  state.breaker.p1.stage = 0;
+  state.breaker.p1.comboHits = 0;
+  state.breaker.p1.comboDamage = 0;
+  state.breaker.p1.lockoutFrames = 0;
+  state.breaker.p1.cooldownFrames = 0;
+  state.breaker.p1.hitConsumed = false;
+  state.breaker.p1.lastFamily = '';
+  state.breaker.p2.comboDamage = 0;
+  state.breaker.p2.cooldownFrames = 0;
   hideFinishWindow();
   state.explode.active = false;
   state.hyperBgTimer = 0;
@@ -855,7 +1094,6 @@ function triggerVictory(bannerText = 'K.O.!!') {
   if (bannerText !== 'EXPLODE!!') {
     sound.playHyperFinish(hero.x);
   }
-  sound.playVictoryCrowd();
 }
 
 function startRoundIntro() {
@@ -888,6 +1126,8 @@ function resetRound(playIntro = true) {
     dummy.bossScaleMult = fl.kind === 'boss' ? 1.24 : 1;
     dummy.nikeleIntroFrame = fl.kind === 'subboss' ? 0 : -1;
     dummy.autoRegen = false;
+    hero.allowPassiveMeterRegen = false;
+    hero.superMeter = fl.kind === 'bonus' ? 100 : 40;
     resetAiForFloor(state.ai, fl, dummy);
     state.timer.framesLeft = (fl.roundSeconds || ROUND_TIME_SECONDS) * FPS;
     state.timer.seconds = fl.roundSeconds || ROUND_TIME_SECONDS;
@@ -900,6 +1140,8 @@ function resetRound(playIntro = true) {
     dummy.displayHp = dummy.maxHp;
     dummy.bossScaleMult = 1;
     dummy.nikeleIntroFrame = -1;
+    hero.allowPassiveMeterRegen = true;
+    hero.superMeter = 100;
     state.ai.active = false;
   }
 
@@ -961,15 +1203,32 @@ function resetRound(playIntro = true) {
   state.rosterSuper.vanMounted = false;
   hero.maryActive = false;
   hero.maryUsedThisRound = false;
+  hero.maryRingPlayed = false;
+  state._nikeleTransformSounded = false;
 
   state.burkaTrap.active = false;
   state.burkaTrap.timer = 0;
   state.burn.timer = 0;
+  state.delayedProj = null;
+  state.breaker.active = false;
+  state.breaker.timer = 0;
+  state.breaker.lockFxTimer = 0;
+  state.breaker.p1.stage = 0;
+  state.breaker.p1.comboHits = 0;
+  state.breaker.p1.comboDamage = 0;
+  state.breaker.p1.lockoutFrames = 0;
+  state.breaker.p1.cooldownFrames = 0;
+  state.breaker.p1.hitConsumed = false;
+  state.breaker.p1.lastFamily = '';
+  state.breaker.p2.comboDamage = 0;
+  state.breaker.p2.cooldownFrames = 0;
   hideFinishWindow();
   state.explode.active = false;
   state.explode.aftermathPid = '';
   state.explode.timer = 0;
 
+  state.roundBreak.active = false;
+  state.roundBreak.timer = 0;
   state.combo.hits = 0;
   state.combo.damage = 0;
   state.combo.displayHits = 0;
@@ -978,8 +1237,11 @@ function resetRound(playIntro = true) {
   state.combo.displayTimer = 0;
   state.combo.popScale = 0;
 
-  state.timer.seconds = ROUND_TIME_SECONDS;
-  state.timer.framesLeft = ROUND_TIME_FRAMES;
+  const activeFloorSec = (state.arcade && state.arcade.active && state.arcade.floors[state.arcade.floorIndex] && state.arcade.floors[state.arcade.floorIndex].roundSeconds)
+    ? state.arcade.floors[state.arcade.floorIndex].roundSeconds
+    : ROUND_TIME_SECONDS;
+  state.timer.seconds = activeFloorSec;
+  state.timer.framesLeft = activeFloorSec * FPS;
   state.timer.timeOver = false;
   state.timer.timeOverTimer = 0;
   state.timer.winnerText = '';
@@ -1003,19 +1265,24 @@ function resetRound(playIntro = true) {
   hideVictoryActions();
 
   if (playIntro) {
-    // Determina a chamada de Luta (fim do "Round"!): Primeira Luta -> Segunda Luta -> Luta Final
+    // Determina a chamada de Luta (fim do "Round"!):
+    // - Modo Conquista (Melhor de 3): Round 1 -> Primeira Luta | Round 2 -> Segunda Luta | Round 3 -> Luta Final!
+    // - Torre Rápida (1 round): Fases comuns -> Primeira Luta | Sub-Chefe -> Segunda Luta | Boss -> Luta Final!
     let lutaKind = 1;
     if (state.arcade && state.arcade.active && state.arcade.floors && state.arcade.floors[state.arcade.floorIndex]) {
       const fl = state.arcade.floors[state.arcade.floorIndex];
-      const isLastFloor = state.arcade.floorIndex >= state.arcade.floors.length - 1;
-      if (fl.kind === 'boss' || isLastFloor || state.stageId === 'QUANTICO_NE') {
-        lutaKind = 'final';
-      } else if (state.arcade.floorIndex === 0) {
-        lutaKind = 1;
-      } else if (state.arcade.floorIndex === 1) {
-        lutaKind = 2;
+      if (state.arcade.mode === 'conquest' && fl.kind !== 'bonus') {
+        const rn = state.arcade.roundNumber || 1;
+        lutaKind = rn >= 3 ? 'final' : rn === 2 ? 2 : 1;
       } else {
-        lutaKind = (state.arcade.floorIndex % 2 === 0) ? 1 : 2;
+        const isLastFloor = state.arcade.floorIndex >= state.arcade.floors.length - 1;
+        if (fl.kind === 'boss' || isLastFloor || state.stageId === 'QUANTICO_NE') {
+          lutaKind = 'final';
+        } else if (fl.kind === 'subboss') {
+          lutaKind = 2;
+        } else {
+          lutaKind = 1;
+        }
       }
     } else if (!titleOpen && !rosterOpen && !splashOpen) {
       if (state.stageId === 'QUANTICO_NE') {
@@ -1260,7 +1527,6 @@ function getMoveFamily(move) {
   const pose = String(move.pose || '').toLowerCase();
   if (
     id.includes('K') ||
-    id.includes('LAUNCH') ||
     id.includes('SWEEP') ||
     id.includes('TATSU') ||
     pose.includes('kick') ||
@@ -1364,7 +1630,7 @@ function stepPlayerComboBreakerInput() {
     return;
   }
 
-  const inComboWindow = hero.state === 'HITSTUN' || (state.simFrame - bp.lastHitFrame <= 14);
+  const inComboWindow = hero.state === 'HITSTUN';
   if (!inComboWindow || bp.comboHits <= 0 || bp.cooldownFrames > 0 || bp.lockoutFrames > 0) return;
   if (!input || !input.buffer || input.buffer.length === 0) return;
 
@@ -1398,7 +1664,8 @@ function stepPlayerComboBreakerInput() {
   if (pressedFam === bp.lastFamily) {
     bp.hitConsumed = true;
     bp.stage++;
-    if (bp.stage >= 2) {
+    // 1 acerto limpo a partir do 2º hit do combo inimigo (ou 2 acertos em sequência) já dispara QUEBRA TUDO!!
+    if (bp.stage >= 2 || bp.comboHits >= 2) {
       triggerSaiQuebrando(hero, dummy, 'p1', bp.comboDamage);
     } else {
       state.breaker.lockFxTimer = 22;
@@ -1486,7 +1753,18 @@ function showSpCallout(text) {
 }
 
 function registerHitOnDummy(hitSpec, impactX, impactY, moveTag) {
-  const result = dummy.receiveHit(hitSpec, hero.facing);
+  const dummyWasAttacking = dummy.state === 'ATTACK';
+  const comboHitsNow = state.combo.hits;
+  let effectiveSpec = hitSpec;
+  if (comboHitsNow >= 3 && hitSpec && typeof hitSpec.damage === 'number' && hitSpec.damage > 0) {
+    const scale = hitSpec.isSuper
+      ? Math.max(0.55, 1 - (comboHitsNow - 2) * 0.03)
+      : Math.max(0.38, 1 - (comboHitsNow - 2) * 0.065);
+    effectiveSpec = Object.assign({}, hitSpec, {
+      damage: Math.max(4, Math.round(hitSpec.damage * scale))
+    });
+  }
+  const result = dummy.receiveHit(effectiveSpec, hero.facing);
   const heavy = (hitSpec.damage || 0) >= 80 || Boolean(hitSpec.isSuper) || Boolean(hitSpec.isLauncher);
   const medium = (hitSpec.damage || 0) >= 48;
 
@@ -1509,7 +1787,7 @@ function registerHitOnDummy(hitSpec, impactX, impactY, moveTag) {
       const bTier = (heavy || Boolean(hitSpec.isProjectile)) ? 'heavy' : medium ? 'medium' : 'light';
       sound.playBlock(bTier, impactX);
     }
-    hero.superMeter = Math.min(100, hero.superMeter + (hitSpec.meterGain || 6) * 0.45);
+    hero.superMeter = Math.min(100, hero.superMeter + (hitSpec.isSuper ? 0 : (hitSpec.meterGain ?? 6) * 0.45));
   } else {
     const nextCombo = state.combo.hits + 1;
     if (state.arcade && state.arcade.active && nextCombo > state.arcade.maxCombo) {
@@ -1529,25 +1807,37 @@ function registerHitOnDummy(hitSpec, impactX, impactY, moveTag) {
       }
     }
     const mid = String(hitSpec.id || '');
+    const hitBtn = hitSpec.isSuper ? 'SUPER'
+      : (mid.startsWith('SP') || hitSpec.isProjectile) ? 'SP'
+      : mid.includes('HK') ? 'HK'
+      : mid.includes('HP') ? 'HP'
+      : (mid.includes('LK') || mid.includes('MK') || hitSpec.pose === 'sweep') ? 'LK'
+      : 'LP';
+    input.flashButtonGlow(hitBtn, hitSpec.isSuper ? 260 : 185);
     const limb = (mid.includes('K') || hitSpec.pose === 'sweep' || mid === 'SP_TATSUMAKI') ? 'kick' : 'punch';
     const airborne = Boolean(!hero.grounded || mid.startsWith('AIR_'));
     const isSlam = Boolean(hitSpec.slamY && airborne);
 
+    const isWallHit = Boolean(dummy.profile && dummy.profile.id === 'BONUS_WALL');
+    const oppVoiceId = dummy.profile ? dummy.profile.id : 'BIRO';
     if (hitSpec.isLauncher) {
       spawnCombatTag('ARREMESSO!', impactX, impactY - 48, '#151824', '#f5c138');
       sound.playLauncher(impactX, limb);
+      if (isWallHit && typeof sound.playWallHit === 'function') sound.playWallHit(impactX, 'heavy');
       if (state.stageId === 'QUANTICO_NE') sound.playTeslaZap(impactX);
-      sound.playVoice('voice_hurt_heavy', impactX, 'BIRO');
+      if (!isWallHit) sound.playVoice('voice_hurt_heavy', impactX, oppVoiceId);
       hero.canSuperJumpCancel = true;
       hero.canSuperJumpCancelTimer = 34;
       state.launcherHintTimer = 78;
     } else if (hitSpec.isHyperFinish) {
       sound.playHyperFinish(impactX);
+      if (isWallHit && typeof sound.playWallHit === 'function') sound.playWallHit(impactX, 'heavy');
       if (state.stageId === 'QUANTICO_NE') sound.playTeslaZap(impactX);
-      sound.playVoice('voice_hurt_heavy', impactX, 'BIRO');
+      if (!isWallHit) sound.playVoice('voice_hurt_heavy', impactX, oppVoiceId);
     } else if (hitSpec.superCrowdPid) {
       if (!hitSpec.quietAudio) {
         sound.playSuperCrowdHit(hitSpec.superCrowdPid, impactX, nextCombo);
+        if (isWallHit && typeof sound.playWallHit === 'function') sound.playWallHit(impactX, 'medium');
       }
     } else if (hitSpec.isBeamTick) {
       if (!hitSpec.quietAudio) {
@@ -1555,21 +1845,24 @@ function registerHitOnDummy(hitSpec, impactX, impactY, moveTag) {
       }
     } else if (hitSpec.isProjectile && !hitSpec.isSuper) {
       sound.playSpImpact(hitSpec.projKind || 'star', impactX, nextCombo);
-      sound.playVoice('voice_hurt_heavy', impactX, 'BIRO');
+      if (isWallHit && typeof sound.playWallHit === 'function') sound.playWallHit(impactX, 'medium');
+      if (!isWallHit) sound.playVoice('voice_hurt_heavy', impactX, oppVoiceId);
     } else if (hitSpec.id === 'CROUCH_HK' || hitSpec.pose === 'sweep') {
       sound.playHit('sweep', impactX, nextCombo, { limb: 'kick', airborne });
-      sound.playVoice('voice_hurt_heavy', impactX, 'BIRO');
+      if (isWallHit && typeof sound.playWallHit === 'function') sound.playWallHit(impactX, 'heavy');
+      if (!isWallHit) sound.playVoice('voice_hurt_heavy', impactX, oppVoiceId);
     } else {
       const dmg = hitSpec.damage || 0;
       const tier = heavy ? 'heavy' : dmg >= 48 ? 'medium' : 'light';
-      // Counter real apenas se interromper ataque do oponente (não queima hit_heavy contra dummy ocioso!)
-      const isTrueCounter = Boolean(heavy && dummy.state === 'ATTACK');
+      // Counter real capturado ANTES de dummy.receiveHit() mudar o estado para HITSTUN!
+      const isTrueCounter = Boolean(heavy && dummyWasAttacking);
       if (isTrueCounter) {
         spawnCombatTag('TÁTICO!', impactX, impactY - 48, '#f5c138', '#d62234');
       }
       const activeFid = hero.maryActive ? 'MARY' : (hero.profile ? hero.profile.id : '');
       const isMillipeBrush = activeFid === 'MILLIPE' && (mid === 'LP' || mid === 'CROUCH_LP' || mid === 'HP' || mid === 'LAUNCHER' || mid === 'AIR_LP' || mid === 'AIR_MP');
       const isMillipeGuitar = activeFid === 'MILLIPE' && (mid === 'MP' || mid === 'CROUCH_HP' || mid === 'HP' || mid === 'LAUNCHER' || mid === 'AIR_HP');
+      const isWallTarget = Boolean(dummy.profile && dummy.profile.id === 'BONUS_WALL');
       sound.playHit(isTrueCounter ? 'counter' : tier, impactX, nextCombo, {
         limb,
         airborne,
@@ -1578,8 +1871,13 @@ function registerHitOnDummy(hitSpec, impactX, impactY, moveTag) {
         isGuitarMove: isMillipeGuitar,
         isBrushMove: isMillipeBrush
       });
+      if (isWallTarget && typeof sound.playWallHit === 'function') {
+        sound.playWallHit(impactX, isTrueCounter ? 'counter' : tier);
+      }
       if (heavy && state.stageId === 'QUANTICO_NE') sound.playTeslaZap(impactX);
-      sound.playVoice(tier === 'heavy' ? 'voice_hurt_heavy' : 'voice_hurt_light', impactX, 'BIRO');
+      if (!isWallTarget) {
+        sound.playVoice(tier === 'heavy' ? 'voice_hurt_heavy' : 'voice_hurt_light', impactX, oppVoiceId);
+      }
     }
 
     // No ar, mantemos o Herói flutuando APENAS se o Dummy também estiver no ar (Air Rave real!)
@@ -1590,7 +1888,7 @@ function registerHitOnDummy(hitSpec, impactX, impactY, moveTag) {
       hero.airFloatCount++;
     }
 
-    hero.superMeter = Math.min(100, hero.superMeter + (hitSpec.meterGain || 8));
+    hero.superMeter = Math.min(100, hero.superMeter + (hitSpec.isSuper ? 0 : (hitSpec.meterGain ?? 8)));
     state.combo.hits += 1;
     state.combo.damage += result.damage;
     state.combo.displayHits = state.combo.hits;
@@ -1620,7 +1918,8 @@ function registerHitOnDummy(hitSpec, impactX, impactY, moveTag) {
       bp2.comboDamage = state.combo.hits <= 1 ? result.damage : (bp2.comboDamage + result.damage);
       if (state.combo.hits >= 5 && bp2.cooldownFrames <= 0) {
         const aiTier = (state.arcade && state.arcade.active && state.ai) ? state.ai.tier : 2;
-        const chance = Math.min(0.14, 0.035 + aiTier * 0.015);
+        const diff = getDifficultyProfile(state.ai && state.ai.difficulty);
+        const chance = Math.min(0.10, (0.02 + aiTier * 0.01) * diff.breakerMult);
         if (Math.random() < chance) {
           triggerSaiQuebrando(dummy, hero, 'p2', bp2.comboDamage);
           return result;
@@ -1929,7 +2228,10 @@ function applyDamageToHero(dmg, moveFamily = 'punch') {
     hero.vx = -hero.facing * 2.5;
     return false;
   }
-  hero.hp = Math.max(1, hero.hp - dmg);
+  const diff = getDifficultyProfile(state.ai && state.ai.difficulty);
+  const scaledDmg = Math.max(12, Math.round(dmg * diff.dmgMult));
+  const guaranteedWin = isBiroGuaranteedWin();
+  hero.hp = guaranteedWin ? Math.max(1, hero.hp - scaledDmg) : Math.max(0, hero.hp - scaledDmg);
   hero.hitFlash = 8;
 
   // Registra o golpe recebido pro sistema SAI QUEBRANDO!! (2 tempos por família Soco/Chute)
@@ -1940,7 +2242,7 @@ function applyDamageToHero(dmg, moveFamily = 'punch') {
     bp.stage = 0;
   }
   bp.comboHits++;
-  bp.comboDamage += dmg;
+  bp.comboDamage += scaledDmg;
   bp.lastFamily = moveFamily || 'punch';
   bp.lastHitFrame = state.simFrame;
   bp.hitConsumed = false;
@@ -1953,21 +2255,27 @@ function applyDamageToHero(dmg, moveFamily = 'punch') {
     hero.moveFrame = 0;
     hero.vx = dummy.facing * 4.2;
   }
-  sound.playHit('medium', hero.x, 1);
+  sound.playHit('medium', hero.x, bp.comboHits);
   state.shakeFrames = Math.max(state.shakeFrames, 6);
   state.shakeStrength = Math.max(state.shakeStrength, 5);
-  // PIADA META: Vitória Garantida — Aliado do Elenco entra com momentum pra salvar!
-  if ((hero.hp <= hero.maxHp * 0.24 && state.assist.cooldownFrames <= 0) || hero.hp <= 1) {
-    const spec = triggerAntiDefeatAssist(state.assist, hero, dummy);
-    state.hitstop = Math.max(state.hitstop, 9);
-    state.shakeFrames = Math.max(state.shakeFrames, 12);
-    state.shakeStrength = Math.max(state.shakeStrength, 7.5);
-    state.tableShake = Math.max(state.tableShake, 14);
-    state.tableShakeStrength = Math.max(state.tableShakeStrength, 0.75);
-    sound.playDash(true, state.assist.allyStopX);
-    sound.playRevealChime(spec.fighterId, hero.x);
-    sound.playVoice('voice_special_fireball', state.assist.allyStopX, spec.fighterId);
-    sound.playPixChime(hero.x);
+
+  if (guaranteedWin) {
+    // PIADA META EXCLUSIVA DO BIRO: Vitória Garantida — Aliado do Elenco entra com momentum pra salvar!
+    if ((hero.hp <= hero.maxHp * 0.24 && state.assist.cooldownFrames <= 0) || hero.hp <= 1) {
+      const spec = triggerAntiDefeatAssist(state.assist, hero, dummy);
+      state.hitstop = Math.max(state.hitstop, 9);
+      state.shakeFrames = Math.max(state.shakeFrames, 12);
+      state.shakeStrength = Math.max(state.shakeStrength, 7.5);
+      state.tableShake = Math.max(state.tableShake, 14);
+      state.tableShakeStrength = Math.max(state.tableShakeStrength, 0.75);
+      sound.playDash(true, state.assist.allyStopX);
+      sound.playRevealChime(spec.fighterId, hero.x);
+      sound.playVoice('voice_special_fireball', state.assist.allyStopX, spec.fighterId);
+      sound.playPixChime(hero.x);
+    }
+  } else if (hero.hp <= 0) {
+    // Nos andares 1–7 da Torre (rivais + Nikele), o jogador PODE PERDER o round!
+    triggerRoundBreak('p2', 'VOCÊ CAIU!');
   }
   return true;
 }
@@ -1976,6 +2284,7 @@ const arcadeAiCallbacks = {
   ...fighterCallbacks,
   onEnemyProjectileCast(opp, kind) {
     if (kind === 'boss') sound.playTeslaZap(opp.x, 0.72);
+    else if (kind === 'subboss' && typeof sound.playNikeleCast === 'function') sound.playNikeleCast(opp.x);
     else sound.playBurnIgnite(opp.x);
   },
   onEnemyProjectileHit(proj) {
@@ -1986,6 +2295,7 @@ const arcadeAiCallbacks = {
   },
   onBossPhaseShift() {
     sound.playSplashThunder(0.75);
+    if (typeof sound.playTowerBossBraam === 'function') sound.playTowerBossBraam(0.74);
     state.shakeFrames = 14;
     state.shakeStrength = 8;
   }
@@ -2093,27 +2403,7 @@ function stepSimulation() {
         sound.playFightCall();
       }
     } else if (state.intro.phase === 'fight') {
-      // No Modo Torre (que pula direto pra 'fight'), também entra pulando nos primeiros 24 frames!
-      if (state.arcade && state.arcade.active) {
-        const f = state.intro.frame;
-        if (f <= 22) {
-          const p = f / 22;
-          hero.x = 64 + (280 - 64) * p;
-          hero.y = STAGE.floorY - Math.sin(p * Math.PI) * 142;
-          hero.vx = 0;
-          hero.vy = 0;
-          hero.state = 'JUMP';
-          hero.stateFrame = f + 4;
-          hero.facing = 1;
-        } else if (f === 23) {
-          hero.x = 280;
-          hero.y = STAGE.floorY;
-          hero.state = 'IDLE';
-          hero.stateFrame = 0;
-          sound.playLand(hero.x);
-          spawnParticle('vfxDashDust', hero.x, STAGE.floorY - 14, 0, 0, 128, 0, '#FED501', 16);
-        }
-      }
+      // Sem segundo pulo! O lutador já entrou pulando na abertura ('title') e está pronto pra luta!
       if (state.intro.frame >= INTRO_FIGHT_LOCK_FRAMES) {
         state.intro.controlsLocked = false;
       }
@@ -2178,8 +2468,16 @@ function stepSimulation() {
             case 'lockSnap': sound.playLockSnap(sx); break;
             case 'pixChime': sound.playPixChime(sx); break;
             case 'teslaZap': sound.playTeslaZap(sx); break;
-            case 'voiceHurtLight': sound.playVoice('voice_hurt_light', sx, 'BIRO'); break;
-            case 'voiceKo': sound.playVoice('voice_ko', sx, 'BIRO'); break;
+            case 'voiceHurtLight': {
+              const oppId = dummy.profile ? dummy.profile.id : 'BIRO';
+              if (oppId !== 'BONUS_WALL') sound.playVoice('voice_hurt_light', sx, oppId);
+              break;
+            }
+            case 'voiceKo': {
+              const oppId = dummy.profile ? dummy.profile.id : 'BIRO';
+              if (oppId !== 'BONUS_WALL') sound.playVoice('voice_ko', sx, oppId);
+              break;
+            }
             case 'uiConfirm': sound.playUiConfirm(); break;
             case 'maryTagYell': sound.playMaryTagYell(hero.x); break;
             case 'millipeSparkle': sound.playMillipeExplodeSparkle(hero.x); break;
@@ -2197,6 +2495,35 @@ function stepSimulation() {
       triggerVictory('EXPLODE!!');
     }
     return;
+  }
+
+  // Transição entre rounds (Melhor de 3 no Modo Conquista ou derrota de round -> Continue!)
+  if (state.roundBreak && state.roundBreak.active) {
+    state.roundBreak.timer++;
+    if (state.roundBreak.winner === 'p1') {
+      dummy.updateDummy(hero, fighterCallbacks);
+    } else {
+      hero.updateDummy(dummy, fighterCallbacks);
+    }
+    if (state.roundBreak.timer >= 115) {
+      const winner = state.roundBreak.winner;
+      state.roundBreak.active = false;
+      state.roundBreak.timer = 0;
+      const arc = state.arcade;
+      const needed = (arc && arc.active && arc.mode === 'conquest') ? (arc.roundsToWin || 2) : 1;
+      if (winner === 'p2' && arc && arc.active && arc.p2Rounds >= needed) {
+        openContinueModal();
+      } else {
+        if (arc && arc.active) arc.roundNumber = (arc.roundNumber || 1) + 1;
+        resetRound(true);
+      }
+    }
+    return;
+  }
+
+  // Animação contínua da Explosão + Chuva Ácida em fim de round no meio de combo (até dar EXPLODE!)
+  if (state.comboAcid && state.comboAcid.active) {
+    state.comboAcid.frame++;
   }
 
   // Pausa limpa de fim de round: chamada "EXPLODE!" em tela cheia + grito -> depois botão pequeno esperando ★ ou toque!
@@ -2349,11 +2676,23 @@ function stepSimulation() {
     return;
   }
 
-  // Fim de tempo (TIME OVER!): o bem sempre vence o mal -> Vitória Garantida!
+  // Fim de tempo (TIME OVER!): no Biro/Luta Livre é Vitória Garantida; nos andares 1-7 da Torre vence quem tem mais vida!
   if (state.timer.timeOver) {
     state.timer.timeOverTimer--;
     if (state.timer.timeOverTimer <= 0) {
-      triggerVictory('VITÓRIA!!');
+      const fl = (state.arcade && state.arcade.active) ? state.arcade.floors[state.arcade.floorIndex] : null;
+      const heroPct = hero.hp / Math.max(1, hero.maxHp);
+      const dummyPct = dummy.hp / Math.max(1, dummy.maxHp);
+      if (!isBiroGuaranteedWin() && fl && fl.kind !== 'bonus' && heroPct < dummyPct) {
+        state.timer.timeOver = false;
+        triggerRoundBreak('p2', 'SEM TEMPO!');
+      } else if (state.arcade && state.arcade.active && state.arcade.mode === 'conquest' && fl && fl.kind !== 'bonus' && (state.arcade.p1Rounds + 1) < (state.arcade.roundsToWin || 2)) {
+        state.timer.timeOver = false;
+        triggerRoundBreak('p1', 'ROUND SEU!');
+      } else {
+        if (state.arcade && state.arcade.active) state.arcade.p1Rounds = state.arcade.roundsToWin || 1;
+        triggerVictory('VITÓRIA!!');
+      }
     }
     return;
   }
@@ -2393,15 +2732,18 @@ function stepSimulation() {
         sound.playTimerTick();
       }
       if (nextSec <= 0) {
-        // Regra de Ouro: o bem sempre vence o mal (no Modo Torre, Recontagem dos Votos se o jogador estiver atrás!)
-        const inTowerNonBonus = Boolean(state.arcade && state.arcade.active && state.arcade.floors[state.arcade.floorIndex] && state.arcade.floors[state.arcade.floorIndex].kind !== 'bonus');
-        if (inTowerNonBonus && (hero.hp / Math.max(1, hero.maxHp)) <= (dummy.hp / Math.max(1, dummy.maxHp))) {
+        // Vitória Garantida + Recontagem dos Votos EXCLUSIVA contra o Chefão Biro (ou Luta Livre)!
+        const guaranteed = isBiroGuaranteedWin();
+        const fl = (state.arcade && state.arcade.active) ? state.arcade.floors[state.arcade.floorIndex] : null;
+        clearRoundCombatOverlays();
+        if (guaranteed && fl && fl.kind === 'boss' && (hero.hp / Math.max(1, hero.maxHp)) <= (dummy.hp / Math.max(1, dummy.maxHp))) {
           triggerAntiDefeatAssist(state.assist, hero, dummy, { timeOverRecount: true });
           sound.playPixChime(hero.x);
         }
+        const heroLostByTime = Boolean(!guaranteed && fl && fl.kind !== 'bonus' && (hero.hp / Math.max(1, hero.maxHp)) < (dummy.hp / Math.max(1, dummy.maxHp)));
         state.timer.timeOver = true;
         state.timer.timeOverTimer = 42;
-        state.timer.winnerText = `${hero.name} VENCEU!`;
+        state.timer.winnerText = heroLostByTime ? `${dummy.name} LEVOU O ROUND!` : `${hero.name} VENCEU!`;
         state.opticBeam.active = false;
         state.opticBeam.phase = 'off';
         state.crowdRush.active = false;
@@ -2416,7 +2758,6 @@ function stepSimulation() {
         for (let i = 0; i < PROJECTILE_POOL_SIZE; i++) {
           projectiles[i].active = false;
         }
-        clearRoundCombatOverlays();
         sound.stopSpecialAudio(0.10, false);
         state.shakeFrames = Math.max(state.shakeFrames, 8);
         state.shakeStrength = Math.max(state.shakeStrength, 5);
@@ -2437,12 +2778,25 @@ function stepSimulation() {
     return;
   }
 
-  if (state.arcade && state.arcade.creditsActive) {
-    state.arcade.creditsScrollY += 0.85;
-    if (state.arcade.creditsScrollY > 1150) {
-      state.arcade.creditsScrollY = 0;
+  if (state.arcade && state.arcade.active) {
+    if (state.arcade.endingActive) {
+      state.arcade.endingTimer++;
+      if (state.arcade.endingTimer >= 270) {
+        advanceEndingOrExit();
+      }
+      return;
     }
-    return;
+    if (state.arcade.quickCompleteActive) {
+      state.arcade.quickCompleteTimer++;
+      return;
+    }
+    if (state.arcade.creditsActive) {
+      state.arcade.creditsScrollY += 0.85;
+      if (state.arcade.creditsScrollY > 1150) {
+        state.arcade.creditsScrollY = 0;
+      }
+      return;
+    }
   }
 
   state.simFrame++;
@@ -2454,6 +2808,10 @@ function stepSimulation() {
     // Animação de transformação da Nikele na intro (Velhinha -> Bruxa Vermelha!)
     if (fl && fl.kind === 'subboss') {
       if (state.ai.curseIntroTimer > 0) {
+        if (!state._nikeleTransformSounded) {
+          state._nikeleTransformSounded = true;
+          if (typeof sound.playNikeleTransform === 'function') sound.playNikeleTransform(dummy.x);
+        }
         const p = 1 - state.ai.curseIntroTimer / Math.max(1, state.ai.curseIntroMax);
         dummy.nikeleIntroFrame = Math.min(7, Math.floor(p * 8));
       } else {
@@ -2928,6 +3286,7 @@ function stepSimulation() {
         state.shakeStrength = Math.max(state.shakeStrength, 3.6);
         triggerTableShake(0.75, 6);
 
+        if (ls.hitCooldown > 0) ls.hitCooldown--;
         if (ls.hitsDealt < 18 && ls.hitCooldown <= 0) {
           const dBox = dummy.hurtbox;
           projRect.x = ls.crowdX - 18;
@@ -3141,13 +3500,14 @@ function stepSimulation() {
       }
       if (p >= 0.42 && rs.frame <= m.startup + m.active - 8 && rs.frame % 7 === 0) {
         const isFinal = rs.frame >= m.startup + m.active - 15;
+        const oppVoiceVan = dummy.profile ? dummy.profile.id : 'BIRO';
         if (!rs.vanCrashPlayed) {
           rs.vanCrashPlayed = true;
           sound.playVanCrash(dummy.x);
-          sound.playVoice('voice_hurt_heavy', dummy.x, 'BIRO');
+          if (oppVoiceVan !== 'BONUS_WALL') sound.playVoice('voice_hurt_heavy', dummy.x, oppVoiceVan);
         } else if (isFinal) {
           sound.playVanCrash(dummy.x);
-          sound.playVoice('voice_ko', dummy.x, 'BIRO');
+          if (oppVoiceVan !== 'BONUS_WALL') sound.playVoice('voice_ko', dummy.x, oppVoiceVan);
           if (!rs.vanExitSkidPlayed) {
             rs.vanExitSkidPlayed = true;
             sound.playVanSkid(dummy.x);
@@ -3279,14 +3639,23 @@ function stepSimulation() {
       hero.profile.id === 'MILLIPE' &&
       !titleOpen &&
       !rosterOpen &&
+      !continueOpen &&
+      state.intro.phase === 'done' &&
+      !state.roundBreak.active &&
       !state.victory.active &&
       !state.explode.active &&
       !state.finishWindow.active &&
       !explodeBtnVisible &&
+      hero.hp > 0 && !hero.koLocked &&
       dummy && dummy.hp > 0 && !dummy.koLocked &&
       (!hero.maryUsedThisRound || hero.maryActive)
     );
+    const wasMaryHidden = maryDockEl.hidden;
     maryDockEl.hidden = !canShowMary;
+    if (canShowMary && wasMaryHidden && !hero.maryActive && !hero.maryRingPlayed && !state.paused && state.simFrame > 20) {
+      hero.maryRingPlayed = true;
+      if (typeof sound.playMaryPhoneRing === 'function') sound.playMaryPhoneRing();
+    }
     maryDockEl.classList.toggle('is-active', Boolean(hero.maryActive));
     btnMaryEl.classList.toggle('is-active', Boolean(hero.maryActive));
     btnMaryEl.setAttribute('aria-label', hero.maryActive ? 'Voltar pro Millipe' : 'Atender Mary');
@@ -3469,10 +3838,15 @@ function loop(now) {
 document.addEventListener('visibilitychange', () => {
   if (document.hidden) {
     sound.pauseBgm();
+    if (splashAudio && !splashAudio.paused) {
+      try { splashAudio.pause(); } catch (_) {}
+    }
   } else {
     lastTime = performance.now();
     accumulator = 0;
-    if (sound.ctx && sound.enabled) {
+    if (splashOpen && splashStage === 'playing' && splashAudio && sound.enabled && !splashAudio.ended) {
+      try { const p = splashAudio.play(); if (p && p.catch) p.catch(() => {}); } catch (_) {}
+    } else if (sound.ctx && sound.enabled && !splashOpen) {
       sound.resumeBgm();
     }
   }
@@ -3480,7 +3854,7 @@ document.addEventListener('visibilitychange', () => {
 
 // Garante destravar AudioContext + BGM aleatória + voz de abertura no primeiro toque/tecla
 const unlockOnFirstGesture = () => {
-  if (sound.enabled) sound.unlock();
+  if (sound.enabled) sound.unlock({ startBgm: !splashOpen });
 };
 window.addEventListener('pointerdown', unlockOnFirstGesture, { passive: true });
 window.addEventListener('touchstart', unlockOnFirstGesture, { passive: true });
@@ -3527,8 +3901,6 @@ splashLightningImg._ready = false;
 splashLightningImg.onload = () => { splashLightningImg._ready = true; };
 const splashBlueBgImg = new Image();
 splashBlueBgImg.src = './assets/vfx/raios-fundo-azul.webp';
-const splashTransitionImg = new Image();
-splashTransitionImg.src = './assets/vfx/moldura-raios-transicao.webp';
 const rosterMeteorImg = new Image();
 rosterMeteorImg.src = './assets/vfx/meteoros-crateras-4x4.webp';
 splashLightningImg.src = './assets/vfx/raios-especial-4x4.webp';
@@ -4106,8 +4478,9 @@ function startSplashIntroWithAudio() {
     splashAudio.preload = 'auto';
     splashAudio.volume = 0.94;
   }
-  if (splashAudio) {
+  if (splashAudio && sound.enabled) {
     try {
+      splashAudio.muted = false;
       const seekAndPlay = () => {
         try { splashAudio.currentTime = SPLASH_AUDIO_OFFSET; } catch (_) {}
       };
@@ -4126,7 +4499,9 @@ function startSplashIntroWithAudio() {
 }
 
 function runSplashToMenuTransition() {
-  if (!splashTransitionCanvas || !splashTransitionImg.complete || splashTransitionImg.naturalWidth <= 0) {
+  const hasLightning = splashLightningImg.complete && splashLightningImg.naturalWidth > 0;
+  const hasBlueBg = splashBlueBgImg.complete && splashBlueBgImg.naturalWidth > 0;
+  if (!splashTransitionCanvas || (!hasLightning && !hasBlueBg)) {
     if (splashModal) splashModal.hidden = true;
     setTitleOpen(true);
     return;
@@ -4139,10 +4514,8 @@ function runSplashToMenuTransition() {
   splashTransitionCanvas.hidden = false;
 
   const tctx = splashTransitionCanvas.getContext('2d');
-  const cw = splashTransitionImg.naturalWidth / 4;
-  const ch = splashTransitionImg.naturalHeight / 4;
-  const totalDur = 640; // 16 quadros x ~40ms
-  const swapAt = 290;   // troca do splash pro menu no pico elétrico da moldura!
+  const totalDur = 640;
+  const swapAt = 285; // troca do splash pro menu no pico elétrico dos raios dos especiais!
   const startedAt = performance.now();
   let swapped = false;
 
@@ -4155,31 +4528,27 @@ function runSplashToMenuTransition() {
       setTitleOpen(true);
     }
 
-    tctx.clearRect(0, 0, w, h);
+    // Base elétrica sem moldura quadrada (raios-fundo-azul) + raios dos especiais (raios-especial-4x4)
+    drawBlueLightningTransition(tctx, w, h, p, ts, state.reduceFlash);
 
-    // Véu azul-elétrico rápido cobrindo o corte exatamente no pico da moldura (sem queda seca!)
-    if (!state.reduceFlash) {
-      const distPeak = Math.abs(dt - swapAt) / 140;
-      if (distPeak < 1) {
-        const veilAlpha = (1 - distPeak) * (1 - distPeak) * 0.62;
-        tctx.fillStyle = `rgba(125, 224, 255, ${veilAlpha.toFixed(3)})`;
-        tctx.fillRect(0, 0, w, h);
-      }
+    if (splashLightningImg.complete && splashLightningImg.naturalWidth > 0) {
+      const idx = Math.min(15, Math.floor(p * 16));
+      const rcw = splashLightningImg.naturalWidth / 4;
+      const rch = splashLightningImg.naturalHeight / 4;
+      const padX = rcw * 0.06;
+      const padY = rch * 0.06;
+      const env = p < 0.25 ? p / 0.25 : p > 0.72 ? Math.max(0, 1 - (p - 0.72) / 0.28) : 1;
+      tctx.save();
+      tctx.globalCompositeOperation = 'lighter';
+      tctx.globalAlpha = (state.reduceFlash ? 0.36 : 0.88) * env;
+      tctx.drawImage(
+        splashLightningImg,
+        (idx % 4) * rcw + padX, ((idx / 4) | 0) * rch + padY,
+        rcw - padX * 2, rch - padY * 2,
+        -w * 0.04, -h * 0.04, w * 1.08, h * 1.08
+      );
+      tctx.restore();
     }
-
-    // Desenha os 16 quadros da moldura de raios (0..15) com fade-out suave nos últimos 20%
-    const idx = Math.min(15, Math.floor(p * 16));
-    const col = idx % 4;
-    const row = (idx / 4) | 0;
-    const fadeAlpha = p > 0.78 ? Math.max(0, 1 - (p - 0.78) / 0.22) : 1;
-    tctx.save();
-    tctx.globalAlpha = state.reduceFlash ? fadeAlpha * 0.65 : fadeAlpha;
-    tctx.drawImage(
-      splashTransitionImg,
-      col * cw, row * ch, cw, ch,
-      -w * 0.02, -h * 0.02, w * 1.04, h * 1.04
-    );
-    tctx.restore();
 
     if (p < 1) {
       requestAnimationFrame(step);
@@ -4320,6 +4689,14 @@ function syncGuideForActiveFighter() {
   if (guideSpDesc) guideSpDesc.textContent = entry.rajadao;
   if (guideSuperName) guideSuperName.textContent = `ESPECIAL: ${hero.profile && hero.profile.rageBanner ? hero.profile.rageBanner : 'RAJADÃO!!'}`;
   if (guideSuperDesc) guideSuperDesc.textContent = entry.especial;
+  if (guideModal) {
+    const isGostoso = pid === 'GOSTOSO_DA_PAULISTA';
+    guideModal.querySelectorAll('[data-gostoso-only="1"]').forEach((row) => {
+      row.hidden = !isGostoso;
+    });
+    const maryRow = document.getElementById('guide-mary-row');
+    if (maryRow) maryRow.hidden = pid !== 'MILLIPE';
+  }
 }
 
 function setGuideOpen(open) {
@@ -4329,6 +4706,7 @@ function setGuideOpen(open) {
   if (guideOpen && hudEditor.editing) hudEditor.cancel();
   syncPausedState();
   if (btnGuide) btnGuide.classList.toggle('active', guideOpen);
+  if (guideOpen) requestAnimationFrame(() => focusPrimaryInModal(guideModal));
 }
 
 // =========================================================
@@ -4389,7 +4767,7 @@ function renderRosterGrid() {
     btn.appendChild(thumb);
     btn.appendChild(label);
 
-    btn.addEventListener('mouseenter', () => {
+    const selectSlotPreview = () => {
       if (rosterLaunchPending || !entry.playable) return;
       if (selectedRosterId !== entry.id) {
         selectedRosterId = entry.id;
@@ -4405,16 +4783,33 @@ function renderRosterGrid() {
       if (typeof sound.playWweFighterPick === 'function') {
         sound.playWweFighterPick(entry.id);
       }
-    });
+    };
+
+    btn.addEventListener('mouseenter', selectSlotPreview);
+    btn.addEventListener('focus', selectSlotPreview);
 
     btn.addEventListener('click', () => {
       if (rosterLaunchPending) return;
       sound.unlock();
+      const alreadySelected = selectedRosterId === entry.id;
       selectedRosterId = entry.id;
-      renderRosterGrid();
+      const slots = rosterGrid.querySelectorAll('.roster-slot');
+      for (let k = 0; k < slots.length; k++) {
+        const isSel = k === i;
+        slots[k].classList.toggle('selected', isSel);
+        slots[k].setAttribute('aria-selected', String(isSel));
+      }
       updateRosterPreview(entry);
       if (entry.playable) {
-        confirmRosterSelection();
+        if (alreadySelected) {
+          confirmRosterSelection();
+        } else {
+          if (typeof sound.playWweFighterPick === 'function') {
+            sound.playWweFighterPick(entry.id);
+          } else {
+            sound.playUiCursor();
+          }
+        }
       } else {
         sound.playUiCursor();
       }
@@ -4439,6 +4834,10 @@ function setTitleOpen(open) {
     if (hudEditor.editing) hudEditor.cancel();
   }
   syncPausedState();
+  if (titleOpen) {
+    window.dispatchEvent(new CustomEvent('bpr-title-opened'));
+    requestAnimationFrame(() => focusPrimaryInModal(titleModal));
+  }
 }
 
 function setRosterOpen(open) {
@@ -4453,7 +4852,17 @@ function setRosterOpen(open) {
     if (guideOpen) setGuideOpen(false);
     if (hudEditor.editing) hudEditor.cancel();
     if (typeof sound.playWweRosterOpen === 'function') sound.playWweRosterOpen();
+    const isTowerPick = Boolean(towerPickPending || towerSwapHeroPending);
+    if (towerSetupBar) {
+      towerSetupBar.hidden = !isTowerPick;
+    }
+    const vsPill = rosterModal ? rosterModal.querySelector('.roster-vs-pill') : null;
+    if (vsPill) vsPill.hidden = isTowerPick;
+    if (btnRosterStage) btnRosterStage.hidden = isTowerPick;
+    syncTowerModeUI();
+    syncDifficultyUI();
     renderRosterGrid();
+    requestAnimationFrame(() => focusPrimaryInModal(rosterModal));
   }
   syncPausedState();
   if (btnRoster) btnRoster.classList.toggle('active', rosterOpen);
@@ -4557,6 +4966,7 @@ if (btnPauseStage) {
 
 // Transporte GET corrigido pro GoatCounter (sem sendBeacon POST!)
 function sendGoatCounterEvent(eventPath, eventTitle) {
+  if (typeof navigator !== 'undefined' && navigator.onLine === false) return;
   try {
     if (window.goatcounter && typeof window.goatcounter.count === 'function') {
       window.goatcounter.count({ path: eventPath, title: eventTitle, event: true });
@@ -4629,12 +5039,21 @@ function confirmRosterSelection() {
 
     setTitleOpen(false);
     setRosterOpen(false);
+    if (towerSwapHeroPending) {
+      towerSwapHeroPending = false;
+      state.arcade.heroId = profile.id;
+      saveTowerProgress(state.arcade, state.assist.totalCampaignSaves);
+      launchCurrentTowerFloor();
+      return;
+    }
     if (towerPickPending) {
       towerPickPending = false;
-      startNewTowerRun(profile.id);
+      startNewTowerRun(profile.id, selectedTowerMode);
       return;
     }
     state.arcade.active = false;
+    state.arcade.endingActive = false;
+    state.arcade.quickCompleteActive = false;
     state.arcade.creditsActive = false;
     resetRound();
   };
@@ -4811,7 +5230,7 @@ const TOWER_PORTRAITS = {
   FATIMA: './assets/fatima-closeup.webp',
   MILLIPE: './assets/milipe-closeup.webp',
   NIKELE: './assets/arma-secreta-vovo.webp',
-  BONUS_WALL: './assets/explode/janeral-explode-muro.webp'
+  BONUS_WALL: './assets/sprites/bonus-wall-4x4.webp?v=0.55.10'
 };
 
 const TOWER_SILHOUETTES = {
@@ -4825,7 +5244,7 @@ const TOWER_SILHOUETTES = {
   MILLIPE:             { url: './assets/sprites/milipe-sheet-1.webp', pos: '0% 0%', size: 104 },
   NIKELE:              { url: './assets/sprites/nikele-transform-4x4.webp', pos: '100% 33.33%', size: 104 },
   BIRO:                { url: './assets/sprites/biro-sheet-1.webp', pos: '0% 0%', size: 112 },
-  BONUS_WALL:          { url: './assets/explode/janeral-explode-muro.webp', pos: '0% 0%', size: 84 }
+  BONUS_WALL:          { url: './assets/sprites/bonus-wall-4x4.webp?v=0.55.10', pos: '0% 0%', size: 84 }
 };
 
 function clearTowerTimers() {
@@ -4861,11 +5280,14 @@ function setTowerOverlayOpen(open, justClearedIdx = -1) {
     towerRevealSfxTimer = window.setTimeout(() => {
       towerRevealSfxTimer = 0;
       if (!state.arcade.towerOverlayOpen) return;
+      if (typeof sound.playTowerCardFlip === 'function') sound.playTowerCardFlip();
       if (curFl && curFl.kind === 'boss') {
         sound.playSplashThunder(0.82);
         sound.playTeslaZap(STAGE.width * 0.5, 0.76);
+        if (typeof sound.playTowerBossBraam === 'function') sound.playTowerBossBraam(0.86);
       } else if (curFl && curFl.kind === 'subboss') {
-        sound.playRevealChime('FATIMA', STAGE.width * 0.5);
+        if (typeof sound.playNikeleTransform === 'function') sound.playNikeleTransform(STAGE.width * 0.5);
+        else sound.playRevealChime('FATIMA', STAGE.width * 0.5);
       } else {
         sound.playRevealChime(state.arcade.heroId, STAGE.width * 0.5);
       }
@@ -4984,15 +5406,26 @@ function renderTowerModal(justClearedIdx = -1) {
   }
 }
 
-function startNewTowerRun(heroId) {
+function startNewTowerRun(heroId, mode = selectedTowerMode) {
   const hId = String(heroId || 'GOSTOSO_DA_PAULISTA').toUpperCase();
+  const cleanMode = mode === 'quick' ? 'quick' : 'conquest';
   state.arcade.active = true;
+  state.arcade.mode = cleanMode;
   state.arcade.heroId = hId;
   state.arcade.floors = buildTowerFloors(hId);
   state.arcade.floorIndex = 0;
+  state.arcade.p1Rounds = 0;
+  state.arcade.p2Rounds = 0;
+  state.arcade.roundNumber = 1;
+  state.arcade.roundsToWin = cleanMode === 'conquest' ? 2 : 1;
   state.arcade.totalScore = 0;
   state.arcade.maxCombo = 0;
   state.arcade.cleared = false;
+  state.arcade.endingActive = false;
+  state.arcade.endingSlide = 0;
+  state.arcade.endingTimer = 0;
+  state.arcade.quickCompleteActive = false;
+  state.arcade.quickCompleteTimer = 0;
   state.arcade.creditsActive = false;
   state.arcade.creditsScrollY = 0;
   state.assist.totalCampaignSaves = 0;
@@ -5005,6 +5438,10 @@ function launchCurrentTowerFloor() {
   const arc = state.arcade;
   const fl = arc.floors[arc.floorIndex];
   if (!fl) return;
+  arc.p1Rounds = 0;
+  arc.p2Rounds = 0;
+  arc.roundNumber = 1;
+  arc.roundsToWin = (arc.mode === 'conquest' && fl.kind !== 'bonus') ? 2 : 1;
   const heroProf = CHARACTERS[arc.heroId] || CHARACTERS.GOSTOSO_DA_PAULISTA;
   hero.profile = heroProf;
   hero.name = heroProf.name;
@@ -5027,15 +5464,27 @@ function advanceTowerAfterVictory() {
   const clearedIdx = arc.floorIndex;
   if (arc.floorIndex >= arc.floors.length - 1) {
     arc.cleared = true;
-    arc.creditsActive = true;
-    arc.creditsScrollY = 0;
     hideVictoryActions();
-    recordTowerCrown(arc.heroId);
     clearTowerProgress();
     syncTowerTitleButton();
     sound.stopAllCinemaAudio(0.10);
     sound.setBgmContext('ending');
     if (bgmTrackLabel) bgmTrackLabel.textContent = sound.getBgmTitle();
+    if (arc.mode === 'conquest') {
+      // MODO CONQUISTA: grava Coroa e dispara o Final exclusivo estilo Street Fighter II do lutador!
+      recordTowerCrown(arc.heroId);
+      arc.endingActive = true;
+      arc.endingSlide = 0;
+      arc.endingTimer = 0;
+      arc.quickCompleteActive = false;
+      arc.creditsActive = false;
+    } else {
+      // TORRE RÁPIDA: tela enxuta de conclusão (sem final completo — convida pro Modo Conquista!)
+      arc.endingActive = false;
+      arc.quickCompleteActive = true;
+      arc.quickCompleteTimer = 0;
+      arc.creditsActive = false;
+    }
     return;
   }
   arc.floorIndex++;
@@ -5045,6 +5494,37 @@ function advanceTowerAfterVictory() {
   setTowerOverlayOpen(true, clearedIdx);
 }
 
+function advanceEndingOrExit() {
+  const arc = state.arcade;
+  if (!arc || !arc.active) return;
+  if (arc.endingActive) {
+    const ending = CHARACTER_ENDINGS[arc.heroId] || CHARACTER_ENDINGS.GOSTOSO_DA_PAULISTA;
+    const totalSlides = ending && ending.slides ? ending.slides.length : 3;
+    if (arc.endingSlide + 1 < totalSlides) {
+      arc.endingSlide++;
+      arc.endingTimer = 0;
+      sound.playUiCursor();
+      return;
+    }
+    arc.endingActive = false;
+    arc.creditsActive = true;
+    arc.creditsScrollY = 0;
+    sound.playUiConfirm();
+    return;
+  }
+  if (arc.quickCompleteActive) {
+    arc.quickCompleteActive = false;
+    arc.active = false;
+    sound.playUiConfirm();
+    setTitleOpen(true);
+    syncTowerTitleButton();
+    return;
+  }
+  if (arc.creditsActive) {
+    exitTowerCreditsToMenu();
+  }
+}
+
 if (btnTitleTower) {
   btnTitleTower.addEventListener('click', () => {
     sound.unlock();
@@ -5052,6 +5532,7 @@ if (btnTitleTower) {
     const saved = loadTowerProgress();
     if (saved && saved.floorIndex > 0 && saved.floorIndex < 8) {
       state.arcade.active = true;
+      state.arcade.mode = saved.mode === 'quick' ? 'quick' : 'conquest';
       state.arcade.heroId = saved.heroId;
       state.arcade.floors = buildTowerFloors(saved.heroId);
       if (Array.isArray(saved.floors) && saved.floors.length === state.arcade.floors.length) {
@@ -5060,10 +5541,13 @@ if (btnTitleTower) {
         }
       }
       state.arcade.floorIndex = saved.floorIndex;
+      state.arcade.roundsToWin = state.arcade.mode === 'conquest' ? 2 : 1;
       state.arcade.totalScore = saved.totalScore || 0;
       state.arcade.maxCombo = saved.maxCombo || 0;
       state.assist.totalCampaignSaves = saved.totalSaves || 0;
       state.arcade.cleared = false;
+      state.arcade.endingActive = false;
+      state.arcade.quickCompleteActive = false;
       state.arcade.creditsActive = false;
       setTitleOpen(false);
       setTowerOverlayOpen(true, -1);
@@ -5071,6 +5555,67 @@ if (btnTitleTower) {
       towerPickPending = true;
       openRosterWithBomb();
     }
+  });
+}
+
+// Seletor Modo Torre (CONQUISTA vs RÁPIDA) + Dificuldade (MOLEZA / NORMAL / PESADÃO)
+if (btnTmodeConquest) {
+  btnTmodeConquest.addEventListener('click', () => {
+    sound.unlock();
+    sound.playUiCursor();
+    selectedTowerMode = 'conquest';
+    syncTowerModeUI();
+  });
+}
+if (btnTmodeQuick) {
+  btnTmodeQuick.addEventListener('click', () => {
+    sound.unlock();
+    sound.playUiCursor();
+    selectedTowerMode = 'quick';
+    syncTowerModeUI();
+  });
+}
+document.querySelectorAll('.tsb-diff').forEach((btn) => {
+  btn.addEventListener('click', () => {
+    sound.unlock();
+    sound.playUiCursor();
+    setGameDifficulty(btn.dataset.diff || 'normal');
+  });
+});
+if (btnPauseDifficulty) {
+  btnPauseDifficulty.addEventListener('click', () => {
+    sound.unlock();
+    sound.playUiCursor();
+    const order = ['easy', 'normal', 'hard'];
+    const cur = (state.ai && state.ai.difficulty) || 'normal';
+    const next = order[(order.indexOf(cur) + 1) % order.length];
+    setGameDifficulty(next);
+  });
+}
+if (btnContinueYes) {
+  btnContinueYes.addEventListener('click', () => {
+    if (!continueOpen || continueIsGameOver) return;
+    sound.unlock();
+    sound.playUiConfirm();
+    closeContinueModal();
+    launchCurrentTowerFloor();
+  });
+}
+if (btnContinueSwap) {
+  btnContinueSwap.addEventListener('click', () => {
+    if (!continueOpen || continueIsGameOver) return;
+    sound.unlock();
+    sound.playUiConfirm();
+    closeContinueModal();
+    towerSwapHeroPending = true;
+    setRosterOpen(true);
+  });
+}
+if (btnContinueQuit) {
+  btnContinueQuit.addEventListener('click', () => {
+    if (!continueOpen || continueIsGameOver) return;
+    sound.unlock();
+    triggerTowerGameOver();
   });
 }
 
@@ -5100,6 +5645,8 @@ if (btnTowerClose) {
 function exitTowerCreditsToMenu() {
   if (!state.arcade || !state.arcade.creditsActive) return;
   state.arcade.creditsActive = false;
+  state.arcade.endingActive = false;
+  state.arcade.quickCompleteActive = false;
   state.arcade.active = false;
   sound.playUiConfirm();
   setTitleOpen(true);
@@ -5107,23 +5654,41 @@ function exitTowerCreditsToMenu() {
 }
 if (canvas) {
   canvas.addEventListener('pointerdown', () => {
-    if (state.arcade && state.arcade.creditsActive) exitTowerCreditsToMenu();
+    if (state.arcade && (state.arcade.endingActive || state.arcade.quickCompleteActive || state.arcade.creditsActive)) {
+      advanceEndingOrExit();
+    }
   });
 }
-window.addEventListener('keydown', (e) => {
-  if (state.arcade && state.arcade.towerOverlayOpen && (e.code === 'Enter' || e.code === 'Space')) {
-    e.preventDefault();
-    sound.unlock();
-    sound.playUiConfirm();
-    launchCurrentTowerFloor();
-    return;
-  }
-  if (state.arcade && state.arcade.creditsActive && (e.code === 'Enter' || e.code === 'Space' || e.code === 'Escape')) {
-    e.preventDefault();
-    exitTowerCreditsToMenu();
-  }
-});
+  window.addEventListener('keydown', (e) => {
+    if (continueOpen && !continueIsGameOver) {
+      if (e.code === 'Enter' || e.code === 'Space') {
+        const active = document.activeElement;
+        if (active && continueModal && continueModal.contains(active) && active.id !== 'btn-continue-yes') {
+          return; // deixa menu-nav clicar no botão focado (ex: Trocar Lutador / Desistir)
+        }
+        e.preventDefault();
+        sound.unlock();
+        sound.playUiConfirm();
+        closeContinueModal();
+        launchCurrentTowerFloor();
+        return;
+      }
+    }
+    if (state.arcade && state.arcade.towerOverlayOpen && (e.code === 'Enter' || e.code === 'Space')) {
+      e.preventDefault();
+      sound.unlock();
+      sound.playUiConfirm();
+      launchCurrentTowerFloor();
+      return;
+    }
+    if (state.arcade && (state.arcade.endingActive || state.arcade.quickCompleteActive || state.arcade.creditsActive) && (e.code === 'Enter' || e.code === 'Space')) {
+      e.preventDefault();
+      advanceEndingOrExit();
+    }
+  });
 
+syncDifficultyUI();
+syncTowerModeUI();
 syncTowerTitleButton();
 
 // =========================================================
@@ -5494,13 +6059,6 @@ if (suggestForm) {
   });
 }
 
-window.addEventListener('keydown', (e) => {
-  if (e.key === 'Escape' && suggestOpen) {
-    e.preventDefault();
-    setSuggestOpen(false);
-  }
-});
-
 if (btnTitleQuick) {
   btnTitleQuick.addEventListener('click', () => {
     confirmRosterSelection();
@@ -5519,6 +6077,8 @@ if (btnRosterBack) {
   btnRosterBack.addEventListener('click', () => {
     sound.unlock();
     sound.playUiCursor();
+    towerPickPending = false;
+    towerSwapHeroPending = false;
     setTitleOpen(true);
   });
 }
@@ -5594,25 +6154,60 @@ if (guideModal) {
   });
 }
 
-window.addEventListener('keydown', (e) => {
-  if (splashOpen) return;
-  if (e.key !== 'Escape') return;
-  if (guideOpen) {
-    e.preventDefault();
-    setGuideOpen(false);
-    sound.playUiCursor();
-  } else if (pauseOpen) {
-    e.preventDefault();
-    setPauseOpen(false);
-    sound.playUiCursor();
-  } else if (rosterOpen && hasStartedFirstMatch) {
-    e.preventDefault();
-    setRosterOpen(false);
-    sound.playUiCursor();
-  } else if (!titleOpen && !rosterOpen && !hudEditor.editing) {
-    e.preventDefault();
-    setPauseOpen(true);
-    sound.playUiCursor();
+// Navegação 100% Teclado + Pilha Única de Escape (zero conflitos entre modais!)
+bindKeyboardMenuNav({
+  sound,
+  isHudEditing: () => Boolean(hudEditor && hudEditor.editing),
+  isSplashOpen: () => Boolean(splashOpen),
+  onToggleStage: () => {
+    if (btnRosterStage && !btnRosterStage.hidden) btnRosterStage.click();
+  },
+  onEscape: (e) => {
+    if (splashOpen) return;
+    if (suggestOpen) {
+      e.preventDefault();
+      setSuggestOpen(false);
+      sound.playUiCursor();
+    } else if (guideOpen) {
+      e.preventDefault();
+      setGuideOpen(false);
+      sound.playUiCursor();
+    } else if (hudEditor && hudEditor.editing) {
+      e.preventDefault();
+      hudEditor.cancel();
+      sound.playUiCursor();
+    } else if (continueOpen) {
+      e.preventDefault();
+      if (!continueIsGameOver) triggerTowerGameOver();
+    } else if (pauseOpen) {
+      e.preventDefault();
+      setPauseOpen(false);
+      sound.playUiCursor();
+    } else if (state.arcade && state.arcade.towerOverlayOpen) {
+      e.preventDefault();
+      clearTowerTimers();
+      setTowerOverlayOpen(false);
+      setTitleOpen(true);
+      syncTowerTitleButton();
+      sound.playUiCursor();
+    } else if (state.arcade && (state.arcade.endingActive || state.arcade.quickCompleteActive || state.arcade.creditsActive)) {
+      e.preventDefault();
+      advanceEndingOrExit();
+    } else if (rosterOpen) {
+      e.preventDefault();
+      if (hasStartedFirstMatch && !towerPickPending && !towerSwapHeroPending) {
+        setRosterOpen(false);
+      } else {
+        towerPickPending = false;
+        towerSwapHeroPending = false;
+        setTitleOpen(true);
+      }
+      sound.playUiCursor();
+    } else if (!titleOpen) {
+      e.preventDefault();
+      setPauseOpen(true);
+      sound.playUiCursor();
+    }
   }
 });
 
@@ -5673,7 +6268,12 @@ function syncReduceFlashUI() {
   }
 }
 try {
-  state.reduceFlash = localStorage.getItem('bpr_reduce_flash') === '1';
+  const savedFlash = localStorage.getItem('bpr_reduce_flash');
+  if (savedFlash === '1' || savedFlash === '0') {
+    state.reduceFlash = savedFlash === '1';
+  } else if (typeof window !== 'undefined' && window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    state.reduceFlash = true;
+  }
 } catch (_) {
   state.reduceFlash = false;
 }
@@ -5880,7 +6480,13 @@ syncHapticsUI(false);
 btnSound.addEventListener('click', () => {
   const next = !sound.enabled;
   sound.setEnabled(next);
-  if (next) sound.unlock();
+  if (splashAudio) {
+    try {
+      splashAudio.muted = !next;
+      if (!next) splashAudio.pause();
+    } catch (_) {}
+  }
+  if (next) sound.unlock({ startBgm: !splashOpen });
   btnSound.classList.toggle('active', next);
   btnSound.setAttribute('aria-pressed', String(next));
   if (next) sound.playToggle(true);
@@ -5944,7 +6550,7 @@ function syncFullscreenUI() {
     btnFullscreen.setAttribute('aria-pressed', String(active));
   }
   if (fullscreenLabel) {
-    fullscreenLabel.textContent = active ? '✕ SAIR' : '⤢ TELA';
+    fullscreenLabel.textContent = active ? '⤡ JANELA' : '⤢ TELA';
   }
   if (btnTitleFullscreen) {
     btnTitleFullscreen.classList.toggle('active', active);
@@ -6080,10 +6686,22 @@ document.querySelectorAll('.top-utility-bar .util-btn').forEach((btn) => {
 if ('serviceWorker' in navigator && navigator.serviceWorker) {
   const hadController = Boolean(navigator.serviceWorker.controller);
   let swReloading = false;
+  let swReloadDeferred = false;
   navigator.serviceWorker.addEventListener('controllerchange', () => {
     if (!hadController || swReloading) return;
-    swReloading = true;
-    window.location.reload();
+    // Nunca recarrega no meio de uma luta ativa! Adia até voltar à capa ou reabrir.
+    if (splashOpen || titleOpen) {
+      swReloading = true;
+      window.location.reload();
+    } else {
+      swReloadDeferred = true;
+    }
+  });
+  window.addEventListener('bpr-title-opened', () => {
+    if (swReloadDeferred && !swReloading) {
+      swReloading = true;
+      window.location.reload();
+    }
   });
   const registerSw = () => {
     navigator.serviceWorker
@@ -6135,7 +6753,7 @@ if (canvas) {
 }
 
 // =========================================================
-// TELA DE CARREGANDO INICIAL — RÁPIDA E 100% COMPLETA (ZERO LAG DE SOM / ZERO POP-IN!)
+// TELA DE CARREGANDO INICIAL — BOOT ULTRA-RÁPIDO (<2 MB) + WARMUP SOB DEMANDA!
 // =========================================================
 (function runBootLoader() {
   const loaderEl = document.getElementById('boot-loader');
@@ -6148,160 +6766,40 @@ if (canvas) {
     splashRafId = requestAnimationFrame(renderSplashFrame);
   }
 
-  // 100% das imagens do jogo (5 cenários, retratos, especiais, 9 explodes e todas as folhas de sprites)
+  // Apenas o essencial para Splash + Capa + Retratos do Elenco + Setas HUD (<2,5 MB — boot em ~1s!)
   const criticalUrls = [
     './assets/logo-bora-pra-rua.webp?v=0.55.0',
-    './assets/panama-hat.webp',
-    './assets/sprites/logo-vfx-sheet.webp',
     './assets/logo-bone.webp',
-    './assets/stage-barzinho.webp',
-    './assets/stage-paulista.webp',
-    './assets/stage-brasilia.webp',
-    './assets/stage-praia-nordeste.webp',
-    './assets/stage-quantico-ne.webp',
-    './assets/sprites/stage-props-sheet.webp',
-    './assets/sprites/tesla-lightning-sheet.webp',
-    './assets/explode/explode-word-sheet.webp',
-    './assets/explode/explode-nuke-sheet.webp',
-    './assets/crowd-left.webp',
-    './assets/crowd-left-arm.webp',
-    './assets/crowd-right.webp',
-    './assets/crowd-right-arm.webp',
-    './assets/bar-table.webp',
+    './assets/vfx/raios-fundo-azul.webp',
+    './assets/vfx/raios-especial-4x4.webp',
     './assets/fazol-closeup.webp',
-    './assets/fazol-bus-stop.webp',
-    './assets/fazol-passeata.webp',
-    './assets/fazol-hand-l.webp',
-    './assets/fazol-sling-bg.webp',
     './assets/luly-closeup.webp',
-    './assets/arma-secreta-vovo.webp',
-    './assets/luly-selfie-fg.webp',
     './assets/janeral-closeup.webp',
-    './assets/janeral-selfie-fg.webp',
-    './assets/janeral-explode-sheet.webp',
     './assets/namastreze-closeup.webp',
     './assets/pyx-karamelo-closeup.webp',
-    './assets/megazord-dog.webp',
     './assets/mallipe-closeup.webp',
-    './assets/mallipe-sp-close1-beijo.webp',
-    './assets/mallipe-sp-close2-dorso.webp',
-    './assets/mallipe-sp-close3-costas.webp',
     './assets/fatima-closeup.webp',
-    './assets/explode/fx-explosao.webp',
-    './assets/explode/fx-impacto.webp',
-    './assets/explode/luly-explode-jaula.webp',
-    './assets/explode/janeral-explode-muro.webp',
-    './assets/explode/gostoso-explode-bandeira.webp',
-    './assets/explode/fatima-explode-burca.webp',
-    './assets/explode/dogs-explode-pix.webp',
-    './assets/explode/mallipe-explode-cama.webp',
-    './assets/explode/namastreze-explode-cinzas.webp',
-    './assets/sprites/gostoso-sheet-1.webp',
-    './assets/sprites/gostoso-sheet-2.webp',
-    './assets/sprites/gostoso-sheet-3.webp',
-    './assets/sprites/gostoso-sheet-4.webp',
-    './assets/sprites/biro-sheet-1.webp?v=0.51.6',
-    './assets/sprites/biro-sheet-2.webp?v=0.51.6',
-    './assets/sprites/biro-sheet-3.webp?v=0.51.6',
-    './assets/sprites/biro-sheet-4.webp?v=0.51.6',
-    './assets/sprites/luly-sheet-1.webp',
-    './assets/sprites/luly-sheet-2.webp',
-    './assets/sprites/luly-sheet-3.webp',
-    './assets/sprites/luly-sheet-4.webp',
-    './assets/sprites/luly-reveal-sheet-1.webp',
-    './assets/sprites/luly-reveal-sheet-2.webp',
-    './assets/sprites/luly-reveal-sheet-3.webp',
-    './assets/sprites/luly-reveal-sheet-4.webp',
-    './assets/sprites/janeral-sheet-1.webp',
-    './assets/sprites/janeral-sheet-2.webp',
-    './assets/sprites/janeral-sheet-3.webp',
-    './assets/sprites/janeral-sheet-4.webp',
-    './assets/sprites/janeral-farda-sheet-1.webp',
-    './assets/sprites/janeral-farda-sheet-2.webp',
-    './assets/sprites/janeral-farda-sheet-3.webp',
-    './assets/sprites/janeral-farda-sheet-4.webp',
-    './assets/sprites/fatima-burca-sheet-1.webp',
-    './assets/sprites/fatima-burca-sheet-2.webp',
-    './assets/sprites/fatima-burca-sheet-3.webp',
-    './assets/sprites/fatima-burca-sheet-4.webp',
-    './assets/sprites/fatima-sheet-1.webp?v=0.51.4',
-    './assets/sprites/fatima-sheet-2.webp?v=0.51.4',
-    './assets/sprites/fatima-sheet-3.webp?v=0.51.4',
-    './assets/sprites/fatima-sheet-4.webp?v=0.51.4',
-    './assets/sprites/mallipe-salao-sheet-1.webp',
-    './assets/sprites/mallipe-salao-sheet-2.webp',
-    './assets/sprites/mallipe-salao-sheet-3.webp',
-    './assets/sprites/mallipe-salao-sheet-4.webp',
-    './assets/sprites/mallipe-80s-sheet-1.webp',
-    './assets/sprites/mallipe-80s-sheet-2.webp',
-    './assets/sprites/mallipe-80s-sheet-3.webp',
-    './assets/sprites/mallipe-80s-sheet-4.webp',
-    './assets/sprites/pyx-karamelo-sheet-1.webp',
-    './assets/sprites/pyx-karamelo-sheet-2.webp',
-    './assets/sprites/pyx-karamelo-sheet-3.webp',
-    './assets/sprites/pyx-karamelo-sheet-4.webp',
-    './assets/sprites/namastreze-sheet-1.webp',
-    './assets/sprites/namastreze-sheet-2.webp',
-    './assets/sprites/namastreze-sheet-3.webp',
-    './assets/sprites/namastreze-sheet-4.webp',
-    './assets/sprites/mallipe-kiss-strip.webp',
-    './assets/sprites/mallipe-fx-sheet.webp',
-    './assets/sprites/projectiles-sheet.webp',
-    './assets/sprites/passeata-run-sheet.webp',
-    './assets/sprites/fatima-march-sheet.webp',
-    './assets/sprites/namastreze-fx-sheet.webp',
-    './assets/sprites/luly-vovo-sheet.webp',
-    // v0.53.0: Primeiras telas (raios, moldura, setas grossas), Millipe, Mary, Cascais & Cabana!
-    './assets/vfx/raios-fundo-azul.webp',
-    './assets/vfx/moldura-raios-transicao.webp',
-    './assets/vfx/raios-especial-4x4.webp',
-    './assets/vfx/meteoros-crateras-4x4.webp',
+    './assets/milipe-closeup.webp',
     './assets/ui/arrow-right.webp',
     './assets/ui/arrow-left.webp',
     './assets/ui/arrow-down.webp',
     './assets/ui/arrow-up.webp',
     './assets/ui/arrow-chain.webp',
-    './assets/milipe-closeup.webp',
-    './assets/mary-icon.webp',
-    './assets/stage-cascais.webp',
-    './assets/stage-cabana-dia.webp',
-    './assets/stage-cabana-noite.webp',
-    './assets/sprites/portugal-flag-4x4.webp',
-    './assets/explode/milipe-explode-sheet.webp',
-    './assets/sprites/milipe-sheet-1.webp',
-    './assets/sprites/milipe-sheet-2.webp',
-    './assets/sprites/milipe-sheet-3.webp',
-    './assets/sprites/milipe-sheet-4.webp',
-    './assets/sprites/milipe-reveal-sheet-1.webp',
-    './assets/sprites/milipe-reveal-sheet-2.webp',
-    './assets/sprites/milipe-reveal-sheet-3.webp',
-    './assets/sprites/milipe-reveal-sheet-4.webp',
-    './assets/sprites/milipe-projectiles.webp',
-    './assets/sprites/milipe-van-empty.webp',
-    './assets/sprites/milipe-van-anim.webp',
-    './assets/sprites/mary-sheet-1.webp',
-    './assets/sprites/mary-sheet-2.webp',
-    './assets/sprites/mary-sheet-3.webp',
-    './assets/sprites/mary-sheet-4.webp',
-    './assets/sprites/mary-exit-sheet.webp',
-    './assets/sprites/mary-projectiles.webp'
+    './assets/explode/explode-word-sheet.webp?v=0.55.8',
+    './assets/vfx/combo-acid-rain-4x4.webp?v=0.55.10'
   ];
 
-  // Também aquece o cache de Explode imediatamente em paralelo
-  preloadExplodeAssets();
-
   let imgDone = 0;
-  let audioRatio = 0;
   let closed = false;
 
   const updateProgressUI = () => {
     const imgRatio = imgDone / criticalUrls.length;
-    const totalPct = Math.max(8, Math.min(100, Math.round((imgRatio * 0.72 + audioRatio * 0.28) * 100)));
+    const totalPct = Math.max(12, Math.min(100, Math.round(imgRatio * 100)));
     if (fillEl) fillEl.style.width = `${totalPct}%`;
     if (quipEl) {
       quipEl.textContent = totalPct >= 100
         ? 'Tudo pronto — abrindo o fliperama!'
-        : `Aguarde um instante — carregando arena, sprites e áudio completo (${totalPct}%)`;
+        : `Preparando o fliperama... (${totalPct}%)`;
     }
   };
 
@@ -6309,7 +6807,6 @@ if (canvas) {
     if (closed) return;
     closed = true;
     imgDone = criticalUrls.length;
-    audioRatio = 1;
     updateProgressUI();
     startSplashGate();
     window.setTimeout(() => {
@@ -6317,11 +6814,14 @@ if (canvas) {
       window.setTimeout(() => {
         loaderEl.hidden = true;
         if (loaderEl.parentNode) loaderEl.parentNode.removeChild(loaderEl);
-      }, 260);
-    }, 140);
+      }, 240);
+    }, 100);
+    // Aquece os explodes essenciais em segundo plano sem travar o boot nem estourar RAM!
+    window.setTimeout(() => {
+      try { preloadExplodeAssets(); } catch (_) {}
+    }, 1200);
   };
 
-  // Pool paralelo de 12 workers para máxima velocidade sem travar WebView do X/Twitter + img.decode()!
   const loadOneImage = (url) => new Promise((resolve) => {
     const img = new Image();
     img.decoding = 'async';
@@ -6330,20 +6830,14 @@ if (canvas) {
       updateProgressUI();
       resolve();
     };
-    img.onload = () => {
-      if (typeof img.decode === 'function') {
-        img.decode().then(done, done);
-      } else {
-        done();
-      }
-    };
+    img.onload = done;
     img.onerror = done;
     img.src = url;
   });
 
   let imgCursor = 0;
   const imgWorkers = [];
-  for (let w = 0; w < 12; w++) {
+  for (let w = 0; w < 6; w++) {
     imgWorkers.push((async () => {
       while (imgCursor < criticalUrls.length) {
         const idx = imgCursor++;
@@ -6352,18 +6846,11 @@ if (canvas) {
     })());
   }
 
-  const audioPromise = typeof sound.prefetchAllAudio === 'function'
-    ? sound.prefetchAllAudio((d, t) => {
-        audioRatio = Math.min(1, d / Math.max(1, t));
-        updateProgressUI();
-      })
-    : Promise.resolve(true);
-
   updateProgressUI();
-  Promise.all([Promise.all(imgWorkers), audioPromise]).then(finishBoot);
+  Promise.all(imgWorkers).then(finishBoot);
 
-  // Trava de segurança apenas para rede morta/offline extremo (nunca corta carregamento normal!)
-  window.setTimeout(finishBoot, 24000);
+  // Trava de segurança enxuta para rede lenta/offline (4.5s)
+  window.setTimeout(finishBoot, 4500);
 })();
 
 // =========================================================
@@ -6375,9 +6862,31 @@ if (canvas) {
   const recLabel = document.getElementById('secret-rec-label');
   const btnPrint = document.getElementById('btn-secret-print');
   const printLabel = document.getElementById('secret-print-label');
-  const lensBar = document.querySelector('.gb-lens-bar');
+  const mediaToast = document.getElementById('media-save-toast');
+  const mediaToastText = document.getElementById('media-save-text');
+  const lensBar = document.querySelector('.gb-bezel-header');
   const battToggle = document.getElementById('gb-battery-toggle');
   if (!btnRec || !recLabel || !canvas) return;
+
+  let mediaToastTimer = 0;
+  const showMediaToast = (text = 'SALVO NA GALERIA', isWarn = false) => {
+    if (!mediaToast || !mediaToastText) return;
+    if (mediaToastTimer) {
+      window.clearTimeout(mediaToastTimer);
+      mediaToastTimer = 0;
+    }
+    mediaToastText.textContent = text;
+    mediaToast.classList.toggle('is-warn', Boolean(isWarn));
+    const dot = mediaToast.querySelector('.media-save-dot');
+    if (dot) dot.textContent = isWarn ? '!' : '✓';
+    mediaToast.hidden = true;
+    void mediaToast.offsetWidth;
+    mediaToast.hidden = false;
+    mediaToastTimer = window.setTimeout(() => {
+      mediaToastTimer = 0;
+      mediaToast.hidden = true;
+    }, 2450);
+  };
 
   const SECRET_SEQ = ['r', 'e', 'c'];
   let seqIdx = 0;
@@ -6390,7 +6899,7 @@ if (canvas) {
   let recordTimerId = 0;
   let recordStartAt = 0;
   let isRecording = false;
-  let recMime = 'video/webm';
+  let recMime = 'video/mp4';
   let activeVideoStream = null;
   let recCanvas = null;
   let recCtx = null;
@@ -6427,34 +6936,22 @@ if (canvas) {
     return true;
   };
 
-  const getMimeCandidates = () => {
-    const mobile = isTouchDevice();
-    // Em desktop/Chrome tenta MP4 H.264 primeiro; no mobile/Firefox garante codecs ultra-estáveis sem travar em 1s!
-    const all = mobile
-      ? [
-          'video/mp4;codecs=avc1.42E01E,mp4a.40.2',
-          'video/mp4;codecs=avc1,mp4a.40.2',
-          'video/mp4',
-          'video/webm;codecs=vp8,opus',
-          'video/webm;codecs=vp9,opus',
-          'video/webm'
-        ]
-      : [
-          'video/mp4;codecs=avc1.640028,mp4a.40.2',
-          'video/mp4;codecs=avc1.4d002a,mp4a.40.2',
-          'video/mp4;codecs=avc1.42E01E,mp4a.40.2',
-          'video/mp4;codecs=avc1,mp4a.40.2',
-          'video/mp4;codecs=h264,aac',
-          'video/mp4;codecs=avc1',
-          'video/mp4',
-          'video/webm;codecs=vp8,opus',
-          'video/webm;codecs=vp9,opus',
-          'video/webm'
-        ];
-    if (typeof MediaRecorder === 'undefined' || typeof MediaRecorder.isTypeSupported !== 'function') return [''];
-    const supported = all.filter((m) => MediaRecorder.isTypeSupported(m));
-    supported.push('');
-    return supported;
+  // Gravação ESTRITAMENTE em .MP4 (H.264/avc1) — nunca WebM nem WebP, pronto pra Reels/TikTok/Shorts/X!
+  const getMp4MimeCandidates = () => {
+    const mp4All = [
+      'video/mp4;codecs=avc1.42E01E,mp4a.40.2',
+      'video/mp4;codecs=avc1.4d002a,mp4a.40.2',
+      'video/mp4;codecs=avc1.640028,mp4a.40.2',
+      'video/mp4;codecs=avc1,mp4a.40.2',
+      'video/mp4;codecs=h264,aac',
+      'video/mp4;codecs=avc1.42E01E,opus',
+      'video/mp4;codecs=avc1,opus',
+      'video/mp4;codecs=h264',
+      'video/mp4;codecs=avc1',
+      'video/mp4'
+    ];
+    if (typeof MediaRecorder === 'undefined' || typeof MediaRecorder.isTypeSupported !== 'function') return [];
+    return mp4All.filter((m) => MediaRecorder.isTypeSupported(m));
   };
 
   const formatDuration = (ms) => {
@@ -6506,11 +7003,17 @@ if (canvas) {
       return;
     }
     try {
+      const candidates = getMp4MimeCandidates();
+      if (!candidates.length) {
+        showMediaToast('USE CHROME OU SAFARI P/ MP4', true);
+        return;
+      }
+      // Qualidade balanceada (nítida e leve pra subir rápido no Reels/TikTok/Shorts/WhatsApp)
       const mobile = isTouchDevice();
       const targetW = mobile ? 960 : 1280;
       const targetH = mobile ? 540 : 720;
       const targetFps = mobile ? 30 : 60;
-      const targetBps = mobile ? 3200000 : 5000000;
+      const targetBps = mobile ? 2200000 : 3500000;
       const minFrameMs = mobile ? 31 : 15;
 
       // Canvas dedicado 16:9 com dimensões sempre PARES e fixas:
@@ -6556,23 +7059,28 @@ if (canvas) {
         }
       }
       const combined = new MediaStream(tracks);
-      const candidates = getMimeCandidates();
       recorder = null;
-      recMime = 'video/webm';
+      recMime = 'video/mp4';
       for (let i = 0; i < candidates.length; i++) {
         const cand = candidates[i];
         try {
-          const opts = cand
-            ? { mimeType: cand, videoBitsPerSecond: targetBps, audioBitsPerSecond: 128000 }
-            : { videoBitsPerSecond: targetBps };
+          const opts = { mimeType: cand, videoBitsPerSecond: targetBps, audioBitsPerSecond: 128000 };
           recorder = new MediaRecorder(combined, opts);
-          recMime = (recorder.mimeType || cand || 'video/webm').toLowerCase();
-          break;
+          const actualMime = (recorder.mimeType || cand || '').toLowerCase();
+          if (actualMime.includes('mp4')) {
+            recMime = actualMime;
+            break;
+          }
+          recorder = null;
         } catch (_) {
           recorder = null;
         }
       }
-      if (!recorder) throw new Error('MediaRecorder unavailable');
+      if (!recorder) {
+        releaseVideoTracks();
+        showMediaToast('USE CHROME OU SAFARI P/ MP4', true);
+        return;
+      }
       recordedChunks = [];
       recorder.ondataavailable = (ev) => {
         if (ev.data && ev.data.size > 0) recordedChunks.push(ev.data);
@@ -6591,22 +7099,21 @@ if (canvas) {
       };
       recorder.onstop = () => {
         releaseVideoTracks();
+        if (typeof sound.releaseRecordAudioStream === 'function') sound.releaseRecordAudioStream();
         if (!recordedChunks.length) {
           recLabel.textContent = '● REC';
           return;
         }
-        const isMp4 = recMime.includes('mp4');
-        const ext = isMp4 ? 'mp4' : 'webm';
-        const cleanMime = isMp4 ? 'video/mp4' : 'video/webm';
-        const blob = new Blob(recordedChunks, { type: cleanMime });
+        const blob = new Blob(recordedChunks, { type: 'video/mp4' });
         recordedChunks = [];
         const charSlug = (hero && hero.profile ? hero.profile.id : 'luta').toLowerCase().replace(/[^a-z0-9]+/g, '-');
         const stageSlug = (state && state.stageId ? state.stageId : 'arena').toLowerCase().replace(/[^a-z0-9]+/g, '-');
         const stamp = new Date().toISOString().slice(11, 19).replace(/:/g, '');
-        const filename = `bora-pra-rua-${charSlug}-${stageSlug}-${stamp}.${ext}`;
-        recLabel.textContent = isMp4 ? 'MP4 OK!' : 'SALVO!';
-        window.setTimeout(() => { if (!isRecording) recLabel.textContent = '● REC'; }, 1800);
-        saveBlobSilently(blob, filename);
+        const filename = `bora-pra-rua-${charSlug}-${stageSlug}-${stamp}.mp4`;
+        recLabel.textContent = '● REC';
+        saveBlobSilently(blob, filename).then(() => {
+          showMediaToast('SALVO NA GALERIA');
+        });
       };
       // Sem timeslice de 1000ms: grava contêiner contínuo com cabeçalho de duração real completa (fim do bug de 1s!)
       recorder.start();
@@ -6620,6 +7127,7 @@ if (canvas) {
       }, 500);
     } catch (_) {
       releaseVideoTracks();
+      if (typeof sound.releaseRecordAudioStream === 'function') sound.releaseRecordAudioStream();
       isRecording = false;
       btnRec.classList.remove('is-recording');
       btnRec.setAttribute('aria-pressed', 'false');
@@ -6640,7 +7148,7 @@ if (canvas) {
       // Marca d'água centralizada estilizada para redes sociais: #BoraPraRuaOGame
       octx.save();
       const fontSize = Math.max(20, Math.round(out.width * 0.042));
-      octx.font = `900 ${fontSize}px 'Bangers', 'Impact', sans-serif`;
+      octx.font = `900 ${fontSize}px 'Barlow Condensed', 'Impact', sans-serif`;
       octx.textAlign = 'center';
       octx.textBaseline = 'middle';
       octx.globalAlpha = 0.42;
@@ -6656,14 +7164,16 @@ if (canvas) {
       const stamp = new Date().toISOString().slice(11, 19).replace(/:/g, '');
       const filename = `bora-pra-rua-${charSlug}-${stageSlug}-${stamp}.png`;
 
+      // Print ESTRITAMENTE em .PNG (nunca WebP!)
       out.toBlob((blob) => {
         if (!blob) return;
-        saveBlobSilently(blob, filename);
+        saveBlobSilently(blob, filename).then(() => {
+          showMediaToast('SALVO NA GALERIA');
+        });
       }, 'image/png');
 
       if (printLabel) {
-        printLabel.textContent = 'SALVO!';
-        window.setTimeout(() => { printLabel.textContent = 'PRINT'; }, 1000);
+        printLabel.textContent = 'PRINT';
       }
     } catch (_) {}
   };
@@ -6759,20 +7269,24 @@ if (canvas) {
     if (!hero.maryActive) {
       hero.maryActive = true;
       hero.maryUsedThisRound = true;
-      sound.playRevealChime('MILLIPE', hero.x);
+      if (typeof sound.playMaryPhoneAccept === 'function') sound.playMaryPhoneAccept(hero.x);
       sound.playMaryTagYell(hero.x);
-      hero.grounded = false;
+      hero.y = Math.min(hero.y, STAGE.floorY - 6);
       hero.vy = -8.5;
       hero.vx = hero.facing * 12.5;
       hero.state = 'ATTACK';
       hero.currentMove = MOVES.AIR_HK || MOVES.AIR_MK;
       hero.moveFrame = 0;
-      hero.hitConnected = false;
+      hero.moveHasHit = false;
+      hero.moveHitConnected = false;
       showSpCallout('MARY ENTROU!!');
-      if (typeof sound.playWweCall === 'function') sound.playWweCall('announcer_mary_in', { volume: 0.94, priority: true });
+      if (typeof sound.playWweCall === 'function') {
+        sound.playWweCall('announcer_mary_in', { volume: 0.94, priority: true, delay: 0.14 });
+      }
     } else {
       hero.maryActive = false;
       triggerMaryExitAnim();
+      if (typeof sound.playMaryPhoneDecline === 'function') sound.playMaryPhoneDecline(hero.x);
       sound.playRevealChime('MILLIPE', hero.x);
       showSpCallout('MILLIPE DE VOLTA!!');
       if (typeof sound.playWweCall === 'function') sound.playWweCall('announcer_millipe_back', { volume: 0.94, priority: true });
@@ -6789,7 +7303,8 @@ if (canvas) {
     const dock = document.getElementById('mary-call-dock');
     if (dock) dock.hidden = true;
     sound.unlock();
-    if (typeof sound.playUiCursor === 'function') sound.playUiCursor();
+    if (typeof sound.playMaryPhoneDecline === 'function') sound.playMaryPhoneDecline(hero.x);
+    else if (typeof sound.playUiCursor === 'function') sound.playUiCursor();
   }
   const bindTap = (el, fn) => {
     if (!el) return;

@@ -1,10 +1,83 @@
 // Bora Pra Rua — Motor de IA Escalável Zero-GC (Rivais Possuídos, Sub-Boss Nikele, Boss Quântico & Muro Bônus)
+// + 3 Níveis de Dificuldade (MOLEZA / NORMAL / PESADÃO) e combos reais da CPU!
 import { MOVES, STAGE } from './constants.js';
+
+const STORAGE_DIFF_KEY = 'bpr_difficulty_v1';
+
+export const DIFFICULTY_PROFILES = {
+  easy: {
+    id: 'easy',
+    label: 'MOLEZA',
+    sub: 'PRA CURTIR E TREINAR',
+    dmgMult: 0.65,
+    blockMult: 0.42,
+    cdMult: 1.65,
+    projCdMult: 1.55,
+    speedMult: 0.86,
+    maxComboLen: 2,
+    comboExtendChance: 0.30,
+    comboProjFinisherChance: 0.0,
+    breakerMult: 0.35,
+    antiAirMult: 0.35,
+    whiffPunish: false
+  },
+  normal: {
+    id: 'normal',
+    label: 'NORMAL',
+    sub: 'ARCADE EQUILIBRADO',
+    dmgMult: 1.0,
+    blockMult: 1.0,
+    cdMult: 1.0,
+    projCdMult: 1.0,
+    speedMult: 1.0,
+    maxComboLen: 4,
+    comboExtendChance: 0.78,
+    comboProjFinisherChance: 0.22,
+    breakerMult: 1.0,
+    antiAirMult: 0.88,
+    whiffPunish: true
+  },
+  hard: {
+    id: 'hard',
+    label: 'PESADÃO',
+    sub: 'FLIPERAMA RAIZ • CPU COMBA!',
+    dmgMult: 1.28,
+    blockMult: 1.38,
+    cdMult: 0.66,
+    projCdMult: 0.72,
+    speedMult: 1.15,
+    maxComboLen: 5,
+    comboExtendChance: 0.96,
+    comboProjFinisherChance: 0.50,
+    breakerMult: 1.55,
+    antiAirMult: 1.28,
+    whiffPunish: true
+  }
+};
+
+export function getDifficultyProfile(diffId) {
+  return DIFFICULTY_PROFILES[diffId] || DIFFICULTY_PROFILES.normal;
+}
+
+export function loadSavedDifficulty() {
+  try {
+    const v = localStorage.getItem(STORAGE_DIFF_KEY);
+    if (v && DIFFICULTY_PROFILES[v]) return v;
+  } catch (_) {}
+  return 'normal';
+}
+
+export function saveDifficulty(diffId) {
+  const clean = DIFFICULTY_PROFILES[diffId] ? diffId : 'normal';
+  try { localStorage.setItem(STORAGE_DIFF_KEY, clean); } catch (_) {}
+  return clean;
+}
 
 export function createAiState() {
   return {
     active: false,
     tier: 1, // 1..5 = possuídos, 6 = NIKELE, 7 = BOSS_QUANTICO, 0 = BONUS_WALL
+    difficulty: loadSavedDifficulty(),
     decisionTimer: 16,
     walkDir: 0,
     walkTimer: 0,
@@ -21,10 +94,11 @@ export function createAiState() {
     teleportPendingAttack: false,
     bossBannerText: '',
     bossBannerTimer: 0,
-    // Fila pré-alocada de combos encadeados (Zero-GC!)
-    comboQueue: [null, null, null, null],
+    // Fila pré-alocada de combos encadeados (até 5 hits, Zero-GC!)
+    comboQueue: [null, null, null, null, null],
     comboIndex: 0,
     comboLen: 0,
+    comboFinisherProj: false,
     // Telégrafo + Rajada dupla de projéteis (Boss Fase 3)
     projWindupTimer: 0,
     projWindupMax: 0,
@@ -286,111 +360,128 @@ function spawnEnemyProj(ai, x, y, dir, speed, color, glow, damage) {
   return false;
 }
 
-function queueAiCombo(ai, tier, bossPhase, isNikele) {
+function queueAiCombo(ai, tier, bossPhase, isNikele, diff) {
   const q = ai.comboQueue;
   ai.comboIndex = 0;
   ai.comboLen = 0;
+  ai.comboFinisherProj = false;
   const r = Math.random();
+  const cap = diff ? diff.maxComboLen : 4;
+  const ext = diff ? diff.comboExtendChance : 0.78;
 
-  if (tier === 1) {
-    q[0] = r < 0.55 ? MOVES.LP : MOVES.LK;
-    if (Math.random() < 0.42) {
-      q[1] = r < 0.55 ? MOVES.MP : MOVES.MK;
-      ai.comboLen = 2;
+  // Define sequência base conforme o tier + dificuldade (combos reais de 2 a 5 hits!)
+  let len = 1;
+  if (tier <= 1) {
+    if (r < 0.55) {
+      q[0] = MOVES.LP;
+      q[1] = MOVES.MP;
+      q[2] = MOVES.HP;
     } else {
-      ai.comboLen = 1;
+      q[0] = MOVES.LK;
+      q[1] = MOVES.MK;
+      q[2] = MOVES.CROUCH_HK;
     }
-    return;
-  }
-
-  if (tier === 2) {
+    len = Math.random() < ext ? (diff && diff.id === 'hard' ? 3 : 2) : 1;
+  } else if (tier === 2) {
     if (r < 0.5) {
       q[0] = MOVES.LP;
       q[1] = MOVES.MP;
+      q[2] = MOVES.HP;
+      q[3] = MOVES.CROUCH_HK;
     } else {
       q[0] = MOVES.LK;
       q[1] = MOVES.MK;
+      q[2] = MOVES.MP;
+      q[3] = MOVES.HP;
     }
-    ai.comboLen = Math.random() < 0.65 ? 2 : 1;
-    return;
-  }
-
-  if (tier === 3) {
+    len = Math.random() < ext ? (diff && diff.id === 'hard' ? 4 : 3) : 2;
+  } else if (tier === 3) {
     if (r < 0.45) {
-      q[0] = MOVES.LP;
-      q[1] = MOVES.MP;
-      q[2] = MOVES.HP;
-      ai.comboLen = Math.random() < 0.72 ? 3 : 2;
-    } else {
-      q[0] = MOVES.LK;
-      q[1] = MOVES.MK;
-      q[2] = MOVES.CROUCH_HK;
-      ai.comboLen = Math.random() < 0.72 ? 3 : 2;
-    }
-    return;
-  }
-
-  if (tier === 4 || tier === 5) {
-    if (r < 0.36) {
-      q[0] = MOVES.LP;
-      q[1] = MOVES.MP;
-      q[2] = MOVES.HP;
-      ai.comboLen = 3;
-    } else if (r < 0.70) {
-      q[0] = MOVES.LK;
-      q[1] = MOVES.MK;
-      q[2] = MOVES.CROUCH_HK;
-      ai.comboLen = 3;
-    } else {
-      q[0] = MOVES.CROUCH_LK || MOVES.LK;
-      q[1] = MOVES.MK;
-      q[2] = MOVES.HP;
-      ai.comboLen = 3;
-    }
-    return;
-  }
-
-  if (isNikele) {
-    if (r < 0.52) {
-      q[0] = MOVES.LP;
-      q[1] = MOVES.MK;
-      q[2] = MOVES.CROUCH_HK;
-      ai.comboLen = 3;
-    } else {
-      q[0] = MOVES.LP;
-      q[1] = MOVES.MP;
-      q[2] = MOVES.HP;
-      ai.comboLen = 3;
-    }
-    return;
-  }
-
-  // Boss Final Biro (Tier 7 — 3 Fases!)
-  if (bossPhase >= 3) {
-    if (r < 0.55) {
       q[0] = MOVES.LP;
       q[1] = MOVES.LK;
       q[2] = MOVES.MP;
+      q[3] = MOVES.HP;
+    } else {
+      q[0] = MOVES.CROUCH_LK || MOVES.LK;
+      q[1] = MOVES.MK;
+      q[2] = MOVES.MP;
       q[3] = MOVES.CROUCH_HK;
-      ai.comboLen = 4;
+    }
+    len = Math.random() < ext ? 4 : 2;
+  } else if (tier === 4 || tier === 5) {
+    if (r < 0.36) {
+      q[0] = MOVES.LP;
+      q[1] = MOVES.LK;
+      q[2] = MOVES.MP;
+      q[3] = MOVES.MK;
+      q[4] = MOVES.HP;
+      len = 5;
+    } else if (r < 0.70) {
+      q[0] = MOVES.CROUCH_LK || MOVES.LK;
+      q[1] = MOVES.LP;
+      q[2] = MOVES.MK;
+      q[3] = MOVES.CROUCH_HK;
+      len = 4;
     } else {
       q[0] = MOVES.LP;
       q[1] = MOVES.MP;
-      q[2] = MOVES.HP;
-      q[3] = MOVES.LAUNCHER || MOVES.CROUCH_HK;
-      ai.comboLen = 4;
+      q[2] = MOVES.MK;
+      q[3] = MOVES.HP;
+      len = 4;
+    }
+  } else if (isNikele) {
+    if (r < 0.52) {
+      q[0] = MOVES.LP;
+      q[1] = MOVES.LK;
+      q[2] = MOVES.MK;
+      q[3] = MOVES.CROUCH_HK;
+      len = 4;
+    } else {
+      q[0] = MOVES.LP;
+      q[1] = MOVES.MP;
+      q[2] = MOVES.MK;
+      q[3] = MOVES.HP;
+      q[4] = MOVES.CROUCH_HK;
+      len = 5;
     }
   } else {
-    if (r < 0.5) {
-      q[0] = MOVES.LP;
-      q[1] = MOVES.MP;
-      q[2] = MOVES.HP;
+    // Boss Final Biro (Tier 7 — 3 Fases!)
+    if (bossPhase >= 3) {
+      if (r < 0.55) {
+        q[0] = MOVES.LP;
+        q[1] = MOVES.LK;
+        q[2] = MOVES.MP;
+        q[3] = MOVES.MK;
+        q[4] = MOVES.CROUCH_HK;
+        len = 5;
+      } else {
+        q[0] = MOVES.LP;
+        q[1] = MOVES.MP;
+        q[2] = MOVES.MK;
+        q[3] = MOVES.HP;
+        q[4] = MOVES.LAUNCHER || MOVES.CROUCH_HK;
+        len = 5;
+      }
     } else {
-      q[0] = MOVES.LK;
-      q[1] = MOVES.MK;
-      q[2] = MOVES.CROUCH_HK;
+      if (r < 0.5) {
+        q[0] = MOVES.LP;
+        q[1] = MOVES.LK;
+        q[2] = MOVES.MP;
+        q[3] = MOVES.HP;
+      } else {
+        q[0] = MOVES.LK;
+        q[1] = MOVES.MK;
+        q[2] = MOVES.MP;
+        q[3] = MOVES.CROUCH_HK;
+      }
+      len = 4;
     }
-    ai.comboLen = 3;
+  }
+
+  ai.comboLen = Math.max(1, Math.min(cap, len));
+  // Em NORMAL/PESADÃO (Tier 3+), pode cancelar o final do combo direto num projétil rápido!
+  if (diff && tier >= 3 && ai.comboLen >= 3 && Math.random() < diff.comboProjFinisherChance) {
+    ai.comboFinisherProj = true;
   }
 }
 
@@ -597,7 +688,7 @@ export function updateArcadeAi(ai, dummy, hero, floorConfig, callbacks) {
       p.active = false;
       continue;
     }
-    if (hero && !hero.koLocked && callbacks && callbacks.onEnemyProjectileHit) {
+    if (hero && !hero.koLocked && hero.state !== 'ROLL' && callbacks && callbacks.onEnemyProjectileHit) {
       const hb = hero.hurtbox;
       if (
         p.x + p.radius >= hb.x &&
@@ -645,6 +736,7 @@ export function updateArcadeAi(ai, dummy, hero, floorConfig, callbacks) {
   }
 
   const tier = ai.tier;
+  const diff = getDifficultyProfile(ai.difficulty);
   const isBoss = floorConfig.kind === 'boss';
   const isNikele = floorConfig.kind === 'subboss';
   const dirToHero = hero.x >= dummy.x ? 1 : -1;
@@ -681,6 +773,27 @@ export function updateArcadeAi(ai, dummy, hero, floorConfig, callbacks) {
       }
     }
 
+    // Cancel de finalizador de combo em projétil rápido (NORMAL/PESADÃO!)
+    if (
+      ai.comboFinisherProj &&
+      ai.comboIndex >= ai.comboLen &&
+      dummy.moveHitConnected &&
+      dummy.moveFrame >= m.startup + 3
+    ) {
+      ai.comboFinisherProj = false;
+      dummy.state = 'IDLE';
+      dummy.currentMove = null;
+      dummy.moveFrame = 0;
+      ai.comboIndex = 0;
+      ai.comboLen = 0;
+      fireEnemyOrb(ai, dummy, dirToHero, floorConfig, callbacks, hero);
+      if (callbacks && callbacks.onEnemyProjectileCast) callbacks.onEnemyProjectileCast(dummy, floorConfig.kind);
+      ai.projCooldown = Math.round(Math.max(48, (118 - tier * 10) * diff.projCdMult));
+      ai.attackCooldown = Math.round(20 * diff.cdMult);
+      dummy.applyPhysics(false, callbacks);
+      return;
+    }
+
     if (dummy.moveFrame >= total) {
       dummy.state = 'IDLE';
       dummy.currentMove = null;
@@ -689,6 +802,7 @@ export function updateArcadeAi(ai, dummy, hero, floorConfig, callbacks) {
       dummy.moveHitConnected = false;
       ai.comboIndex = 0;
       ai.comboLen = 0;
+      ai.comboFinisherProj = false;
 
       // Nikele e Tier 4+ podem dar backdash evasivo pós-string para footsies vivos!
       if ((isNikele || tier >= 4) && edgeDist < 42 && ai.dashCooldown <= 0 && Math.random() < (isNikele ? 0.52 : 0.28)) {
@@ -713,8 +827,8 @@ export function updateArcadeAi(ai, dummy, hero, floorConfig, callbacks) {
         ai.projBurstDelay = 14;
       }
       const nikeleMult = isNikele && ai.wig.enabled && !ai.wig.attached ? 0.80 : 1.0;
-      ai.projCooldown = Math.round(Math.max(58, 138 - tier * 11 - (ai.bossPhase - 1) * 16) * nikeleMult);
-      ai.attackCooldown = 20;
+      ai.projCooldown = Math.round(Math.max(48, 138 - tier * 11 - (ai.bossPhase - 1) * 16) * nikeleMult * diff.projCdMult);
+      ai.attackCooldown = Math.round(20 * diff.cdMult);
     }
     return;
   }
@@ -777,19 +891,21 @@ export function updateArcadeAi(ai, dummy, hero, floorConfig, callbacks) {
     }
   }
 
-  // Defesa reativa quando herói está atacando perto
-  const blockChance =
+  // Defesa reativa escalada pela Dificuldade (MOLEZA / NORMAL / PESADÃO)
+  const rawBlock =
     tier === 1 ? 0.14 :
     tier === 2 ? 0.22 :
     tier === 3 ? 0.30 :
     tier === 4 ? 0.36 :
     tier === 5 ? 0.42 :
     tier === 6 ? 0.46 : 0.50;
+  const blockChance = Math.min(0.76, rawBlock * diff.blockMult);
 
   if (hero.state === 'ATTACK' && edgeDist < 88) {
-    // Punição de Whiff em Tier 3+ se o herói errou o golpe e está em recovery!
+    // Punição de Whiff em Tier 3+ (desligada no MOLEZA!)
     const mH = hero.currentMove;
     if (
+      diff.whiffPunish &&
       tier >= 3 &&
       mH &&
       !hero.moveHitConnected &&
@@ -812,12 +928,12 @@ export function updateArcadeAi(ai, dummy, hero, floorConfig, callbacks) {
 
   // Anti-aéreo quando o herói pula por cima!
   if (!hero.grounded && hero.y < STAGE.floorY - 45 && edgeDist < 95 && ai.antiAirCooldown <= 0) {
-    const aaChance = Math.min(0.88, 0.18 + tier * 0.10);
+    const aaChance = Math.min(0.92, (0.18 + tier * 0.10) * diff.antiAirMult);
     if (Math.random() < aaChance) {
       const aaMove = (tier >= 3 && MOVES.LAUNCHER) ? MOVES.LAUNCHER : MOVES.HP;
       if (aaMove) dummy.startMove(aaMove, callbacks, hero);
-      ai.antiAirCooldown = 55;
-      ai.attackCooldown = 26;
+      ai.antiAirCooldown = Math.round(55 * diff.cdMult);
+      ai.attackCooldown = Math.round(26 * diff.cdMult);
       dummy.vx = 0;
       return;
     }
@@ -825,13 +941,13 @@ export function updateArcadeAi(ai, dummy, hero, floorConfig, callbacks) {
   }
 
   // Ataque corpo-a-corpo (inicia combo encadeado!)
-  if (edgeDist <= 60 && ai.attackCooldown <= 0) {
-    queueAiCombo(ai, tier, ai.bossPhase, isNikele);
+  if (edgeDist <= 64 && ai.attackCooldown <= 0) {
+    queueAiCombo(ai, tier, ai.bossPhase, isNikele, diff);
     const firstMove = ai.comboQueue[0];
     ai.comboIndex = 1;
     if (firstMove) dummy.startMove(firstMove, callbacks, hero);
-    const cdBase = Math.max(12, 38 - tier * 4 - (ai.bossPhase - 1) * 5);
-    ai.attackCooldown = cdBase + Math.floor(Math.random() * 11);
+    const cdBase = Math.max(9, Math.round((38 - tier * 4 - (ai.bossPhase - 1) * 5) * diff.cdMult));
+    ai.attackCooldown = cdBase + Math.floor(Math.random() * 10);
     dummy.vx = 0;
     return;
   }
@@ -876,7 +992,7 @@ export function updateArcadeAi(ai, dummy, hero, floorConfig, callbacks) {
   }
 
   const rageMult = isNikele && ai.wig.enabled && !ai.wig.attached ? 1.12 : 1.0;
-  const moveSpd = (3.6 + tier * 0.34 + (ai.bossPhase - 1) * 0.45) * rageMult;
+  const moveSpd = (3.6 + tier * 0.34 + (ai.bossPhase - 1) * 0.45) * rageMult * diff.speedMult;
   dummy.vx = ai.walkDir * moveSpd;
   if (Math.abs(dummy.vx) > 0.2) {
     dummy.state = 'WALK';

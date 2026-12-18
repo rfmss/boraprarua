@@ -4,7 +4,7 @@
 // - Abrir EDITAR cria snapshot: CANCELAR (ou fechar sem salvar) descarta mudanças acidentais.
 // - Clicar no preset já ativo NUNCA reseta suas posições; cada preset guarda seu próprio ajuste customizado.
 
-const STORAGE_KEY_LANDSCAPE = 'bpr_hud_layout_v4';
+const STORAGE_KEY_LANDSCAPE = 'bpr_hud_layout_v5';
 const STORAGE_KEY_PORTRAIT = 'bpr_hud_layout_portrait_v3';
 const LEGACY_STORAGE_KEYS = ['rellik_hud_layout_v2'];
 const ACTION_BUTTON_IDS = ['LP', 'HP', 'SP', 'LK', 'HK', 'SUPER'];
@@ -68,14 +68,14 @@ export const HUD_PRESETS = {
       SUPER: { code: '★', sub: 'RAJADÃO' }
     },
     controls: {
-      // Botões e D-Pad confortáveis de fábrica (podendo encostar/invadir levemente a borda da telinha!)
-      dpad:  { x: 9.8,  y: 70, scale: 1.12 },
-      LP:    { x: 81.5, y: 61, scale: 1.02 },
-      HP:    { x: 88.4, y: 56, scale: 1.02 },
-      SP:    { x: 95.2, y: 60, scale: 1.02 },
-      LK:    { x: 81.8, y: 81, scale: 1.02 },
-      HK:    { x: 88.6, y: 77, scale: 1.02 },
-      SUPER: { x: 95.4, y: 81, scale: 1.08 }
+      // Controles 100% encaixados na carcaça física lateral do Game Boy (sem invadir a arena!)
+      dpad:  { x: 9.8,  y: 70,   scale: 1.12 },
+      LP:    { x: 85.2, y: 61,   scale: 0.94 },
+      HP:    { x: 90.5, y: 55.5, scale: 0.94 },
+      SP:    { x: 95.8, y: 60,   scale: 0.94 },
+      LK:    { x: 85.2, y: 80.5, scale: 0.94 },
+      HK:    { x: 90.5, y: 76.5, scale: 0.94 },
+      SUPER: { x: 95.8, y: 81,   scale: 0.98 }
     }
   },
   kofas: {
@@ -145,7 +145,7 @@ function sanitizeLayoutData(raw, fallbackPreset, orientation = 'landscape') {
       const y = Number(src.y);
       const scale = Number(src.scale);
       base.controls[id] = {
-        x: Number.isFinite(x) ? Math.max(5, Math.min(95, x)) : base.controls[id].x,
+        x: Number.isFinite(x) ? Math.max(4, Math.min(96.5, x)) : base.controls[id].x,
         y: Number.isFinite(y) ? Math.max(16, Math.min(93, y)) : base.controls[id].y,
         scale: Number.isFinite(scale) ? Math.max(0.55, Math.min(1.75, scale)) : base.controls[id].scale
       };

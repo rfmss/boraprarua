@@ -1,6 +1,7 @@
 // Rellik Fight v0.2 — Entrada Tátil Zero-Latência (D-pad SNES Háptico Throttled + 6 Botões / KOFAS + Defesa 2 Dedos + Teclado)
 
 import { INPUT_BUFFER_FRAMES } from './constants.js';
+import { getTopActiveModal, moveFocus2D, focusPrimaryInModal } from './menu-nav.js';
 
 const CARDINALS = new Set(['U', 'D', 'L', 'R']);
 const DIAGONALS = new Set(['UL', 'UR', 'DL', 'DR']);
@@ -81,20 +82,13 @@ export class InputController {
     // Input Buffer pré-alocado/enxuto
     this.buffer = [];
 
-    this.dpadArms = {
-      U: dpadZone.querySelector('[data-dir="U"]'),
-      D: dpadZone.querySelector('[data-dir="D"]'),
-      L: dpadZone.querySelector('[data-dir="L"]'),
-      R: dpadZone.querySelector('[data-dir="R"]')
-    };
-    this.diagDots = {
-      UL: dpadZone.querySelector('[data-diag="UL"]'),
-      UR: dpadZone.querySelector('[data-diag="UR"]'),
-      DL: dpadZone.querySelector('[data-diag="DL"]'),
-      DR: dpadZone.querySelector('[data-diag="DR"]')
-    };
-    this.thumbDot = document.getElementById('dpad-thumb-dot');
+    this._lastDpadVisual = 'N';
     this.btnSuper = document.getElementById('btn-super');
+    this.actionBtns = {};
+    this._glowTimers = {};
+    controlsLayer.querySelectorAll('.fight-btn[data-action]').forEach((btn) => {
+      this.actionBtns[btn.dataset.action] = btn;
+    });
 
     // Estado reutilizável (Zero-GC por frame!)
     this._stateObj = {
@@ -165,6 +159,36 @@ export class InputController {
   updateSuperReadyUI(isReady) {
     if (this.btnSuper) {
       this.btnSuper.classList.toggle('super-ready', Boolean(isReady));
+    }
+  }
+
+  flashButtonGlow(action, durationMs = 190) {
+    const btn = this.actionBtns[action];
+    if (!btn) return;
+    if (this._glowTimers[action]) {
+      window.clearTimeout(this._glowTimers[action]);
+    }
+    btn.classList.add('is-glow');
+    this._glowTimers[action] = window.setTimeout(() => {
+      btn.classList.remove('is-glow');
+      this._glowTimers[action] = 0;
+    }, durationMs);
+  }
+
+  _syncDpadVisual() {
+    if (!this.dpadZone) return;
+    let state = 'N';
+    if (this.touchDir !== 'N') {
+      state = this.touchDir;
+    } else if (this.dpadPointerId !== null) {
+      state = 'C';
+    } else {
+      const kDir = this.peekDirection();
+      if (kDir && kDir !== 'N') state = kDir;
+    }
+    if (state !== this._lastDpadVisual) {
+      this._lastDpadVisual = state;
+      this.dpadZone.dataset.dpadState = state;
     }
   }
 
@@ -251,20 +275,11 @@ export class InputController {
       const cy = rect.top + rect.height * 0.5;
       const dx = e.clientX - cx;
       const dy = e.clientY - cy;
-      const maxR = rect.width * 0.44;
       const dist = Math.hypot(dx, dy);
-
-      const clampedR = Math.min(dist, maxR * 0.34);
-      const angle = Math.atan2(dy, dx);
-      if (this.thumbDot) {
-        const tx = dist > 4 ? Math.cos(angle) * clampedR : 0;
-        const ty = dist > 4 ? Math.sin(angle) * clampedR : 0;
-        this.thumbDot.style.transform = `translate(${tx.toFixed(1)}px, ${ty.toFixed(1)}px)`;
-        this.thumbDot.classList.toggle('active', dist > rect.width * 0.11);
-      }
 
       if (dist < rect.width * 0.11) {
         this._setTouchDir('N');
+        this._syncDpadVisual();
         return;
       }
 
@@ -321,11 +336,8 @@ export class InputController {
     const releaseDpad = (e) => {
       if (e.pointerId !== this.dpadPointerId) return;
       this.dpadPointerId = null;
-      if (this.thumbDot) {
-        this.thumbDot.style.transform = 'translate(0px, 0px)';
-        this.thumbDot.classList.remove('active');
-      }
       this._setTouchDir('N');
+      this._syncDpadVisual();
     };
 
     this.dpadZone.addEventListener('pointerup', releaseDpad);
@@ -334,7 +346,10 @@ export class InputController {
   }
 
   _setTouchDir(nextDir) {
-    if (nextDir === this.touchDir) return;
+    if (nextDir === this.touchDir) {
+      this._syncDpadVisual();
+      return;
+    }
     this.touchDir = nextDir;
     this._trackDirectionGestures(nextDir);
 
@@ -344,14 +359,7 @@ export class InputController {
       this._vibrate('dpad', 16);
     }
 
-    this.dpadArms.U.classList.toggle('active', nextDir.includes('U'));
-    this.dpadArms.D.classList.toggle('active', nextDir.includes('D'));
-    this.dpadArms.L.classList.toggle('active', nextDir.includes('L'));
-    this.dpadArms.R.classList.toggle('active', nextDir.includes('R'));
-
-    Object.keys(this.diagDots).forEach((key) => {
-      this.diagDots[key].classList.toggle('active', nextDir === key);
-    });
+    this._syncDpadVisual();
   }
 
   _bindActionButtons() {
@@ -509,14 +517,13 @@ export class InputController {
       KeyJ: 'LK',
       KeyK: 'HK',
       KeyL: 'SUPER',
-      KeyP: 'SUPER',
       ShiftLeft: 'ROLL',
       ShiftRight: 'ROLL'
     };
 
     const combatNavKeys = new Set([
       'Space', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight',
-      'KeyW', 'KeyA', 'KeyS', 'KeyD', 'KeyU', 'KeyI', 'KeyO', 'KeyJ', 'KeyK', 'KeyL', 'KeyP',
+      'KeyW', 'KeyA', 'KeyS', 'KeyD', 'KeyU', 'KeyI', 'KeyO', 'KeyJ', 'KeyK', 'KeyL',
       'Slash', 'Quote', 'F3'
     ]);
 
@@ -524,26 +531,48 @@ export class InputController {
       const isEditable = e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA' || e.target.isContentEditable);
       if (isEditable) return;
 
-      // Bloqueia busca automática ("Find as you type" do Firefox), Ctrl+F e F3 para NUNCA sair do modo fullscreen!
+      // Bloqueia Ctrl+F e F3 para nunca interromper o fullscreen
       const isFindShortcut = ((e.ctrlKey || e.metaKey) && String(e.key || '').toLowerCase() === 'f') || e.code === 'F3';
-      const isPlainTypingKey = !e.ctrlKey && !e.metaKey && !e.altKey && typeof e.key === 'string' && e.key.length === 1;
-      if (isFindShortcut || isPlainTypingKey || combatNavKeys.has(e.code)) {
+      if (isFindShortcut) {
         e.preventDefault();
       }
 
       if (this.isEditing()) return;
       if (this.isUiBlocked && this.isUiBlocked()) return;
+
+      // Em combate: Enter ou P funcionam como START / PAUSA (padrão fliperama!)
+      if ((e.code === 'Enter' || e.code === 'KeyP') && !e.repeat && this.onPauseToggle) {
+        e.preventDefault();
+        this.sound.unlock();
+        this.onPauseToggle();
+        return;
+      }
+
+      const isPlainTypingKey = !e.ctrlKey && !e.metaKey && !e.altKey && typeof e.key === 'string' && e.key.length === 1;
+      if (isPlainTypingKey || combatNavKeys.has(e.code)) {
+        e.preventDefault();
+      }
+
       if (e.repeat) return;
       this.sound.unlock();
       this.keys.add(e.code);
       this._trackDirectionGestures(this.peekDirection());
+      this._syncDpadVisual();
       const mapped = keyMap[e.code];
-      if (mapped) this._emit(mapped);
+      if (mapped) {
+        if (this.actionBtns[mapped]) this.actionBtns[mapped].classList.add('pressed');
+        this._emit(mapped);
+      }
     });
 
     window.addEventListener('keyup', (e) => {
       this.keys.delete(e.code);
       this._trackDirectionGestures(this.peekDirection());
+      this._syncDpadVisual();
+      const mapped = keyMap[e.code];
+      if (mapped && this.actionBtns[mapped]) {
+        this.actionBtns[mapped].classList.remove('pressed');
+      }
     });
 
     this._bindGamepad();
@@ -560,6 +589,10 @@ export class InputController {
       this.twoFingerCrouch = false;
       this.holdGuard = false;
       this._setTouchDir('N');
+      this._syncDpadVisual();
+      Object.keys(this.actionBtns).forEach((k) => {
+        this.actionBtns[k].classList.remove('pressed');
+      });
     });
   }
 
@@ -615,12 +648,15 @@ export class InputController {
         if (dir !== lastDir) {
           lastDir = dir;
           this._trackDirectionGestures(dir);
+          this._syncDpadVisual();
         }
         for (const i in btnMap) {
           const now = b(Number(i));
+          const act = btnMap[i];
+          if (this.actionBtns[act]) this.actionBtns[act].classList.toggle('pressed', now);
           if (now && !prev[i]) {
             this.sound.unlock();
-            this._emit(btnMap[i]);
+            this._emit(act);
           }
           prev[i] = now;
         }
@@ -657,11 +693,10 @@ export class InputController {
     requestAnimationFrame(poll);
   }
 
-  // Navega menus (pausa, capa, elenco, manual) com o controle: D-Pad/analógico move o foco, A confirma, B volta/fecha.
+  // Navega menus (capa, elenco, torre, pausa, continue, oficina, guia, vitória) com o controle:
+  // D-Pad/analógico move o foco (compartilhado com teclado via menu-nav.js), A confirma, B volta/fecha, Start joga!
   _gamepadMenu(pad) {
-    const modal = ['pause-modal', 'guide-modal', 'roster-modal', 'splash-modal', 'title-modal']
-      .map((id) => document.getElementById(id))
-      .find((m) => m && !m.hidden);
+    const modal = getTopActiveModal();
     if (!modal) return;
     const b = (i) => Boolean(pad.buttons[i] && pad.buttons[i].pressed);
     const ax = pad.axes[0] || 0;
@@ -672,51 +707,39 @@ export class InputController {
     if (b(12) || ay < -0.6) dy = -1; else if (b(13) || ay > 0.6) dy = 1;
     const st = this._gpMenu || (this._gpMenu = { a: false, b: false, start: false, dirAt: 0 });
     const now = performance.now();
-    const items = Array.from(modal.querySelectorAll('button')).filter((el) => !el.disabled && el.offsetParent !== null);
-    if (!items.length) return;
-    let cur = items.includes(document.activeElement) ? document.activeElement : null;
     if ((dx || dy) && now - st.dirAt > 190) {
       st.dirAt = now;
-      if (!cur) {
-        cur = items[0];
-      } else {
-        const r = cur.getBoundingClientRect();
-        const cx = r.left + r.width / 2;
-        const cy = r.top + r.height / 2;
-        let best = null;
-        let bestScore = Infinity;
-        for (const el of items) {
-          if (el === cur) continue;
-          const q = el.getBoundingClientRect();
-          const ex = q.left + q.width / 2 - cx;
-          const ey = q.top + q.height / 2 - cy;
-          const along = dx ? ex * dx : ey * dy;
-          const across = dx ? Math.abs(ey) : Math.abs(ex);
-          if (along <= 4) continue;
-          const score = along + across * 2;
-          if (score < bestScore) { bestScore = score; best = el; }
-        }
-        if (best) cur = best;
-      }
-      cur.focus({ preventScroll: false });
-      cur.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+      moveFocus2D(modal, dx, dy, this.sound);
     }
     const a = b(0);
     if (a && !st.a) {
       this.sound.unlock();
-      (cur || items.find((el) => el.classList.contains('primary')) || items[0]).click();
+      const cur = modal.contains(document.activeElement) ? document.activeElement : null;
+      if (modal.id === 'roster-modal' && cur && cur.classList.contains('roster-slot')) {
+        const go = modal.querySelector('#btn-roster-start');
+        if (go && !go.disabled) go.click();
+      } else if (cur && typeof cur.click === 'function') {
+        cur.click();
+      } else {
+        const primary = focusPrimaryInModal(modal);
+        if (primary && typeof primary.click === 'function') primary.click();
+      }
     }
     st.a = a;
     const back = b(1);
     if (back && !st.b) {
-      const closer = modal.querySelector('#btn-pause-resume, #btn-guide-close, #btn-roster-back');
-      if (closer) closer.click();
+      const closer = modal.querySelector('#btn-pause-resume, #btn-guide-close, #btn-roster-back, #btn-suggest-close, #btn-continue-no');
+      if (closer && closer.offsetParent !== null) {
+        closer.click();
+      } else {
+        window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', code: 'Escape', bubbles: true }));
+      }
     }
     st.b = back;
     const start = b(9);
     if (start && !st.start) {
-      const go = modal.querySelector('#btn-splash-gate, #btn-splash-start, #btn-pause-resume, #btn-roster-start, #btn-title-roster');
-      if (go && go.offsetParent !== null) go.click();
+      const go = modal.querySelector('#btn-splash-gate, #btn-splash-start, #btn-continue-yes, #btn-pause-resume, #btn-roster-start, #btn-title-tower, #btn-title-roster, #btn-victory-rematch');
+      if (go && !go.disabled && go.offsetParent !== null) go.click();
     }
     st.start = start;
   }

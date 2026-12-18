@@ -26,15 +26,15 @@ if (channel !== 'apk' && channel !== 'playstore') {
   process.exit(1);
 }
 
-const versionName = getArg('version-name', process.env.BPR_VERSION_NAME || '0.55.4');
-const versionCode = Number(getArg('version-code', process.env.BPR_VERSION_CODE || '554'));
+const versionName = getArg('version-name', process.env.BPR_VERSION_NAME || '0.56.8');
+const versionCode = Number(getArg('version-code', process.env.BPR_VERSION_CODE || '568'));
 
 // Arquivos mortos/orfaos que nao devem inflar o APK/AAB
 const EXCLUDED_REL_PATHS = new Set([
   'assets/poster-bora-pra-rua.png',
   'assets/logo-bora-pra-rua.svg',
-  'assets/sfx/special_coringa_hino.ogg',
-  'assets/sfx/special_coringa_trabalhador.ogg'
+  'assets/sfx/special_coringa_hino.mp3',
+  'assets/sfx/special_coringa_trabalhador.mp3'
 ]);
 
 let copiedFiles = 0;

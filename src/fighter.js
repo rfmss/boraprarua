@@ -18,6 +18,7 @@ export class Fighter {
     this.hp = this.maxHp;
     this.displayHp = this.maxHp;
     this.superMeter = isDummy ? 0 : 100;
+    this.allowPassiveMeterRegen = !isDummy;
 
     this.state = 'IDLE'; // IDLE | WALK | CROUCH | JUMP | DASH | ROLL | ATTACK | HITSTUN | BLOCKSTUN | KNOCKDOWN
     this.stateFrame = 0;
@@ -623,8 +624,8 @@ export class Fighter {
       (holdingBack || inp.twoFingerGuard || inp.holdGuard);
     this.guardCrouching = this.guardActive && (inp.down || inp.twoFingerCrouch);
 
-    // Recarga passiva suave da barra Super no modo treino após pausa
-    if (this.superMeter < 100 && this.state === 'IDLE' && this.stateFrame > 75) {
+    // Recarga passiva suave da barra Super no modo treino após pausa (desligada no Modo Torre!)
+    if (this.allowPassiveMeterRegen && this.superMeter < 100 && this.state === 'IDLE' && this.stateFrame > 75) {
       this.superMeter = Math.min(100, this.superMeter + 0.45);
     }
 
@@ -1100,6 +1101,16 @@ export class Fighter {
     // Cicla pelas 6 poses distintas de contorção ao apanhar (garante ver todas num combo!)
     this.hitVariant = ((this.hitVariant || 0) + 1) % 6;
 
+    // Muro das Fake News (BONUS_WALL): objeto imóvel cravado no chão — nunca voa nem desliza na porrada!
+    if (this.profile && this.profile.id === 'BONUS_WALL') {
+      this.vx = 0;
+      this.vy = 0;
+      this.y = STAGE.floorY;
+      this.state = 'HITSTUN';
+      this.stunFrames = Math.max(8, Math.min(20, hitSpec.hitstun || 14));
+      return { blocked: false, damage: hitSpec.damage || 40 };
+    }
+
     // Sucção (Vacuum) no Especial: puxa o Biro pra perto do coração do feixe/passeata em vez de repelir!
     if (hitSpec.pullToX !== undefined) {
       const clampedX = Math.max(STAGE.leftWall, Math.min(STAGE.rightWall, hitSpec.pullToX));
@@ -1138,6 +1149,12 @@ export class Fighter {
   }
 
   applyPhysics(useJuggleGravity, callbacks) {
+    if (this.profile && this.profile.id === 'BONUS_WALL') {
+      this.vx = 0;
+      this.vy = 0;
+      this.y = STAGE.floorY;
+      return;
+    }
     const wasAirborne = !this.grounded;
     let bounced = false;
 

@@ -618,7 +618,10 @@ body {
     0 3px 0 var(--gb-recess-lip);
 }
 
-.util-btn.rec-btn[hidden] {
+.util-btn[hidden],
+.pause-btn[hidden],
+.roster-vs-pill[hidden],
+.roster-stage-pill[hidden] {
   display: none !important;
 }
 
@@ -697,6 +700,8 @@ body {
   padding: 10px 14px;
   border: none;
   box-shadow: 0 4px 0 var(--bpr-green-b);
+  flex-wrap: wrap;
+  gap: 6px;
 }
 
 .hud-editor-panel > .editor-header .editor-title {
@@ -924,7 +929,8 @@ body {
 }
 
 /* =========================================================
-   D-PAD NINTENDO GAME BOY (COVA MOLDADA NO PLÁSTICO + CRUZ FOSCA)
+   D-PAD ARCADE / GAME BOY ILUSTRADO (10 ESTADOS VIA SPRITE SHEET)
+   Ordem horizontal (10x1): N, U, D, L, R, C, UL, UR, DL, DR
    ========================================================= */
 .dpad-zone {
   width: clamp(132px, 15.2vw, 178px);
@@ -932,227 +938,48 @@ body {
   display: flex;
   align-items: center;
   justify-content: center;
+  overflow: visible;
 }
 
-/* Truque visual: cova circular usinada na cor exata da carcaça do Game Boy! */
-.snes-plate {
-  width: 93%;
-  height: 93%;
-  border-radius: 50%;
-  background: var(--gb-recess);
-  border-top: 3px solid var(--gb-recess-dark);
-  border-left: 3px solid var(--gb-recess-dark);
-  border-right: 3px solid var(--gb-recess-lip);
-  border-bottom: 3px solid var(--gb-recess-lip);
-  box-shadow: inset 0 2px 0 rgba(0, 0, 0, 0.08);
-  display: flex;
-  align-items: center;
-  justify-content: center;
+.dpad-sprite {
+  width: 100%;
+  height: 100%;
   pointer-events: none;
+  background-image: url('../assets/ui/dpad-states.webp');
+  background-size: 1000% 100%;
+  background-repeat: no-repeat;
+  background-position: 0% 0%;
+  filter: drop-shadow(0 4px 5px rgba(8, 12, 22, 0.38));
+  will-change: background-position;
 }
 
-.snes-dpad {
-  position: relative;
-  width: 82%;
-  height: 82%;
-  pointer-events: none;
-}
-
-/* Base 3D sólida da cruz Game Boy */
-.dpad-shadow-v,
-.dpad-shadow-h {
-  position: absolute;
-  background: var(--dpad-cross-side);
-  border-radius: 7px;
-}
-
-.dpad-shadow-v {
-  left: 33%;
-  top: 7%;
-  width: 34%;
-  height: 91%;
-}
-
-.dpad-shadow-h {
-  left: 4%;
-  top: 37%;
-  width: 92%;
-  height: 34%;
-}
-
-/* Topo físico da cruz grafite fosco Game Boy */
-.dpad-cross-v,
-.dpad-cross-h {
-  position: absolute;
-  background: var(--dpad-cross);
-  border-top: 2px solid var(--dpad-cross-hi);
-  border-left: 1.5px solid var(--dpad-cross-hi);
-  border-right: 1.5px solid var(--dpad-cross-side);
-  border-bottom: 1.5px solid var(--dpad-cross-side);
-  border-radius: 6px;
-}
-
-.dpad-cross-v {
-  left: 33%;
-  top: 2%;
-  width: 34%;
-  height: 91%;
-}
-
-.dpad-cross-h {
-  left: 4%;
-  top: 32%;
-  width: 92%;
-  height: 34%;
-}
-
-.dpad-arm {
-  position: absolute;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  border-radius: 5px;
-  z-index: 2;
-}
-
-.dpad-up    { left: 35%; top: 4%; width: 30%; height: 29%; flex-direction: column; gap: 3px; }
-.dpad-down  { left: 35%; bottom: 8%; width: 30%; height: 29%; flex-direction: column-reverse; gap: 3px; }
-.dpad-left  { left: 6%; top: 34%; width: 29%; height: 30%; flex-direction: row; gap: 3px; }
-.dpad-right { right: 6%; top: 34%; width: 29%; height: 30%; flex-direction: row-reverse; gap: 3px; }
-
-/* Ranhuras táteis clássicas Nintendo Game Boy */
-.dpad-grooves {
-  display: block;
-  background: var(--dpad-groove);
-  border-radius: 2px;
-}
-
-.dpad-up .dpad-grooves,
-.dpad-down .dpad-grooves {
-  width: 16px;
-  height: 2.5px;
-  box-shadow: 0 4.5px 0 var(--dpad-groove);
-}
-
-.dpad-left .dpad-grooves,
-.dpad-right .dpad-grooves {
-  width: 2.5px;
-  height: 16px;
-  box-shadow: 4.5px 0 0 var(--dpad-groove);
-}
-
-.dpad-tri {
-  width: 0;
-  height: 0;
-}
-
-.dpad-up .dpad-tri {
-  border-left: 5px solid transparent;
-  border-right: 5px solid transparent;
-  border-bottom: 7px solid var(--dpad-tri);
-}
-.dpad-down .dpad-tri {
-  border-left: 5px solid transparent;
-  border-right: 5px solid transparent;
-  border-top: 7px solid var(--dpad-tri);
-}
-.dpad-left .dpad-tri {
-  border-top: 5px solid transparent;
-  border-bottom: 5px solid transparent;
-  border-right: 7px solid var(--dpad-tri);
-}
-.dpad-right .dpad-tri {
-  border-top: 5px solid transparent;
-  border-bottom: 5px solid transparent;
-  border-left: 7px solid var(--dpad-tri);
-}
-
-.dpad-arm.active {
-  background: var(--dpad-active);
-  transform: translateY(2px);
-}
-
-.dpad-arm.active .dpad-grooves {
-  background: var(--dpad-active-groove);
-  box-shadow: none;
-}
-
-.dpad-arm.active .dpad-tri {
-  border-bottom-color: var(--dpad-active-tri);
-  border-top-color: var(--dpad-active-tri);
-  border-left-color: var(--dpad-active-tri);
-  border-right-color: var(--dpad-active-tri);
-}
-
-/* Concavidade circular no miolo da cruz do Game Boy */
-.dpad-center {
-  position: absolute;
-  left: 35%;
-  top: 34%;
-  width: 30%;
-  height: 30%;
-  border-radius: 50%;
-  background: var(--dpad-dimple);
-  border-top: 2px solid var(--dpad-cross-side);
-  border-left: 1.5px solid var(--dpad-cross-side);
-  border-right: 1.5px solid var(--dpad-cross-hi);
-  border-bottom: 1.5px solid var(--dpad-cross-hi);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  z-index: 3;
-}
-
-.dpad-thumb-dot {
-  width: 9px;
-  height: 9px;
-  border-radius: 50%;
-  background: var(--dpad-cross-hi);
-}
-
-.dpad-thumb-dot.active {
-  background: var(--dpad-active);
-}
-
-/* Marcações discretas de diagonal em baixo-relevo no plástico */
-.diag-dot {
-  position: absolute;
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  background: var(--dpad-diag);
-  border: 1px solid var(--dpad-diag-edge);
-}
-
-.diag-ul { left: 11%; top: 11%; }
-.diag-ur { right: 11%; top: 11%; }
-.diag-dl { left: 11%; bottom: 13%; }
-.diag-dr { right: 11%; bottom: 13%; }
-
-.diag-dot.active {
-  background: var(--dpad-diag-active);
-  border-color: var(--gb-shell-hi);
-  transform: scale(1.25);
-}
+.dpad-zone[data-dpad-state="N"]  .dpad-sprite { background-position-x: 0%; }
+.dpad-zone[data-dpad-state="U"]  .dpad-sprite { background-position-x: 11.1111%; }
+.dpad-zone[data-dpad-state="D"]  .dpad-sprite { background-position-x: 22.2222%; }
+.dpad-zone[data-dpad-state="L"]  .dpad-sprite { background-position-x: 33.3333%; }
+.dpad-zone[data-dpad-state="R"]  .dpad-sprite { background-position-x: 44.4444%; }
+.dpad-zone[data-dpad-state="C"]  .dpad-sprite { background-position-x: 55.5556%; }
+.dpad-zone[data-dpad-state="UL"] .dpad-sprite { background-position-x: 66.6667%; }
+.dpad-zone[data-dpad-state="UR"] .dpad-sprite { background-position-x: 77.7778%; }
+.dpad-zone[data-dpad-state="DL"] .dpad-sprite { background-position-x: 88.8889%; }
+.dpad-zone[data-dpad-state="DR"] .dpad-sprite { background-position-x: 100%; }
 
 /* =========================================================
-   BOTÕES GAME BOY / NINTENDO PASTÉIS REALISTAS (IMPRESSOS NO PLÁSTICO!)
+   BOTÕES ARCADE ILUSTRADOS (6 CORES × 3 ESTADOS: REPOUSO / PRESS / BRILHO)
+   Textos programados (SB/SA/SM/CB/CA/★ + sub) mantidos nítidos sobre a arte!
    ========================================================= */
 .fight-btn {
   width: clamp(54px, 6.0vw, 72px);
   height: clamp(54px, 6.0vw, 72px);
   border-radius: 50%;
-  border-top: 2.5px solid var(--gb-recess-dark);
-  border-left: 2.5px solid var(--gb-recess-dark);
-  border-right: 2.5px solid var(--gb-recess-lip);
-  border-bottom: 2.5px solid var(--gb-recess-lip);
-  /* Truque visual: o alojamento tem a cor exata da cava do plástico do Game Boy! */
-  background: var(--gb-recess);
-  padding: clamp(4px, 0.52vw, 6px);
+  border: none;
+  background: transparent;
+  padding: 0;
   display: flex;
   align-items: center;
   justify-content: center;
-  box-shadow: inset 0 2px 0 rgba(0, 0, 0, 0.14);
+  box-shadow: none;
+  overflow: visible;
   cursor: pointer;
 }
 
@@ -1161,32 +988,50 @@ body {
   width: 100%;
   height: 100%;
   border-radius: 50%;
+  overflow: visible;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
   gap: 1px;
+  padding-bottom: 12%;
   font-family: var(--ui-font);
-  color: var(--lp-ink);
-  border: 1.5px solid rgba(30, 26, 28, 0.28);
-  box-shadow:
-    inset 0 2px 0 rgba(255, 255, 255, 0.22),
-    inset 0 -3px 0 rgba(0, 0, 0, 0.14),
-    0 4px 0 var(--cap-side, #4c6d8f);
-  transform: translateY(-2.5px);
-  transition: transform 40ms ease, box-shadow 40ms ease;
+  color: #f8fbff;
+  background: transparent;
+  border: none;
+  box-shadow: none;
+  transform: none;
+  isolation: isolate;
 }
 
-/* Reflexo plástico fosco suave (estilo cápsula Nintendo côncava, sem gradiente!) */
-.btn-glint {
+.btn-cap::before {
+  content: '';
   position: absolute;
-  top: 4px;
-  left: 25%;
-  width: 50%;
-  height: 4px;
-  border-radius: 999px;
-  background: rgba(255, 252, 245, 0.28);
+  left: 50%;
+  top: 50%;
+  width: 171.5%;
+  height: 171.5%;
+  transform: translate(-50%, -50%);
+  background-image: url('../assets/ui/arcade-btn-faces.webp');
+  background-size: 300% 600%;
+  background-repeat: no-repeat;
+  background-position-x: 0%;
+  background-position-y: var(--btn-row-y, 0%);
+  filter: drop-shadow(0 3px 4px rgba(8, 12, 22, 0.36));
   pointer-events: none;
+  z-index: -1;
+}
+
+.btn-glint {
+  display: none;
+}
+
+.fight-btn .btn-code,
+.fight-btn .btn-sub {
+  position: relative;
+  z-index: 1;
+  pointer-events: none;
+  transition: transform 40ms ease;
 }
 
 .fight-btn .btn-code {
@@ -1199,67 +1044,121 @@ body {
 .fight-btn .btn-sub {
   font-size: clamp(7px, 0.78vw, 9px);
   font-weight: 800;
-  letter-spacing: 0.04em;
-  opacity: 0.90;
+  letter-spacing: 0.03em;
+  line-height: 1;
+  opacity: 0.96;
 }
 
-/* 6 Cores Pastéis Foscas (conforto ocular + identificação instantânea!) */
+/* 6 Cores / Linhas do Sprite Sheet (SB azul, SA amarelo, SM rosa, CB verde, CA laranja, ★ dourado) */
 .btn-lp .btn-cap {
-  background: var(--lp-face);
-  --cap-side: var(--lp-side);
-  color: var(--lp-ink);
+  --btn-row-y: 0%;
+  color: #f8fbff;
+  text-shadow: 0 1.5px 2px rgba(4, 22, 62, 0.88), 0 0 1px rgba(4, 22, 62, 0.95);
 }
 
 .btn-hp .btn-cap {
-  background: var(--hp-face);
-  --cap-side: var(--hp-side);
-  color: var(--hp-ink);
+  --btn-row-y: 20%;
+  color: #2e1902;
+  text-shadow: 0 1px 0 rgba(255, 246, 200, 0.65);
 }
 
 .btn-sp .btn-cap {
-  background: var(--sp-face);
-  --cap-side: var(--sp-side);
-  color: var(--sp-ink);
+  --btn-row-y: 40%;
+  color: #fff7fc;
+  text-shadow: 0 1.5px 2px rgba(78, 6, 44, 0.88), 0 0 1px rgba(78, 6, 44, 0.95);
 }
 
 .btn-lk .btn-cap {
-  background: var(--lk-face);
-  --cap-side: var(--lk-side);
-  color: var(--lk-ink);
+  --btn-row-y: 60%;
+  color: #f4fff7;
+  text-shadow: 0 1.5px 2px rgba(4, 48, 22, 0.88), 0 0 1px rgba(4, 48, 22, 0.95);
 }
 
 .btn-hk .btn-cap {
-  background: var(--hk-face);
-  --cap-side: var(--hk-side);
-  color: var(--hk-ink);
+  --btn-row-y: 80%;
+  color: #fff8f2;
+  text-shadow: 0 1.5px 2px rgba(82, 18, 4, 0.88), 0 0 1px rgba(82, 18, 4, 0.95);
 }
 
 .btn-super .btn-cap {
-  background: var(--super-face);
-  --cap-side: var(--super-side);
-  color: var(--super-ink);
+  --btn-row-y: 100%;
+  color: #fff8dc;
+  justify-content: flex-end;
+  padding-bottom: 4%;
 }
 
-/* Ação física de apertar o botão do Game Boy: afunda limpo dentro da cava! */
-.fight-btn.pressed .btn-cap {
-  transform: translateY(1px);
-  box-shadow:
-    inset 0 2px 0 rgba(0, 0, 0, 0.18),
-    0 1px 0 var(--cap-side, #4c6d8f);
+/* A estrela ★ já vem em alto-relevo dourado no sprite; escondemos o glifo duplicado */
+.btn-super .btn-code {
+  display: none;
 }
 
-/* Estado RAJADÃO PRONTO (âmbar-ouro pastel sem neon ofuscante!) */
-.btn-super.super-ready .btn-cap {
-  background: var(--super-ready-face);
-  --cap-side: var(--super-ready-side);
-  color: var(--super-ready-ink);
-  border: 2px solid var(--super-ready-ring-a);
-  animation: rajadaoReady 780ms steps(2, end) infinite;
+.btn-super .btn-sub {
+  background: rgba(44, 22, 2, 0.86);
+  color: #ffe98a;
+  padding: 2px 5px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 224, 110, 0.55);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.48);
+  text-shadow: 0 1px 1px rgba(0, 0, 0, 0.85);
+  font-size: clamp(6.5px, 0.72vw, 8.5px);
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+  transform: translateY(14%);
 }
 
-@keyframes rajadaoReady {
-  0%, 100% { border-color: var(--super-ready-ring-a); }
-  50% { border-color: var(--super-ready-ring-b); }
+/* Estado PRESSIONADO (col 1 do sprite sheet + afundamento tátil do texto) */
+.fight-btn.pressed .btn-cap::before,
+.fight-btn:active .btn-cap::before {
+  background-position-x: 50%;
+  filter: drop-shadow(0 1px 2px rgba(8, 12, 22, 0.42));
+}
+
+.fight-btn.pressed .btn-code,
+.fight-btn.pressed .btn-sub,
+.fight-btn:active .btn-code,
+.fight-btn:active .btn-sub {
+  transform: translateY(2px);
+}
+
+.btn-super.pressed .btn-sub,
+.btn-super:active .btn-sub {
+  transform: translateY(calc(14% + 2px));
+}
+
+/* Estado ATIVADO / BRILHO (col 2 do sprite sheet — flash de impacto ou RAJADÃO 100%!) */
+.fight-btn.is-glow .btn-cap::before {
+  background-position-x: 100%;
+  filter: drop-shadow(0 0 6px rgba(255, 255, 255, 0.38));
+}
+
+.btn-super.super-ready .btn-cap::before {
+  background-position-x: 100%;
+  filter: drop-shadow(0 0 9px rgba(255, 224, 92, 0.72));
+  animation: rajadaoSpritePulse 0.82s ease-in-out infinite;
+}
+
+.btn-super.super-ready.pressed .btn-cap::before,
+.btn-super.super-ready:active .btn-cap::before {
+  background-position-x: 100%;
+  animation: none;
+  transform: translate(-50%, -48%) scale(0.96);
+}
+
+.btn-super.super-ready .btn-sub {
+  background: #b91c1c;
+  color: #fff7cc;
+  border-color: #fde047;
+}
+
+@keyframes rajadaoSpritePulse {
+  0%, 100% { transform: translate(-50%, -50%) scale(1); }
+  50%      { transform: translate(-50%, -50%) scale(1.06); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .btn-super.super-ready .btn-cap::before {
+    animation: none;
+  }
 }
 
 /* =========================================================
@@ -1336,9 +1235,9 @@ body {
   }
 
   .fight-btn {
-    width: clamp(46px, 13vw, 62px);
-    height: clamp(46px, 13vw, 62px);
-    padding: 4px;
+    width: clamp(48px, 13.4vw, 64px);
+    height: clamp(48px, 13.4vw, 64px);
+    padding: 0;
   }
 
   .fight-btn .btn-code {
@@ -1347,6 +1246,11 @@ body {
 
   .fight-btn .btn-sub {
     font-size: clamp(6.5px, 1.8vw, 8.5px);
+  }
+
+  .btn-super .btn-sub {
+    font-size: clamp(6px, 1.65vw, 8px);
+    padding: 1.5px 4px;
   }
 
   .hud-editor-panel {
@@ -1560,10 +1464,10 @@ body {
   border: none;
   border-left: 5px solid var(--bpr-blue);
   border-radius: 0;
-  padding: 8px 9px;
+  padding: 7px 7px;
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 6px;
   box-shadow: 3px 3px 0 rgba(5, 10, 28, 0.55);
 }
 
@@ -1576,8 +1480,9 @@ body {
 
 .guide-btn-item strong {
   display: block;
-  font-size: 15px;
+  font-size: 14.5px;
   line-height: 1.02;
+  white-space: nowrap;
   color: #0e1633;
 }
 
@@ -1585,33 +1490,59 @@ body {
   display: flex;
   align-items: center;
   gap: 3px;
-  font-size: 11.5px;
+  font-size: 11px;
   font-weight: 700;
   line-height: 1.15;
+  white-space: nowrap;
   color: #20326a;
 }
 
-/* Miniaturas grandes e vibrantes dos botões arcade */
+/* Miniaturas ilustradas dos botões arcade (mesmo sprite sheet do HUD!) */
 .mini-cap {
+  position: relative;
+  isolation: isolate;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 32px;
-  height: 32px;
+  width: 34px;
+  height: 34px;
+  padding-bottom: 4px;
   flex-shrink: 0;
   border-radius: 50%;
-  font-size: 12px;
+  font-size: 11.5px;
   font-weight: 900;
-  border: 2px solid rgba(20, 18, 28, 0.45);
-  box-shadow: 0 3px 0 rgba(0, 0, 0, 0.32);
+  line-height: 1;
+  letter-spacing: 0.01em;
+  background: transparent;
+  border: none;
+  box-shadow: none;
+  overflow: visible;
 }
 
-.cap-lp { background: var(--lp-face); color: var(--lp-ink); }
-.cap-hp { background: var(--hp-face); color: var(--hp-ink); }
-.cap-sp { background: var(--sp-face); color: var(--sp-ink); }
-.cap-lk { background: var(--lk-face); color: var(--lk-ink); }
-.cap-hk { background: var(--hk-face); color: var(--hk-ink); }
-.cap-super { background: var(--super-ready-face); color: var(--super-ready-ink); }
+.mini-cap::before {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 171.5%;
+  height: 171.5%;
+  transform: translate(-50%, -50%);
+  background-image: url('../assets/ui/arcade-btn-faces.webp');
+  background-size: 300% 600%;
+  background-repeat: no-repeat;
+  background-position-x: 0%;
+  background-position-y: var(--mini-row-y, 0%);
+  filter: drop-shadow(0 2px 2px rgba(8, 12, 26, 0.38));
+  pointer-events: none;
+  z-index: -1;
+}
+
+.cap-lp { --mini-row-y: 0%;   color: #f8fbff; text-shadow: 0 1.5px 2px rgba(4, 22, 62, 0.9); }
+.cap-hp { --mini-row-y: 20%;  color: #2e1902; text-shadow: 0 1px 0 rgba(255, 246, 200, 0.65); }
+.cap-sp { --mini-row-y: 40%;  color: #fff7fc; text-shadow: 0 1.5px 2px rgba(78, 6, 44, 0.9); }
+.cap-lk { --mini-row-y: 60%;  color: #f4fff7; text-shadow: 0 1.5px 2px rgba(4, 48, 22, 0.9); }
+.cap-hk { --mini-row-y: 80%;  color: #fff8f2; text-shadow: 0 1.5px 2px rgba(82, 18, 4, 0.9); }
+.cap-super { --mini-row-y: 100%; color: transparent; text-shadow: none; }
 
 /* Setas grossas 3D geométricas (.webp) */
 .dir-arrow {
@@ -1718,6 +1649,8 @@ body {
 .guide-move-row .cmd-seq {
   min-width: 88px;
   justify-content: center;
+  flex-wrap: nowrap;
+  flex-shrink: 0;
 }
 
 .move-super-row {
@@ -1850,9 +1783,55 @@ body {
   color: var(--bpr-yellow);
 }
 
-@media (max-width: 520px) {
+@media (max-width: 540px) {
   .guide-btn-grid {
-    grid-template-columns: repeat(2, 1fr);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 6px;
+  }
+  .guide-btn-item {
+    padding: 5px 5px;
+    gap: 4px;
+    min-width: 0;
+  }
+  .guide-btn-item .mini-cap {
+    width: 26px;
+    height: 26px;
+    padding-bottom: 3px;
+    font-size: 9.5px;
+  }
+  .guide-btn-item strong {
+    font-size: 11.5px;
+  }
+  .guide-btn-item small {
+    font-size: 9.5px;
+    gap: 2px;
+  }
+  .guide-btn-item .guide-ico-sm {
+    height: 14px;
+  }
+  .guide-move-row {
+    gap: 8px;
+    padding: 7px 8px;
+  }
+  .guide-move-row .cmd-seq {
+    min-width: 68px;
+    gap: 4px;
+  }
+  .guide-move-row .mini-cap {
+    width: 28px;
+    height: 28px;
+    padding-bottom: 3px;
+    font-size: 10px;
+  }
+  .guide-move-row .guide-ico-dir,
+  .guide-move-row .guide-ico-md {
+    height: 22px;
+  }
+  .move-info strong {
+    font-size: 14px;
+  }
+  .move-info small {
+    font-size: 11px;
   }
 }
 
@@ -2360,6 +2339,30 @@ body {
   transition: background-color 120ms ease, color 120ms ease, box-shadow 120ms ease;
 }
 
+/* Hierarquia cromática unificada na Capa (Vermelho > Amarelo > Verde > Azul):
+   os selos laterais já sinalizam urgência e categoria mesmo em repouso! */
+.comic-menu-btn.primary .cmb-tag {
+  background: var(--bpr-red);
+  color: var(--bpr-white);
+  box-shadow: 2px 2px 0 var(--bpr-red-b);
+}
+.comic-menu-btn.secondary .cmb-tag {
+  background: var(--bpr-yellow);
+  color: #0a1638;
+  box-shadow: 2px 2px 0 var(--bpr-yellow-b);
+}
+.comic-menu-btn.neutral .cmb-tag {
+  background: var(--bpr-green);
+  color: var(--bpr-white);
+  box-shadow: 2px 2px 0 var(--bpr-green-b);
+}
+.comic-menu-btn.accent .cmb-tag,
+.comic-menu-btn.install-btn .cmb-tag {
+  background: var(--bpr-blue);
+  color: var(--bpr-white);
+  box-shadow: 2px 2px 0 var(--bpr-blue-b);
+}
+
 /* Cores vivas da Bíblia 3D aparecem ao passar o mouse / focar */
 .comic-menu-btn.primary:hover,
 .comic-menu-btn.primary:focus-visible {
@@ -2476,6 +2479,10 @@ body {
 }
 .pause-btn {
   justify-content: flex-start;
+  flex-wrap: wrap;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  min-width: 0;
 }
 
 /* Toast leve de dica de instalação offline (iOS/Desktop) */
@@ -2638,13 +2645,14 @@ body {
 }
 
 .roster-header h1 {
-  font-size: clamp(19px, 3vw, 26px);
+  font-size: clamp(15px, 2.5vw, 24px);
   font-weight: 900;
   font-style: normal;
   letter-spacing: 0.02em;
   color: var(--bpr-white);
-  line-height: 0.95;
-  white-space: nowrap;
+  line-height: 1;
+  white-space: normal;
+  overflow-wrap: anywhere;
 }
 
 .roster-vs-pill {
@@ -3115,12 +3123,12 @@ body {
   }
 
   .roster-grid {
-    padding: 12px 8px 8px;
-    gap: 11px 7px;
+    padding: 8px 8px 6px;
+    gap: 8px 6px;
   }
 
   .slot-thumb {
-    aspect-ratio: 16 / 8.5;
+    aspect-ratio: 16 / 6.2;
   }
 
   .slot-name {
@@ -3155,7 +3163,7 @@ body {
   }
 
   .roster-header h1 {
-    font-size: 17px;
+    font-size: clamp(14px, 4.4vw, 18px);
   }
 
   .roster-vs-pill small,
@@ -3268,7 +3276,8 @@ html.has-gamepad .input-hint #ih-pad-status { color: var(--bpr-yellow); }
 }
 @media (max-height: 420px) { .input-hint { font-size: 9.5px; padding: 6px 10px; } }
 
-/* Modal de Pausa Real (II) — Bíblia 3D Extrudada (zero bege, zero borda preta!) */
+/* Modal de Pausa Real (II) — Bíblia 3D Extrudada com Trilho Único & Hierarquia de Cor
+   (Vermelho = Ação Principal > Amarelo = Partida > Verde = Jogador > Azul = Sistema/App > Branco = Saída) */
 .pause-modal {
   position: fixed;
   inset: 0;
@@ -3281,15 +3290,17 @@ html.has-gamepad .input-hint #ih-pad-status { color: var(--bpr-yellow); }
 }
 .pause-modal[hidden] { display: none; }
 .pause-card {
-  width: min(460px, 94vw);
+  width: min(468px, 94vw);
   max-height: 92dvh;
   overflow-y: auto;
   background: transparent;
   color: var(--bpr-white);
   border: none;
   box-shadow: none;
-  padding: 8px;
+  padding: 14px 10px;
   font-family: var(--bpr-font);
+  /* UM ÚNICO trilho diagonal para o menu inteiro: todas as linhas ficam 100% paralelas sem dente de serra! */
+  transform: skewY(-2.2deg);
 }
 .pause-header {
   display: flex;
@@ -3297,36 +3308,55 @@ html.has-gamepad .input-hint #ih-pad-status { color: var(--bpr-yellow); }
   align-items: flex-start;
   gap: 0;
   padding: 0;
-  margin-bottom: 16px;
+  margin-bottom: 12px;
   border: none;
-  transform: skewY(-6deg);
 }
 .pause-kicker {
   display: inline-block;
-  background: var(--bpr-green);
-  color: var(--bpr-white);
+  background: var(--bpr-yellow);
+  color: #0a1638;
   padding: 3px 12px;
   font-size: 13px;
-  font-weight: 700;
+  font-weight: 900;
   letter-spacing: 0.06em;
-  box-shadow: 1px 1px 0 var(--bpr-green-r), 2px 2px 0 var(--bpr-green-r), 3px 3px 0 var(--bpr-green-b), 4px 4px 0 var(--bpr-green-b);
+  box-shadow: 1px 1px 0 var(--bpr-yellow-r), 2px 2px 0 var(--bpr-yellow-r), 3px 3px 0 var(--bpr-yellow-b);
 }
 .pause-header h2 {
   margin: 0;
-  background: var(--bpr-red);
+  background: #0a1638;
   color: var(--bpr-white);
-  padding: 6px 24px;
-  font-size: 38px;
+  padding: 6px 22px;
+  font-size: 34px;
   font-weight: 900;
   font-style: normal;
-  line-height: 0.9;
-  letter-spacing: 0.03em;
-  box-shadow: 1px 1px 0 var(--bpr-red-r), 2px 2px 0 var(--bpr-red-r), 3px 3px 0 var(--bpr-red-r), 4px 4px 0 var(--bpr-red-b), 5px 5px 0 var(--bpr-red-b), 6px 6px 0 var(--bpr-red-b);
+  line-height: 0.92;
+  letter-spacing: 0.04em;
+  box-shadow: 2px 2px 0 var(--bpr-blue-r), 4px 4px 0 var(--bpr-blue-b), 6px 6px 0 #060d24;
 }
 .pause-menu {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 11px;
+  gap: 9px 10px;
+  align-items: stretch;
+}
+.pause-section-label {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 6px;
+  padding-left: 2px;
+  font-size: 12px;
+  font-weight: 900;
+  letter-spacing: 0.14em;
+  color: rgba(246, 247, 242, 0.86);
+  text-shadow: 0 2px 4px rgba(6, 11, 28, 0.85);
+}
+.pause-section-label::after {
+  content: '';
+  flex: 1;
+  height: 2px;
+  background: rgba(246, 247, 242, 0.24);
 }
 .pause-btn {
   appearance: none;
@@ -3338,52 +3368,91 @@ html.has-gamepad .input-hint #ih-pad-status { color: var(--bpr-yellow); }
   font-weight: 900;
   font-style: normal;
   font-size: 16px;
-  line-height: 1.05;
+  line-height: 1.08;
   letter-spacing: 0.03em;
-  padding: 12px 13px;
+  padding: 11px 13px;
   text-align: left;
   cursor: pointer;
-  transform: skewY(-3deg);
-  box-shadow: 1px 1px 0 var(--bpr-blue-r), 2px 2px 0 var(--bpr-blue-r), 3px 3px 0 var(--bpr-blue-b), 4px 4px 0 var(--bpr-blue-b), 5px 5px 0 var(--bpr-blue-b);
-  transition: transform 80ms ease, box-shadow 80ms ease;
+  transform: none;
+  box-shadow: 2px 2px 0 var(--bpr-blue-r), 4px 4px 0 var(--bpr-blue-b);
+  transition: transform 80ms ease, box-shadow 80ms ease, filter 80ms ease;
 }
-.pause-btn strong {
-  color: var(--bpr-yellow);
+.pause-btn:hover {
+  filter: brightness(1.06);
 }
 .pause-btn:active {
-  transform: skewY(-3deg) translate(4px, 4px);
+  transform: translate(3px, 3px);
   box-shadow: 1px 1px 0 var(--bpr-blue-b);
 }
-.pause-btn.primary {
+.pause-btn.is-full {
   grid-column: 1 / -1;
+}
+.pause-card.is-tower #btn-pause-difficulty {
+  grid-column: 1 / -1;
+}
+
+/* NÍVEL 1 (VERMELHO): Ação principal emergente — único vermelho do menu! */
+.pause-btn.tier-cta {
+  grid-column: 1 / -1;
+  justify-content: center;
+  text-align: center;
   background: var(--bpr-red);
   color: var(--bpr-white);
-  text-align: center;
   font-size: 24px;
-  padding: 13px 14px;
-  box-shadow: 1px 1px 0 var(--bpr-red-r), 2px 2px 0 var(--bpr-red-r), 3px 3px 0 var(--bpr-red-r), 4px 4px 0 var(--bpr-red-b), 5px 5px 0 var(--bpr-red-b), 6px 6px 0 var(--bpr-red-b);
+  padding: 13px 16px;
+  box-shadow: 2px 2px 0 var(--bpr-red-r), 4px 4px 0 var(--bpr-red-b), 6px 6px 0 #7a0000;
 }
-.pause-btn.primary:active {
-  box-shadow: 1px 1px 0 var(--bpr-red-b), 2px 2px 0 var(--bpr-red-b);
+.pause-btn.tier-cta:active {
+  box-shadow: 1px 1px 0 var(--bpr-red-b), 2px 2px 0 #7a0000;
 }
-.pause-btn.secondary {
+
+/* NÍVEL 2 (AMARELO): A Partida atual (reiniciar, elenco, dificuldade, oponente, cenário) */
+.pause-btn.tier-match {
   background: var(--bpr-yellow);
-  color: var(--bpr-red);
-  box-shadow: 1px 1px 0 var(--bpr-yellow-r), 2px 2px 0 var(--bpr-yellow-r), 3px 3px 0 var(--bpr-yellow-b), 4px 4px 0 var(--bpr-yellow-b), 5px 5px 0 var(--bpr-yellow-b);
+  color: #0a1638;
+  box-shadow: 2px 2px 0 var(--bpr-yellow-r), 4px 4px 0 var(--bpr-yellow-b);
 }
-.pause-btn.secondary:active {
+.pause-btn.tier-match strong {
+  color: #be0000;
+}
+.pause-btn.tier-match:active {
   box-shadow: 1px 1px 0 var(--bpr-yellow-b);
 }
-#btn-pause-guide,
-#btn-edit-hud {
+
+/* NÍVEL 3 (VERDE): O Jogador (manual de golpes e editor de controles) */
+.pause-btn.tier-player {
   background: var(--bpr-green);
   color: var(--bpr-white);
-  box-shadow: 1px 1px 0 var(--bpr-green-r), 2px 2px 0 var(--bpr-green-r), 3px 3px 0 var(--bpr-green-b), 4px 4px 0 var(--bpr-green-b), 5px 5px 0 var(--bpr-green-b);
+  box-shadow: 2px 2px 0 var(--bpr-green-r), 4px 4px 0 var(--bpr-green-b);
 }
-#btn-pause-title {
+.pause-btn.tier-player:active {
+  box-shadow: 1px 1px 0 var(--bpr-green-b);
+}
+
+/* NÍVEL 4 (AZUL): Sistema, Tema & App */
+.pause-btn.tier-system {
+  background: var(--bpr-blue);
+  color: var(--bpr-white);
+  box-shadow: 2px 2px 0 var(--bpr-blue-r), 4px 4px 0 var(--bpr-blue-b);
+}
+.pause-btn.tier-system strong {
+  color: var(--bpr-yellow);
+}
+.pause-btn.tier-system:active {
+  box-shadow: 1px 1px 0 var(--bpr-blue-b);
+}
+
+/* NÍVEL 5 (BRANCO): Saída segura no rodapé full-width */
+.pause-btn.tier-exit {
+  margin-top: 4px;
+  justify-content: center;
+  text-align: center;
   background: var(--bpr-white);
-  color: var(--bpr-red);
-  box-shadow: 1px 1px 0 var(--bpr-white-r), 2px 2px 0 var(--bpr-white-r), 3px 3px 0 var(--bpr-white-b), 4px 4px 0 var(--bpr-white-b), 5px 5px 0 var(--bpr-white-b);
+  color: #0a1638;
+  box-shadow: 2px 2px 0 var(--bpr-white-r), 4px 4px 0 var(--bpr-white-b);
+}
+.pause-btn.tier-exit:active {
+  box-shadow: 1px 1px 0 var(--bpr-white-b);
 }
 @media (max-width: 380px) {
   .pause-menu { grid-template-columns: 1fr; }
@@ -3891,6 +3960,203 @@ html.has-gamepad .input-hint #ih-pad-status { color: var(--bpr-yellow); }
   color: #fff8e6 !important;
   border-color: #18141e !important;
 }
+
+/* === MICRO-AVISO ÚNICO: SALVO NA GALERIA (Bíblia 3D Extrudada, não-bloqueante) === */
+.media-save-toast {
+  position: fixed;
+  top: max(54px, calc(env(safe-area-inset-top, 0px) + 46px));
+  left: 50%;
+  transform: translate(-50%, 0) skewX(-6deg);
+  z-index: 145;
+  pointer-events: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 6px 14px;
+  background: #008C4A;
+  color: #F6F7F2;
+  font-family: var(--bpr-font);
+  font-size: 13px;
+  font-weight: 900;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  box-shadow: 2px 2px 0 #FED501, 4px 4px 0 #002EB2;
+  animation: mediaToastPop 2.4s ease forwards;
+}
+.media-save-toast[hidden] {
+  display: none;
+}
+.media-save-toast.is-warn {
+  background: #BE0000;
+}
+.media-save-dot {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 17px;
+  height: 17px;
+  background: #FED501;
+  color: #0A1638;
+  font-size: 11px;
+  font-weight: 900;
+  line-height: 1;
+}
+@keyframes mediaToastPop {
+  0%   { opacity: 0; transform: translate(-50%, -8px) skewX(-6deg) scale(0.92); }
+  10%  { opacity: 1; transform: translate(-50%, 0) skewX(-6deg) scale(1); }
+  84%  { opacity: 1; transform: translate(-50%, 0) skewX(-6deg) scale(1); }
+  100% { opacity: 0; transform: translate(-50%, -6px) skewX(-6deg) scale(0.96); }
+}
+
+/* === BARRA DE CONFIGURAÇÃO DA TORRE (CONQUISTA vs RÁPIDA + DIFICULDADE) === */
+.tower-setup-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 14px;
+  padding: 7px 10px;
+  margin-bottom: 8px;
+  background: #002497;
+  box-shadow: 2px 2px 0 #FED501, 4px 4px 0 #0A1638;
+}
+.tower-setup-bar[hidden] { display: none; }
+.tsb-group {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.tsb-label {
+  font-family: var(--bpr-font);
+  font-size: 12px;
+  font-weight: 900;
+  color: #FED501;
+  letter-spacing: 0.06em;
+  margin-right: 2px;
+}
+.tsb-pill {
+  border: none;
+  cursor: pointer;
+  padding: 5px 10px;
+  background: #1436A8;
+  color: #E8EEFA;
+  font-family: var(--bpr-font);
+  font-size: 12px;
+  font-weight: 900;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  transform: skewX(-6deg);
+  box-shadow: 2px 2px 0 #0A1638;
+  transition: transform 90ms ease, background 120ms ease;
+}
+.tsb-pill small {
+  font-size: 10px;
+  opacity: 0.85;
+  margin-left: 4px;
+}
+.tsb-pill.active {
+  background: #FED501;
+  color: #0A1638;
+  box-shadow: 2px 2px 0 #BE0000, 4px 4px 0 #0A1638;
+}
+.tsb-pill[data-diff="hard"].active {
+  background: #BE0000;
+  color: #F6F7F2;
+  box-shadow: 2px 2px 0 #FED501, 4px 4px 0 #0A1638;
+}
+.tsb-pill[data-diff="easy"].active {
+  background: #008C4A;
+  color: #F6F7F2;
+  box-shadow: 2px 2px 0 #FED501, 4px 4px 0 #0A1638;
+}
+.tsb-pill:active { transform: skewX(-6deg) translate(1px, 1px); }
+
+/* === TELA CONTINUE? (9..0) & GAME OVER — BÍBLIA 3D EXTRUDADA === */
+.continue-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 138;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  background: rgba(8, 14, 34, 0.78);
+}
+.continue-modal[hidden] { display: none; }
+.continue-card {
+  width: min(440px, 94vw);
+  background: #002EB2;
+  color: #F6F7F2;
+  padding: 20px 22px;
+  text-align: center;
+  font-family: var(--bpr-font);
+  box-shadow: 4px 4px 0 #FED501, 8px 8px 0 #BE0000;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+.continue-card.is-gameover {
+  background: #8B0000;
+  box-shadow: 4px 4px 0 #FED501, 8px 8px 0 #0A1638;
+}
+.continue-kicker {
+  display: inline-block;
+  padding: 3px 10px;
+  background: #FED501;
+  color: #0A1638;
+  font-size: 12px;
+  font-weight: 900;
+  letter-spacing: 0.08em;
+  transform: skewX(-6deg);
+}
+.continue-title {
+  margin: 2px 0 0;
+  font-size: clamp(32px, 6vw, 44px);
+  font-weight: 900;
+  letter-spacing: 0.05em;
+  color: #F6F7F2;
+  text-shadow: 3px 3px 0 #0A1638;
+}
+.continue-countdown {
+  font-size: clamp(58px, 12vw, 84px);
+  font-weight: 900;
+  line-height: 0.95;
+  color: #FED501;
+  text-shadow: 4px 4px 0 #BE0000, 7px 7px 0 #0A1638;
+  margin: 4px 0;
+}
+.continue-sub {
+  margin: 0 0 8px;
+  font-size: 13px;
+  font-weight: 700;
+  color: #E2ECFF;
+  letter-spacing: 0.03em;
+}
+.continue-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+}
+.continue-btn {
+  border: none;
+  cursor: pointer;
+  padding: 10px 16px;
+  font-family: var(--bpr-font);
+  font-size: 14px;
+  font-weight: 900;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  transform: skewX(-6deg);
+  box-shadow: 3px 3px 0 #0A1638;
+}
+.continue-btn.primary { background: #FD0002; color: #F6F7F2; }
+.continue-btn.secondary { background: #FED501; color: #0A1638; }
+.continue-btn.neutral { background: #1B2B52; color: #D8E4FA; }
 
 
 /* =========================================================
@@ -4424,4 +4690,214 @@ html.has-gamepad .input-hint #ih-pad-status { color: var(--bpr-yellow); }
   .tcard { height: 46px; }
   .tcard.current { height: 64px; transform: skewX(-5deg) scale(1.03); }
   .tcard.is-boss { height: 54px; }
+}
+
+/* =========================================================
+ * v0.56.0 — Foco Visual 3D (#FED501) para Teclado & Controle Bluetooth
+ * + Ergonomia Mobile (.util-btn / Mary) + Selo [T] Desktop
+ * ========================================================= */
+.roster-slot:focus-visible,
+.pause-btn:focus-visible,
+.victory-arcade-btn:focus-visible,
+.guide-nav-chip:focus-visible,
+.suggest-tab:focus-visible,
+.suggest-chip:focus-visible,
+.suggest-btn:focus-visible,
+.suggest-pix-btn:focus-visible,
+.util-btn:focus-visible,
+.preset-btn:focus-visible,
+.tsb-pill:focus-visible,
+.continue-btn:focus-visible,
+.roster-start-btn:focus-visible,
+.roster-back-btn:focus-visible,
+.roster-stage-pill:focus-visible,
+.tower-exit-chip:focus-visible,
+.guide-close-btn:focus-visible {
+  outline: 4px solid #FED501 !important;
+  outline-offset: 2px !important;
+  filter: brightness(1.08);
+  position: relative;
+  z-index: 6;
+}
+
+@media (pointer: coarse), (max-width: 920px) {
+  .util-btn {
+    min-height: 36px;
+    padding: 6px 10px;
+  }
+  .mary-call-action {
+    width: 42px;
+    height: 42px;
+  }
+}
+
+@media (max-height: 500px) and (pointer: coarse) {
+  .util-btn {
+    min-height: 30px;
+    padding: 4px 8px;
+  }
+}
+
+/* =========================================================
+ * v0.56.4 — Ícones Ilustrados & Animados do Manual (? GOLPES & COMBOS)
+ * ========================================================= */
+.guide-move-row[hidden] {
+  display: none !important;
+}
+
+.guide-btn-copy {
+  flex: 1;
+  min-width: 0;
+}
+
+.guide-anim-ico {
+  --ico-w: 54px;
+  --ico-h: 36px;
+  width: var(--ico-w);
+  height: var(--ico-h);
+  flex-shrink: 0;
+  margin-left: auto;
+  background-image: url('../assets/ui/guide-icons-sheet.webp');
+  background-size: calc(var(--ico-w) * 4) calc(var(--ico-h) * 10);
+  background-repeat: no-repeat;
+  background-position-y: calc(var(--g-row, 0) * var(--ico-h) * -1);
+  image-rendering: auto;
+  filter: drop-shadow(0 2px 2px rgba(10, 18, 42, 0.35));
+  animation: guideSpriteStep 0.72s steps(4) infinite;
+}
+
+.guide-anim-ico.row-0 { --g-row: 0; }
+.guide-anim-ico.row-1 { --g-row: 1; }
+.guide-anim-ico.row-2 { --g-row: 2; }
+.guide-anim-ico.row-3 { --g-row: 3; }
+.guide-anim-ico.row-4 { --g-row: 4; }
+.guide-anim-ico.row-5 { --g-row: 5; }
+.guide-anim-ico.row-8 { --g-row: 8; }
+.guide-anim-ico.row-9 { --g-row: 9; animation-duration: 0.92s; }
+
+@keyframes guideSpriteStep {
+  from { background-position-x: 0px; }
+  to   { background-position-x: calc(var(--ico-w) * -4); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .guide-anim-ico {
+    animation: none;
+    background-position-x: calc(var(--ico-w) * -2);
+  }
+}
+
+.guide-ico-sm {
+  height: 18px;
+  width: auto;
+  vertical-align: middle;
+  object-fit: contain;
+  filter: drop-shadow(0 1px 1px rgba(10, 18, 42, 0.35));
+}
+
+.guide-ico-md {
+  height: 28px;
+  width: auto;
+  object-fit: contain;
+  flex-shrink: 0;
+  filter: drop-shadow(0 2px 2px rgba(10, 18, 42, 0.35));
+}
+
+.guide-ico-dir {
+  height: 28px;
+  width: auto;
+  object-fit: contain;
+  flex-shrink: 0;
+  filter: drop-shadow(0 2px 2px rgba(10, 18, 42, 0.38));
+}
+
+.guide-ico-chain {
+  height: 16px;
+  width: auto;
+  object-fit: contain;
+  opacity: 0.88;
+  flex-shrink: 0;
+}
+
+.guide-move-art {
+  height: 36px;
+  width: auto;
+  margin-left: auto;
+  object-fit: contain;
+  flex-shrink: 0;
+  filter: drop-shadow(0 2px 3px rgba(10, 18, 42, 0.35));
+}
+
+.combo-step {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 6px 2px 3px;
+  background: rgba(10, 22, 56, 0.08);
+  border-radius: 999px;
+}
+
+.combo-step-ico {
+  height: 26px;
+  width: auto;
+  object-fit: contain;
+  filter: drop-shadow(0 1px 2px rgba(10, 18, 42, 0.35));
+}
+
+.basic-chip-row {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+
+.guide-scroll {
+  overflow-x: hidden;
+}
+
+@media (max-width: 540px) {
+  .guide-anim-ico {
+    --ico-w: 34px;
+    --ico-h: 23px;
+  }
+  .guide-move-art {
+    height: 28px;
+  }
+  .combo-step-ico {
+    height: 22px;
+  }
+}
+
+/* Pausa compacta para celular na horizontal (ex.: 844x390) */
+@media (max-height: 460px) and (orientation: landscape) {
+  .pause-card {
+    width: min(560px, 92vw);
+    padding: 6px 10px;
+  }
+  .pause-header {
+    margin-bottom: 6px;
+  }
+  .pause-kicker {
+    font-size: 10.5px;
+    padding: 2px 9px;
+  }
+  .pause-header h2 {
+    font-size: 22px;
+    padding: 4px 14px;
+  }
+  .pause-menu {
+    gap: 5px 8px;
+  }
+  .pause-section-label {
+    font-size: 10px;
+    margin-top: 2px;
+  }
+  .pause-btn {
+    font-size: 13px;
+    padding: 6px 10px;
+  }
+  .pause-btn.tier-cta {
+    font-size: 17px;
+    padding: 7px 12px;
+  }
 }

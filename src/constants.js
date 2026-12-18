@@ -5,7 +5,7 @@ export const STEP = 1 / FPS;
 export const ROUND_TIME_SECONDS = 90;
 export const ROUND_TIME_FRAMES = ROUND_TIME_SECONDS * FPS;
 export const INTRO_TITLE_FRAMES = 156; // 2.6s (< 3s): letreiro SF Alpha 3 "BORA / pra / RUA"
-export const INTRO_FIGHT_FRAMES = 120; // 2.0s: call to action "LUTAR!"
+export const INTRO_FIGHT_FRAMES = 56; // ~0.93s: call to action rápido sem cobrir o início da trocação!
 export const INTRO_FIGHT_LOCK_FRAMES = 16; // ~0.26s do impacto de "LUTAR!" antes de liberar a luta
 
 export const STAGE = {

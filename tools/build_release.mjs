@@ -72,7 +72,7 @@ execFileSync('npx', [
 
 console.log('[build] Copiando assets/ e arquivos públicos ...');
 copyDir(path.join(root, 'assets'), path.join(distDir, 'assets'));
-for (const f of ['manifest.webmanifest', 'robots.txt', 'sitemap.xml']) {
+for (const f of ['CNAME', 'favicon.ico', 'privacidade.html', 'manifest.webmanifest', 'robots.txt', 'sitemap.xml']) {
   if (fs.existsSync(path.join(root, f))) {
     fs.copyFileSync(path.join(root, f), path.join(distDir, f));
   }

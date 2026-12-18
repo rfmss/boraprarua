@@ -20,7 +20,7 @@ const CELL_PAD_BOT = {
 };
 const SHEET_FILES = {
   impacto: './assets/explode/fx-impacto.webp',
-  explodeWord: './assets/explode/explode-word-sheet.webp',
+  explodeWord: './assets/explode/explode-word-sheet.webp?v=0.55.8',
   explodeBgBlue: './assets/vfx/raios-fundo-azul.webp',
   explodeNuke: './assets/explode/explode-nuke-sheet.webp',
   luly: './assets/explode/luly-explode-jaula.webp',
@@ -743,22 +743,22 @@ export function drawExplodeCalloutOverlay(ctx, cw, ch, timer, introDur = 54, red
   }
 
   if (wordImg && wordImg._ready && wordImg.naturalWidth > 0) {
-    // Mapeia os 16 frames segurando os quadros mais legíveis (4..12) no meio para dar perfeitamente pra ler "EXPLODE!"
+    // Mapeia os 16 frames da nova folha elétrica: 0..2 abrindo -> 3..9 "EXPLODE!" segurado -> 10..15 dissipando
     let wf;
-    if (p < 0.16) {
-      wf = Math.min(3, Math.floor((p / 0.16) * 4));
-    } else if (p < 0.78) {
-      wf = 4 + Math.min(8, Math.floor(((p - 0.16) / 0.62) * 9));
+    if (p < 0.14) {
+      wf = Math.min(2, Math.floor((p / 0.14) * 3));
+    } else if (p < 0.76) {
+      wf = 3 + Math.min(6, Math.floor(((p - 0.14) / 0.62) * 7));
     } else {
-      wf = 13 + Math.min(2, Math.floor(((p - 0.78) / 0.22) * 3));
+      wf = 10 + Math.min(5, Math.floor(((p - 0.76) / 0.24) * 6));
     }
     const wcw = wordImg.naturalWidth / 4;
     const wch = wordImg.naturalHeight / 4;
-    // Ocupa toda a tela com transparência real RGBA (preto externo removido!) deixando os raios azuis brilharem atrás!
-    const fitScale = Math.max(cw / wcw, ch / wch);
+    // Tela cheia com overscan (1.18x): os raios ultrapassam as 4 bordas da arena e nenhum corte externo do retângulo aparece!
+    const fitScale = Math.max(cw / wcw, ch / wch) * 1.18;
     const ww = wcw * fitScale;
     const wh = wch * fitScale;
-    const alpha = p > 0.80 ? Math.max(0, (1 - p) / 0.20) : 1;
+    const alpha = p > 0.86 ? Math.max(0, (1 - p) / 0.14) : 1;
     ctx.globalCompositeOperation = 'source-over';
     ctx.globalAlpha = alpha;
     ctx.drawImage(

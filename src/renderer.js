@@ -4,6 +4,8 @@
 // - Camada Acetato estilo Fiona Staples: torcida firme no chão (sem pular!), caramelo abanando o rabo e Mesa de Bar com cerveja & bolinhos de feijoada que chacoalha a cada pancada!
 
 import { DEFAULT_STAGE_ID, INTRO_FIGHT_FRAMES, INTRO_TITLE_FRAMES, PALETTE, ROUND_TIME_SECONDS, STAGE, STAGES, STAGE_BY_ID } from './constants.js';
+import { CHARACTER_ENDINGS } from './arcade.js';
+import { getDifficultyProfile } from './ai.js';
 import { CharacterRigRenderer, CHARACTER_SKINS, drawPalestineFlag, drawBrazilFlag } from './character-rig.js';
 import { SpriteSheetManager } from './sprite-sheet.js';
 import {
@@ -839,7 +841,7 @@ export class GameRenderer {
     this.quebraTudoSheetImg = this._loadImage('./assets/vfx/quebra-tudo-4x3.webp');
     this.assistItemsImg = this._loadImage('./assets/vfx/assist-items-4x2.webp');
     this.nikeleWigImg = this._loadImage('./assets/sprites/nikele-wig.webp');
-    this.bonusWallImg = this._loadImage('./assets/explode/janeral-explode-muro.webp');
+    this.bonusWallImg = this._loadImage('./assets/sprites/bonus-wall-4x4.webp?v=0.55.10');
     this._assistThrowMove = { id: 'ASSIST_THROW', pose: 'hadouken', projectile: true, startup: 6, active: 40, recovery: 12 };
     this._assistProfileObj = { id: '' };
     this._assistDummyFighter = {
@@ -877,6 +879,8 @@ export class GameRenderer {
     this.hitCosmicImg = this._loadImage('./assets/vfx/hit-cosmic-4x4.webp');
     this.explosoesMagicasImg = this._loadImage('./assets/vfx/explosoes-magicas-4x4.webp');
     this.meteorosCraterasImg = this._loadImage('./assets/vfx/meteoros-crateras-4x4.webp');
+    this.comboAcidRainImg = this._loadImage('./assets/vfx/combo-acid-rain-4x4.webp?v=0.55.10');
+    this._acidLoopSeq = [9, 10, 11, 12, 13, 14, 15, 14, 13, 12, 11, 10];
     this.parryImg = this._loadImage('./assets/vfx/parry-4x4.webp');
     this.mallipeKissStripImg = this._loadImage('./assets/sprites/mallipe-kiss-strip.webp');
     this.megazordDogImg = this._loadImage('./assets/megazord-dog.webp');
@@ -884,7 +888,7 @@ export class GameRenderer {
     this.mallipeSpClose2Img = this._loadImage('./assets/mallipe-sp-close2-dorso.webp');
     this.mallipeSpClose3Img = this._loadImage('./assets/mallipe-sp-close3-costas.webp');
     this.passeataRunSheetImg = this._loadImage('./assets/sprites/passeata-run-sheet.webp');
-    this.lulyVovoSheetImg = this._loadImage('./assets/sprites/luly-vovo-sheet.webp');
+    this.lulyVovoSheetImg = this._loadImage('./assets/sprites/luly-vovo-sheet.webp?v=0.56.2');
   }
 
   _drawSheetCell4x4(ctx, img, cellIdx, x, y, drawW, drawH, flipX = 1) {
@@ -991,11 +995,36 @@ export class GameRenderer {
     const maxPanX = Math.max(0, (STAGE.width + 60 - visibleStageW) * 0.5);
     const rawOffsetX = (this.camX - STAGE.width * 0.5) * (visibleStageW < STAGE.width ? 0.82 : 0.24);
     const camOffsetX = Math.max(-maxPanX, Math.min(maxPanX, rawOffsetX));
-    const extraHeightLift = Math.max(0, (visibleStageH - STAGE.height) * 0.42);
-    const camOffsetY = this.camY - STAGE.height * 0.5 - extraHeightLift;
+    const extraHeightLift = Math.max(0, (visibleStageH - STAGE.height) * 0.34);
+    // Clamping premium da câmera: nunca sobe acima do topo real da arte do cenário (-194) evitando qualquer faixa vazia/esticada!
+    const rawCamOffsetY = this.camY - STAGE.height * 0.5 - extraHeightLift;
+    const stageTopWorld = -194;
+    const minCamOffsetY = stageTopWorld + visibleStageH * 0.5 - STAGE.height * 0.5;
+    const maxCamOffsetY = 502 - visibleStageH * 0.5 - STAGE.height * 0.5;
+    const camOffsetY = minCamOffsetY <= maxCamOffsetY
+      ? Math.max(minCamOffsetY, Math.min(maxCamOffsetY, rawCamOffsetY))
+      : maxCamOffsetY;
 
     if (state.hyperBgTimer > 0) {
       this._drawHyperBackground(ctx, cw, ch, state.tick, state.superFreeze, state.hyperFinishTimer);
+      // Camada elétrica de raios estilo CPS-2 (~24fps) sobre o Hyper BG durante Especiais ★!
+      if (this.raiosEspecialImg && this.raiosEspecialImg._ready && this.raiosEspecialImg.naturalWidth > 0) {
+        const rf = Math.floor((state.tick * 2) / 5) % 16;
+        const rcw = this.raiosEspecialImg.naturalWidth / 4;
+        const rch = this.raiosEspecialImg.naturalHeight / 4;
+        const padX = rcw * 0.06;
+        const padY = rch * 0.06;
+        ctx.save();
+        ctx.globalCompositeOperation = 'lighter';
+        ctx.globalAlpha = this._reduceFlash ? 0.32 : 0.76;
+        ctx.drawImage(
+          this.raiosEspecialImg,
+          (rf % 4) * rcw + padX, ((rf / 4) | 0) * rch + padY,
+          rcw - padX * 2, rch - padY * 2,
+          -24, -24, cw + 48, ch + 48
+        );
+        ctx.restore();
+      }
     }
 
     ctx.translate(cw * 0.5 + this.shakeX * scale, ch * 0.5 + this.shakeY * scale);
@@ -1031,10 +1060,60 @@ export class GameRenderer {
       ctx.fillRect(-300, -500, STAGE.width + 600, 1100);
     }
 
+    // Explosão Ácida + Chuva Ácida em loop quando o round termina no meio de um combo:
+    // Fica À FRENTE do cenário e ATRÁS dos jogadores, entrando já no último golpe até a pessoa dar o EXPLODE!
+    if (
+      state.comboAcid &&
+      state.comboAcid.active &&
+      (!state.explode || !state.explode.active) &&
+      this.comboAcidRainImg &&
+      this.comboAcidRainImg._ready &&
+      this.comboAcidRainImg.naturalWidth > 0
+    ) {
+      const elapsed = state.comboAcid.frame || 0;
+      let af;
+      let acidAlpha;
+      if (elapsed < 24) {
+        af = Math.min(5, (elapsed / 4) | 0);
+        acidAlpha = 0.96;
+      } else if (elapsed < 36) {
+        af = 6 + Math.min(2, ((elapsed - 24) / 4) | 0);
+        acidAlpha = 0.90;
+      } else {
+        const seq = this._acidLoopSeq;
+        af = seq[(((elapsed - 36) / 4) | 0) % seq.length];
+        acidAlpha = 0.86;
+      }
+      const acw = this.comboAcidRainImg.naturalWidth / 4;
+      const ach = this.comboAcidRainImg.naturalHeight / 4;
+      const pad = 3;
+      const sx = (af % 4) * acw + pad;
+      const sy = ((af / 4) | 0) * ach + pad;
+      const sw = acw - pad * 2;
+      const sh = ach - pad * 2;
+      const viewLeft = STAGE.width * 0.5 + camOffsetX - visibleStageW * 0.5;
+      const viewTop = STAGE.height * 0.5 + camOffsetY - visibleStageH * 0.5;
+      const floorBottom = STAGE.floorY + 34;
+      const targetH = Math.max(visibleStageH, floorBottom - viewTop);
+      const fitScale = Math.max((visibleStageW * 1.04) / sw, (targetH * 1.04) / sh);
+      const dw = sw * fitScale;
+      const dh = sh * fitScale;
+      const dx = viewLeft + (visibleStageW - dw) * 0.5;
+      const dy = af >= 6 ? floorBottom - dh : (viewTop + (targetH - dh) * 0.5);
+      ctx.save();
+      ctx.imageSmoothingEnabled = true;
+      ctx.imageSmoothingQuality = 'high';
+      ctx.globalCompositeOperation = 'source-over';
+      ctx.globalAlpha = acidAlpha;
+      ctx.drawImage(this.comboAcidRainImg, sx, sy, sw, sh, dx, dy, dw, dh);
+      ctx.restore();
+    }
+
     // Sombras de contato no chão
     const hideBiro = Boolean((exDir && state.explode.hideBiro) || (exAftermath && exAftermath.hideBiro));
+    const hideHeroVan = Boolean(state.rosterSuper && state.rosterSuper.active && state.rosterSuper.pid === 'MILLIPE' && state.rosterSuper.vanMounted);
     if (!hideBiro) this._drawShadow(ctx, state.dummy);
-    if ((!state.crowdRush || !state.crowdRush.active) && (!exDir || !state.explode.hideHero)) {
+    if ((!state.crowdRush || !state.crowdRush.active) && (!exDir || !state.explode.hideHero) && !hideHeroVan) {
       this._drawShadow(ctx, state.hero);
     }
 
@@ -1295,8 +1374,17 @@ export class GameRenderer {
     // Callouts 3D do Modo Torre (Ajuda do Elenco, Peruca Loira, Fase do Boss Quântico)
     this._drawTowerScreenOverlays(ctx, cw, ch, state);
 
-    // Créditos Finais estilo Fliperama (ao som exclusivo de ending-theme.mp3!)
-    if (state.arcade && state.arcade.creditsActive) {
+    // Banner intermediário de fim de round (Melhor de 3 no Modo Conquista ou derrota de round!)
+    if (state.roundBreak && state.roundBreak.active) {
+      this._drawRoundBreakOverlay(ctx, cw, ch, state);
+    }
+
+    // Finais exclusivos do Modo Conquista (SF2 3 atos) / Torre Rápida Concluída / Créditos Finais!
+    if (state.arcade && state.arcade.endingActive) {
+      this._drawTowerEndingScreen(ctx, cw, ch, state);
+    } else if (state.arcade && state.arcade.quickCompleteActive) {
+      this._drawTowerQuickCompleteScreen(ctx, cw, ch, state);
+    } else if (state.arcade && state.arcade.creditsActive) {
       this._drawTowerCreditsScreen(ctx, cw, ch, state);
     }
   }
@@ -1316,27 +1404,27 @@ export class GameRenderer {
     ctx.fill();
 
     if (this.bonusWallImg && this.bonusWallImg._ready && this.bonusWallImg.naturalWidth > 0) {
-      // Folha 4×4 (16 quadros de destruição progressiva!)
+      // Nova Muralha 4×4 dedicada (16 quadros progressivos: 0 intacto -> 1..13 quebrando -> 14..15 pilha de escombros!)
       const iw = this.bonusWallImg.naturalWidth / 4;
       const ih = this.bonusWallImg.naturalHeight / 4;
       let frameIdx = 0;
       if (dummy.koLocked || ratio <= 0) {
-        frameIdx = Math.min(15, 11 + Math.floor((dummy.stateFrame || 0) / 5));
-      } else if (dummy.hitFlash > 0) {
-        frameIdx = ratio > 0.65 ? 1 : ratio > 0.35 ? 2 : 4;
+        frameIdx = Math.min(15, 13 + Math.floor((dummy.stateFrame || 0) / 5));
       } else {
-        frameIdx = ratio > 0.78 ? 0 : ratio > 0.52 ? 3 : ratio > 0.28 ? 6 : 9;
+        const dmgProgress = Math.max(0, Math.min(1, 1 - ratio));
+        frameIdx = Math.min(13, Math.floor(dmgProgress * 14));
+        if (dummy.hitFlash > 0 && frameIdx === 0) frameIdx = 1;
       }
       const col = frameIdx % 4;
       const row = Math.floor(frameIdx / 4);
-      // Piso Gravitacional Único (STAGE.floorY): footRatio=0.905 assenta a base real do muro cravada na sombra!
-      const drawH = 236;
+      // Lei Permanente do Piso Gravitacional Único (STAGE.floorY): assenta a base de concreto 100% cravada na sombra!
+      const drawH = 252;
       const drawW = drawH * (iw / ih);
       ctx.drawImage(
         this.bonusWallImg,
         col * iw, row * ih, iw, ih,
         x - drawW * 0.5 + shakeX,
-        y - drawH * 0.905 + shakeY,
+        y + 10 - drawH * 0.930 + shakeY,
         drawW,
         drawH
       );
@@ -1413,7 +1501,10 @@ export class GameRenderer {
         if (ai.flameEvapTimer > 0) {
           const ep = 1 - ai.flameEvapTimer / 26;
           const evapIdx = 11 + Math.min(4, Math.floor(ep * 5));
-          this._drawSheetCell4x4(ctx, this.cursePentagramImg, evapIdx, d.x, STAGE.floorY + 26, 256, 256, 0.90);
+          ctx.save();
+          ctx.globalAlpha = 0.90;
+          this._drawSheetCell4x4(ctx, this.cursePentagramImg, evapIdx, d.x, STAGE.floorY + 46, 256, 256, 1);
+          ctx.restore();
         }
         return;
       }
@@ -1421,7 +1512,10 @@ export class GameRenderer {
         const fIdx = this._curseBaseFramesSeq[Math.floor(state.tick / 6) % 4];
         const breathe = 1 + Math.sin(state.tick * 0.14) * 0.04;
         const sz = (isSub ? 256 : 236) * breathe;
-        this._drawSheetCell4x4(ctx, this.cursePentagramImg, fIdx, d.x, STAGE.floorY + 26, sz, sz, 0.92);
+        ctx.save();
+        ctx.globalAlpha = 0.92;
+        this._drawSheetCell4x4(ctx, this.cursePentagramImg, fIdx, d.x, STAGE.floorY + 46, sz, sz, 1);
+        ctx.restore();
       }
     }
   }
@@ -1438,7 +1532,7 @@ export class GameRenderer {
     const isSub = floor.kind === 'subboss';
     const downOnFloor = Boolean(d.koLocked || d.state === 'KNOCKDOWN');
 
-    // 1. Novo Pentagrama + Chama Roxa 4×4 RGBA animado NA FRENTE (transformação Nikele ou labareda 5..10)!
+    // 1. Novo Pentagrama + Chama Roxa 4×4 RGBA animado NA FRENTE (transformação Nikele ou labareda 5..10) — ancorado no piso STAGE.floorY!
     if (!downOnFloor && !isBoss && this.cursePentagramImg && this.cursePentagramImg._ready && this.cursePentagramImg.naturalWidth > 0) {
       if (ai.curseIntroTimer > 0) {
         // Anima suavemente com state.tick mesmo antes do LUTAR! destravar (nunca congela!)
@@ -1446,12 +1540,18 @@ export class GameRenderer {
         const frameIdx = p <= 0.01
           ? 2 + (Math.floor(state.tick / 5) % 4)
           : Math.min(15, Math.max(0, Math.floor(p * 16)));
-        const size = isSub ? 320 : 295;
-        this._drawSheetCell4x4(ctx, this.cursePentagramImg, frameIdx, d.x, STAGE.floorY + 24, size, size, 0.96);
+        const size = isSub ? 310 : 285;
+        ctx.save();
+        ctx.globalAlpha = 0.95;
+        this._drawSheetCell4x4(ctx, this.cursePentagramImg, frameIdx, d.x, STAGE.floorY + 54, size, size, 1);
+        ctx.restore();
       } else if (ai.flameBurstTimer > 0) {
         const p = 1 - ai.flameBurstTimer / 34;
         const frameIdx = 5 + Math.min(6, Math.floor(p * 7));
-        this._drawSheetCell4x4(ctx, this.cursePentagramImg, frameIdx, d.x, STAGE.floorY + 22, 268, 268, 0.88);
+        ctx.save();
+        ctx.globalAlpha = 0.88;
+        this._drawSheetCell4x4(ctx, this.cursePentagramImg, frameIdx, d.x, STAGE.floorY + 46, 268, 268, 1);
+        ctx.restore();
       }
     }
 
@@ -1816,13 +1916,13 @@ export class GameRenderer {
       }
       this._drawBpr3D(ctx, bx, yPos, tw, th, 6, 5, palMain[0], palMain[1], palMain[2], slope);
       ctx.save();
-      ctx.translate(cw * 0.5, yPos + th * 0.5 - 2);
+      ctx.translate(cw * 0.5, yPos + th * 0.5 + (tw * 0.5) * slope);
       ctx.transform(1, slope, 0, 1, 0, 0);
       ctx.fillStyle = '#FFFFFF';
       ctx.font = `900 18px ${fontStack}`;
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
-      ctx.fillText(headline, 0, 0);
+      ctx.fillText(headline, 0, 1, tw - 18);
       ctx.restore();
       ctx.restore();
     };
@@ -1891,15 +1991,18 @@ export class GameRenderer {
         // Selo discreto da vida recuperada enquanto o texto está visível (frames 0..6)
         if (b.healAmount > 0 && frameIdx <= 6) {
           const slope = -0.06;
-          this._drawBpr3D(ctx, -74, dh * 0.36, 148, 22, 4, 4, '#00A859', '#008C4A', '#00703B', slope);
+          const hw = 148;
+          const hh = 22;
+          const hCenterY = dh * 0.36 + hh * 0.5;
+          this._drawBpr3D(ctx, -hw * 0.5, hCenterY - hh * 0.5 - (hw * 0.5) * slope, hw, hh, 4, 4, '#00A859', '#008C4A', '#00703B', slope);
           ctx.save();
-          ctx.translate(0, dh * 0.36 + 11);
+          ctx.translate(0, hCenterY);
           ctx.transform(1, slope, 0, 1, 0, 0);
           ctx.fillStyle = '#FFFFFF';
           ctx.font = `900 13px ${fontStack}`;
           ctx.textAlign = 'center';
           ctx.textBaseline = 'middle';
-          ctx.fillText(b.who === 'p1' ? `+${b.healAmount} VIDA • +15 ★` : `+${b.healAmount} VIDA`, 0, 0);
+          ctx.fillText(b.who === 'p1' ? `+${b.healAmount} VIDA • +15 ★` : `+${b.healAmount} VIDA`, 0, 1);
           ctx.restore();
         }
       } else {
@@ -1912,45 +2015,277 @@ export class GameRenderer {
           ? ['#FD0002', '#D70101', '#BE0000']
           : ['#6d28d9', '#5b21b6', '#4c1d95'];
 
-        // Kicker amarelo/verde acima
-        this._drawBpr3D(ctx, -bw * 0.44, -bh * 0.5 - 22, 166, 20, 4, 4, '#FED501', '#F1B600', '#DF9A00', slope);
+        // Kicker amarelo acima (alinhado no centro da inclinação!)
+        const kw = 166;
+        const kh = 20;
+        const kcx = -bw * 0.44 + kw * 0.5;
+        const kcy = -bh * 0.5 - 14 + kcx * slope;
+        this._drawBpr3D(ctx, kcx - kw * 0.5, kcy - kh * 0.5 - (kw * 0.5) * slope, kw, kh, 4, 4, '#FED501', '#F1B600', '#DF9A00', slope);
         ctx.save();
-        ctx.translate(-bw * 0.44 + 83, -bh * 0.5 - 12);
+        ctx.translate(kcx, kcy);
         ctx.transform(1, slope, 0, 1, 0, 0);
         ctx.fillStyle = '#FD0002';
         ctx.font = `900 13px ${fontStack}`;
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
-        ctx.fillText(b.who === 'p1' ? 'QUEBRA DE COMBO!' : 'RIVAL QUEBROU!', 0, 0);
+        ctx.fillText(b.who === 'p1' ? 'QUEBRA DE COMBO!' : 'RIVAL QUEBROU!', 0, 1);
         ctx.restore();
 
         // Bloco principal 3D rachado
-        this._drawBpr3D(ctx, -bw * 0.5 - split * 0.5, -bh * 0.5, bw, bh, 8, 7, mainPal[0], mainPal[1], mainPal[2], slope);
+        this._drawBpr3D(ctx, -bw * 0.5 - split * 0.5, -bh * 0.5 - (bw * 0.5) * slope, bw, bh, 8, 7, mainPal[0], mainPal[1], mainPal[2], slope);
         ctx.save();
+        ctx.translate(-split * 0.5, 0);
         ctx.transform(1, slope, 0, 1, 0, 0);
         ctx.fillStyle = '#FFFFFF';
         ctx.font = `900 34px ${fontStack}`;
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
-        ctx.fillText('QUEBRA TUDO!!', 0, -1);
+        ctx.fillText('QUEBRA TUDO!!', 0, 1);
         ctx.restore();
 
         // Selo de cura recuperada (+50% do dano do combo!)
         if (b.healAmount > 0) {
-          this._drawBpr3D(ctx, bw * 0.14, bh * 0.5 - 4, 134, 22, 4, 4, '#00A859', '#008C4A', '#00703B', slope);
+          const sw = 148;
+          const sh = 22;
+          const scx = bw * 0.14 + sw * 0.5;
+          const scy = bh * 0.5 + 10 + scx * slope;
+          this._drawBpr3D(ctx, scx - sw * 0.5, scy - sh * 0.5 - (sw * 0.5) * slope, sw, sh, 4, 4, '#00A859', '#008C4A', '#00703B', slope);
           ctx.save();
-          ctx.translate(bw * 0.14 + 67, bh * 0.5 + 7);
+          ctx.translate(scx, scy);
           ctx.transform(1, slope, 0, 1, 0, 0);
           ctx.fillStyle = '#FFFFFF';
           ctx.font = `900 13px ${fontStack}`;
           ctx.textAlign = 'center';
           ctx.textBaseline = 'middle';
-          ctx.fillText(`+${b.healAmount} VIDA • +15 ★`, 0, 0);
+          ctx.fillText(`+${b.healAmount} VIDA • +15 ★`, 0, 1);
           ctx.restore();
         }
       }
       ctx.restore();
     }
+  }
+
+  _drawRoundBreakOverlay(ctx, cw, ch, state) {
+    const rb = state.roundBreak;
+    const arc = state.arcade;
+    const fontStack = '"Barlow Condensed", "Impact", "Arial Narrow", sans-serif';
+    const isP1 = rb.winner === 'p1';
+    const pop = Math.min(1, rb.timer / 10);
+    const scale = 0.78 + 0.22 * pop;
+    const slope = -0.09;
+
+    ctx.save();
+    ctx.translate(cw * 0.5, ch * 0.35);
+    ctx.scale(scale, scale);
+
+    // 1. Placa principal 3D ("K.O.!!" / "VOCÊ CAIU!") — texto e placa na MESMA inclinação e centro exato!
+    const bw = Math.min(cw * 0.68, 340);
+    const bh = 68;
+    const bx = -bw * 0.5;
+    const by = -bh * 0.5 - (bw * 0.5) * slope;
+    if (isP1) {
+      this._drawBpr3D(ctx, bx, by, bw, bh, 6, 7, '#008C4A', '#006E3A', '#00552C', slope);
+    } else {
+      this._drawBpr3D(ctx, bx, by, bw, bh, 6, 7, '#FD0002', '#D70101', '#990000', slope);
+    }
+    ctx.save();
+    ctx.transform(1, slope, 0, 1, 0, 0);
+    ctx.font = `900 ${Math.max(32, Math.round(bh * 0.68))}px ${fontStack}`;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillStyle = '#FED501';
+    ctx.fillText(String(rb.banner || 'K.O.!!'), 0, 2, bw - 24);
+    ctx.restore();
+
+    // 2. Sub-placa de placar de Rounds paralela e centralizada logo abaixo (Modo Conquista)
+    if (arc && arc.active && arc.mode === 'conquest') {
+      const subW = 228;
+      const subH = 28;
+      const subCenterY = bh * 0.5 + 24;
+      const sx = -subW * 0.5;
+      const sy = subCenterY - subH * 0.5 - (subW * 0.5) * slope;
+      this._drawBpr3D(ctx, sx, sy, subW, subH, 4, 4, '#0034D0', '#002EB2', '#0A1638', slope);
+      ctx.save();
+      ctx.translate(0, subCenterY);
+      ctx.transform(1, slope, 0, 1, 0, 0);
+      ctx.font = `900 16px ${fontStack}`;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillStyle = '#F6F7F2';
+      ctx.fillText(`ROUNDS:  P1  ${arc.p1Rounds}  ×  ${arc.p2Rounds}  CPU`, 0, 1, subW - 18);
+      ctx.restore();
+    }
+    ctx.restore();
+  }
+
+  _drawTowerEndingScreen(ctx, cw, ch, state) {
+    const arc = state.arcade;
+    const ending = CHARACTER_ENDINGS[arc.heroId] || CHARACTER_ENDINGS.GOSTOSO_DA_PAULISTA;
+    const slides = ending.slides || [];
+    const slideIdx = Math.min(slides.length - 1, arc.endingSlide || 0);
+    const curSlide = slides[slideIdx] || { kicker: 'FINAL', text: '' };
+    const fontStack = '"Barlow Condensed", "Impact", "Arial Narrow", sans-serif';
+
+    ctx.save();
+    // 1. Cenário temático do lutador ao fundo (escurecido suavemente para leitura cinematográfica estilo SF2!)
+    const stgImg = this.stageImgs[ending.stageId] || this.stageImg;
+    ctx.fillStyle = '#0B1633';
+    ctx.fillRect(0, 0, cw, ch);
+    if (stgImg && stgImg._ready && stgImg.naturalWidth > 0) {
+      const s = Math.max(cw / stgImg.naturalWidth, ch / stgImg.naturalHeight);
+      const dw = stgImg.naturalWidth * s;
+      const dh = stgImg.naturalHeight * s;
+      ctx.globalAlpha = 0.55;
+      ctx.drawImage(stgImg, (cw - dw) * 0.5, (ch - dh) * 0.5, dw, dh);
+      ctx.globalAlpha = 1;
+    }
+    ctx.fillStyle = 'rgba(10, 22, 56, 0.56)';
+    ctx.fillRect(0, 0, cw, ch);
+
+    // 2. Cartaz topo com título do Final — placa e texto na MESMA inclinação e centro exato!
+    const topW = Math.min(cw * 0.86, 580);
+    const topH = Math.max(40, Math.round(ch * 0.095));
+    const topSlope = -0.045;
+    const topCenterY = Math.max(36, ch * 0.095);
+    const topX = (cw - topW) * 0.5;
+    const topY = topCenterY - topH * 0.5 - (topW * 0.5) * topSlope;
+    this._drawBpr3D(ctx, topX, topY, topW, topH, 4, 5, '#FED501', '#E5B800', '#002EB2', topSlope);
+    ctx.save();
+    ctx.translate(cw * 0.5, topCenterY);
+    ctx.transform(1, topSlope, 0, 1, 0, 0);
+    ctx.font = `900 ${Math.max(18, Math.round(topH * 0.56))}px ${fontStack}`;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillStyle = '#0A1638';
+    ctx.fillText(ending.title, 0, 1, topW - 28);
+    ctx.restore();
+
+    // 3. Retrato 3D em destaque do campeão no centro
+    const pSize = Math.min(cw * 0.34, ch * 0.42, 210);
+    const px = (cw - pSize) * 0.5;
+    const py = ch * 0.21;
+    this._drawBpr3D(ctx, px - 6, py - 6, pSize + 12, pSize + 12, 5, 6, '#F6F7F2', '#008C4A', '#002EB2', 0);
+    const pImg = this._getFighterCloseupImg(arc.heroId, state.hero);
+    if (pImg && pImg._ready && pImg.naturalWidth > 0) {
+      ctx.save();
+      ctx.beginPath();
+      ctx.rect(px, py, pSize, pSize);
+      ctx.clip();
+      const sc = Math.max(pSize / pImg.naturalWidth, pSize / pImg.naturalHeight);
+      const dw = pImg.naturalWidth * sc;
+      const dh = pImg.naturalHeight * sc;
+      ctx.drawImage(pImg, px + (pSize - dw) * 0.5, py + (pSize - dh) * 0.2, dw, dh);
+      ctx.restore();
+    }
+
+    // 4. Caixa de diálogo estilo Street Fighter II na base
+    const boxW = Math.min(cw * 0.90, 680);
+    const boxH = Math.max(88, Math.round(ch * 0.23));
+    const bx = (cw - boxW) * 0.5;
+    const by = ch - boxH - Math.max(24, ch * 0.05);
+    this._drawBpr3D(ctx, bx, by, boxW, boxH, 4, 6, '#002EB2', '#002497', '#0A1638', 0);
+
+    // Kicker do ato + contador 1/3 — texto e etiqueta paralelos e 100% encaixados!
+    const kLabel = `${curSlide.kicker}  (${slideIdx + 1}/${slides.length})`;
+    ctx.font = `900 13px ${fontStack}`;
+    const kW = Math.max(168, ctx.measureText(kLabel).width + 26);
+    const kH = 24;
+    const kSlope = -0.055;
+    const kx = bx + 14;
+    const kCenterY = by - 6;
+    const ky = kCenterY - kH * 0.5 - (kW * 0.5) * kSlope;
+    this._drawBpr3D(ctx, kx, ky, kW, kH, 3, 3, '#BE0000', '#960000', '#0A1638', kSlope);
+    ctx.save();
+    ctx.translate(kx + kW * 0.5, kCenterY);
+    ctx.transform(1, kSlope, 0, 1, 0, 0);
+    ctx.font = `900 13px ${fontStack}`;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillStyle = '#FED501';
+    ctx.fillText(kLabel, 0, 1, kW - 14);
+    ctx.restore();
+
+    // Texto quebrado em linhas limpas
+    const textFont = Math.max(15, Math.min(22, Math.round(boxH * 0.22)));
+    ctx.font = `800 ${textFont}px ${fontStack}`;
+    ctx.fillStyle = '#F6F7F2';
+    ctx.textAlign = 'center';
+    const words = String(curSlide.text || '').split(' ');
+    const maxLineW = boxW - 36;
+    const lines = [];
+    let cur = '';
+    for (let i = 0; i < words.length; i++) {
+      const test = cur ? `${cur} ${words[i]}` : words[i];
+      if (ctx.measureText(test).width > maxLineW && cur) {
+        lines.push(cur);
+        cur = words[i];
+      } else {
+        cur = test;
+      }
+    }
+    if (cur) lines.push(cur);
+    const lineH = textFont * 1.28;
+    const startY = by + boxH * 0.5 - ((lines.length - 1) * lineH) * 0.5 + 2;
+    for (let i = 0; i < lines.length; i++) {
+      ctx.fillText(lines[i], cw * 0.5, startY + i * lineH);
+    }
+
+    // Dica piscante de avançar
+    if (state.tick % 48 < 34) {
+      ctx.font = `900 12px ${fontStack}`;
+      ctx.fillStyle = '#FED501';
+      ctx.textAlign = 'right';
+      ctx.fillText(slideIdx + 1 < slides.length ? 'TOQUE / ENTER ▶ PRÓXIMO' : 'TOQUE / ENTER ▶ CRÉDITOS', bx + boxW - 14, by + boxH - 10);
+    }
+    ctx.restore();
+  }
+
+  _drawTowerQuickCompleteScreen(ctx, cw, ch, state) {
+    const arc = state.arcade;
+    const fontStack = '"Barlow Condensed", "Impact", "Arial Narrow", sans-serif';
+    const heroName = state.hero && state.hero.profile ? state.hero.profile.name : 'CAMPEÃO';
+    const diff = getDifficultyProfile(state.ai && state.ai.difficulty);
+
+    ctx.save();
+    ctx.fillStyle = '#0A1638';
+    ctx.fillRect(0, 0, cw, ch);
+
+    const cardW = Math.min(cw * 0.88, 560);
+    const cardH = Math.min(ch * 0.78, 330);
+    const cx = (cw - cardW) * 0.5;
+    const cy = (ch - cardH) * 0.5;
+    this._drawBpr3D(ctx, cx, cy, cardW, cardH, 6, 8, '#002EB2', '#002497', '#FED501', 0);
+
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.font = `900 ${Math.max(26, Math.round(cardH * 0.13))}px ${fontStack}`;
+    ctx.fillStyle = '#FED501';
+    ctx.fillText('⚡ TORRE RÁPIDA CONCLUÍDA!!', cw * 0.5, cy + cardH * 0.18);
+
+    ctx.font = `900 ${Math.max(18, Math.round(cardH * 0.085))}px ${fontStack}`;
+    ctx.fillStyle = '#F6F7F2';
+    ctx.fillText(`${heroName} • NÍVEL ${diff.label}`, cw * 0.5, cy + cardH * 0.34);
+
+    ctx.font = `800 ${Math.max(16, Math.round(cardH * 0.072))}px ${fontStack}`;
+    ctx.fillStyle = '#86EFAC';
+    ctx.fillText(`${arc.totalScore.toLocaleString('pt-BR')} PTS   •   MAIOR COMBO: ${arc.maxCombo} HITS`, cw * 0.5, cy + cardH * 0.48);
+
+    // Destaque convidando para o MODO CONQUISTA (bloco verde reto, 100% encaixado dentro do cartão!)
+    const ctaW = cardW - 44;
+    const ctaH = Math.max(54, cardH * 0.22);
+    this._drawBpr3D(ctx, cx + 22, cy + cardH * 0.58, ctaW, ctaH, 4, 4, '#008C4A', '#006E3A', '#0A1638', 0);
+    ctx.font = `900 ${Math.max(15, Math.round(ctaH * 0.30))}px ${fontStack}`;
+    ctx.fillStyle = '#FED501';
+    ctx.fillText('★ QUER VER O FINAL EXCLUSIVO DESTE LUTADOR?', cw * 0.5, cy + cardH * 0.58 + ctaH * 0.34, ctaW - 20);
+    ctx.fillStyle = '#F6F7F2';
+    ctx.fillText('JOGUE O MODO CONQUISTA (MELHOR DE 3 ROUNDS)!', cw * 0.5, cy + cardH * 0.58 + ctaH * 0.70, ctaW - 20);
+
+    if (state.tick % 48 < 34) {
+      ctx.font = `900 13px ${fontStack}`;
+      ctx.fillStyle = '#FED501';
+      ctx.fillText('TOQUE OU APERTE ENTER PARA VOLTAR À CAPA', cw * 0.5, cy + cardH - 18);
+    }
+    ctx.restore();
   }
 
   _drawTowerCreditsScreen(ctx, cw, ch, state) {
@@ -2044,32 +2379,40 @@ export class GameRenderer {
 
   _drawStage(ctx, state, camOffset) {
     const tick = state.tick;
-    const stageX = -110;
-    const stageY = -120;
-    const stageW = 1060;
-    const stageH = 592;
     const stageCfg = STAGE_BY_ID[state.stageId] || STAGE_BY_ID[DEFAULT_STAGE_ID];
     let activeImg = this.stageImgs[stageCfg.id] || this.stageImg;
+    let skyColor = stageCfg.skyColor || '#55ccbd';
     if (stageCfg.id === 'CABANA') {
       const isMillipePlaying = Boolean(state.hero && state.hero.profile && state.hero.profile.id === 'MILLIPE');
       activeImg = isMillipePlaying ? this.cabanaDiaImg : this.cabanaNoiteImg;
+      skyColor = isMillipePlaying ? '#4da8c4' : '#09152e';
     }
 
-    // Céu contínuo do cenário ativo (emenda invisível para combos aéreos altos!)
-    ctx.fillStyle = stageCfg.skyColor || '#55ccbd';
-    ctx.fillRect(-420, -900, STAGE.width + 840, 960);
+    // Enquadramento 100% proporcional (ZERO pixel esticado / zero gambiarra de edge smear!):
+    // Ancora a base do cenário no piso (y=474) e mantém proporção 16:9 intacta até y=-194!
+    const iw = (activeImg && activeImg._ready && activeImg.naturalWidth) ? activeImg.naturalWidth : 1024;
+    const ih = (activeImg && activeImg._ready && activeImg.naturalHeight) ? activeImg.naturalHeight : 572;
+    const stageH = 668;
+    const stageW = Math.round(stageH * (iw / ih));
+    const stageX = Math.round(STAGE.width * 0.5 - stageW * 0.5);
+    const stageY = 474 - stageH; // -194
+
+    // Céu limpo contínuo atrás/acima (para telas verticais/retrato sem nunca esticar a imagem!)
+    ctx.fillStyle = skyColor;
+    ctx.fillRect(-480, -900, STAGE.width + 960, 1450);
 
     if (activeImg && activeImg._ready) {
-      const iw = activeImg.naturalWidth || 1024;
-      const ih = activeImg.naturalHeight || 572;
-      ctx.drawImage(activeImg, 0, 0, iw, 4, stageX, stageY - 720, stageW, 722);
-      ctx.drawImage(activeImg, 0, 0, 4, ih, stageX - 280, stageY, 282, stageH);
-      ctx.drawImage(activeImg, iw - 4, 0, 4, ih, stageX + stageW - 2, stageY, 282, stageH);
       ctx.drawImage(activeImg, stageX, stageY, stageW, stageH);
+      // Fusão atmosférica suave de 32px no topo (apenas se aparecer céu acima em tela vertical — sem linha dura!)
+      const topGrad = ctx.createLinearGradient(0, stageY, 0, stageY + 34);
+      topGrad.addColorStop(0, skyColor);
+      topGrad.addColorStop(1, 'rgba(0, 0, 0, 0)');
+      ctx.fillStyle = topGrad;
+      ctx.fillRect(stageX, stageY - 1, stageW, 36);
       ctx.fillStyle = stageCfg.floorColor || '#484c52';
-      ctx.fillRect(-420, stageY + stageH - 2, STAGE.width + 840, 340);
+      ctx.fillRect(-480, stageY + stageH - 2, STAGE.width + 960, 340);
     } else {
-      ctx.fillStyle = stageCfg.skyColor || '#55ccbd';
+      ctx.fillStyle = skyColor;
       ctx.fillRect(-420, -120, STAGE.width + 840, 440);
       ctx.fillStyle = '#d9b587';
       ctx.fillRect(-420, 320, STAGE.width + 840, 110);
@@ -2107,25 +2450,7 @@ export class GameRenderer {
       }
     }
 
-    // Camada elétrica de raios estilo CPS-2 (~0.042s / ~24fps) sobre o fundo durante Especiais ★ (full-bleed sem borda!)
-    const specialBgActive = Boolean(state.hyperBgTimer > 0 || (state.rosterSuper && state.rosterSuper.active));
-    if (specialBgActive && this.raiosEspecialImg && this.raiosEspecialImg._ready && this.raiosEspecialImg.naturalWidth > 0) {
-      const rf = Math.floor((tick * 2) / 5) % 16;
-      const rcw = this.raiosEspecialImg.naturalWidth / 4;
-      const rch = this.raiosEspecialImg.naturalHeight / 4;
-      const padX = rcw * 0.06;
-      const padY = rch * 0.06;
-      ctx.save();
-      ctx.globalCompositeOperation = 'lighter';
-      ctx.globalAlpha = this._reduceFlash ? 0.35 : 0.78;
-      ctx.drawImage(
-        this.raiosEspecialImg,
-        (rf % 4) * rcw + padX, ((rf / 4) | 0) * rch + padY,
-        rcw - padX * 2, rch - padY * 2,
-        stageX - 40, stageY - 40, stageW + 80, stageH + 80
-      );
-      ctx.restore();
-    }
+    // Camada elétrica de raios durante Especiais ★ foi promovida para render() logo após _drawHyperBackground()!
 
     // Aura cósmica 6s APENAS no Herói pós-Reveal (nunca no Biro!) e no Boss Stage Quântico!
     if (state.cosmicAfterTimer > 0 && state.hero && this.hitCosmicImg && this.hitCosmicImg._ready && this.hitCosmicImg.naturalWidth > 0) {
@@ -3204,6 +3529,11 @@ export class GameRenderer {
   }
 
   _drawFighter(ctx, fighter, tick, comboHits = 0) {
+    // Muralha da Fase Bônus sempre desenhada com sua folha dedicada (inclusive durante TODOS os Especiais ★!)
+    if (fighter && fighter.profile && fighter.profile.id === 'BONUS_WALL') {
+      this._drawBonusFakeNewsWall(ctx, fighter, tick);
+      return;
+    }
     ctx.save();
     ctx.translate(fighter.x, fighter.y);
     // Zero squash/stretch artificial no corpo — mantém proporções 100% naturais!
@@ -4669,16 +4999,18 @@ export class GameRenderer {
     const img = (pid !== 'BIRO' && pid !== 'NIKELE') ? this._getFighterCloseupImg(pid, fighter) : null;
 
     if (pid === 'BONUS_WALL' && img && img._ready && img.naturalWidth > 0) {
-      // Muro das Fake News 4×4: 1 célula inteira sem espelhar o texto "FAKE NEWS"!
+      // Nova Muralha 4×4: recorte limpo centralizado no muro de tijolos
       const iw = img.naturalWidth * 0.25;
       const ih = img.naturalHeight * 0.25;
-      const cell = pct > 0.52 ? 0 : pct > 0.22 ? 3 : 6;
-      const sx = (cell % 4) * iw;
-      const sy = Math.floor(cell / 4) * ih;
-      const s = Math.max(size / iw, size / ih);
-      const dw = iw * s;
-      const dh = ih * s;
-      ctx.drawImage(img, sx, sy, iw, ih, x + (size - dw) * 0.5, y + (size - dh) * 0.5, dw, dh);
+      const cell = pct > 0.62 ? 0 : pct > 0.28 ? 5 : 11;
+      const sx = (cell % 4) * iw + iw * 0.08;
+      const sy = Math.floor(cell / 4) * ih + ih * 0.06;
+      const sw = iw * 0.84;
+      const sh = ih * 0.88;
+      const s = Math.max(size / sw, size / sh);
+      const dw = sw * s;
+      const dh = sh * s;
+      ctx.drawImage(img, sx, sy, sw, sh, x + (size - dw) * 0.5, y + (size - dh) * 0.5, dw, dh);
     } else if (pid === 'NIKELE') {
       // Retrato recortado direto de nikele-transform-4x4.webp (célula 6 normal / célula 12 chocada)
       const nEntry = this.spriteSheets && this.spriteSheets.sheets && this.spriteSheets.sheets.NIKELE;
@@ -4803,8 +5135,44 @@ export class GameRenderer {
     ctx.fillText(secStr, 0, 1);
     ctx.restore();
 
-    // Pips de vitórias seguidas na sessão (cubo branco 3D com estrela vermelha)
-    if (state.sessionWins > 0) {
+    // Placar de Rounds 3D no Modo Conquista (Melhor de 3) — reto e com folga limpa da barra de Rajadão!
+    const arc = state.arcade;
+    const isConquestFight = Boolean(
+      arc && arc.active && arc.mode === 'conquest' &&
+      arc.floors && arc.floors[arc.floorIndex] && arc.floors[arc.floorIndex].kind !== 'bonus'
+    );
+    const roundNeeded = (arc && arc.roundsToWin) || 2;
+    const pipSize = Math.max(11, Math.round(barH * 0.62));
+    const pipGap = 5;
+    if (isConquestFight) {
+      const pipY = topY + barH + 7;
+      for (let i = 0; i < roundNeeded; i++) {
+        // P1 rounds (esquerda, perto do relógio, com respiro)
+        const lx = leftBarX + barW - (i + 1) * (pipSize + pipGap) + pipGap - 2;
+        const p1Won = i < (arc.p1Rounds || 0);
+        this._drawBpr3D(ctx, lx, pipY, pipSize, pipSize, 2, 2, p1Won ? '#FED501' : '#1E2C52', p1Won ? '#DF9A00' : '#0F1B3B', '#0A1638', 0);
+        // P2 rounds (direita, perto do relógio, com respiro)
+        const rx = rightBarX + i * (pipSize + pipGap) + 2;
+        const p2Won = i < (arc.p2Rounds || 0);
+        this._drawBpr3D(ctx, rx, pipY, pipSize, pipSize, 2, 2, p2Won ? '#FD0002' : '#1E2C52', p2Won ? '#BE0000' : '#0F1B3B', '#0A1638', 0);
+      }
+    }
+
+    // Mini-etiqueta central abaixo do relógio: reta, legível e sem encavalar nos pips de rounds!
+    if (arc && arc.active) {
+      const diff = getDifficultyProfile(state.ai && state.ai.difficulty);
+      const badgeY = topY + timerH + 7;
+      const badgeText = arc.mode === 'quick' ? `RÁPIDA • ${diff.label}` : `CONQUISTA • ${diff.label}`;
+      ctx.font = `900 11px ${fontStack}`;
+      const bw = Math.max(82, ctx.measureText(badgeText).width + 16);
+      const bh = 17;
+      const bColor = diff.id === 'hard' ? '#BE0000' : diff.id === 'easy' ? '#008C4A' : '#002EB2';
+      this._drawBpr3D(ctx, tx - bw * 0.5, badgeY, bw, bh, 2, 2, bColor, '#0A1638', '#0A1638', 0);
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillStyle = '#FED501';
+      ctx.fillText(badgeText, tx, badgeY + bh * 0.54);
+    } else if (state.sessionWins > 0) {
       const pipY = topY + timerH + 4;
       const winsText = state.sessionWins <= 3 ? '★'.repeat(state.sessionWins) : `★×${state.sessionWins}`;
       ctx.font = `900 12px ${fontStack}`;
@@ -4814,6 +5182,27 @@ export class GameRenderer {
       ctx.textBaseline = 'middle';
       ctx.fillStyle = '#FD0002';
       ctx.fillText(winsText, tx, pipY + 8);
+    }
+
+    // Contador compacto de combo da CPU (lado direito, quando a CPU acerta 2+ hits seguidos!)
+    if (state.breaker && state.breaker.p1 && state.breaker.p1.comboHits >= 2 && (state.simFrame - state.breaker.p1.lastHitFrame) < 55) {
+      const hits = state.breaker.p1.comboHits;
+      const cwBox = 98;
+      const chBox = 30;
+      const cSlope = -0.07;
+      const cxBox = rightBarX + barW - cwBox;
+      const cyCenter = topY + barH + 41;
+      const cyBox = cyCenter - chBox * 0.5 - (cwBox * 0.5) * cSlope;
+      this._drawBpr3D(ctx, cxBox, cyBox, cwBox, chBox, 3, 4, '#BE0000', '#8B0000', '#0A1638', cSlope);
+      ctx.save();
+      ctx.translate(cxBox + cwBox * 0.5, cyCenter);
+      ctx.transform(1, cSlope, 0, 1, 0, 0);
+      ctx.font = `900 18px ${fontStack}`;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillStyle = '#FED501';
+      ctx.fillText(`CPU ${hits} HITS!`, 0, 1, cwBox - 10);
+      ctx.restore();
     }
 
     const victoryActive = Boolean(state.victory && state.victory.active);
@@ -4829,7 +5218,8 @@ export class GameRenderer {
     if (!victoryActive) {
       const superY = topY + barH + 8;
       const superH = Math.max(8, Math.round(barH * 0.50));
-      const superW = barW * 0.88;
+      const pipsReserve = isConquestFight ? (roundNeeded * (pipSize + pipGap) + 12) : 0;
+      const superW = isConquestFight ? Math.max(72, barW - pipsReserve) : barW * 0.88;
       const superPct = Math.max(0, Math.min(1, state.hero.superMeter / 100));
       const isFull = superPct >= 1;
 
@@ -5355,14 +5745,14 @@ export class GameRenderer {
       const jitterY = frame < 14 ? (Math.cos(frame * 3.1) * (14 - frame) * 0.35) : 0;
 
       ctx.save();
-      ctx.translate(cx + jitterX, cy + jitterY);
+      ctx.translate(cx + jitterX, ch * 0.31 + jitterY);
       ctx.globalAlpha = alpha;
       ctx.scale(slamScale, slamScale);
 
       const lutaKind = state.intro && state.intro.lutaKind ? state.intro.lutaKind : 1;
       const fightCallText = lutaKind === 'final'
         ? 'VALENDO!'
-        : (lutaKind === 2 ? 'MACÊTA!' : 'TACA-LHE PAU!');
+        : (lutaKind === 2 ? 'MACETA!' : 'TACA-LHE PAU!');
       const fW = Math.min(cw * 0.72, lutaKind === 1 ? 370 : 310);
       const fH = Math.max(54, Math.round(ch * 0.16));
       const fx = -fW * 0.5;
