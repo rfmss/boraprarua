@@ -1,154 +1,142 @@
-# Auditoria & Deliberação Multiplayer (VS 2 Jogadores) — *Bora Pra Rua* (`2026-12-18`)
+# Auditoria & Deliberação Multiplayer **100% Bunker Offline** (2 Celulares Desconectados do Mundo) — *Bora Pra Rua* (`2026-12-18`)
 
 - **Data:** 18/12/2026
-- **Documento:** Auditoria #2 — Arquitetura de Conexão, Mercado Brasileiro, Netcode & UX Zero-Atrito para o Modo `VS AMIGO (2P)`
-- **Base de código analisada:** `rfmss/boraprarua` · branch `beta-torre` (`v0.55.4`)
-- **Banca reunida (4 especialistas):**
-  1. **Especialista em Redes, Protocolos & Hardware Mobile** (Wi-Fi Direct, WebRTC, CGNAT Brasil, TURN, iOS Safari)
-  2. **Arquiteto de Netcode para Jogos de Luta** (auditoria direta de `src/main.js`, `fighter.js`, `input.js`, `constants.js`, `roster-fx.js`)
-  3. **Estrategista de Produto & Mercado Brasileiro** (fatia Android × iOS no Brasil, par cruzado, funil WhatsApp, celulares de entrada)
-  4. **Designer de UX de Conexão Zero-Atrito** (fluxo em 10s, QR Code, código falável PT-BR, WebView, P1/P2, revanche e reconexão)
+- **Documento:** Auditoria #2 — Arquitetura de Conexão 100% Offline ("Modo Bunker"), Mercado Brasileiro (Android × iOS), Netcode Local & UX "Cabo Link Sem Fio"
+- **Premissa inviolável definida pelo autor:**
+  > *"A premissa do projeto é jogar offline, usando os dois celulares, como se ambos estivessem em um bunker e só o que sobra é jogar — o celular desconectado do mundo tem que ser suficiente."*
+  *(Zero internet, zero nuvem, zero Cloudflare/servidor externo, zero conta.)*
+- **Base de código auditada:** `rfmss/boraprarua` · branch `beta-torre` (`v0.55.4`)
+- **Banca reunida:** Engenheiro de Redes Offline / P2P em Bunker · Arquiteto de Netcode (em cima de `src/`) · Estrategista de Produto Brasil (Android × iOS) · Designer de UX de Bunker ("Cabo Link Sem Fio") · Arquiteto de PoC & Viabilidade.
 
 ---
 
 ## 1. Resumo Executivo da Deliberação (Veredito Unânime da Banca)
 
-1. **Podemos usar Wi-Fi Direct? NÃO — descartado por unanimidade.**
-   - **Na Web / PWA (`boraprarua.games`): impossível.** Nenhum navegador (nem Chrome no Android) expõe a API nativa `WifiP2pManager` por motivos de segurança.
-   - **Mesmo em App Nativo/Capacitor: o iOS NÃO suporta Wi-Fi Direct padrão.** A Apple usa o protocolo fechado **AWDL / `MultipeerConnectivity`**, que **nunca conversa com Android**.
-   - **Atrito mortal no Brasil:** exigir app nativo/APK destrói o maior superpoder do *Bora Pra Rua* (*"clicou no link no Zap, já está lutando"*), barra quem está com celular de 64 GB lotado, assusta com avisos de "arquivo nocivo" no APK e pede permissões intrusivas de GPS/Localização no Android.
-   - **Web Bluetooth também é inviável:** bloqueado no iOS Safari e limitado a GATT Client (impossível conectar navegador ↔ navegador).
+### 1.1. Wi-Fi Direct e Bluetooth resolvem o Bunker no Brasil? **NÃO — bloqueio físico dos sistemas operacionais.**
+- **Wi-Fi Direct (`WifiP2pManager`):**
+  - **Não existe na Web / PWA** (nenhum navegador expõe essa API).
+  - **Mesmo em App Nativo, o iOS NÃO suporta Wi-Fi Direct padrão:** a Apple usa **AWDL / `MultipeerConnectivity`**, protocolo fechado que **nunca conversa com Android**.
+  - **No Brasil (StatCounter 2025–2026):** Android tem **78%–88%** e iOS **12%–22%** (chegando a **25%–40%** no público urbano/X-Twitter). Pela regra do **Par Cruzado** ($1 - (1-p)^2$), **36% das duplas no Brasil geral** e **~58% no público do X/Twitter** têm pelo menos 1 iPhone. Se 1 amigo da dupla tem iPhone e fica de fora, o grupo desiste.
+- **Bluetooth Low Energy (BLE):**
+  - **Inviável na Web** (Safari bloqueia Web Bluetooth; Chrome Android só faz Central, não Peripheral).
+  - **Inviável para jogo de luta 60 Hz mesmo em App Nativo:** o *connection interval* travado pelo iOS (15–30 ms) e Androids médios (15–50 ms) produz **RTT real de 30–100 ms + jitter alto**, quebrando golpes de 4 frames (66,7 ms). Serve no máximo para handshake de texto, nunca para 60 Hz.
 
-2. **Qual a maneira mais democrática no Brasil (Android + iOS + PC/Mac, R$ 0/mês)?**
-   - **WebRTC DataChannel (`ordered: false, maxRetransmits: 0`)** rodando direto no navegador atual (`boraprarua.games` estático no GitHub Pages) + **1 microsserviço mínimo gratuito de sinalização** (~100 linhas em **Cloudflare Worker + Durable Object Free**) + **Cloudflare Realtime TURN Free (1 TB/mês grátis)**.
-   - **Uma única solução resolve Lado a Lado e À Distância ao mesmo tempo:**
-     - **Lado a lado no mesmo Wi-Fi ou no Roteador/Hotspot do celular de 1 amigo:** o ICE do WebRTC escolhe automaticamente rota **LAN direta (2–8 ms)** — *zero* banda gasta no servidor TURN!
-     - **À distância no 4G/5G brasileiro (CGNAT Vivo/Claro/TIM) ou Wi-Fi de escola/empresa:** onde P2P puro falha em **25%–45%** (e >60% em Wi-Fi escolar), o fallback automático **TURN via TLS/443** garante conexão em **99%+** dos casos, com **1 TB grátis sustentando ~23.000 a 50.000 horas de partidas (R$ 0/mês)**.
-   - **Complemento 100% offline (avião / sítio / sala de TV):** **VS Local no Mesmo Aparelho** (teclado dividido ou 2 controles Bluetooth/USB no PC/Notebook/Tablet — 0 ms, custo zero).
+### 1.2. Qual É o Rádio Universal e Democrático do Bunker (Android ↔ iPhone ↔ PC, 0% Internet)?
+**O Roteador Wi-Fi (Hotspot) embutido no próprio celular** (ou qualquer roteador Wi-Fi desligado da internet):
+- Todo **Android** cria Roteador Wi-Fi **mesmo em Modo Avião / sem chip / sem internet**!
+- Todo **iPhone** (e Android e PC) conecta nesse Wi-Fi normalmente (**2 a 8 ms de latência direta celular ↔ celular**!).
+- **Regra democrática no Brasil:** como ~80% dos brasileiros usam Android, **96% das duplas aleatórias (`1 - 0,20²`) têm pelo menos 1 Android** para ligar o Roteador Wi-Fi.
+- **Limite físico assumido com transparência:** **2 iPhones sozinhos em Modo Avião absoluto (sem chip e sem 3º Wi-Fi)** não conseguem criar Hotspot entre si (trava do iOS). Nesse único caso extremo, precisam de um roteador local (mesmo sem internet) ou jogar no mesmo aparelho com controles.
 
-3. **Como jogar de 2 sem dor e sem atrito (Regra dos 10 Segundos):**
-   - **Zero conta, zero login, zero app, zero IP, zero jargão técnico.**
-   - P1 toca **`VS AMIGO`** → **`CRIAR SALA`** → aparece na hora:
-     - **QR Code grande e reto (`0deg`, nunca inclinado!)** para o amigo do lado apontar a câmera e entrar em **~3s**;
-     - **Código falável de 4 letras em português** (`BORA`, `FOGO`, `CAFE`, `PIPA`, `GATO` — sem acento e sem ambiguidade `0/O`, `1/I`) para gritar do outro lado da mesa;
-     - **Botão gigante verde `MANDAR NO WHATSAPP`** com link direto (`https://boraprarua.games/?vs=BORA`) que abre no **Portão Express de 1 toque** do amigo.
+### 1.3. Os 3 Caminhos Reais do Bunker (Todos Sobre o Mesmo Motor 2P)
 
-4. **Qual Netcode usar no código real do *Bora Pra Rua*?**
-   - **Achado animador no código:** removendo IA, `updateDummy`, `anti-defeat` e o breaker RNG do bot (`src/main.js:1624`), **a física, hitboxes, frame data e dano do PvP já têm ZERO `Math.random()`** (apenas 5 sorteios cosméticos em `spawnProjectileFromPool`).
-   - **Recomendação em 3 fases:** **(Fase 1)** Simetria P1↔P2 + VS Local (mesmo aparelho) → **(Fase 2)** WebRTC **Delay-Based Lockstep Determinístico** (`InputFrame` de 2 bytes + redundância dos últimos 4 frames = **< 4 kbps**, 1–2f simétrico no Wi-Fi/Hotspot e 3–5f justo no 4G) → **(Fase 3)** Rollback Netcode (GGPO-lite) reaproveitando 100% da Fase 2 se o online explodir.
-
----
-
-## 2. Mercado Brasileiro: Fatia Android × iOS e a Matemática do Par Cruzado
-
-Dados consolidados de mercado no Brasil (StatCounter 2025–2026):
-- **Android:** **~78% a 88%** do parque mobile brasileiro (predomínio de Samsung Galaxy A e Motorola Moto G de entrada/intermediários com 3–4 GB RAM e 64 GB).
-- **iOS (iPhone):** **~12% a 22%** no Brasil geral — subindo para **25% a 40%** em públicos urbanos, universitários e no **X/Twitter** (principal canal orgânico de `@xrafamass`).
-
-### A armadilha do "Par Cruzado" ($1 - (1-p)^2$)
-Em um jogo 1P, ignorar 20% de iOS custa 20% do público. Em um jogo **de 2 pessoas**, basta **um dos dois amigos** ter iPhone para a partida não acontecer:
-
-| Participação de iOS no grupo | % de duplas onde pelo menos 1 tem iPhone | Resultado se usar solução "só Android" (Wi-Fi Direct) |
-|---|---:|---|
-| **15%** (piso nacional) | **27,8%** | Mais de 1 em cada 4 duplas travada |
-| **20%** (média Brasil) | **36,0%** | Mais de 1 em cada 3 duplas travada |
-| **35%** (público X/Twitter / urbano) | **57,8%** | **Mais da metade das duplas impossibilitada!** |
-
-Na prática social brasileira, quando 1 pessoa da roda tem iPhone e fica de fora, a turma não exclui o amigo — **a turma abandona o jogo**. Por isso, **cross-play nativo Android ↔ iPhone ↔ PC no navegador é inegociável** para ser democrático no Brasil.
-
-### Trava nº 1 de produto no Brasil (antes de abrir o link do WhatsApp)
-Hoje o jogo carrega ~94 MB no repo / ~44 MB bloqueantes no boot (conforme `docs/AUDITORIA-BANCA-2026-12-18.md`). No 4G/pré-pago brasileiro e em celulares de 3–4 GB RAM, **se o amigo clicar no link do Zap e ficar preso baixando dezenas de MB, 70%–85% abandonam antes do Round 1**. O **lazy load** (shell inicial `< 8–12 MB`, baixando só os 2 lutadores + 1 arena escolhidos) é obrigatório para o funil viral do VS funcionar.
-
----
-
-## 3. Comparativo Técnico de Tecnologias de Conexão (2026)
-
-| Tecnologia | Latência LAN / Hotspot | Latência 4G/5G (BR) | Android / iOS / PC | Precisa App? | Precisa Internet? | Custo/mês | Veredito |
-|---|---|---|---|---|---|---|---|
-| **WebRTC DataChannel + Signaling mínimo + TURN** | **2–8 ms** (rota LAN automática via ICE) | **30–65 ms** (P2P) / **40–85 ms** (TURN BR) | **Sim / Sim / Sim** | **Não** | Só handshake (~5 KB) + TURN se redes distintas | **R$ 0** (até ~5–10k jogos/dia e 1 TB TURN) | **ESCOLHIDA (Principal)** |
-| **Mesmo aparelho (Teclado / 2 Gamepads)** | **0 ms** | N/A | **Sim / Sim / Sim** | **Não** | **Não** | **R$ 0** | **ESCOLHIDA (Fase 1 + Offline)** |
-| **WebRTC + QR Duplo Offline (SDP no QR)** | **2–8 ms** (no Hotspot) | N/A | Sim / Sim / Sim | Não | **Não** | R$ 0 | **Apenas experimental** (2 leituras de QR denso = UX ruim) |
-| **WebSocket Relay Centralizado** | 15–80 ms | 35–100 ms (+ HoL blocking TCP) | Sim / Sim / Sim | Não | Sim (100%) | R$ 25–60 | Pior latência em LAN e TCP sofre stutter no 4G |
-| **Web Bluetooth** | 30–100 ms | N/A | Android (só Client) / **NÃO iOS** | Não | Não | R$ 0 | **Inviável** (iOS bloqueia + sem modo Peripheral) |
-| **Wi-Fi Direct / Nearby / Multipeer (App Nativo)** | 3–12 ms | N/A | **Fragmentado** (nunca cruza Android ↔ iOS) | **Sim** (App Store + Play) | Não | ~R$ 50+ (taxa Apple) | **Descartada** (quebra cross-play e mata link web) |
-
-### Arquitetura R$ 0/mês Compatível com GitHub Pages (`boraprarua.games`)
-- **Frontend:** continua 100% estático no GitHub Pages.
-- **Sinalização (`signal.boraprarua.games`):** **Cloudflare Worker + Durable Object (Workers Free, ~100 linhas TS)** usando **WebSocket Hibernation API** (`ctx.acceptWebSocket`). Um código de 4 letras = 1 instância do DO; trafega apenas ~6–10 mensagens de handshake/ICE por partida (zero pacotes de gameplay) → aguenta **~5.000 a 10.000 partidas/dia a R$ 0/mês** (e escala para US$ 5/mês sem mudar 1 linha se estourar).
-- **STUN + TURN (CGNAT brasileiro):** **Cloudflare Realtime TURN Free (1 TB/mês grátis)** com PoPs no Brasil (SP, RJ, Fortaleza, Recife, BH, POA, Curitiba) e suporte a **`turns:` sobre TLS/443** (atravessa até Wi-Fi escolar/corporativo que bloqueia UDP). O Worker gera credenciais efêmeras (TTL 1h) sem expor segredos no frontend.
-- **Canais WebRTC:**
-  - `game`: `{ ordered: false, maxRetransmits: 0 }` (UDP-like, zero Head-of-Line blocking).
-  - `ctrl`: `{ ordered: true }` (pronto, escolha de lutador, `matchSeed`, revanche, pausa).
-
-### A Pegadinha Crítica do iOS Safari ↔ WhatsApp (e a Blindagem)
-Quando o Criador abre o WhatsApp para mandar o link, o iOS suspende a aba do Safari e mata WebSockets/`RTCPeerConnection` ativos. **Blindagem obrigatória em 4 regras:**
-1. **Lazy WebRTC:** nunca criar `RTCPeerConnection` ao criar a sala! Criar sala via `POST /rooms` → salvar `{ code, role, hostToken }` em `sessionStorage` + `history.replaceState('?vs=BORA&role=host')`. Só disparar `Offer`/`Answer` quando o Durable Object avisar `ready_to_negotiate` (ambos ativos no foreground).
-2. **Reconexão automática em `visibilitychange` + `pageshow`:** sala fica viva por **120s de carência** no servidor enquanto o Host passeia no WhatsApp.
-3. **Recuperação de queda em jogo:** manter a sala hibernada por 30s após o handshake para suportar `pc.restartIce()` caso entre notificação/ligação.
-4. **Screen Wake Lock (`navigator.wakeLock.request('screen')`)** ativo durante a sala/luta para a tela não apagar.
-
----
-
-## 4. Fluxo UX Zero-Atrito — A Regra dos 10 Segundos
-
-### Linguagem & Identidade Visual (Bíblia 3D Extrudada)
-- **Zero termos técnicos na tela:** nunca mostrar `IP`, `WebRTC`, `Host`, `Peer`, `STUN`, `NAT`, `Ping 48ms`, `Desync` ou `Timeout`. Usar `VS AMIGO`, `CRIAR SALA`, `ENTRAR COM CÓDIGO`, `MANDAR NO WHATSAPP`, `SINAL`, `REVANCHE`, `PLACAR`.
-- **Exceção obrigatória de usabilidade:** o **QR Code** (mín. `180×180px`, margem quieta `16px` sobre `#FFFFFF`) e as **4 caixas de código** ficam **sempre retos (`transform: none`)** para leitura instantânea em qualquer câmera.
-- **Cores fixas 2P:** P1 = Azul (`--bpr-blue`), P2 = Vermelho (`--bpr-red`), WhatsApp / Sinal Bom = Verde (`--bpr-green`), Destaque `"VOCÊ"` = Amarelo (`--bpr-yellow`).
-
-### Fluxo Completo
-1. **Capa (`#title-modal`):** botão `VS AMIGO (2P)` logo abaixo de `MODO TORRE` (`2 CELULARES • MESMO PC • SEM CONTA`).
-2. **P1 (Criador — 2 toques, < 4s):** `VS AMIGO` → `CRIAR SALA` → tela instantânea com:
-   - **QR Code grande e reto** (para quem está do lado na mesa);
-   - **Código falável de 4 letras PT-BR** de dicionário curado (~250 palavras curtas sem acento/ambiguidade/palavrão: `BORA`, `FOGO`, `CAFE`, `PIPA`, `GATO`, `CASA`, `BOLA`...);
-   - **Botão gigante verde `MANDAR NO WHATSAPP`** (`?vs=BORA`) + **`COPIAR LINK`** (`✓ LINK COPIADO!`).
-3. **P2 (Convidado — 1 ação):**
-   - **QR ou Link do WhatsApp:** abre `?vs=BORA` direto no **Portão Express de 1 toque** (`SALA BORA PRONTA! → [▶ TOQUE PARA ENTRAR NA SALA]`), desbloqueando WebAudio e caindo já conectado na **Seleção Simultânea 2P**.
-   - **Código falado:** 4 caixinhas grandes estilo Wordle (`[B][O][R][A]`) com auto-entrada na 4ª letra (aceita até colar o link inteiro extraindo o código automaticamente!).
-4. **Os 5 Atritos Ocultos Neutralizados:**
-   - **WebView hostil (Instagram / TikTok / X):** não bloquear WhatsApp (Chrome Custom Tabs / SFSafariViewController); só mostrar guia visual com seta apontando pros `⋮` / `•••` (*"Abrir no Chrome/Safari"*) + `COPIAR LINK` + `TENTAR AQUI MESMO` quando o WebView for hostil ou `RTCPeerConnection` falhar. Também garantir `safe-area` lateral + `overscroll-behavior: none` contra swipe-back acidental.
-   - **Lado P1 vs P2:** **Arena Canônica Compartilhada** (P1 esquerda, P2 direita — **nunca** espelhar a tela do P2, pois `fighter.js` já inverte `facing` dinamicamente e cenários/faixas ficariam invertidos). Matar confusão com selo amarelo **`VOCÊ`** na barra do jogador local + seta flutuante **`▼ VOCÊ`** sobre a cabeça por `2,5s` no Round 1 + dica *"Defesa: puxe pra trás (longe do rival) ou 2 dedos"*.
-   - **Seleção Simultânea & Revanche em 1 Toque:** dois cursores (`P1` azul, `P2` vermelho, permitindo Mirror Match com contorno/tom alternativo no P2); contagem rápida de `1,5s` quando ambos clicam `PRONTO!`; placar vivo da sessão (`P1 2 × 1 P2`); pós-luta sobre a pose limpa SF2 com `↻ REVANCHE` (`< 0,8s` sem voltar pro elenco) e `★ TROCAR LUTADOR` mantendo a sala aberta + badge pulsante `"AMIGO PEDIU REVANCHE!"`.
-   - **Sinal discreto:** 3 barrinhas estilo celular (verde `<60ms` · amarelo `60–140ms` · vermelho `>140ms`), sem números técnicos na arena.
-   - **Pausa Cooperativa & Reconexão 15s:** pausar congela ambos mostrando `"SEU AMIGO PAUSOU A LUTA"` (libera `"CHAMAR AMIGO"` após 10s); queda de sinal congela o combate após 2s por até **15s** (`"AGUARDANDO VOLTAR..."` sem ninguém apanhar de graça) e, ao voltar, dá contagem **`3... 2... 1... LUTEM!`**.
-   - **Sem Internet (`!navigator.onLine`):** promove automaticamente **`2 JOGADORES NO MESMO APARELHO`** (Teclado dividido no PC ou 2 controles Bluetooth/USB no PC/TV/Tablet; em celular pequeno sem controle, explica honestamente sem prometer split-touch apertado).
-
----
-
-## 5. Auditoria do Motor Real & Arquitetura de Netcode (`src/`)
-
-### 5.1. O Que Hoje Bloqueia P2 Humano no Código Atual
-O motor atual (`src/main.js` 6.815 linhas) é acoplado a `hero` (protagonista) vs `dummy` (alvo/IA):
-- **Instância & Estados:** `hero` tem `1000 HP / 100 meter` + `updateHero()` (`fighter.js:595`), enquanto `dummy` tem `2400 HP / 0 meter` + `updateDummy()` (`fighter.js:936`).
-- **Colisão & Dano assimétricos:** `registerHitOnDummy` (`main.js:1488`) chama `dummy.receiveHit()` completo; já `applyDamageToHero` (`main.js:1909`) não chama `hero.receiveHit()`, trava HP em `Math.max(1, ...)` (`1932` — imortalidade!), dá auto-parry sem blockstun/low-high (`1924-1931`) e só testa hitbox inimigo dentro do bloco da IA (`2476-2486`).
-- **Singletons P1-Only:** `state.projectiles` ignora `p.owner` (`main.js:3348`); `delayedProj`, `opticBeam`, `crowdRush`, `lulySuper`, `rosterSuper`, `burkaTrap`, `burn`, `combo`, `maryActive`/`maryExit` e `explode` são singletons assumindo `hero` atacante e `dummy` vítima; HUD (`renderer.js:4833, 4895`) só desenha barra de Super e combo counter para P1.
-- **`SAI QUEBRANDO!!` e `anti-defeat`:** `breaker.p2` roda por `Math.random()` (`main.js:1624`) com cura 30% vs 50% de P1; `anti-defeat` (`1932, 1960, 2398`) precisa ser desligado em `mode === 'versus'`.
-- **`src/input.js`:** P1 consome simultaneamente WASD **e** Setas (`195-198`), o Gamepad captura apenas o 1º controle conectado (`602`) num `rAF` paralelo (`655`), e `KeyT` da Mary fica fora do `InputController` (`main.js:6807`).
-
-### 5.2. Auditoria de Determinismo (`127` chamadas de `Math.random()` no `src/`)
-- **Excelente notícia:** fora IA (`42`), `updateDummy` (`2`), `anti-defeat` (`1`), `arcade` (`1`) e partículas/áudio puramente visuais (~`76`), **toda a física, hitboxes, frame data e dano do PvP já têm ZERO `Math.random()`**.
-- Os únicos **5 pontos** que tocam estado em `stepSimulation` são `main.js:1624` (breaker RNG do bot — desligado no VS) e `main.js:1142, 1151, 1156-1162` (sorteio de variante de projétil em `spawnProjectileFromPool` — trivial de trocar por PRNG `mulberry32` seeded com `matchSeed`).
-
-### 5.3. Escolha do Netcode: Delay-Based Lockstep Determinístico → Rollback (Fase 3)
-
-| Opção | Pacote / Banda | Wi-Fi / Hotspot (5–15ms) | 4G BR (50–120ms) | Esforço neste codebase | Veredito |
+| Camada | Como Funciona no Bunker (0% Internet) | Android ↔ iPhone? | Amigo SEM o jogo baixado joga? | Atrito Real | Latência |
 |---|---|---|---|---|---|
-| **A. Host-Authoritative + Snapshot** | ~180–280 B/f + event ring (~120 kbps) | P1 0f · P2 2–3f | **P1 0f · P2 5–10f (injusto!)** | Alto e **descartável** (serializar 4 motores de Super + `EXPLODE!` + áudio/VFX) | **Não recomendada** |
-| **B. Delay-Based Lockstep Determinístico** | **4–12 B/f** com redundância 4f (**< 4 kbps**) | **1–2f simétrico (sensação local!)** | 3–5f simétrico (justo entre amigos) | **Menor custo líquido pós-simetria** · 100% reaproveitado no Rollback | **ESCOLHIDA para v1 do VS** |
-| **C. Rollback (GGPO-lite)** | 8–16 B/f (< 8 kbps) | 0–1f | **1–2f + rollback visual** | Muito alto na v1 (exige desacoplar 100% áudio/VFX/DOM de `stepSimulation`) | **Fase 3 (evolução limpa da B)** |
+| **Caminho A — PWA 100% Navegador ("Cabo Link Sem Fio" · 2 QRs)** | Ambos abrem o PWA em cache → 1 Android liga Hotspot → trocam **2 QR Codes gordos (~62–87 bytes em Base45 = QR v5–6, lido em <0,3s)** com `getUserMedia` revelando IPv4 real → **WebRTC DataChannel UDP direto (`iceServers: []`)**. | **Sim** (sujeito à PoC de OEM/Hotspot) | **Não** (ambos precisam ter cacheado o PWA antes do bunker) | ~7–12s após ligar Wi-Fi (**2 QRs**: Azul → bip → Amarelo) | **2–8 ms** (UDP) |
+| **Caminho B — APK "Fliperama Ambulante" (Host Android :8080 · 1 QR)** | **Só 1 Android** tem um wrapper leve (~1–3 MB sobre o **mesmo HTML/JS do jogo**) com micro-servidor HTTP + WebSocket (`TCP_NODELAY`) na porta `8080`. O amigo (Android ou iPhone) entra no Hotspot, lê **1 único QR** na câmera nativa e abre `http://192.168.x.1:8080` direto no Safari/Chrome! | **Sim — melhor cenário (96% das duplas BR)!** | **SIM! Superpoder exclusivo:** o iPhone baixa e joga pela LAN em <1s sem nunca ter aberto o site antes! | **Mínimo** (~4–8s, **1 único QR**, zero permissão de câmera no web) | **2–6 ms** (LAN) |
+| **Caminho C — Mesmo Aparelho (0 Rede)** | PC/Notebook/TV/Tablet com **teclado dividido** ou **2 controles Bluetooth/USB**. | Independe | **Sim** (usa 1 aparelho) | **Zero** (~2s) | **0 ms** |
+
+### 1.4. Por que o Netcode no Bunker Fica **10× Mais Simples e Perfeito** (Lockstep 1–2f, SEM Rollback)
+Em 4G (50–120 ms), jogos de luta sofrem e exigem Rollback complexo. **No Bunker (Hotspot/LAN com RTT de 2–8 ms, ida de 1–4 ms — menos de ¼ de um frame de 16,67 ms!):**
+- **Delay-Based Lockstep Determinístico de `1 a 2 frames` (`16–33 ms`)** entrega sensação **indistinguível de fliperama físico**, com **zero teleporte**, **zero som duplicado** e **zero necessidade de reescrever `audio.js`/`renderer.js` para Rollback**.
+- Pacote por frame: **`InputFrame` de 2 bytes (`Uint16`)** (datagrama de 14 bytes com redundância dos últimos 4 frames = **`< 7 kbps`**).
+- **Boa notícia verificada no código real:** desligando IA, `updateDummy`, `anti-defeat` e o breaker RNG do bot (`src/main.js:1624`), **a física, hitboxes, frame data e dano do combate PvP já têm ZERO `Math.random()`** (restam só 5 sorteios cosméticos de projétil em `spawnProjectileFromPool`).
+- **Interface única `BunkerTransport` (`send(Uint8Array)`, `onPacket(fn)`):** o motor 2P não precisa saber se embaixo roda Memória Local (Caminho C), WebRTC DataChannel (Caminho A) ou WebSocket LAN (Caminho B) — **tudo reaproveitado 100%**.
 
 ---
 
-## 6. Roadmap Pragmático em 3 Fases + Os 5 Pré-Requisitos de Código
+## 2. Alerta Crítico: O "Bunker 1P" Hoje (`v0.55.4`) Ainda Tem 6 Furos que Quebram Sem Internet
 
-### Os 5 Pré-Requisitos Obrigatórios no Código (Antes de Abrir Rede)
-1. **Simetria P1↔P2 no combate:** unificar `updateHero`/`updateDummy` em `updateFighter(inputFrame, opponent, simFrame, callbacks)` (1000 HP iguais, sem recarga passiva de barra no VS); substituir `registerHitOnDummy` + `applyDamageToHero` por um único `resolveHit(attacker, defender, ...)` com trade simultâneo, defesa high/low simétrica, `ROLL` simétrico em `resolvePushboxes()` (`main.js:1850`), `SAI QUEBRANDO!!` simétrico por input e `anti-defeat` desligado no VS.
-2. **Eliminar Singletons P1-Only:** respeitar `p.owner` em `main.js:3348`; mover `delayedProj`, `burkaTrap`, `burn`, `combo`, `hatThrown`, `burkaThrown`, `maryActive`/`maryExit` para cada lutador; adicionar `attackerIdx`/`defenderIdx` nos 4 motores de Super, `EXPLODE!` e vitória (com placar MD3 `rounds: [0, 0]` e HUD de Super/Combo para P2 em `renderer.js:4833, 4895`).
-3. **`InputFrame` de 16 bits (`Uint16`) + `src/input.js` Multi-Player:** bitmask (`U,D,L,R, LP,HP,LK,HK,SP,SUPER, GUARD,ROLL, DASH_L,DASH_R, MARY_TAG, AUTO_CHAIN`), separar P1 (`WASD + UIOJKL` + Gamepad 0 + Touch) e P2 (`Setas + Numpad/N,M,.,;` + Gamepad 1), mover poll de Gamepad para o tick da simulação e incluir `MARY_TAG` / `EXPLODE` no `InputFrame`.
-4. **Determinismo Estrito + Teste de Replay:** substituir os 5 `Math.random()` de `spawnProjectileFromPool` por `mulberry32(matchSeed)`; tirar toda escrita de DOM (`maryDockEl`, `explodePrompt`, `updateSuperReadyUI`) de dentro de `stepSimulation()` para `syncHudDOM(state)` pós-tick; adicionar `computeSimChecksum(state)` (FNV-1a) e teste Node de 2.000 frames exigindo **checksum 100% idêntico** entre duas instâncias.
-5. **Isolar Fronteira `stepSimulation(inP1, inP2)` + Lazy Load de Assets:** agrupar estado de simulação em `simState` separado de UI/partículas e quebrar o boot de 94 MB em carregamento sob demanda (`< 8–12 MB` na abertura) para o convite de WhatsApp converter no 4G brasileiro.
+Antes de construir o Bunker 2P, a auditoria direta em `/workspaces/boraprarua` provou que **hoje o jogo NÃO sobrevive intacto num bunker** — especialmente em Hotspot sem internet e no iPhone:
 
-### Fases de Entrega
-- **Fase 1 — Simetria + VS Local no Mesmo Aparelho (Teclado dividido + 2 Controles Bluetooth/USB):** entrega imediata com custo zero de servidor, valida 100% do gameplay 2P (balanceamento, Supers espelhados, Mary, `EXPLODE!`, `QUEBRA TUDO!!`, revanches) sem misturar bugs de rede com bugs de luta.
-- **Fase 2 — `VS AMIGO` Online/Wi-Fi Unificado (WebRTC Lockstep + Cloudflare Worker/DO Free + TURN 1 TB Free + UX QR/Código 4 letras/WhatsApp):** resolve lado a lado (2–8 ms em Wi-Fi/Hotspot) e à distância (99%+ no 4G/CGNAT brasileiro) num único botão, unindo Android + iPhone + PC sem app e ativando o motor viral orgânico no WhatsApp/X.
-- **Fase 3 (Pós-validação) — Rollback Netcode (GGPO-lite) + Modo "Rei da Mesa" (3+ amigos no mesmo link):** evolução direta sobre a mesma base da Fase 2 para partidas competitivas no 4G e jogatinas de grupo no churrasco/WhatsApp.
+1. **`sw.js` usa Network-First para TUDO (`sw.js:486-506`) — trava 10–30s por arquivo no Hotspot sem internet!**
+   - Em Modo Avião puro o `fetch()` falha rápido; mas num **Hotspot sem internet**, o Wi-Fi está ativo e o browser fica tentando DNS/TCP antes de cair no cache.
+   - **Correção:** **Cache-First** para todo `assets/` (sprites, BGM, SFX, fontes) e Network-First com timeout curto (`<= 1,5s`) ou Stale-While-Revalidate só para `index.html`, `src/` e `styles/`.
+2. **Pré-cache cego de ~91 MB (`428` arquivos) sem fila nem confirmação (`sw.js:472-480`):**
+   - `activate` dispara ~400 fetches simultâneos sem `waitUntil` — se fechar a aba antes, o jogador entra no bunker com o jogo pela metade.
+   - **Correção:** fila controlada (4–6 downloads por vez), remover sobras (`assets/poster-bora-pra-rua.png` = 3,1 MB, `logo-bora-pra-rua.svg`), chamar `navigator.storage.persist()` e exibir um selo verificável **`BUNKER PRONTO (100% OFFLINE)`** conferindo `cache.keys()`.
+3. **Arena de Cascais quebra offline + mismatch de `?v=` (`sw.js:505`):**
+   - **`assets/stage-cascais.webp`** (usado em `src/constants.js:93` e `src/main.js:6266`) está **fora do `sw.js`** (também faltam `milipe-van-special.webp`, `special_coringa_hino.ogg`, `special_coringa_trabalhador.ogg`).
+   - `ignoreSearch: isCode` (`false` para mídia) faz `manifest.webmanifest?v=0.53.0` e ícones `?v=0.53.0` darem cache miss offline.
+   - **Correção:** gerar lista do `sw.js` por script e usar `ignoreSearch: true` no cache fallback.
+4. **Fonte `Barlow Condensed` vem do Google Fonts (`index.html:65-67`):** no bunker some e desalinha o HUD 3D. **Correção:** baixar os 3 `.woff2` (~50 KB) para `assets/fonts/` em `CORE_ASSETS`.
+5. **249 `.ogg` de SFX e Locutor mudos no iPhone/Safari:** migrar `assets/sfx/` para **1 único formato universal** (`.m4a` AAC-LC 64–96 kbps ou `.mp3` 44,1 kHz mono — sem duplicar o peso no cache!).
+6. **GoatCounter dispara requisições sem checar `navigator.onLine` (`index.html:850`, `src/main.js:4559`):** silenciar completamente quando `!navigator.onLine` ou em Modo Bunker.
+
+---
+
+## 3. Engenharia do Caminho A (PWA WebRTC QR Compactado) — Detalhes & Pegadinhas Reais
+
+### 3.1. O Truque Oficial do `getUserMedia` Contra mDNS (`.local`)
+Chrome Android e Safari iOS ocultam IPs locais (`192.168.x.x`) atrás de nomes mDNS `uuid.local` que falham em Hotspots sem internet. **Exceção da spec W3C:** quando a página tem permissão ativa de câmera (`getUserMedia({ video: true })`), ambos revelam o **IPv4 real** nos candidatos `host`!
+- **Regras obrigatórias de implementação:**
+  1. Chamar `getUserMedia({ video: { facingMode: 'environment' } })` **ANTES** de `setLocalDescription()` — inclusive no **Host (P1)** antes de gerar o QR Azul!
+  2. **Não chamar `track.stop()`** antes de `iceGatheringState === 'complete'` (ou timeout de ~1.000 ms após receber o candidato IPv4), senão o Safari iOS volta a emitir `.local`.
+  3. Incluir decoder QR em JS puro (`jsQR` ~45 KB em cache local), porque o **iOS Safari não implementa `BarcodeDetector`**.
+
+### 3.2. Orçamento Exato do SDP Compactado (DataChannel-only)
+Um SDP bruto tem `1.500–2.400 bytes` (QR ilegível). Como ambos rodam o mesmo PWA com template SDP fixo (`UDP/DTLS/SCTP`, `sctp-port:5000`), só o delta dinâmico vai pro QR:
+
+| Campo | Formato Compactado | Bytes |
+|---|---|---:|
+| Header (versão, offer/answer, setup, nº candidatos) | bitfield | 1 B |
+| `ice-ufrag` + `ice-pwd` | tamanho + packed ASCII | 23–34 B |
+| `fingerprint sha-256` | **32 bytes binários crus** | 32 B |
+| 1–3 candidatos `host` UDP IPv4 (`IP + porta`) | 6 bytes cada | 6–18 B |
+| **Total binário** | | **62–87 bytes** |
+
+- Codificado em **Base45** (modo *Alphanumeric* do QR — mesmo padrão do passe europeu): **75 B → 113 chars (QR Versão 5 · 37×37 módulos)** / **87 B → 131 chars (QR Versão 6 · 41×41 módulos)**. Módulos super gordos, leitura em **`< 300 ms`** até em celular barato ou tela trincada!
+
+### 3.3. Pegadinhas Reais de Campo (Por Que Exige Bancada Física Antes de Prometer 100%)
+1. **Risco de OEM no Android Host (Samsung / Xiaomi / Motorola):** em algumas ROMs, o Chromium no próprio celular que abriu o Hotspot pode não listar a interface `ap0`/`swlan0` no ICE ou o firewall `INPUT` pode descartar UDP efêmero do cliente para o gateway.
+2. **Dados Móveis sequestrando rota:** se o Guest estiver com 4G ligado + Hotspot sem internet, precisa tocar em **"Manter conexão / Usar sem internet"** (senão o SO manda pacotes pro 4G).
+3. **Permissão "Rede Local" no iOS 15+ e expurgo de 7 dias do Safari:** se o jogador iOS não adicionar o PWA à **Tela de Início**, o Safari apaga o cache após 7 dias sem abrir (no bunker no 8º dia o jogo não abre).
+4. **Por que o Caminho B ("Fliperama Ambulante" APK :8080) mata TODAS essas 4 dores:** código nativo lê `NetworkInterface` direto (`ap0`/`swlan0`), sobe `http://192.168.x.1:8080` + `ws://` com **`TCP_NODELAY = true`**, dispensa SDP/mDNS/câmera no web, funciona com amigo de iPhone que **nunca baixou o jogo** e ignora o expurgo de 7 dias do Safari.
+
+---
+
+## 4. UX de Bunker — O Ritual do "Cabo Link Sem Fio" (Bíblia Visual 3D · 15 a 75 anos)
+
+Mantendo 100% a Bíblia Visual 3D (3 faces chapadas, `border-radius: 0`, zero preto estrutural, `Barlow Condensed`, CTAs em `-11deg`, **QR e câmera sempre em `0deg` absoluto** sobre `#FFFFFF` com margem quieta `20px` e módulos em `#001B6B` / `#6E0000` com contraste >12:1):
+
+### 4.1. Preparo em 1 Tela (Zero Jargão)
+- **Faixa de ouro (Amarelo `#FED501` / texto `#FD0002`):** *"★ DICA: SE UM DE VOCÊS TIVER ANDROID, ELE LIGA O ROTEADOR WI-FI! (NÃO GASTA INTERNET)"*
+- **Lembrete anti-pânico (Vermelho `#FD0002`):** *"⚠ APARECEU 'SEM INTERNET'? TOQUE EM **[ MANTER CONEXÃO ]**!"*
+- 2 botões grandes: **`CRIAR ARENA (P1 · AZUL)`** e **`ENTRAR NA ARENA (P2 · VERMELHO)`** + opção discreta **`JOGAR NO MESMO APARELHO (PC/CONTROLES)`**.
+
+### 4.2. Coreografia dos 2 QRs (~7–10s, estilo Game Boy Link Cable)
+1. **PASSO 1 — P1 toca `CRIAR ARENA`:** mostra **QR AZUL gordo (`0deg`)** + instrução `"PASSO 1 DE 2 · MOSTRE PRO SEU AMIGO LER"` + botão Amarelo embaixo **`📷 AMIGO BIPOU? LER O QR AMARELO DELE →`**.
+2. **PASSO 2 — P2 toca `ENTRAR NA ARENA`:** abre câmera com mira Azul `0deg` (+ botões **`🔦 LANTERNA`** e **`🔄 VIRAR CÂMERA`**). Leu o QR Azul em `~0,3s` → **vibra + bipe arcade alto** (que serve de sinal natural pro P1!) → tela do P2 **vira automaticamente pro QR AMARELO (`0deg`)** (*"BIPOU! AGORA MOSTRE ESTE QR PRO P1!"*). P2 **não aperta mais nada**.
+3. **PASSO 3 — P1 toca no botão Amarelo e aponta:** leu o QR Amarelo em `~0,3s` → ICE LAN fecha em `~0,3s` → **Sino Arcade `★ CONECTADOS! · CABO LINK ATIVO · ZERO INTERNET`** nos dois celulares → **Seleção Simultânea 2P** (`P1` Azul · `P2` Vermelho · Placar `0 × 0`).
+4. **Revanches sem ler QR de novo:** `↻ REVANCHE` (`<0,8s`) e `★ TROCAR LUTADOR` preservam o canal e o placar.
+5. **Blindagem de queda / tela apagada:** `Screen Wake Lock` ativo + **Pausa Cooperativa** (retomada com `3 · 2 · 1 · LUTEM!`). Se a aba suspender >15s e matar o WebRTC, exibe **`🔗 RELIGAR CABO LINK (MANTÉM PLACAR 2×1)`** — refaz os 2 QRs em 7s sem perder a disputa!
+6. **Se usar Caminho B ("Fliperama Ambulante" APK):** o ritual cai de 2 QRs para **1 ÚNICO QR VERDE** lido na câmera nativa do iPhone/Android do amigo → cai direto na Seleção 2P!
+
+---
+
+## 5. Os 5 Pré-Requisitos Exatos no Código para o Motor 2P (`src/`)
+
+*(Independentes do transporte — valem igualmente para Caminho A, B e C)*
+
+1. **Simetria P1↔P2:** unificar `updateHero` (`fighter.js:595`) e `updateDummy` (`936`) em `updateFighter(inputFrame, opponent, simFrame, callbacks)` (1000 HP iguais, sem recarga passiva de barra no VS); substituir `registerHitOnDummy` (`main.js:1488`) + `applyDamageToHero` (`1909`) por um único `resolveHit(attacker, defender, ...)` com trade simultâneo, defesa high/low simétrica, `ROLL` simétrico em `resolvePushboxes` (`1850`), `SAI QUEBRANDO!!` simétrico por input e `anti-defeat` (`1932, 1960, 2398`) desligado em `mode === 'versus'`.
+2. **Eliminar Singletons P1-Only:** respeitar `p.owner` em `state.projectiles` (`main.js:3348`); mover `delayedProj`, `burkaTrap`, `burn`, `combo`, `hatThrown`, `burkaThrown`, `maryActive`/`maryExit` para cada lutador (corrigindo o bug `hero.grounded = false` em `6764`); adicionar `attackerIdx`/`defenderIdx` nos 4 motores de Super, `EXPLODE!` e vitória MD3 (`rounds: [0, 0]`) + barra de Super/Combo do P2 no HUD (`renderer.js:4833, 4895`).
+3. **`InputFrame` (`Uint16`, 2 bytes) + `src/input.js` Multi-Player:** bitmask de 16 bits (`U,D,L,R, LP,HP,LK,HK,SP,SUPER, GUARD,ROLL, DASH_L,DASH_R, MARY_TAG, AUTO_CHAIN`), separar P1 (`WASD+UIOJKL` + Gamepad 0 + Touch) e P2 (`Setas+Numpad` + Gamepad 1, corrigindo `input.js:195-198, 602`), mover poll de Gamepad para o tick da simulação e incluir `MARY_TAG`/`EXPLODE` no `InputFrame`.
+4. **Determinismo Estrito + Teste de Replay:** substituir os 5 `Math.random()` de `spawnProjectileFromPool` (`main.js:1142, 1151, 1156-1162`) por PRNG `mulberry32(matchSeed)`; tirar toda escrita de DOM (`maryDockEl`, `explodePrompt`, `updateSuperReadyUI`) de dentro de `stepSimulation()` para `syncHudDOM(state)` pós-tick; criar `computeSimChecksum(state)` (FNV-1a) e teste Node de 2.000 frames exigindo **checksum 100% idêntico** entre duas instâncias.
+5. **Isolar `stepSimulation(inP1, inP2)` + `BunkerTransport`:** separar simulação pura da casca de transporte (`send(Uint8Array)`, `onPacket(fn)`).
+
+---
+
+## 6. Prova de Conceito (PoC) de 10 Minutos na Bancada — ANTES de Escrever Netcode!
+
+**Regra de ouro:** antes de investir semanas no transporte, criar uma única página isolada **`poc-bunker.html`** (~200 linhas, hospedada em HTTPS e cacheada offline) e rodar **5 testes físicos em 10 minutos** com 2 celulares reais (Android + Android e Android + iPhone) em **Modo Avião + Hotspot**:
+
+1. **Teste 1 — Descoberta IPv4 `host` (2 min):** autorizar câmera (`getUserMedia`, **sem `track.stop()`**) e checar se Android Host exibe `192.168.x.1` e Guest exibe `192.168.x.y` na mesma `/24`.
+2. **Teste 2 — Handshake ICE + DataChannel UDP (2 min):** trocar Offer/Answer Base45 via 2 QRs (`iceServers: []`) → validar `dc.readyState === 'open'` em `< 3s`. Repetir com **Dados Móveis 4G ligados** no Guest para testar sequestro de rota.
+3. **Teste 3 — Estresse 60 Hz (2 min):** trocar 3.600 pacotes (14 B a cada 16,6 ms, `ordered: false, maxRetransmits: 0`) → aprovar se **`p50 ≤ 12 ms`, `p99 ≤ 25 ms`, perda `< 0,5%`**.
+4. **Teste 4 — iPhone Safari Aba vs PWA Tela de Início (2 min):** testar abrindo pelo ícone da Tela de Início em Modo Avião + Wi-Fi do Android (valida câmera + permissão *Rede Local*).
+5. **Teste 5 — Validação relâmpago do Plano B (`:8080`, 2 min):** no Android Host em Modo Avião + Hotspot, subir `python3 -m http.server 8080` (Termux) e abrir `http://192.168.x.1:8080` no Celular B → se carregar em `< 200 ms`, o **Caminho B ("Fliperama Ambulante")** está 100% provado naquele hardware mesmo que alguma OEM bloqueie WebRTC UDP!
+
+### Critério Objetivo de Decisão (Pós-PoC)
+- **VERDE (T1–T4 passam com `p95 ≤ 15 ms`):** implementar **Caminho A (PWA Cabo Link Sem Fio — 2 QRs Base45)** direto no jogo — 100% web, zero loja, zero servidor.
+- **VERMELHO (algum Android OEM ou iPhone PWA bloqueia ICE/UDP no Hotspot, mas T5 passa):** ir direto para o **Caminho B (APK Android "Fliperama Ambulante" :8080 — 1 único QR)**, que ainda ganha o superpoder de fazer qualquer amigo com iPhone jogar sem internet e sem nunca ter baixado o jogo.
+- **Em ambos os casos:** fechar primeiro o **Bunker 1P Certificado** (os 6 itens da Seção 2) + **Caminho C (Mesmo Aparelho + Simetria 2P)**, pois tudo é 100% aproveitado.
