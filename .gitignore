@@ -3,3 +3,12 @@ __pycache__/
 .DS_Store
 dist/
 media/
+
+# Android / Capacitor wrapper (gerado localmente ou no GitHub Actions)
+android-app/node_modules/
+android-app/www/
+android-app/android/
+*.jks
+*.keystore
+*.pem
+*.p12

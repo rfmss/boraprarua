@@ -1,0 +1,15 @@
+{
+  "appId": "games.boraprarua.app",
+  "appName": "Bora Pra Rua",
+  "webDir": "www",
+  "server": {
+    "androidScheme": "https",
+    "hostname": "localhost"
+  },
+  "android": {
+    "allowMixedContent": false,
+    "captureInput": false,
+    "webContentsDebuggingEnabled": false,
+    "backgroundColor": "#0D1633"
+  }
+}

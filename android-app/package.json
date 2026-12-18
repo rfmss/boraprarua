@@ -1,0 +1,21 @@
+{
+  "name": "bora-pra-rua-android",
+  "version": "0.55.4",
+  "private": true,
+  "description": "Wrapper Android (Capacitor) 100% offline para gerar APK verificavel e AAB Google Play do Bora Pra Rua",
+  "type": "module",
+  "scripts": {
+    "prepare:apk": "node prepare-web.mjs --channel=apk",
+    "prepare:playstore": "node prepare-web.mjs --channel=playstore",
+    "patch:android": "node patch-android.mjs",
+    "sync:apk": "npm run prepare:apk && npx cap sync android && node patch-android.mjs --channel=apk",
+    "sync:playstore": "npm run prepare:playstore && npx cap sync android && node patch-android.mjs --channel=playstore"
+  },
+  "dependencies": {
+    "@capacitor/android": "^7.4.0",
+    "@capacitor/core": "^7.4.0"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^7.4.0"
+  }
+}
