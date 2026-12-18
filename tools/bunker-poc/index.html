@@ -1,0 +1,1184 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0034D0" />
+  <title>Bora Pra Rua — Teste de Bancada 100% Bunker Offline</title>
+  <style>
+    :root {
+      --blue: #0034D0;
+      --blue-d: #001B6B;
+      --red: #FD0002;
+      --red-d: #6E0000;
+      --yellow: #FED501;
+      --green: #01B51E;
+      --green-d: #006B12;
+      --white: #FFFFFF;
+      --bg: #0D1633;
+      --panel: #14224E;
+      --ink: #FFFFFF;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: "Arial Narrow", "Roboto Condensed", system-ui, -apple-system, sans-serif;
+      overscroll-behavior: none;
+    }
+    .wrap {
+      max-width: 560px;
+      margin: 0 auto;
+      padding: 12px 12px 40px;
+    }
+    .topbar {
+      background: var(--blue);
+      box-shadow: 4px 4px 0 var(--blue-d);
+      padding: 12px 14px;
+      margin-bottom: 12px;
+    }
+    .topbar h1 {
+      margin: 0;
+      font-size: 22px;
+      font-weight: 900;
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
+    }
+    .topbar p {
+      margin: 4px 0 0;
+      font-size: 13px;
+      opacity: 0.92;
+    }
+    .pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 8px;
+    }
+    .pill {
+      display: inline-block;
+      padding: 3px 8px;
+      font-size: 11px;
+      font-weight: 900;
+      text-transform: uppercase;
+      background: var(--blue-d);
+      color: var(--white);
+    }
+    .pill.ok { background: var(--green); color: var(--white); }
+    .pill.warn { background: var(--yellow); color: var(--red-d); }
+    .pill.err { background: var(--red); color: var(--white); }
+
+    .card {
+      background: var(--panel);
+      box-shadow: 4px 4px 0 #070E24;
+      padding: 12px;
+      margin-bottom: 12px;
+    }
+    .card-yellow {
+      background: var(--yellow);
+      color: var(--red-d);
+      box-shadow: 4px 4px 0 #B39600;
+    }
+    .card-red {
+      background: var(--red);
+      color: var(--white);
+      box-shadow: 4px 4px 0 var(--red-d);
+    }
+    .card-green {
+      background: var(--green);
+      color: var(--white);
+      box-shadow: 4px 4px 0 var(--green-d);
+    }
+    .card h2 {
+      margin: 0 0 8px;
+      font-size: 17px;
+      font-weight: 900;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+    .card p, .card li {
+      margin: 4px 0;
+      font-size: 14px;
+      line-height: 1.35;
+    }
+    .card ol { margin: 6px 0 0; padding-left: 20px; }
+
+    .btn-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 10px;
+    }
+    .btn-row.single { grid-template-columns: 1fr; }
+    .btn {
+      appearance: none;
+      border: 0;
+      cursor: pointer;
+      padding: 14px 12px;
+      font-family: inherit;
+      font-size: 16px;
+      font-weight: 900;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      color: var(--white);
+      background: var(--blue);
+      box-shadow: 4px 4px 0 var(--blue-d);
+      min-height: 48px;
+    }
+    .btn:active { transform: translate(2px, 2px); box-shadow: 2px 2px 0 var(--blue-d); }
+    .btn.red { background: var(--red); box-shadow: 4px 4px 0 var(--red-d); }
+    .btn.yellow { background: var(--yellow); color: var(--red-d); box-shadow: 4px 4px 0 #9A8100; }
+    .btn.green { background: var(--green); box-shadow: 4px 4px 0 var(--green-d); }
+    .btn.white { background: var(--white); color: var(--blue-d); box-shadow: 4px 4px 0 #8A97BD; }
+    .btn.small { padding: 9px 10px; font-size: 13px; min-height: 40px; }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+
+    .opt-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 10px;
+      font-size: 13px;
+      font-weight: 700;
+    }
+    .opt-row input { width: 18px; height: 18px; }
+
+    /* QR Code SEMPRE RETO (0deg) com margem quieta >= 20px sobre branco puro */
+    .qr-frame {
+      margin: 12px auto;
+      padding: 10px;
+      max-width: 310px;
+      background: var(--blue);
+      box-shadow: 5px 5px 0 var(--blue-d);
+      text-align: center;
+    }
+    .qr-frame.yellow-turn {
+      background: var(--yellow);
+      box-shadow: 5px 5px 0 #9A8100;
+    }
+    .qr-inner {
+      background: #FFFFFF;
+      padding: 20px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .qr-inner canvas {
+      display: block;
+      width: 100%;
+      max-width: 250px;
+      height: auto;
+      image-rendering: pixelated;
+    }
+    .qr-caption {
+      margin-top: 8px;
+      font-size: 13px;
+      font-weight: 900;
+      text-transform: uppercase;
+    }
+    .qr-frame.yellow-turn .qr-caption { color: var(--red-d); }
+
+    /* Scanner de camera reto (0deg) */
+    .cam-wrap {
+      position: relative;
+      background: #000;
+      margin: 10px auto;
+      max-width: 340px;
+      aspect-ratio: 1 / 1;
+      overflow: hidden;
+      border: 4px solid var(--blue);
+    }
+    .cam-wrap.yellow-turn { border-color: var(--yellow); }
+    .cam-wrap video {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .cam-reticle {
+      position: absolute;
+      inset: 14%;
+      border: 4px dashed var(--yellow);
+      pointer-events: none;
+    }
+    .cam-wrap.blue-turn .cam-reticle { border-color: var(--blue); }
+    .cam-flash {
+      position: absolute;
+      inset: 0;
+      background: rgba(1, 181, 30, 0.55);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 120ms ease;
+    }
+    .cam-flash.on { opacity: 1; }
+
+    textarea.code-box {
+      width: 100%;
+      min-height: 64px;
+      margin-top: 8px;
+      padding: 8px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 12px;
+      border: 2px solid var(--blue);
+      background: #09112A;
+      color: var(--yellow);
+      word-break: break-all;
+    }
+
+    .metrics-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin: 10px 0;
+    }
+    .metric {
+      background: #09112A;
+      padding: 8px 10px;
+      border-left: 4px solid var(--yellow);
+    }
+    .metric small {
+      display: block;
+      font-size: 11px;
+      text-transform: uppercase;
+      opacity: 0.78;
+    }
+    .metric strong {
+      display: block;
+      font-size: 18px;
+      font-weight: 900;
+      margin-top: 2px;
+    }
+
+    .tactile-pad {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin: 10px 0;
+    }
+    .hit-indicator {
+      background: #09112A;
+      padding: 12px;
+      text-align: center;
+      font-size: 18px;
+      font-weight: 900;
+      text-transform: uppercase;
+      margin-bottom: 8px;
+      border: 3px solid var(--blue);
+      transition: background 80ms ease;
+    }
+    .hit-indicator.flash-punch { background: var(--red); border-color: var(--yellow); }
+    .hit-indicator.flash-kick { background: var(--green); border-color: var(--yellow); }
+
+    .log {
+      background: #060B1A;
+      color: #CBE0FF;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 11px;
+      line-height: 1.4;
+      padding: 8px;
+      max-height: 190px;
+      overflow-y: auto;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header class="topbar">
+      <h1>Bora Pra Rua · Bancada Bunker 2P</h1>
+      <p>Teste 100% offline: WebRTC DataChannel UDP via Hotspot + 2 QRs Base45 (zero internet, zero servidor)</p>
+      <div class="pills">
+        <span id="pill-net" class="pill">REDE: ...</span>
+        <span id="pill-cache" class="pill warn">CACHE BUNKER: VERIFICANDO...</span>
+        <span id="pill-ctx" class="pill">CONTEXTO: ...</span>
+      </div>
+    </header>
+
+    <!-- STEP 0: PREPARO & ESCOLHA DE PAPEL -->
+    <section id="sec-home">
+      <div class="card card-yellow">
+        <h2>Preparo Rápido (100% Sem Internet)</h2>
+        <ol>
+          <li><strong>Antes de desligar a internet:</strong> abra esta página nos 2 celulares até o selo acima ficar <strong>CACHE BUNKER: PRONTO</strong>.</li>
+          <li><strong>Se 1 de vocês tiver Android:</strong> ligue o <strong>Modo Avião</strong> e depois ligue o <strong>Roteador Wi-Fi (Hotspot)</strong> no Android.</li>
+          <li><strong>No 2º celular (Android ou iPhone):</strong> ligue o <strong>Modo Avião</strong> → ligue o <strong>Wi-Fi</strong> → entre no Hotspot do Android → se aparecer <em>"Sem internet"</em>, toque em <strong>MANTER CONEXÃO</strong>!</li>
+        </ol>
+      </div>
+
+      <div class="card">
+        <h2>Escolha o papel deste celular</h2>
+        <div class="btn-row">
+          <button id="btn-role-p1" class="btn" type="button">1 · CRIAR ARENA (P1)</button>
+          <button id="btn-role-p2" class="btn red" type="button">2 · ENTRAR (P2)</button>
+        </div>
+        <label class="opt-row">
+          <input id="chk-use-camera" type="checkbox" checked />
+          <span>Ativar câmera antes do ICE (destrava IPv4 real contra mDNS <code>.local</code>)</span>
+        </label>
+        <p style="font-size:12px; opacity:0.8; margin-top:6px;">
+          Dica: desmarque acima só se quiser testar sem câmera (via copiar/colar) para comparar se o browser oculta o IPv4 em <code>.local</code>.
+        </p>
+      </div>
+    </section>
+
+    <!-- STEP 1: P1 HOST (GERA QR AZUL -> DEPOIS LE QR AMARELO) -->
+    <section id="sec-p1" class="card" hidden>
+      <h2 id="p1-title">P1 (Host) · Passo 1 de 2: Mostre o QR Azul</h2>
+      <p id="p1-sub">Mostre este QR pro P2 apontar a câmera. Assim que o celular dele der o <strong>BIP</strong> e ficar amarelo, toque no botão amarelo abaixo.</p>
+
+      <div id="p1-qr-box" class="qr-frame" hidden>
+        <div class="qr-inner"><canvas id="p1-qr-canvas"></canvas></div>
+        <div id="p1-qr-caption" class="qr-caption">QR AZUL · OFFER</div>
+      </div>
+
+      <div id="p1-diag" class="metrics-grid" hidden>
+        <div class="metric"><small>Candidatos Host</small><strong id="p1-cands">—</strong></div>
+        <div class="metric"><small>Tamanho do QR</small><strong id="p1-size">—</strong></div>
+      </div>
+
+      <div class="btn-row single">
+        <button id="btn-p1-scan" class="btn yellow" type="button" disabled>📷 AMIGO BIPOU? LER QR AMARELO DO P2 →</button>
+      </div>
+
+      <details style="margin-top:10px;">
+        <summary style="cursor:pointer; font-size:13px; font-weight:700;">Plano B (sem câmera / diagnóstico): Copiar Offer ou Colar Answer</summary>
+        <textarea id="p1-offer-txt" class="code-box" readonly placeholder="Código Base45 da Offer aparece aqui..."></textarea>
+        <div class="btn-row">
+          <button id="btn-p1-copy" class="btn small white" type="button">📋 COPIAR OFFER</button>
+          <button id="btn-p1-reset" class="btn small red" type="button">↺ RECOMEÇAR</button>
+        </div>
+        <textarea id="p1-answer-in" class="code-box" placeholder="Cole aqui o código Base45 da Answer do P2..."></textarea>
+        <div class="btn-row single">
+          <button id="btn-p1-apply-paste" class="btn small green" type="button">✓ APLICAR ANSWER COLADA</button>
+        </div>
+      </details>
+    </section>
+
+    <!-- STEP 2: P2 GUEST (LE QR AZUL -> VIRA QR AMARELO AUTOMATICO) -->
+    <section id="sec-p2" class="card" hidden>
+      <h2 id="p2-title">P2 (Convidado) · Passo 1 de 2: Leia o QR Azul</h2>
+      <p id="p2-sub">Aponte a câmera pro QR Azul na tela do P1. Ao bipar, esta tela vira automaticamente o QR Amarelo.</p>
+
+      <div id="p2-qr-box" class="qr-frame yellow-turn" hidden>
+        <div class="qr-inner"><canvas id="p2-qr-canvas"></canvas></div>
+        <div id="p2-qr-caption" class="qr-caption">BIPOU! MOSTRE ESTE QR AMARELO PRO P1!</div>
+      </div>
+
+      <div id="p2-diag" class="metrics-grid" hidden>
+        <div class="metric"><small>Candidatos Host</small><strong id="p2-cands">—</strong></div>
+        <div class="metric"><small>Tamanho do QR</small><strong id="p2-size">—</strong></div>
+      </div>
+
+      <details style="margin-top:10px;">
+        <summary style="cursor:pointer; font-size:13px; font-weight:700;">Plano B (sem câmera / diagnóstico): Colar Offer ou Copiar Answer</summary>
+        <textarea id="p2-offer-in" class="code-box" placeholder="Cole aqui o código Base45 da Offer do P1..."></textarea>
+        <div class="btn-row">
+          <button id="btn-p2-apply-paste" class="btn small green" type="button">✓ GERAR ANSWER</button>
+          <button id="btn-p2-reset" class="btn small red" type="button">↺ RECOMEÇAR</button>
+        </div>
+        <textarea id="p2-answer-txt" class="code-box" readonly placeholder="Código Base45 da Answer aparece aqui..."></textarea>
+        <div class="btn-row single">
+          <button id="btn-p2-copy" class="btn small white" type="button">📋 COPIAR ANSWER</button>
+        </div>
+      </details>
+    </section>
+
+    <!-- SCANNER COMPARTILHADO (P2 lendo Azul / P1 lendo Amarelo) -->
+    <section id="sec-scanner" class="card" hidden>
+      <h2 id="scan-title">📷 APONTE PRO QR CODE</h2>
+      <div id="cam-wrap" class="cam-wrap blue-turn">
+        <video id="cam-video" playsinline muted autoplay></video>
+        <div class="cam-reticle"></div>
+        <div id="cam-flash" class="cam-flash"></div>
+      </div>
+      <div class="btn-row">
+        <button id="btn-torch" class="btn small yellow" type="button" hidden>🔦 LANTERNA</button>
+        <button id="btn-flip" class="btn small white" type="button">🔄 VIRAR CÂMERA</button>
+      </div>
+      <div class="btn-row single">
+        <button id="btn-scan-cancel" class="btn small red" type="button">✕ FECHAR CÂMERA</button>
+      </div>
+    </section>
+
+    <!-- STEP 3: CONECTADO! TESTE 60 HZ & TATIL -->
+    <section id="sec-connected" hidden>
+      <div class="card card-green">
+        <h2>★ CABO LINK CONECTADO (ZERO INTERNET)!</h2>
+        <p id="conn-summary">Canal UDP WebRTC aberto. Rode o teste de 60 Hz abaixo para validar o ping real no bunker.</p>
+      </div>
+
+      <div class="card">
+        <h2>Teste Tátil Instantâneo (Sinta o Lag na Mão)</h2>
+        <div id="hit-indicator" class="hit-indicator">APERTE SOCO OU CHUTE NO OUTRO CELULAR</div>
+        <div class="tactile-pad">
+          <button id="btn-hit-punch" class="btn red" type="button">👊 SOCO (SB)</button>
+          <button id="btn-hit-kick" class="btn green" type="button">🦶 CHUTE (CB)</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Benchmark 60 Hz (Pacotes 14 B · Lockstep Real)</h2>
+        <div class="btn-row">
+          <button id="btn-bench-10" class="btn yellow" type="button">⚡ TESTE 10s (600 PKT)</button>
+          <button id="btn-bench-60" class="btn" type="button">⚡ ESTRESSE 60s (3.600)</button>
+        </div>
+
+        <div class="metrics-grid">
+          <div class="metric"><small>Candidato Vencedor</small><strong id="m-cand">—</strong></div>
+          <div class="metric"><small>Handshake Total</small><strong id="m-hs">—</strong></div>
+          <div class="metric"><small>RTT p50 / p95 (ms)</small><strong id="m-p50">—</strong></div>
+          <div class="metric"><small>RTT p99 / Max (ms)</small><strong id="m-p99">—</strong></div>
+          <div class="metric"><small>Jitter / Perda (%)</small><strong id="m-loss">—</strong></div>
+          <div class="metric"><small>Estouro &gt;16,6 / &gt;33,3ms</small><strong id="m-over">—</strong></div>
+        </div>
+
+        <div id="verdict-box" class="card" hidden style="margin-top:8px;">
+          <h2 id="verdict-title">VEREDITO</h2>
+          <p id="verdict-body"></p>
+        </div>
+
+        <div class="btn-row">
+          <button id="btn-copy-report" class="btn small white" type="button">📋 COPIAR LAUDO</button>
+          <button id="btn-disconnect" class="btn small red" type="button">✕ DESCONECTAR</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- LOG TECNICO AO VIVO -->
+    <section class="card">
+      <h2>Log Técnico (ICE / WebRTC / 60 Hz)</h2>
+      <div id="log-out" class="log"></div>
+    </section>
+  </div>
+
+  <canvas id="scan-canvas" hidden></canvas>
+
+  <script src="./vendor/qrcode.min.js"></script>
+  <script src="./vendor/jsQR.min.js"></script>
+  <script type="module">
+    import { compactSdp, expandSdp, inspectSdpCandidates } from './sdp-codec.js';
+
+    const $ = (id) => document.getElementById(id);
+    const logOut = $('log-out');
+
+    const state = {
+      role: null, // 'p1' | 'p2'
+      pc: null,
+      dc: null,
+      camStream: null,
+      facingMode: 'environment',
+      torchOn: false,
+      scanActive: false,
+      scanCallback: null,
+      startedAt: 0,
+      handshakeMs: 0,
+      winningCandidate: '—',
+      localInfo: null,
+      remoteInfo: null,
+      audioCtx: null,
+      wakeLock: null,
+      benchRunning: false,
+      benchSent: 0,
+      benchTotal: 0,
+      benchRtts: [],
+      benchPending: new Map(),
+      benchTimer: null,
+      lastBenchSummary: null
+    };
+
+    function log(msg) {
+      const ts = new Date().toTimeString().slice(0, 8);
+      logOut.textContent += `[${ts}] ${msg}\n`;
+      logOut.scrollTop = logOut.scrollHeight;
+    }
+
+    function beep(freq = 880, durMs = 110, type = 'square') {
+      try {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (!AC) return;
+        if (!state.audioCtx) state.audioCtx = new AC();
+        if (state.audioCtx.state === 'suspended') state.audioCtx.resume().catch(() => {});
+        const osc = state.audioCtx.createOscillator();
+        const gain = state.audioCtx.createGain();
+        osc.type = type;
+        osc.frequency.value = freq;
+        gain.gain.setValueAtTime(0.14, state.audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, state.audioCtx.currentTime + durMs / 1000);
+        osc.connect(gain);
+        gain.connect(state.audioCtx.destination);
+        osc.start();
+        osc.stop(state.audioCtx.currentTime + durMs / 1000);
+      } catch (_) {}
+    }
+
+    function buzz(pattern) {
+      try { if (navigator.vibrate) navigator.vibrate(pattern); } catch (_) {}
+    }
+
+    async function requestWakeLock() {
+      try {
+        if (navigator.wakeLock && !state.wakeLock) {
+          state.wakeLock = await navigator.wakeLock.request('screen');
+          log('WakeLock ativado (tela nao apaga durante o teste)');
+        }
+      } catch (_) {}
+    }
+
+    // Status pills & Service Worker offline cache
+    function updateEnvPills() {
+      const net = $('pill-net');
+      net.textContent = navigator.onLine ? 'REDE: ONLINE' : 'REDE: OFFLINE (MODO AVIAO)';
+      net.className = 'pill ' + (navigator.onLine ? 'warn' : 'ok');
+
+      const ctx = $('pill-ctx');
+      const secure = window.isSecureContext;
+      ctx.textContent = secure ? 'HTTPS / SEGURO: OK' : 'HTTP INSEGURO (SEM CAMERA)';
+      ctx.className = 'pill ' + (secure ? 'ok' : 'err');
+    }
+
+    async function setupOfflineCache() {
+      const pill = $('pill-cache');
+      if (!('serviceWorker' in navigator)) {
+        pill.textContent = 'CACHE BUNKER: SEM SW';
+        pill.className = 'pill err';
+        return;
+      }
+      try {
+        const reg = await navigator.serviceWorker.register('./sw.js', { scope: './' });
+        await navigator.serviceWorker.ready;
+        const c = await caches.open('bpr-bunker-poc-v1');
+        const keys = await c.keys();
+        if (keys.length >= 4) {
+          pill.textContent = `CACHE BUNKER: PRONTO (${keys.length} ARQS)`;
+          pill.className = 'pill ok';
+          log(`SW Bunker pronto: ${keys.length} arquivos em cache offline.`);
+        } else {
+          pill.textContent = 'CACHE BUNKER: RECARREGUE 1X';
+          pill.className = 'pill warn';
+        }
+        void reg;
+      } catch (err) {
+        pill.textContent = 'CACHE BUNKER: ERRO SW';
+        pill.className = 'pill err';
+        log('Erro SW: ' + err.message);
+      }
+    }
+
+    updateEnvPills();
+    window.addEventListener('online', updateEnvPills);
+    window.addEventListener('offline', updateEnvPills);
+    setupOfflineCache();
+
+    // Renderiza QR Code Base45 em modo Alphanumeric (super gordo, 0deg!)
+    function renderQr(canvasEl, text, darkHex) {
+      const qr = window.qrcode(0, 'M');
+      qr.addData(text, 'Alphanumeric');
+      qr.make();
+      const count = qr.getModuleCount();
+      const scale = Math.max(4, Math.floor(260 / count));
+      const size = count * scale;
+      canvasEl.width = size;
+      canvasEl.height = size;
+      const ctx = canvasEl.getContext('2d');
+      ctx.fillStyle = '#FFFFFF';
+      ctx.fillRect(0, 0, size, size);
+      ctx.fillStyle = darkHex;
+      for (let r = 0; r < count; r++) {
+        for (let c = 0; c < count; c++) {
+          if (qr.isDark(r, c)) ctx.fillRect(c * scale, r * scale, scale, scale);
+        }
+      }
+      const version = Math.round((count - 17) / 4);
+      return { version, modules: count };
+    }
+
+    // Camera management (MANTEM stream ativa ate terminar o ICE gathering!)
+    async function ensureCamera() {
+      if (!$('chk-use-camera').checked) {
+        log('Camera desativada pelo usuario (modo teste sem getUserMedia).');
+        return false;
+      }
+      if (state.camStream && state.camStream.active) return true;
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        log('AVISO: getUserMedia indisponivel neste contexto (precisa HTTPS).');
+        return false;
+      }
+      try {
+        state.camStream = await navigator.mediaDevices.getUserMedia({
+          video: { facingMode: { ideal: state.facingMode }, width: { ideal: 720 }, height: { ideal: 720 } },
+          audio: false
+        });
+        log('Camera autorizada (mantida ativa durante ICE gathering para liberar IPv4 LAN).');
+        return true;
+      } catch (err) {
+        log('Permissao de camera negada/falhou: ' + err.message);
+        return false;
+      }
+    }
+
+    function stopCamera() {
+      state.scanActive = false;
+      state.torchOn = false;
+      $('sec-scanner').hidden = true;
+      if (state.camStream) {
+        state.camStream.getTracks().forEach((t) => t.stop());
+        state.camStream = null;
+      }
+      $('cam-video').srcObject = null;
+    }
+
+    async function openScanner(turnClass, title, onDecoded) {
+      const ok = await ensureCamera();
+      if (!ok) {
+        alert('Câmera não abriu. Use o Plano B (Copiar/Colar código Base45) abaixo.');
+        return;
+      }
+      $('scan-title').textContent = title;
+      const wrap = $('cam-wrap');
+      wrap.className = 'cam-wrap ' + turnClass;
+      $('sec-scanner').hidden = false;
+
+      const video = $('cam-video');
+      video.srcObject = state.camStream;
+      await video.play().catch(() => {});
+
+      // Verifica suporte a lanterna (torch)
+      const track = state.camStream.getVideoTracks()[0];
+      const caps = track && track.getCapabilities ? track.getCapabilities() : {};
+      $('btn-torch').hidden = !caps.torch;
+
+      state.scanActive = true;
+      state.scanCallback = onDecoded;
+
+      const scanCanvas = $('scan-canvas');
+      const sctx = scanCanvas.getContext('2d', { willReadFrequently: true });
+
+      const tick = () => {
+        if (!state.scanActive) return;
+        if (video.readyState >= 2 && video.videoWidth > 0) {
+          const w = Math.min(480, video.videoWidth);
+          const h = Math.round((video.videoHeight / video.videoWidth) * w);
+          if (scanCanvas.width !== w || scanCanvas.height !== h) {
+            scanCanvas.width = w;
+            scanCanvas.height = h;
+          }
+          sctx.drawImage(video, 0, 0, w, h);
+          const img = sctx.getImageData(0, 0, w, h);
+          const res = window.jsQR(img.data, w, h, { inversionAttempts: 'dontInvert' });
+          if (res && res.data && res.data.length >= 40) {
+            state.scanActive = false;
+            $('cam-flash').classList.add('on');
+            beep(1046, 120, 'square');
+            buzz([40, 30, 80]);
+            setTimeout(() => {
+              $('cam-flash').classList.remove('on');
+              $('sec-scanner').hidden = true;
+              const cb = state.scanCallback;
+              state.scanCallback = null;
+              if (cb) cb(res.data);
+            }, 160);
+            return;
+          }
+        }
+        setTimeout(() => requestAnimationFrame(tick), 65);
+      };
+      requestAnimationFrame(tick);
+    }
+
+    $('btn-torch').addEventListener('click', async () => {
+      if (!state.camStream) return;
+      const track = state.camStream.getVideoTracks()[0];
+      if (!track || !track.applyConstraints) return;
+      state.torchOn = !state.torchOn;
+      try {
+        await track.applyConstraints({ advanced: [{ torch: state.torchOn }] });
+        $('btn-torch').textContent = state.torchOn ? '🔦 LANTERNA: LIGADA' : '🔦 LANTERNA';
+      } catch (_) {}
+    });
+
+    $('btn-flip').addEventListener('click', async () => {
+      const cb = state.scanCallback;
+      const title = $('scan-title').textContent;
+      const cls = $('cam-wrap').classList.contains('yellow-turn') ? 'yellow-turn' : 'blue-turn';
+      state.facingMode = state.facingMode === 'environment' ? 'user' : 'environment';
+      stopCamera();
+      if (cb) openScanner(cls, title, cb);
+    });
+
+    $('btn-scan-cancel').addEventListener('click', () => {
+      state.scanActive = false;
+      $('sec-scanner').hidden = true;
+    });
+
+    // Coleta de candidatos ICE (100% offline: iceServers = [])
+    function waitIceGathering(pc, maxWaitMs = 2200) {
+      return new Promise((resolve) => {
+        if (pc.iceGatheringState === 'complete') return resolve();
+        let done = false;
+        let fastTimer = null;
+        const finish = (reason) => {
+          if (done) return;
+          done = true;
+          clearTimeout(hardTimer);
+          clearTimeout(fastTimer);
+          pc.removeEventListener('icegatheringstatechange', onState);
+          pc.removeEventListener('icecandidate', onCand);
+          log(`ICE gathering finalizado (${reason}).`);
+          resolve();
+        };
+        const onState = () => {
+          if (pc.iceGatheringState === 'complete') finish('complete');
+        };
+        const onCand = (ev) => {
+          if (!ev.candidate) { finish('null-candidate'); return; }
+          const c = ev.candidate.candidate || '';
+          log('ICE cand: ' + c);
+          // Se ja encontrou IPv4 privado LAN, nao precisa esperar timeout longo de mDNS/IPv6
+          if (/\b(192\.168\.|172\.(1[6-9]|2\d|3[01])\.|10\.)\d+\.\d+\b/.test(c) && !fastTimer) {
+            fastTimer = setTimeout(() => finish('ipv4-fast-cut'), 450);
+          }
+        };
+        const hardTimer = setTimeout(() => finish('timeout'), maxWaitMs);
+        pc.addEventListener('icegatheringstatechange', onState);
+        pc.addEventListener('icecandidate', onCand);
+      });
+    }
+
+    function createPeerConnection() {
+      const pc = new RTCPeerConnection({ iceServers: [], bundlePolicy: 'max-bundle' });
+      pc.oniceconnectionstatechange = () => {
+        log('iceConnectionState -> ' + pc.iceConnectionState);
+        if (pc.iceConnectionState === 'failed' || pc.iceConnectionState === 'disconnected') {
+          $('conn-summary').textContent = `Conexão oscilou (${pc.iceConnectionState}). Verifique se ambos mantiveram o Wi-Fi sem internet.`;
+        }
+      };
+      pc.onconnectionstatechange = () => {
+        log('connectionState -> ' + pc.connectionState);
+      };
+      return pc;
+    }
+
+    async function inspectWinningPair(pc) {
+      try {
+        const stats = await pc.getStats();
+        let activePair = null;
+        const cands = new Map();
+        stats.forEach((s) => {
+          if (s.type === 'local-candidate' || s.type === 'remote-candidate') cands.set(s.id, s);
+          if (s.type === 'candidate-pair' && (s.nominated || s.state === 'succeeded')) activePair = s;
+        });
+        if (activePair) {
+          const loc = cands.get(activePair.localCandidateId);
+          const rem = cands.get(activePair.remoteCandidateId);
+          const lAddr = loc ? `${loc.address || loc.ip || '?'}:${loc.port || '?'} (${loc.candidateType})` : '?';
+          const rAddr = rem ? `${rem.address || rem.ip || '?'}:${rem.port || '?'} (${rem.candidateType})` : '?';
+          state.winningCandidate = `${lAddr} ↔ ${rAddr}`;
+          $('m-cand').textContent = loc && String(loc.address || '').endsWith('.local') ? 'mDNS .local' : 'IPv4 LAN Direto';
+          log('Par ICE vencedor: ' + state.winningCandidate);
+        }
+      } catch (_) {}
+    }
+
+    function attachDataChannel(dc) {
+      state.dc = dc;
+      dc.binaryType = 'arraybuffer';
+      dc.onopen = async () => {
+        stopCamera();
+        state.handshakeMs = Math.round(performance.now() - state.startedAt);
+        beep(659, 90, 'square');
+        setTimeout(() => beep(988, 160, 'square'), 95);
+        buzz([80, 40, 140]);
+        log(`DATACHANNEL ABERTO! Handshake total: ${state.handshakeMs} ms`);
+        $('sec-home').hidden = true;
+        $('sec-p1').hidden = true;
+        $('sec-p2').hidden = true;
+        $('sec-scanner').hidden = true;
+        $('sec-connected').hidden = false;
+        $('m-hs').textContent = `${(state.handshakeMs / 1000).toFixed(1)}s`;
+        await inspectWinningPair(state.pc);
+      };
+      dc.onclose = () => log('DataChannel fechado.');
+      dc.onerror = (e) => log('DataChannel erro: ' + (e.message || e.type));
+      dc.onmessage = (ev) => handlePacket(ev.data);
+    }
+
+    // Protocolo binario 14 bytes:
+    // byte 0: kind (1=PING_60HZ, 2=PONG_60HZ, 3=TACTILE_HIT, 4=TACTILE_ACK)
+    // byte 1: payload/moveId
+    // bytes 2..5: Uint32 seq
+    // bytes 6..9: Float32 sendTs (performance.now())
+    // bytes 10..13: 2x Uint16 dummy InputFrame (simulando redundancia de combate!)
+    function handlePacket(data) {
+      if (!(data instanceof ArrayBuffer) || data.byteLength < 10) return;
+      const dv = new DataView(data);
+      const kind = dv.getUint8(0);
+      const code = dv.getUint8(1);
+      const seq = dv.getUint32(2, true);
+      const ts = dv.getFloat32(6, true);
+
+      if (kind === 1) {
+        // Ecoa PONG imediato mantendo seq e ts original
+        const reply = new ArrayBuffer(14);
+        const rdv = new DataView(reply);
+        rdv.setUint8(0, 2);
+        rdv.setUint8(1, code);
+        rdv.setUint32(2, seq, true);
+        rdv.setFloat32(6, ts, true);
+        if (state.dc && state.dc.readyState === 'open') state.dc.send(reply);
+      } else if (kind === 2) {
+        const sentTs = state.benchPending.get(seq);
+        if (sentTs !== undefined) {
+          const rtt = performance.now() - sentTs;
+          state.benchPending.delete(seq);
+          state.benchRtts.push(rtt);
+        }
+      } else if (kind === 3) {
+        // Recebeu golpe tatil do amigo!
+        const ind = $('hit-indicator');
+        const label = code === 1 ? '👊 SOCO RECEBIDO DO AMIGO!' : '🦶 CHUTE RECEBIDO DO AMIGO!';
+        ind.textContent = label;
+        ind.className = 'hit-indicator ' + (code === 1 ? 'flash-punch' : 'flash-kick');
+        beep(code === 1 ? 520 : 340, 70, 'sawtooth');
+        buzz(25);
+        setTimeout(() => { ind.className = 'hit-indicator'; }, 160);
+        // Envia ACK pra medir RTT do toque
+        const ack = new ArrayBuffer(14);
+        const adv = new DataView(ack);
+        adv.setUint8(0, 4);
+        adv.setUint8(1, code);
+        adv.setUint32(2, seq, true);
+        adv.setFloat32(6, ts, true);
+        if (state.dc && state.dc.readyState === 'open') state.dc.send(ack);
+      } else if (kind === 4) {
+        const rtt = Math.max(0.1, performance.now() - ts);
+        $('hit-indicator').textContent = `${code === 1 ? '👊 SOCO' : '🦶 CHUTE'} CONFIRMADO · ${rtt.toFixed(1)} ms`;
+      }
+    }
+
+    function sendTactile(moveCode) {
+      if (!state.dc || state.dc.readyState !== 'open') return;
+      const buf = new ArrayBuffer(14);
+      const dv = new DataView(buf);
+      dv.setUint8(0, 3);
+      dv.setUint8(1, moveCode);
+      dv.setUint32(2, 0, true);
+      dv.setFloat32(6, performance.now(), true);
+      state.dc.send(buf);
+      beep(moveCode === 1 ? 740 : 480, 50, 'square');
+    }
+
+    $('btn-hit-punch').addEventListener('click', () => sendTactile(1));
+    $('btn-hit-kick').addEventListener('click', () => sendTactile(2));
+
+    // Benchmark 60 Hz (14 bytes a cada 16.67 ms)
+    function startBenchmark(totalPackets) {
+      if (!state.dc || state.dc.readyState !== 'open' || state.benchRunning) return;
+      state.benchRunning = true;
+      state.benchSent = 0;
+      state.benchTotal = totalPackets;
+      state.benchRtts = [];
+      state.benchPending.clear();
+      $('btn-bench-10').disabled = true;
+      $('btn-bench-60').disabled = true;
+      $('verdict-box').hidden = true;
+      log(`Iniciando benchmark 60 Hz: ${totalPackets} pacotes binarios de 14 bytes...`);
+
+      const startTs = performance.now();
+      const sendNext = () => {
+        if (!state.benchRunning || !state.dc || state.dc.readyState !== 'open') return;
+        const seq = ++state.benchSent;
+        const now = performance.now();
+        state.benchPending.set(seq, now);
+        const buf = new ArrayBuffer(14);
+        const dv = new DataView(buf);
+        dv.setUint8(0, 1);
+        dv.setUint8(1, 0);
+        dv.setUint32(2, seq, true);
+        dv.setFloat32(6, now, true);
+        dv.setUint16(10, 0x05A1, true); // InputFrame dummy
+        dv.setUint16(12, 0x05A1, true);
+        state.dc.send(buf);
+
+        if (seq % 30 === 0) updateLiveMetrics(false);
+
+        if (seq < state.benchTotal) {
+          const targetNext = startTs + seq * (1000 / 60);
+          const delay = Math.max(0, targetNext - performance.now());
+          state.benchTimer = setTimeout(sendNext, delay);
+        } else {
+          // Espera 350ms pelos ultimos ecos
+          state.benchTimer = setTimeout(() => {
+            state.benchRunning = false;
+            $('btn-bench-10').disabled = false;
+            $('btn-bench-60').disabled = false;
+            updateLiveMetrics(true);
+          }, 350);
+        }
+      };
+      sendNext();
+    }
+
+    function updateLiveMetrics(isFinal) {
+      const arr = [...state.benchRtts].sort((a, b) => a - b);
+      const n = arr.length;
+      const lost = Math.max(0, state.benchSent - n);
+      const lossPct = state.benchSent > 0 ? (lost / state.benchSent) * 100 : 0;
+
+      const pct = (p) => (n ? arr[Math.min(n - 1, Math.floor(n * p))] : 0);
+      const p50 = pct(0.50);
+      const p95 = pct(0.95);
+      const p99 = pct(0.99);
+      const max = n ? arr[n - 1] : 0;
+
+      // Jitter medio (diferenca absoluta entre RTTs consecutivos na ordem de chegada)
+      let jitterSum = 0;
+      for (let i = 1; i < state.benchRtts.length; i++) {
+        jitterSum += Math.abs(state.benchRtts[i] - state.benchRtts[i - 1]);
+      }
+      const jitter = state.benchRtts.length > 1 ? jitterSum / (state.benchRtts.length - 1) : 0;
+
+      const over1f = arr.filter((v) => v > 16.67).length;
+      const over2f = arr.filter((v) => v > 33.34).length;
+
+      $('m-p50').textContent = `${p50.toFixed(1)} / ${p95.toFixed(1)}`;
+      $('m-p99').textContent = `${p99.toFixed(1)} / ${max.toFixed(1)}`;
+      $('m-loss').textContent = `${jitter.toFixed(1)} ms / ${lossPct.toFixed(2)}%`;
+      $('m-over').textContent = `${over1f} / ${over2f}`;
+
+      if (isFinal) {
+        const vb = $('verdict-box');
+        const vt = $('verdict-title');
+        const vd = $('verdict-body');
+        vb.hidden = false;
+        let status = 'VERMELHO';
+        if (p95 <= 16 && p99 <= 28 && lossPct <= 1.0 && over2f / Math.max(1, n) < 0.01) {
+          status = 'VERDE';
+          vb.className = 'card card-green';
+          vt.textContent = '🟢 VERDE — PASSOU PRO CABO LINK PWA!';
+          vd.textContent = `Excelente! p50=${p50.toFixed(1)}ms, p95=${p95.toFixed(1)}ms, perda=${lossPct.toFixed(2)}%. Lockstep de 1–2 frames vai parecer fliperama físico!`;
+        } else if (p95 <= 28 && lossPct <= 2.5) {
+          status = 'AMARELO';
+          vb.className = 'card card-yellow';
+          vt.textContent = '🟡 AMARELO — PASSOU COM RESSALVA (LOCKSTEP 2f)';
+          vd.textContent = `Jogável com 2 frames de delay (p95=${p95.toFixed(1)}ms, p99=${p99.toFixed(1)}ms). Vale conferir se o Wi-Fi estava em 5 GHz e sem economia de bateria.`;
+        } else {
+          vb.className = 'card card-red';
+          vt.textContent = '🔴 VERMELHO — IR PRO FLIPERAMA AMBULANTE (:8080)';
+          vd.textContent = `Latência/perda alta neste par (p95=${p95.toFixed(1)}ms, perda=${lossPct.toFixed(2)}%). Melhor usar o APK Host Android :8080.`;
+        }
+
+        state.lastBenchSummary = {
+          status,
+          sent: state.benchSent,
+          received: n,
+          lossPct: +lossPct.toFixed(2),
+          p50: +p50.toFixed(2),
+          p95: +p95.toFixed(2),
+          p99: +p99.toFixed(2),
+          max: +max.toFixed(2),
+          jitter: +jitter.toFixed(2),
+          over1f,
+          over2f,
+          handshakeMs: state.handshakeMs,
+          winningCandidate: state.winningCandidate,
+          online: navigator.onLine,
+          ua: navigator.userAgent
+        };
+        log(`BENCHMARK FIM [${status}]: p50=${p50.toFixed(1)}ms p95=${p95.toFixed(1)}ms p99=${p99.toFixed(1)}ms max=${max.toFixed(1)}ms perda=${lossPct.toFixed(2)}%`);
+      }
+    }
+
+    $('btn-bench-10').addEventListener('click', () => startBenchmark(600));
+    $('btn-bench-60').addEventListener('click', () => startBenchmark(3600));
+
+    $('btn-copy-report').addEventListener('click', async () => {
+      const txt = JSON.stringify({
+        poc: 'Bora Pra Rua Bunker 2P v1',
+        role: state.role,
+        localOfferOrAnswer: state.localInfo,
+        remoteMeta: state.remoteInfo,
+        benchmark: state.lastBenchSummary
+      }, null, 2);
+      try {
+        await navigator.clipboard.writeText(txt);
+        $('btn-copy-report').textContent = '✓ LAUDO COPIADO!';
+        setTimeout(() => { $('btn-copy-report').textContent = '📋 COPIAR LAUDO'; }, 2000);
+      } catch (_) {
+        prompt('Copie o laudo abaixo:', txt);
+      }
+    });
+
+    function resetAll() {
+      clearTimeout(state.benchTimer);
+      state.benchRunning = false;
+      stopCamera();
+      try { if (state.dc) state.dc.close(); } catch (_) {}
+      try { if (state.pc) state.pc.close(); } catch (_) {}
+      state.pc = null;
+      state.dc = null;
+      state.role = null;
+      $('sec-home').hidden = false;
+      $('sec-p1').hidden = true;
+      $('sec-p2').hidden = true;
+      $('sec-connected').hidden = true;
+      $('p1-qr-box').hidden = true;
+      $('p1-diag').hidden = true;
+      $('p2-qr-box').hidden = true;
+      $('p2-diag').hidden = true;
+      $('btn-p1-scan').disabled = true;
+      log('--- Sessao reiniciada ---');
+    }
+
+    $('btn-p1-reset').addEventListener('click', resetAll);
+    $('btn-p2-reset').addEventListener('click', resetAll);
+    $('btn-disconnect').addEventListener('click', resetAll);
+
+    // ================= FLUXO P1 (CRIAR ARENA -> QR AZUL -> LER QR AMARELO) =================
+    $('btn-role-p1').addEventListener('click', async () => {
+      state.role = 'p1';
+      state.startedAt = performance.now();
+      requestWakeLock();
+      $('sec-home').hidden = true;
+      $('sec-p1').hidden = false;
+      $('p1-title').textContent = 'P1 (Host) · Gerando QR Azul...';
+      log('P1: iniciando Offer 100% offline (iceServers: [])...');
+
+      // REGRA CRITICA: chamar getUserMedia ANTES de setLocalDescription e NAO dar stop() ate terminar gathering!
+      await ensureCamera();
+
+      const pc = createPeerConnection();
+      state.pc = pc;
+      const dc = pc.createDataChannel('bpr-bunker', { ordered: false, maxRetransmits: 0 });
+      attachDataChannel(dc);
+
+      const offer = await pc.createOffer();
+      await pc.setLocalDescription(offer);
+      await waitIceGathering(pc, 2200);
+
+      const fullSdp = pc.localDescription.sdp;
+      const rawInsp = inspectSdpCandidates(fullSdp);
+      const compact = compactSdp(pc.localDescription);
+      state.localInfo = compact;
+
+      const qrInfo = renderQr($('p1-qr-canvas'), compact.code, '#001B6B');
+      $('p1-qr-box').hidden = false;
+      $('p1-diag').hidden = false;
+      $('p1-offer-txt').value = compact.code;
+      $('p1-cands').textContent = compact.ipv4.length
+        ? `${compact.ipv4[0].addr}:${compact.ipv4[0].port} (${compact.ipv4.length} IPv4)`
+        : (compact.mdns.length ? `SÓ mDNS (${compact.mdns.length} .local)` : 'NENHUM CANDIDATO!');
+      $('p1-size').textContent = `${compact.rawBytes}B → ${compact.base45Chars}ch (QR v${qrInfo.version})`;
+      $('p1-title').textContent = 'P1 · Passo 1 de 2: Mostre o QR Azul';
+      $('btn-p1-scan').disabled = false;
+
+      log(`P1 Offer pronta: ${compact.rawBytes}B bin / ${compact.base45Chars} chars Base45 / QR v${qrInfo.version} (${qrInfo.modules}x${qrInfo.modules})`);
+      log(`P1 candidatos brutos: IPv4=${rawInsp.ipv4.length}, mDNS=${rawInsp.mdns.length}, IPv6=${rawInsp.ipv6.length}`);
+      if (!compact.ipv4.length && !compact.mdns.length) {
+        log('ALERTA CRITICO: nenhum candidato host encontrado! Verifique se o Hotspot/Wi-Fi esta ligado.');
+      }
+    });
+
+    async function applyAnswerOnP1(base45Code) {
+      try {
+        const expanded = expandSdp(base45Code);
+        if (expanded.type !== 'answer') {
+          alert('Esse QR é uma Offer (QR Azul). O P1 precisa ler o QR AMARELO do P2!');
+          return;
+        }
+        state.remoteInfo = expanded.meta;
+        log(`P1 recebeu Answer (${expanded.meta.candidates.length} candidatos): ` + JSON.stringify(expanded.meta.candidates));
+        await state.pc.setRemoteDescription({ type: 'answer', sdp: expanded.sdp });
+        $('p1-title').textContent = 'P1 · Conectando Cabo Link...';
+      } catch (err) {
+        log('Erro ao aplicar Answer no P1: ' + err.message);
+        alert('Código inválido: ' + err.message);
+      }
+    }
+
+    $('btn-p1-scan').addEventListener('click', () => {
+      openScanner('yellow-turn', '📷 APONTE PRO QR AMARELO DO P2', applyAnswerOnP1);
+    });
+    $('btn-p1-apply-paste').addEventListener('click', () => applyAnswerOnP1($('p1-answer-in').value));
+    $('btn-p1-copy').addEventListener('click', async () => {
+      try { await navigator.clipboard.writeText($('p1-offer-txt').value); } catch (_) {}
+      $('btn-p1-copy').textContent = '✓ COPIADO!';
+      setTimeout(() => { $('btn-p1-copy').textContent = '📋 COPIAR OFFER'; }, 1500);
+    });
+
+    // ================= FLUXO P2 (LER QR AZUL -> GERAR QR AMARELO AUTO) =================
+    async function handleOfferOnP2(base45Code) {
+      try {
+        const expanded = expandSdp(base45Code);
+        if (expanded.type !== 'offer') {
+          alert('Esse QR é uma Answer (QR Amarelo). O P2 precisa ler o QR AZUL do P1!');
+          return;
+        }
+        state.remoteInfo = expanded.meta;
+        log(`P2 recebeu Offer (${expanded.meta.candidates.length} candidatos): ` + JSON.stringify(expanded.meta.candidates));
+
+        // Mantem camera viva (ou pede se veio via colar) ANTES do ICE gathering!
+        await ensureCamera();
+
+        const pc = createPeerConnection();
+        state.pc = pc;
+        pc.ondatachannel = (ev) => attachDataChannel(ev.channel);
+
+        await pc.setRemoteDescription({ type: 'offer', sdp: expanded.sdp });
+        const answer = await pc.createAnswer();
+        await pc.setLocalDescription(answer);
+        await waitIceGathering(pc, 2200);
+
+        const fullSdp = pc.localDescription.sdp;
+        const rawInsp = inspectSdpCandidates(fullSdp);
+        const compact = compactSdp(pc.localDescription);
+        state.localInfo = compact;
+
+        // Agora ja pode parar a camera do P2 porque ele so mostra o QR Amarelo
+        stopCamera();
+
+        const qrInfo = renderQr($('p2-qr-canvas'), compact.code, '#6E0000');
+        $('p2-qr-box').hidden = false;
+        $('p2-diag').hidden = false;
+        $('p2-answer-txt').value = compact.code;
+        $('p2-cands').textContent = compact.ipv4.length
+          ? `${compact.ipv4[0].addr}:${compact.ipv4[0].port} (${compact.ipv4.length} IPv4)`
+          : (compact.mdns.length ? `SÓ mDNS (${compact.mdns.length} .local)` : 'NENHUM CANDIDATO!');
+        $('p2-size').textContent = `${compact.rawBytes}B → ${compact.base45Chars}ch (QR v${qrInfo.version})`;
+        $('p2-title').textContent = 'P2 · Passo 2 de 2: Mostre o QR Amarelo pro P1!';
+        $('p2-sub').textContent = 'Bipou! Não aperte mais nada — assim que o P1 ler este QR, os dois entram juntos!';
+
+        log(`P2 Answer pronta: ${compact.rawBytes}B bin / ${compact.base45Chars} chars Base45 / QR v${qrInfo.version}`);
+        log(`P2 candidatos brutos: IPv4=${rawInsp.ipv4.length}, mDNS=${rawInsp.mdns.length}, IPv6=${rawInsp.ipv6.length}`);
+      } catch (err) {
+        log('Erro ao processar Offer no P2: ' + err.message);
+        alert('Erro no QR/Código: ' + err.message);
+      }
+    }
+
+    $('btn-role-p2').addEventListener('click', async () => {
+      state.role = 'p2';
+      state.startedAt = performance.now();
+      requestWakeLock();
+      $('sec-home').hidden = true;
+      $('sec-p2').hidden = false;
+      log('P2: abrindo leitor para QR Azul do P1...');
+      if ($('chk-use-camera').checked) {
+        openScanner('blue-turn', '📷 APONTE PRO QR AZUL DO P1', handleOfferOnP2);
+      } else {
+        log('Modo sem camera: cole o codigo Base45 da Offer no Plano B.');
+      }
+    });
+
+    $('btn-p2-apply-paste').addEventListener('click', () => handleOfferOnP2($('p2-offer-in').value));
+    $('btn-p2-copy').addEventListener('click', async () => {
+      try { await navigator.clipboard.writeText($('p2-answer-txt').value); } catch (_) {}
+      $('btn-p2-copy').textContent = '✓ COPIADO!';
+      setTimeout(() => { $('btn-p2-copy').textContent = '📋 COPIAR ANSWER'; }, 1500);
+    });
+  </script>
+</body>
+</html>
