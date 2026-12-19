@@ -46,6 +46,28 @@ gradle = gradle
   .replace(/versionCode\s+\d+/, `versionCode ${versionCode}`)
   .replace(/versionName\s+"[^"]+"/, `versionName "${versionName}"`);
 
+function replaceGradleBlock(src, blockName, replacement) {
+  const re = new RegExp(`\\b${blockName}\\s*\\{`);
+  const m = re.exec(src);
+  if (!m) return src;
+  const start = m.index;
+  const openIdx = src.indexOf('{', start);
+  let depth = 0;
+  let end = -1;
+  for (let i = openIdx; i < src.length; i++) {
+    if (src[i] === '{') depth++;
+    else if (src[i] === '}') {
+      depth--;
+      if (depth === 0) {
+        end = i + 1;
+        break;
+      }
+    }
+  }
+  if (end < 0) return src;
+  return src.slice(0, start) + replacement + src.slice(end);
+}
+
 if (!gradle.includes('BPR_KEYSTORE_PATH')) {
   const signingBlock = `
     signingConfigs {
@@ -73,7 +95,7 @@ if (!gradle.includes('BPR_KEYSTORE_PATH')) {
             proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-rules.pro'
         }
     }`;
-  gradle = gradle.replace(/buildTypes\s*\{[\s\S]*?\n\s*\}/, signingBlock.trim());
+  gradle = replaceGradleBlock(gradle, 'buildTypes', signingBlock.trim());
 }
 
 // Evita compressao dupla de WebP/MP3/OGG/M4A (carregamento mais rapido no celular!)
