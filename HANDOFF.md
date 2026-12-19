@@ -1,10 +1,12 @@
 # HANDOFF — Bora Pra Rua (Retomada Imediata em Qualquer Máquina)
 
 > [!IMPORTANT]
-> **VERSÃO PRONTA PARA O LANÇAMENTO (`v0.57.3` — 19/12/2026, publicada em `main` → `https://boraprarua.games/` + Release Android `android-v0.57.3-apk`):**
+> **VERSÃO PRONTA PARA O LANÇAMENTO (`v0.57.8` — 19/12/2026, publicada em `main` = `beta-torre` → `https://boraprarua.games/` + Release Android `android-v0.57.8-apk`):**
 > - **Ícone arcade full-bleed + maskable (zona segura Android/PWA) e título curto `"Bora"`** (zero reticências na tela inicial do Android/iOS).
 > - **K.O. no 1º round corrigido + Engenharia Sonniss GDC 2026 (`+29 SFX`, 317 efeitos MP3 44,1 kHz):** impacto K.O. instantâneo (`ko_impact_boom` 1 & 2) + torcida instantânea (`ko_crowd_cheer`) + BGM preservada entre rounds + `outro-stage-paulista.mp3` sem silêncio inicial + 8 variações de golpes, snaps reais de Havaiana, 7 whooshes, violãozada/tinta/porcelana/latidos e vozes exclusivas da Mary.
-> - **Auditoria pré-lançamento 100% verde:** 0 erros de console/runtime, 0 arquivos 404, 0 overflow (Desktop, Mobile Retrato e Paisagem), PWA offline (`506 MEDIA_ASSETS`), APK Android verificável (SLSA + SHA-256 + VirusTotal) e kit de divulgação atualizado em [`docs/PLANO-LANCAMENTO-BETA.md`](docs/PLANO-LANCAMENTO-BETA.md).
+> - **Direcional 3D com 4 LEDs diagonais em 6 cores** (`rosa`, `azul`, `verde`, `amarelo`, `vermelho`, `branco` — `2560×256`, 0px wobble, histerese angular `±5°`, seletor no Editor de HUD e na Pausa), **atalho `[Y]` visível na Mary** e **fix definitivo de altura no Chrome mobile** (`--app-vh` via `visualViewport` + `.hud-control` em `position: absolute`).
+> - **Sistema de Capinhas Sazonais + 27 Capitais do Brasil (2027+)** em [`src/shell-skins.js`](src/shell-skins.js): **Capinha de Natal Tartan** ativa automaticamente (`10/12–30/12`, botão `NATAL`/`CAPA` no menu secreto da bolinha verde `BATT`), calendário completo das 27 capitais + eventos já programado e **32 prompts prontos** (Ano Novo, Iemanjá, Copa Feminina autoral sem FIFA, Aparecida, Halloween + todas as 27 capitais educativas estilo pin/Crocs) em [`docs/prompts/CAPINHAS-SAZONAIS-E-CAPITAIS-BR.md`](docs/prompts/CAPINHAS-SAZONAIS-E-CAPITAIS-BR.md).
+> - **Auditoria pré-lançamento 100% verde:** 0 erros de console/runtime, 0 arquivos 404, 0 overflow (Desktop, Mobile Retrato e Paisagem), PWA offline (`517 MEDIA_ASSETS`), APK Android verificável (`android-v0.57.8-apk`, SLSA + SHA-256 + VirusTotal) e kit de divulgação atualizado em [`docs/PLANO-LANCAMENTO-BETA.md`](docs/PLANO-LANCAMENTO-BETA.md).
 > - Histórico da sessão anterior (`v0.56.5`): [`docs/handoff/2026-12-18/SESSAO-2026-12-18.md`](docs/handoff/2026-12-18/SESSAO-2026-12-18.md).
 
 > [!TIP]
