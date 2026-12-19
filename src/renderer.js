@@ -880,6 +880,7 @@ export class GameRenderer {
     this.explosoesMagicasImg = this._loadImage('./assets/vfx/explosoes-magicas-4x4.webp');
     this.meteorosCraterasImg = this._loadImage('./assets/vfx/meteoros-crateras-4x4.webp');
     this.comboAcidRainImg = this._loadImage('./assets/vfx/combo-acid-rain-4x4.webp?v=0.55.10');
+    this.easterArcadeImg = this._loadImage('./assets/sprites/easter-arcade-tumble-4x4.webp');
     this._acidLoopSeq = [9, 10, 11, 12, 13, 14, 15, 14, 13, 12, 11, 10];
     this.parryImg = this._loadImage('./assets/vfx/parry-4x4.webp');
     this.mallipeKissStripImg = this._loadImage('./assets/sprites/mallipe-kiss-strip.webp');
@@ -1046,6 +1047,10 @@ export class GameRenderer {
         ctx.fillStyle = 'rgba(168, 85, 247, 0.24)';
         ctx.fillRect(-200, -100, STAGE.width + 400, STAGE.height + 240);
         ctx.restore();
+      }
+      // Easter Egg Fliperama Feno: SEMPRE à frente da torcida/extras e ATRÁS dos lutadores!
+      if (state.easterArcade && state.easterArcade.active && (!state.explode || !state.explode.active)) {
+        this._drawEasterArcade(ctx, state.easterArcade);
       }
     }
 
@@ -5773,6 +5778,47 @@ export class GameRenderer {
       ctx.restore();
     }
 
+    ctx.restore();
+  }
+
+  _drawEasterArcade(ctx, ea) {
+    const img = this.easterArcadeImg;
+    if (!img || !img._ready || img.naturalWidth <= 0) return;
+
+    const fi = Math.max(0, Math.min(15, Math.floor(ea.frame)));
+    const cw = img.naturalWidth / 4;
+    const ch = img.naturalHeight / 4;
+    const col = fi % 4;
+    const row = (fi / 4) | 0;
+
+    // Tamanho discreto atrás dos lutadores, na mesma linha de piso gravitacional (6px atrás do plano P1/CPU)
+    const drawSize = 138;
+    const floorY = STAGE.floorY - 6;
+    const footRatio = 0.945;
+
+    // Sombra de contato no chão (pulsa conforme quica nos quadros 2, 5, 8 e 11)
+    const isImpact = fi === 2 || fi === 5 || fi === 8 || fi === 11;
+    const isAir = fi === 3 || fi === 4 || fi === 6 || fi === 9 || fi === 10;
+    const shRx = isImpact ? 46 : isAir ? 36 : 40;
+    const shRy = isImpact ? 9.5 : isAir ? 7.5 : 8.5;
+    const shAlpha = isImpact ? 0.34 : isAir ? 0.22 : 0.28;
+
+    ctx.save();
+    ctx.fillStyle = `rgba(10, 12, 22, ${shAlpha})`;
+    ctx.beginPath();
+    ctx.ellipse(ea.x, floorY + 2, shRx, shRy, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Desenha o fliperama rolando (espelhado horizontalmente quando vem da direita pra esquerda)
+    ctx.translate(ea.x, floorY);
+    if (ea.dir < 0) ctx.scale(-1, 1);
+    ctx.imageSmoothingEnabled = true;
+    ctx.imageSmoothingQuality = 'high';
+    ctx.drawImage(
+      img,
+      col * cw, row * ch, cw, ch,
+      -drawSize * 0.5, -drawSize * footRatio, drawSize, drawSize
+    );
     ctx.restore();
   }
 }

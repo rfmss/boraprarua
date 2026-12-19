@@ -69,6 +69,9 @@ export class InputController {
     this.lastHorizTapAt = -1000;
     this.lastDashAt = -1000;
     this.prevWasUp = false;
+    this.prevHasUp = false;
+    this.upTapCount = 0;
+    this.lastUpTapAt = -2000;
     this.lastDownAt = -1000;
     this.superJumpQueuedUntil = 0;
 
@@ -265,6 +268,21 @@ export class InputController {
         this.lastHorizTapAt = now;
       }
     }
+    // Easter Egg Secreto: apertar ↑ 5 vezes seguidas invoca o Fliperama Feno!
+    if (hasUp && !this.prevHasUp) {
+      if (now - this.lastUpTapAt <= 720) {
+        this.upTapCount++;
+      } else {
+        this.upTapCount = 1;
+      }
+      this.lastUpTapAt = now;
+      if (this.upTapCount >= 5) {
+        this.upTapCount = 0;
+        this._emit('EASTER_ARCADE');
+      }
+    }
+    this.prevHasUp = hasUp;
+
     this.prevHorizDir = horiz;
   }
 

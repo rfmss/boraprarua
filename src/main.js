@@ -357,6 +357,17 @@ const state = {
     active: false,
     frame: 0
   },
+  easterArcade: {
+    active: false,
+    x: -140,
+    dir: 1,
+    vx: 3.1,
+    frame: 0,
+    lastImpactIdx: -1,
+    scheduledFrame: -1,
+    standoffTicks: 0,
+    triggeredThisMatch: false
+  },
   explode: {
     active: false,
     pid: '',
@@ -663,6 +674,10 @@ input = new InputController({
 input.setPreset(hudEditor.preset);
 
 input.onAction = (action) => {
+  if (action === 'EASTER_ARCADE') {
+    spawnEasterArcade(true);
+    return;
+  }
   if (state.arcade && state.arcade.active && (state.arcade.endingActive || state.arcade.quickCompleteActive || state.arcade.creditsActive)) {
     advanceEndingOrExit();
     return;
@@ -1051,6 +1066,18 @@ function triggerVictory(bannerText = 'K.O.!!') {
   state.crowdRush.closeupTimer = 0;
   state.lulySuper.active = false;
   state.lulySuper.kind = 0;
+
+  const ea = state.easterArcade;
+  if (ea) {
+    ea.active = false;
+    ea.frame = 0;
+    ea.lastImpactIdx = -1;
+    ea.standoffTicks = 0;
+    ea.triggeredThisMatch = false;
+    ea.scheduledFrame = Math.random() < 0.065
+      ? 720 + Math.floor(Math.random() * 1680)
+      : -1;
+  }
   state.lulySuper.closeupTimer = 0;
   state.lulySuper.shutterFlash = 0;
   state.rosterSuper.active = false;
@@ -1106,6 +1133,87 @@ function startRoundIntro() {
     hero.state = 'JUMP';
     hero.stateFrame = 4;
     hero.facing = 1;
+  }
+}
+
+function spawnEasterArcade(force = false) {
+  const ea = state.easterArcade;
+  if (!ea || ea.active) return;
+  if (state.explode.active || state.hyperBgTimer > 0 || state.victory.active || state.finishWindow.active) return;
+  if (!force) {
+    if (state.roundBreak && state.roundBreak.active) return;
+    if (state.intro && state.intro.phase !== 'done') return;
+    if (dummy.profile && dummy.profile.id === 'BONUS_WALL') return;
+    if (state.crowdRush.active || state.lulySuper.active || state.rosterSuper.active) return;
+    ea.triggeredThisMatch = true;
+  }
+  const dir = Math.random() < 0.5 ? 1 : -1;
+  ea.dir = dir;
+  ea.x = dir > 0 ? -130 : STAGE.width + 130;
+  ea.vx = dir * 3.1;
+  ea.frame = 0;
+  ea.lastImpactIdx = -1;
+  ea.standoffTicks = 0;
+  ea.scheduledFrame = -1;
+  ea.active = true;
+}
+
+function updateEasterArcade() {
+  const ea = state.easterArcade;
+  if (!ea) return;
+  if (ea.active) {
+    // Pausa enquanto Especial ★ ou EXPLODE toma a tela (reaparece/segue limpo depois)
+    if (state.hyperBgTimer > 0 || state.explode.active) return;
+    const isUprightPause = ea.frame >= 12;
+    ea.frame += isUprightPause ? 0.145 : 0.215;
+    ea.x += isUprightPause ? ea.vx * 0.42 : ea.vx;
+    if (ea.frame >= 16) {
+      ea.frame -= 16;
+      ea.lastImpactIdx = -1;
+    }
+    const fi = Math.floor(ea.frame);
+    if ((fi === 2 || fi === 5 || fi === 8 || fi === 11) && fi !== ea.lastImpactIdx) {
+      ea.lastImpactIdx = fi;
+      if (ea.x > 0 && ea.x < STAGE.width && typeof sound.playArcadeBounce === 'function') {
+        sound.playArcadeBounce(ea.x);
+      }
+    }
+    if ((ea.dir > 0 && ea.x > STAGE.width + 160) || (ea.dir < 0 && ea.x < -160)) {
+      ea.active = false;
+    }
+    return;
+  }
+
+  // Gatilhos naturais raros durante a luta ativa (nunca em intro, K.O. ou especiais)
+  if (
+    state.intro.phase !== 'done' ||
+    state.hyperBgTimer > 0 ||
+    state.explode.active ||
+    state.victory.active ||
+    state.finishWindow.active ||
+    (state.roundBreak && state.roundBreak.active)
+  ) {
+    ea.standoffTicks = 0;
+    return;
+  }
+
+  if (ea.scheduledFrame > 0 && state.simFrame >= ea.scheduledFrame) {
+    ea.scheduledFrame = -1;
+    spawnEasterArcade(false);
+    return;
+  }
+
+  // Bônus "faroeste": se ambos ficarem parados longe um do outro por 3s (180 frames), chance rara de 18%
+  if (!ea.triggeredThisMatch && hero.state === 'IDLE' && dummy.state === 'IDLE' && Math.abs(hero.x - dummy.x) > 210) {
+    ea.standoffTicks++;
+    if (ea.standoffTicks >= 180) {
+      ea.standoffTicks = 0;
+      if (Math.random() < 0.18) {
+        spawnEasterArcade(false);
+      }
+    }
+  } else {
+    ea.standoffTicks = 0;
   }
 }
 
@@ -1183,6 +1291,18 @@ function resetRound(playIntro = true) {
 
   state.lulySuper.active = false;
   state.lulySuper.kind = 0;
+
+  // Easter Egg Fliperama Feno: raro (~6,5% por round) — reseta ciclo e agenda se sorteado
+  const ea = state.easterArcade;
+  if (ea) {
+    ea.active = false;
+    ea.frame = 0;
+    ea.lastImpactIdx = -1;
+    ea.standoffTicks = 0;
+    ea.scheduledFrame = (!ea.triggeredThisMatch && Math.random() < 0.065)
+      ? 720 + Math.floor(Math.random() * 1680)
+      : -1;
+  }
   state.lulySuper.frame = 0;
   state.lulySuper.closeupTimer = 0;
   state.lulySuper.shutterFlash = 0;
@@ -2525,6 +2645,8 @@ function stepSimulation() {
   if (state.comboAcid && state.comboAcid.active) {
     state.comboAcid.frame++;
   }
+
+  updateEasterArcade();
 
   // Pausa limpa de fim de round: chamada "EXPLODE!" em tela cheia + grito -> depois botão pequeno esperando ★ ou toque!
   if (state.finishWindow.active) {

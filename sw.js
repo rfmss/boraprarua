@@ -1,4 +1,4 @@
-const CACHE_NAME = 'bora-pra-rua-v0.56.8';
+const CACHE_NAME = 'bora-pra-rua-v0.56.9';
 const CORE_ASSETS = [
   './',
   './index.html',
@@ -14,8 +14,8 @@ const CORE_ASSETS = [
   './assets/logo-bone.webp',
   './assets/ui/dpad-states.webp',
   './assets/ui/arcade-btn-faces.webp',
-  './styles/main.css?v=0.56.8',
-  './src/main.js?v=0.56.8',
+  './styles/main.css?v=0.56.9',
+  './src/main.js?v=0.56.9',
   './src/constants.js',
   './src/menu-nav.js',
   './src/audio.js',
@@ -386,6 +386,7 @@ const MEDIA_ASSETS = [
   './assets/sprites/biro-sheet-3.webp',
   './assets/sprites/biro-sheet-4.webp',
   './assets/sprites/bonus-wall-4x4.webp',
+  './assets/sprites/easter-arcade-tumble-4x4.webp',
   './assets/sprites/fatima-burca-sheet-1.webp',
   './assets/sprites/fatima-burca-sheet-2.webp',
   './assets/sprites/fatima-burca-sheet-3.webp',

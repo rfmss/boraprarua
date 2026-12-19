@@ -1710,6 +1710,16 @@ export class AudioManager {
     });
   }
 
+  playArcadeBounce(x) {
+    this._playSample(this._pickSfxVariant('movement_land'), {
+      volume: 0.24,
+      rate: 0.84,
+      pitchMin: 0.92,
+      pitchMax: 1.08,
+      x
+    });
+  }
+
   playKnockdown(x) {
     this._playSample(this._pickSfxVariant('movement_knockdown'), { volume: 0.84, x });
   }
