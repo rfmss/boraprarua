@@ -1,4 +1,4 @@
-const CACHE_NAME = 'bora-pra-rua-v0.57.7';
+const CACHE_NAME = 'bora-pra-rua-v0.57.8';
 const CORE_ASSETS = [
   './',
   './index.html',
@@ -16,8 +16,9 @@ const CORE_ASSETS = [
   './assets/logo-bone.webp',
   './assets/ui/dpad-states.webp?v=0.57.6',
   './assets/ui/arcade-btn-faces.webp',
-  './styles/main.css?v=0.57.7',
-  './src/main.js?v=0.57.7',
+  './styles/main.css?v=0.57.8',
+  './src/main.js?v=0.57.8',
+  './src/shell-skins.js',
   './src/constants.js',
   './src/menu-nav.js',
   './src/audio.js',
@@ -413,6 +414,12 @@ const MEDIA_ASSETS = [
   './assets/sfx/whoosh_special.mp3',
   './assets/sfx/whoosh_special_02.mp3',
   './assets/sfx/whoosh_special_03.mp3',
+  './assets/skins/natal/bot-left.webp',
+  './assets/skins/natal/bot-right.webp',
+  './assets/skins/natal/corner.webp',
+  './assets/skins/natal/shoulder-left.webp',
+  './assets/skins/natal/shoulder-right.webp',
+  './assets/skins/natal/top-banner.webp',
   './assets/sprites/biro-sheet-1.webp',
   './assets/sprites/biro-sheet-2.webp',
   './assets/sprites/biro-sheet-3.webp',

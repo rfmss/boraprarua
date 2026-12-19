@@ -26,8 +26,8 @@ if (channel !== 'apk' && channel !== 'playstore') {
   process.exit(1);
 }
 
-const versionName = getArg('version-name', process.env.BPR_VERSION_NAME || '0.57.7');
-const versionCode = Number(getArg('version-code', process.env.BPR_VERSION_CODE || '577'));
+const versionName = getArg('version-name', process.env.BPR_VERSION_NAME || '0.57.8');
+const versionCode = Number(getArg('version-code', process.env.BPR_VERSION_CODE || '578'));
 
 // Arquivos mortos/orfaos que nao devem inflar o APK/AAB
 const EXCLUDED_REL_PATHS = new Set([

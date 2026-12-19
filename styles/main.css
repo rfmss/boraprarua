@@ -325,6 +325,164 @@ body {
   opacity: 0.72;
 }
 
+/* =========================================================
+   CAPINHAS & ADESIVOS SAZONAIS (2 CAMADAS • ZERO CONFLITO!)
+   - Layer 1 (.shell-skin-bg): cor do plástico + cantos sutis + ombros livres
+   - Layer 2 (.shell-skin-screen-decals): topo e rodapé da moldura da telinha
+   ========================================================= */
+.app-shell[data-shell-skin="natal"] {
+  --gb-shell: #1b4635;
+  --gb-shell-hi: #2b664f;
+  --gb-shell-lo: #102a20;
+  --gb-recess: #15382a;
+  --gb-recess-dark: #0d241b;
+  --gb-recess-lip: #2e6d54;
+  /* Textura xadrez tartan natalina sutil (preenche a carcaça com riqueza sem sujar os controles!) */
+  background-color: #1b4635;
+  background-image:
+    radial-gradient(circle at 50% 42%, rgba(56, 132, 98, 0.24) 0%, rgba(16, 42, 32, 0.26) 82%),
+    repeating-linear-gradient(
+      90deg,
+      rgba(182, 34, 34, 0.13) 0px, rgba(182, 34, 34, 0.13) 3px,
+      transparent 3px, transparent 34px,
+      rgba(240, 206, 120, 0.08) 34px, rgba(240, 206, 120, 0.08) 36px,
+      transparent 36px, transparent 68px,
+      rgba(10, 28, 20, 0.18) 68px, rgba(10, 28, 20, 0.18) 82px,
+      transparent 82px, transparent 104px
+    ),
+    repeating-linear-gradient(
+      0deg,
+      rgba(182, 34, 34, 0.12) 0px, rgba(182, 34, 34, 0.12) 3px,
+      transparent 3px, transparent 34px,
+      rgba(240, 206, 120, 0.07) 34px, rgba(240, 206, 120, 0.07) 36px,
+      transparent 36px, transparent 68px,
+      rgba(10, 28, 20, 0.18) 68px, rgba(10, 28, 20, 0.18) 82px,
+      transparent 82px, transparent 104px
+    );
+}
+
+.shell-skin-bg {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 2;
+  overflow: hidden;
+}
+.shell-skin-bg[hidden],
+.shell-skin-screen-decals[hidden] {
+  display: none !important;
+}
+
+.skin-corner {
+  position: absolute;
+  width: clamp(86px, 11.5vw, 175px);
+  height: auto;
+  opacity: 0.34;
+  pointer-events: none;
+  filter: drop-shadow(0 2px 3px rgba(6, 14, 10, 0.35));
+}
+.skin-corner.is-tr { top: -6px; right: -6px; transform: none; }
+.skin-corner.is-tl { top: -6px; left: -6px; transform: scaleX(-1); }
+.skin-corner.is-br { bottom: -6px; right: -6px; transform: scaleY(-1); }
+.skin-corner.is-bl { bottom: -6px; left: -6px; transform: scale(-1, -1); }
+
+.skin-sticker {
+  position: absolute;
+  pointer-events: none;
+  height: auto;
+  filter: drop-shadow(0 3px 4px rgba(8, 16, 12, 0.42));
+}
+
+.skin-sticker-shoulder-l {
+  left: clamp(14px, 5.2vw, 72px);
+  top: clamp(148px, 34%, 250px);
+  width: clamp(46px, 5.8vw, 82px);
+  opacity: 0.94;
+}
+
+.skin-sticker-shoulder-r {
+  right: clamp(78px, 9.2vw, 136px);
+  top: clamp(16px, 4.5%, 44px);
+  width: clamp(54px, 6.0vw, 86px);
+  opacity: 0.94;
+}
+
+.shell-skin-screen-decals {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 18;
+  overflow: visible;
+}
+
+.skin-sticker-top {
+  top: 0;
+  left: 50%;
+  transform: translate(-50%, -72%);
+  height: clamp(28px, 4.3vw, 56px);
+  width: auto;
+  max-width: 44%;
+}
+
+.skin-sticker-bot-l {
+  bottom: 0;
+  left: 11%;
+  transform: translateY(78%);
+  height: clamp(22px, 3.3vw, 44px);
+  width: auto;
+}
+
+.skin-sticker-bot-r {
+  bottom: 0;
+  right: 11%;
+  transform: translateY(78%);
+  height: clamp(22px, 3.1vw, 42px);
+  width: auto;
+}
+
+.util-btn.skin-btn {
+  background: linear-gradient(180deg, #27694d 0%, #174532 100%);
+  color: #fff6db;
+  border-color: #46a079;
+}
+.util-btn.skin-btn.is-skin-active {
+  box-shadow: 0 2px 0 #0d2b1e, 0 0 8px rgba(70, 198, 138, 0.45);
+}
+
+@media (max-height: 460px) and (orientation: landscape) {
+  .skin-sticker-top { height: clamp(22px, 6.0vh, 34px); transform: translate(-50%, -62%); }
+  .skin-sticker-bot-l,
+  .skin-sticker-bot-r { height: clamp(16px, 4.2vh, 24px); transform: translateY(64%); }
+  .skin-sticker-shoulder-l { top: 40%; width: clamp(32px, 4.4vw, 48px); }
+  .skin-sticker-shoulder-r { display: none; }
+}
+
+@media (orientation: portrait) {
+  .skin-sticker-shoulder-l,
+  .skin-sticker-shoulder-r {
+    display: none;
+  }
+  .skin-corner {
+    width: clamp(72px, 22vw, 118px);
+    opacity: 0.28;
+  }
+  .skin-sticker-top {
+    height: clamp(30px, 8.8vw, 46px);
+    transform: translate(-50%, -62%);
+    max-width: 68%;
+  }
+  .skin-sticker-bot-l {
+    left: 6%;
+    height: clamp(22px, 6.2vw, 34px);
+    transform: translateY(95%);
+  }
+  .skin-sticker-bot-r {
+    right: 6%;
+    height: clamp(22px, 5.8vw, 32px);
+    transform: translateY(95%);
+  }
+}
+
 .gb-speaker-grille span {
   display: block;
   width: 4px;

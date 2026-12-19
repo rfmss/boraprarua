@@ -20,6 +20,7 @@ import {
 import { SoundFX } from './audio.js';
 import { InputController } from './input.js';
 import { HudEditor } from './hud-editor.js';
+import { initShellSkins } from './shell-skins.js';
 import { Fighter, rectsOverlap } from './fighter.js';
 import { GameRenderer } from './renderer.js';
 import { hasExplode, explodeDuration, explodeTick, getExplodeAftermath, resolveExplodeId, preloadExplodeAssets, drawExplodeNukeOutro } from './explode-director.js';
@@ -202,7 +203,7 @@ for (let i = 0; i < PROJECTILE_POOL_SIZE; i++) {
 // Retângulo reutilizável para colisão de projétil (Zero-GC)
 const projRect = { x: 0, y: 0, w: 0, h: 0 };
 
-const APP_VERSION = 'v0.57.7';
+const APP_VERSION = 'v0.57.8';
 
 // Mantém --app-vh cravado na altura visível real do Chrome/Safari mobile (evita barra inferior comer o jogo!)
 function syncMobileViewportHeight() {
@@ -7230,10 +7231,22 @@ if (canvas) {
   const recLabel = document.getElementById('secret-rec-label');
   const btnPrint = document.getElementById('btn-secret-print');
   const printLabel = document.getElementById('secret-print-label');
+  const btnSecretSkin = document.getElementById('btn-secret-skin');
+  const secretSkinLabel = document.getElementById('secret-skin-label');
   const mediaToast = document.getElementById('media-save-toast');
   const mediaToastText = document.getElementById('media-save-text');
   const lensBar = document.querySelector('.gb-bezel-header');
   const battToggle = document.getElementById('gb-battery-toggle');
+
+  initShellSkins({
+    appShell,
+    screenWell: document.querySelector('.gb-screen-well'),
+    btnSecretSkin,
+    skinLabel: secretSkinLabel,
+    onChange: () => {
+      if (sound && sound.ctx) sound.playUiConfirm();
+    }
+  });
   if (!btnRec || !recLabel || !canvas) return;
 
   let mediaToastTimer = 0;
@@ -7563,6 +7576,7 @@ if (canvas) {
     if (!willShow && isRecording) stopRecording();
     btnRec.hidden = !willShow;
     if (btnPrint) btnPrint.hidden = !willShow;
+    if (btnSecretSkin) btnSecretSkin.hidden = !willShow;
     if (battToggle) battToggle.classList.toggle('is-rec-unlocked', willShow);
     if (!silent) {
       sound.unlock();
