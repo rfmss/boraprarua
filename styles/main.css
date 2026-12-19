@@ -326,39 +326,38 @@ body {
 }
 
 /* =========================================================
-   CAPINHAS & ADESIVOS SAZONAIS (2 CAMADAS • ZERO CONFLITO!)
-   - Layer 1 (.shell-skin-bg): cor do plástico + cantos sutis + ombros livres
-   - Layer 2 (.shell-skin-screen-decals): topo e rodapé da moldura da telinha
+   CAPINHAS GRAFITE EM METAL DE METRÔ (2 CAMADAS • ZERO CONFLITO!)
+   - Layer 1 (.shell-skin-bg): chapa metálica escovada de metrô + sprays nos cantos e ombros
+   - Layer 2 (.shell-skin-screen-decals): tags/grafites no topo e rodapé da moldura da telinha
+   - Pintura rente ao metal (sem sombra flutuante de adesivo!)
    ========================================================= */
-.app-shell[data-shell-skin="natal"] {
-  --gb-shell: #1b4635;
-  --gb-shell-hi: #2b664f;
-  --gb-shell-lo: #102a20;
-  --gb-recess: #15382a;
-  --gb-recess-dark: #0d241b;
-  --gb-recess-lip: #2e6d54;
-  /* Textura xadrez tartan natalina sutil (preenche a carcaça com riqueza sem sujar os controles!) */
-  background-color: #1b4635;
+.app-shell[data-shell-skin] {
+  /* Base de metal escovado de vagão de metrô (reutilizada por todas as capinhas!) */
+  background-color: var(--gb-shell);
   background-image:
-    radial-gradient(circle at 50% 42%, rgba(56, 132, 98, 0.24) 0%, rgba(16, 42, 32, 0.26) 82%),
+    radial-gradient(ellipse at 50% 44%, rgba(255, 255, 255, 0.08) 0%, rgba(0, 0, 0, 0.24) 88%),
     repeating-linear-gradient(
       90deg,
-      rgba(182, 34, 34, 0.13) 0px, rgba(182, 34, 34, 0.13) 3px,
-      transparent 3px, transparent 34px,
-      rgba(240, 206, 120, 0.08) 34px, rgba(240, 206, 120, 0.08) 36px,
-      transparent 36px, transparent 68px,
-      rgba(10, 28, 20, 0.18) 68px, rgba(10, 28, 20, 0.18) 82px,
-      transparent 82px, transparent 104px
+      rgba(255, 255, 255, 0.022) 0px, rgba(255, 255, 255, 0.022) 1px,
+      transparent 1px, transparent 4px,
+      rgba(0, 0, 0, 0.032) 4px, rgba(0, 0, 0, 0.032) 5px,
+      transparent 5px, transparent 9px
     ),
     repeating-linear-gradient(
-      0deg,
-      rgba(182, 34, 34, 0.12) 0px, rgba(182, 34, 34, 0.12) 3px,
-      transparent 3px, transparent 34px,
-      rgba(240, 206, 120, 0.07) 34px, rgba(240, 206, 120, 0.07) 36px,
-      transparent 36px, transparent 68px,
-      rgba(10, 28, 20, 0.18) 68px, rgba(10, 28, 20, 0.18) 82px,
-      transparent 82px, transparent 104px
-    );
+      180deg,
+      rgba(255, 255, 255, 0.016) 0px, rgba(255, 255, 255, 0.016) 1px,
+      transparent 1px, transparent 3px
+    ),
+    linear-gradient(165deg, rgba(255, 255, 255, 0.06) 0%, rgba(0, 0, 0, 0) 42%, rgba(0, 0, 0, 0.14) 100%);
+}
+
+.app-shell[data-shell-skin="natal"] {
+  --gb-shell: #1a4233;
+  --gb-shell-hi: #2b5e4a;
+  --gb-shell-lo: #0e261d;
+  --gb-recess: #143327;
+  --gb-recess-dark: #0b1f17;
+  --gb-recess-lip: #2b604b;
 }
 
 .shell-skin-bg {
@@ -377,9 +376,8 @@ body {
   position: absolute;
   width: clamp(86px, 11.5vw, 175px);
   height: auto;
-  opacity: 0.34;
+  opacity: 0.42;
   pointer-events: none;
-  filter: drop-shadow(0 2px 3px rgba(6, 14, 10, 0.35));
 }
 .skin-corner.is-tr { top: -6px; right: -6px; transform: none; }
 .skin-corner.is-tl { top: -6px; left: -6px; transform: scaleX(-1); }
@@ -390,7 +388,8 @@ body {
   position: absolute;
   pointer-events: none;
   height: auto;
-  filter: drop-shadow(0 3px 4px rgba(8, 16, 12, 0.42));
+  /* Sem drop-shadow de adesivo: tinta spray aplicada direto na chapa metálica */
+  opacity: 0.94;
 }
 
 .skin-sticker-shoulder-l {
