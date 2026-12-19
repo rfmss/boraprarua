@@ -66,7 +66,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@300;700;900&display=swap" />
-  <link rel="stylesheet" href="./styles/main.css?v=0.58.0" />
+  <link rel="stylesheet" href="./styles/main.css?v=0.58.1" />
   <style>
     /* Pré-carregamento minimalista 3D extrudado — barra e texto no MESMO ângulo diagonal (-6deg)! */
     #boot-loader {
@@ -202,6 +202,11 @@
                 <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M6.62 10.79a15.05 15.05 0 0 0 6.59 6.59l2.2-2.2c.27-.27.67-.36 1.02-.24 1.12.37 2.33.57 3.57.57.55 0 1 .45 1 1V20c0 .55-.45 1-1 1C10.61 21 3 13.39 3 4c0-.55.45-1 1-1h3.5c.55 0 1 .45 1 1 0 1.25.2 2.45.57 3.57.11.35.03.74-.25 1.02l-2.2 2.2z"/></svg>
                 <span class="mary-key-badge" aria-hidden="true">Y</span>
               </button>
+            </div>
+            <!-- Easter Egg clássico estilo "Toasty!" (Mortal Kombat): criador surgindo no canto gritando TÁ FERRADO! -->
+            <div id="ta-ferrado-pop" class="ta-ferrado-pop" hidden aria-hidden="true">
+              <div class="ta-ferrado-bubble">TÁ FERRADO!</div>
+              <img src="./assets/ui/ta-ferrado-pop.webp?v=0.58.1" alt="" decoding="async" />
             </div>
           </div>
         </div>
@@ -815,6 +820,7 @@
           <span class="pause-section-label">SISTEMA &amp; APP</span>
           <button id="btn-theme" class="pause-btn tier-system" type="button" aria-pressed="false"><span id="theme-icon" aria-hidden="true">☀</span> TEMA: <strong id="theme-label">DIA</strong></button>
           <button id="btn-pause-announcer" class="pause-btn tier-system" type="button" aria-pressed="true"><svg class="ui-ico" viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M8 1.5a2.5 2.5 0 00-2.5 2.5v4a2.5 2.5 0 005 0V4A2.5 2.5 0 008 1.5zM3.8 7.6a.75.75 0 011.5 0 2.7 2.7 0 005.4 0 .75.75 0 011.5 0 4.2 4.2 0 01-3.45 4.13V13.5h1.75a.75.75 0 010 1.5h-5a.75.75 0 010-1.5h1.75v-1.77A4.2 4.2 0 013.8 7.6z"/></svg> NARRADOR: <strong id="pause-announcer-label">ON</strong></button>
+          <button id="btn-pause-skin" class="pause-btn tier-system is-full" type="button" aria-pressed="true"><svg class="ui-ico" viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M3 2h10a1 1 0 011 1v10a1 1 0 01-1 1H3a1 1 0 01-1-1V3a1 1 0 011-1zm1.5 2v8h7V4h-7zm1.2 1.4h4.6v2.2H5.7V5.4z"/></svg> CAPINHA: <strong id="pause-skin-label">AUTO</strong></button>
           <button id="btn-pause-feedback" class="pause-btn tier-system" type="button"><svg class="ui-ico" viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M2 2.5h12a1 1 0 011 1v7.5a1 1 0 01-1 1H6.2L2.8 14.8V12H2a1 1 0 01-1-1V3.5a1 1 0 011-1z"/></svg> FEEDBACK / BUG</button>
           <button id="btn-pause-splash" class="pause-btn tier-system" type="button"><svg class="ui-ico" viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M8 1.2l1.95 4.2 4.55.55-3.38 3.12.9 4.53L8 11.35 3.98 13.6l.9-4.53L1.5 5.95l4.55-.55L8 1.2z"/></svg> LOGO ANIMADO</button>
           <button id="btn-pause-install" class="pause-btn tier-system is-full" type="button"><svg class="ui-ico" viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M7 2h2v6.6l2.3-2.3 1.4 1.4L8 12.4 3.3 7.7l1.4-1.4L7 8.6V2zm-4 11h10v1.8H3V13z"/></svg> INSTALAR OFFLINE</button>
@@ -910,7 +916,7 @@
     </div>
   </div>
 
-  <script type="module" src="./src/main.js?v=0.58.0"></script>
+  <script type="module" src="./src/main.js?v=0.58.1"></script>
   <script data-goatcounter="https://boraprarua.goatcounter.com/count"
           async src="https://gc.zgo.at/count.js"></script>
 </body>

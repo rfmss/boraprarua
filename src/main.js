@@ -203,7 +203,7 @@ for (let i = 0; i < PROJECTILE_POOL_SIZE; i++) {
 // Retângulo reutilizável para colisão de projétil (Zero-GC)
 const projRect = { x: 0, y: 0, w: 0, h: 0 };
 
-const APP_VERSION = 'v0.58.0';
+const APP_VERSION = 'v0.58.1';
 
 // Mantém --app-vh cravado na altura visível real do Chrome/Safari mobile (evita barra inferior comer o jogo!)
 function syncMobileViewportHeight() {
@@ -1282,7 +1282,47 @@ function updateEasterArcade() {
   }
 }
 
+// =========================================================
+// EASTER EGG "TÁ FERRADO!" (ESTILO "TOASTY!" DE DAN FORDEN — MORTAL KOMBAT)
+// =========================================================
+const taFerradoPopEl = document.getElementById('ta-ferrado-pop');
+let taFerradoTimer = 0;
+let taFerradoLastMs = 0;
+let taFerradoRoundCount = 0;
+let taFerradoTotalCount = 0;
+
+function triggerTaFerrado(force = false) {
+  if (!taFerradoPopEl) return false;
+  const now = performance.now();
+  if (!force) {
+    if (taFerradoRoundCount >= 2) return false;
+    if (taFerradoLastMs > 0 && now - taFerradoLastMs < 14000) return false;
+  }
+  taFerradoLastMs = now;
+  taFerradoRoundCount += 1;
+  taFerradoTotalCount += 1;
+  if (taFerradoTimer) {
+    window.clearTimeout(taFerradoTimer);
+    taFerradoTimer = 0;
+  }
+  taFerradoPopEl.hidden = false;
+  taFerradoPopEl.classList.remove('is-showing');
+  void taFerradoPopEl.offsetWidth;
+  taFerradoPopEl.classList.add('is-showing');
+  if (sound && typeof sound.playTaFerrado === 'function') {
+    sound.playTaFerrado();
+  }
+  taFerradoTimer = window.setTimeout(() => {
+    taFerradoTimer = 0;
+    taFerradoPopEl.classList.remove('is-showing');
+    taFerradoPopEl.hidden = true;
+  }, 1300);
+  return true;
+}
+window.__bprTriggerTaFerrado = () => triggerTaFerrado(true);
+
 function resetRound(playIntro = true) {
+  taFerradoRoundCount = 0;
   sound.stopAllCinemaAudio(0.08);
   hero.resetForRound(280, 1);
   dummy.resetForRound(560, -1);
@@ -2088,6 +2128,28 @@ function registerHitOnDummy(hitSpec, impactX, impactY, moveTag) {
 
     state.victory.maxCombo = Math.max(state.victory.maxCombo, state.combo.hits);
     state.victory.totalDamage += result.damage;
+
+    // Easter Egg "TÁ FERRADO!" (homenagem ao clássico "Toasty!" de Dan Forden no Mortal Kombat)
+    if (
+      !state.victory.active &&
+      !state.finishWindow.active &&
+      !(dummy.profile && dummy.profile.id === 'BONUS_WALL')
+    ) {
+      const midHit = hitSpec.id || '';
+      const isUppercut =
+        midHit === 'LAUNCHER' ||
+        midHit === 'CROUCH_HP' ||
+        (typeof hitSpec.launchVy === 'number' && hitSpec.launchVy <= -9.5);
+      const isMilestoneCombo = state.combo.hits === 5 || state.combo.hits === 8 || state.combo.hits === 12;
+      const isBrutalStrike = Boolean(hitSpec.isHyperFinish || (isTrueCounter && heavy) || (hitSpec.isSuper && result.damage >= 150));
+      if (isMilestoneCombo) {
+        triggerTaFerrado();
+      } else if (isUppercut && (taFerradoTotalCount === 0 || Math.random() < 0.58)) {
+        triggerTaFerrado();
+      } else if (isBrutalStrike && Math.random() < 0.62) {
+        triggerTaFerrado();
+      }
+    }
 
     // Mecânica Core Global: Bots também podem dar SAI QUEBRANDO!! em combos longos (5+ hits, nunca em Especial/EXPLODE/Muro)!
     const bp2 = state.breaker.p2;
@@ -7233,21 +7295,12 @@ if (canvas) {
   const printLabel = document.getElementById('secret-print-label');
   const btnSecretSkin = document.getElementById('btn-secret-skin');
   const secretSkinLabel = document.getElementById('secret-skin-label');
+  const btnPauseSkin = document.getElementById('btn-pause-skin');
+  const pauseSkinLabel = document.getElementById('pause-skin-label');
   const mediaToast = document.getElementById('media-save-toast');
   const mediaToastText = document.getElementById('media-save-text');
   const lensBar = document.querySelector('.gb-bezel-header');
   const battToggle = document.getElementById('gb-battery-toggle');
-
-  initShellSkins({
-    appShell,
-    screenWell: document.querySelector('.gb-screen-well'),
-    btnSecretSkin,
-    skinLabel: secretSkinLabel,
-    onChange: () => {
-      if (sound && sound.ctx) sound.playUiConfirm();
-    }
-  });
-  if (!btnRec || !recLabel || !canvas) return;
 
   let mediaToastTimer = 0;
   const showMediaToast = (text = 'SALVO NA GALERIA', isWarn = false) => {
@@ -7266,8 +7319,28 @@ if (canvas) {
     mediaToastTimer = window.setTimeout(() => {
       mediaToastTimer = 0;
       mediaToast.hidden = true;
-    }, 2450);
+    }, 2650);
   };
+
+  window.__bprShellSkins = initShellSkins({
+    appShell,
+    screenWell: document.querySelector('.gb-screen-well'),
+    btnSecretSkin,
+    skinLabel: secretSkinLabel,
+    btnPauseSkin,
+    pauseSkinLabel,
+    onChange: (sk, mode) => {
+      if (sound && sound.ctx) sound.playUiConfirm();
+      if (mode === 'off') {
+        showMediaToast('CAPINHA DESLIGADA • CLÁSSICO');
+      } else if (sk && sk.eduFact) {
+        showMediaToast(sk.eduFact);
+      } else if (mode === 'auto') {
+        showMediaToast('CAPINHA AUTOMÁTICA DO CALENDÁRIO ATIVA');
+      }
+    }
+  });
+  if (!btnRec || !recLabel || !canvas) return;
 
   const SECRET_SEQ = ['r', 'e', 'c'];
   let seqIdx = 0;

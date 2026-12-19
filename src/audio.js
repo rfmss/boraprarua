@@ -467,7 +467,8 @@ export const VOICE_MANIFEST = {
   announcer_time_over_wwe: './assets/sfx/announcer_time_over_wwe.mp3',
   announcer_perfect_wwe: './assets/sfx/announcer_perfect_wwe.mp3',
   announcer_victory_wwe: './assets/sfx/announcer_victory_wwe.mp3',
-  announcer_game_over_wwe: './assets/sfx/announcer_game_over_wwe.mp3'
+  announcer_game_over_wwe: './assets/sfx/announcer_game_over_wwe.mp3',
+  ta_ferrado: './assets/sfx/ta_ferrado.mp3'
 };
 
 const AVAILABLE_VOICE_SLOTS = Object.keys(VOICE_MANIFEST);
@@ -859,7 +860,7 @@ export class AudioManager {
       'announcer_round1', 'announcer_luta1', 'announcer_luta2', 'announcer_luta_final',
       'announcer_choose_fighter', 'announcer_ko_wwe', 'announcer_victory_wwe',
       'announcer_perfect_wwe', 'announcer_game_over_wwe', 'announcer_time_over_wwe',
-      'quebra_tudo'
+      'quebra_tudo', 'ta_ferrado'
     ]);
     const queue = [];
     for (let i = 0; i < AVAILABLE_VOICE_SLOTS.length; i++) {
@@ -1710,6 +1711,23 @@ export class AudioManager {
     if (perfect) return this.playWweCall('announcer_perfect_wwe', { volume: 0.96, priority: true, delay: 0.06 });
     const key = Math.random() < 0.55 ? 'announcer_ko_wwe' : 'announcer_victory_wwe';
     return this.playWweCall(key, { volume: 0.98, priority: true, delay: 0.05 });
+  }
+
+  playTaFerrado() {
+    if (!this.enabled || !this.ctx || !this.masterGain) return false;
+    if (this.ctx.state === 'suspended') {
+      this.ctx.resume().catch(() => {});
+    }
+    // Micro-ducking rápido igual o "Toasty!" furando a música arcade
+    this.duckBgm(0.95, 0.62);
+    const ok = this._playDirectMasterSample('ta_ferrado', {
+      volume: 1.06,
+      rate: randomRange(0.99, 1.02)
+    });
+    if (!ok) {
+      this._loadBuffer('ta_ferrado', VOICE_MANIFEST.ta_ferrado);
+    }
+    return ok;
   }
 
   playTeslaZap(x, volume = 0.62) {
