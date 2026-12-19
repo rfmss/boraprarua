@@ -203,7 +203,7 @@ for (let i = 0; i < PROJECTILE_POOL_SIZE; i++) {
 // Retângulo reutilizável para colisão de projétil (Zero-GC)
 const projRect = { x: 0, y: 0, w: 0, h: 0 };
 
-const APP_VERSION = 'v0.58.4';
+const APP_VERSION = 'v0.58.5';
 
 // Mantém --app-vh cravado na altura visível real do Chrome/Safari mobile (evita barra inferior comer o jogo!)
 function syncMobileViewportHeight() {
@@ -2068,6 +2068,8 @@ function registerHitOnDummy(hitSpec, impactX, impactY, moveTag) {
 
     const isWallHit = Boolean(dummy.profile && dummy.profile.id === 'BONUS_WALL');
     const oppVoiceId = dummy.profile ? dummy.profile.id : 'BIRO';
+    // Counter real capturado ANTES de dummy.receiveHit() mudar o estado para HITSTUN!
+    const isTrueCounter = Boolean(heavy && dummyWasAttacking);
     if (hitSpec.isLauncher) {
       spawnCombatTag('ARREMESSO!', impactX, impactY - 48, '#151824', '#f5c138');
       sound.playLauncher(impactX, limb);
@@ -2102,8 +2104,6 @@ function registerHitOnDummy(hitSpec, impactX, impactY, moveTag) {
     } else {
       const dmg = hitSpec.damage || 0;
       const tier = heavy ? 'heavy' : dmg >= 48 ? 'medium' : 'light';
-      // Counter real capturado ANTES de dummy.receiveHit() mudar o estado para HITSTUN!
-      const isTrueCounter = Boolean(heavy && dummyWasAttacking);
       if (isTrueCounter) {
         spawnCombatTag('TÁTICO!', impactX, impactY - 48, '#f5c138', '#d62234');
       }
@@ -2159,9 +2159,11 @@ function registerHitOnDummy(hitSpec, impactX, impactY, moveTag) {
     ) {
       const midHit = hitSpec.id || '';
       const isUppercut =
+        Boolean(hitSpec.isLauncher) ||
         midHit === 'LAUNCHER' ||
         midHit === 'CROUCH_HP' ||
-        (typeof hitSpec.launchVy === 'number' && hitSpec.launchVy <= -9.5);
+        midHit === 'SP_SHORYUKEN' ||
+        (typeof hitSpec.launchY === 'number' && hitSpec.launchY <= -9.5);
       const isMilestoneCombo = state.combo.hits === 5 || state.combo.hits === 8 || state.combo.hits === 12;
       const isBrutalStrike = Boolean(hitSpec.isHyperFinish || (isTrueCounter && heavy) || (hitSpec.isSuper && result.damage >= 150));
       if (isMilestoneCombo) {
