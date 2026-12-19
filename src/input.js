@@ -8,22 +8,46 @@ const DIAGONALS = new Set(['UL', 'UR', 'DL', 'DR']);
 
 /**
  * Mapeamento angular calibrado para jogo de luta no polegar esquerdo (360°):
- * - Diagonais superiores UL e UR generosas (50° cada) para pular pra trás / pra frente sem falhar!
- * - Neutro Cima (U) focado (36°), Agachar (D) e Defesa (L/DL) firmes.
+ * - Zona morta central alinhada exatamente ao rebaixo circular do novo D-pad (11,5% para engatar, 8,8% para soltar — zero pisca!).
+ * - Histerese angular de ±5° na direção ativa: evita tremulação de LED ou pulo acidental ao defender/andar na borda do setor.
+ * - Diagonais superiores UL e UR generosas (48° cada), Esquerda/Direita firmes (46°), Agachar (48°), Cima neutro focado (36°).
  */
-export function resolveDpadDirection(dx, dy, width) {
+const DPAD_SECTORS = [
+  ['R', 337, 23],
+  ['DR', 23, 67],
+  ['D', 67, 113],
+  ['DL', 113, 157],
+  ['L', 157, 203],
+  ['UL', 203, 252],
+  ['U', 252, 288],
+  ['UR', 288, 337]
+];
+
+function angleInSector(deg, start, end, pad = 0) {
+  const s = (start - pad + 360) % 360;
+  const e = (end + pad + 360) % 360;
+  return s > e ? (deg >= s || deg < e) : (deg >= s && deg < e);
+}
+
+export function resolveDpadDirection(dx, dy, width, prevDir = 'N') {
   const dist = Math.hypot(dx, dy);
-  if (dist < width * 0.11) return 'N';
+  const deadzone = prevDir && prevDir !== 'N' ? width * 0.088 : width * 0.115;
+  if (dist < deadzone) return 'N';
 
   const deg = ((Math.atan2(dy, dx) * 180) / Math.PI + 360) % 360;
-  if (deg >= 338 || deg < 22) return 'R';
-  if (deg >= 22 && deg < 66) return 'DR';
-  if (deg >= 66 && deg < 114) return 'D';
-  if (deg >= 114 && deg < 158) return 'DL';
-  if (deg >= 158 && deg < 202) return 'L';
-  if (deg >= 202 && deg < 252) return 'UL';
-  if (deg >= 252 && deg < 288) return 'U';
-  return 'UR';
+  if (prevDir && prevDir !== 'N') {
+    for (let i = 0; i < DPAD_SECTORS.length; i++) {
+      const sec = DPAD_SECTORS[i];
+      if (sec[0] === prevDir && angleInSector(deg, sec[1], sec[2], 5)) {
+        return prevDir;
+      }
+    }
+  }
+  for (let i = 0; i < DPAD_SECTORS.length; i++) {
+    const sec = DPAD_SECTORS[i];
+    if (angleInSector(deg, sec[1], sec[2], 0)) return sec[0];
+  }
+  return 'N';
 }
 
 const HAPTICS_STORAGE_KEY = 'rellik_haptics_v1';
@@ -315,15 +339,8 @@ export class InputController {
       const cy = rect.top + rect.height * 0.5;
       const dx = e.clientX - cx;
       const dy = e.clientY - cy;
-      const dist = Math.hypot(dx, dy);
 
-      if (dist < rect.width * 0.11) {
-        this._setTouchDir('N');
-        this._syncDpadVisual();
-        return;
-      }
-
-      const dir = resolveDpadDirection(dx, dy, rect.width);
+      const dir = resolveDpadDirection(dx, dy, rect.width, this.touchDir);
       this._setTouchDir(dir);
     };
 
