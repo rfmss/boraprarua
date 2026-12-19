@@ -6,6 +6,7 @@
 
 [![Jogar Agora](https://img.shields.io/badge/JOGAR_AGORA-BORAPRARUA.GAMES-FD0002?style=for-the-badge&labelColor=0A1638)](https://boraprarua.games/)
 [![PWA Offline](https://img.shields.io/badge/PWA-100%25_OFFLINE-00A859?style=for-the-badge&labelColor=0A1638)](https://boraprarua.games/)
+[![APK Android](https://img.shields.io/badge/APK_ANDROID-VERIFICADO_SHA--256-0076D6?style=for-the-badge&labelColor=0A1638)](https://github.com/rfmss/boraprarua/releases/latest)
 [![Stack](https://img.shields.io/badge/VANILLA_JS-HTML5_CANVAS_60HZ-FED501?style=for-the-badge&labelColor=0A1638)](https://boraprarua.games/)
 
 <br />
@@ -29,7 +30,8 @@
 - **Controles para qualquer dispositivo:**
   - **Celular (vertical e horizontal):** D-pad 3D ilustrado + 6 botões arcade + **Editor Livre de HUD** (arraste, redimensione e ajuste opacidade e vibração).
   - **PC & Controle Bluetooth/USB:** navegação 100% por teclado (`WASD`/Setas + `U/I/O/J/K/L`, `Espaço` defesa, `Shift` rolar, `Enter`/`Esc` pausa) e suporte nativo à Gamepad API com vibração.
-- **Áudio espacial & compatibilidade universal:** trilha 8-bit por cenário, narrador brasileiro (com opção de desligar na Pausa) e 288 efeitos em MP3 44,1 kHz (compatível com iOS Safari, Android e Desktop). Créditos completos em [docs/CREDITOS-AUDIO.md](docs/CREDITOS-AUDIO.md).
+- **Áudio espacial & compatibilidade universal:** trilha 8-bit por cenário, narrador brasileiro (com opção de desligar na Pausa), impacto K.O. + torcida em camadas e 317 efeitos em MP3 44,1 kHz (compatível com iOS Safari, Android e Desktop). Créditos completos em [docs/CREDITOS-AUDIO.md](docs/CREDITOS-AUDIO.md).
+- **Instalação 100% offline:** direto pelo navegador (**PWA** — ícone curto **`Bora`**) ou via **[APK Android verificável](https://github.com/rfmss/boraprarua/releases/latest)** compilado na nuvem pelo GitHub Actions com Atestado SLSA, hash SHA-256 e link VirusTotal.
 - **Ferramentas integradas:** captura de print com marca d'água (`PRINT`) e gravador de vídeo in-game (`● REC` em MP4/WebM).
 
 ---

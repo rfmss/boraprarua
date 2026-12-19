@@ -1,60 +1,65 @@
-# Plano de Lançamento Beta & Minimanual de Publicação — *Bora Pra Rua* (`v0.50.0`)
+# Plano de Lançamento Beta & Minimanual de Publicação — *Bora Pra Rua* (`v0.57.3` · Dia D: 20/12/2026)
 
-> **Desenvolvido por `@xrafamass`** • **Site:** `https://boraprarua.games/`  
-> **Status:** **Aprovado por Pares (Marca/Copy + Comunidade/Growth + Revisor Sênior de Risco & Cauda Longa)**  
-> **Pôster Oficial:** [`assets/poster-bora-pra-rua.png`](../assets/poster-bora-pra-rua.png) / [`assets/poster-bora-pra-rua.webp`](../assets/poster-bora-pra-rua.webp)  
+> **Desenvolvido por `@xrafamass`** • **Site:** `https://boraprarua.games/` • **APK Android Verificado:** `https://github.com/rfmss/boraprarua/releases/latest`  
+> **Status:** **Aprovado para o Lançamento (20/12/2026) — Copy atualizada com Modo Torre, 8 Lutadores + Mary, 7 Cenários, PWA + APK**  
+> **Pôster Oficial:** [`assets/poster-bora-pra-rua.webp`](../assets/poster-bora-pra-rua.webp)  
 > **Card SEO / Open Graph (`1200×630`):** [`assets/og-bora-pra-rua.jpg`](../assets/og-bora-pra-rua.jpg)  
 > **Clipes de Gameplay Reais (`.mp4`):** [`media/combos/`](../media/combos/)
 
 ---
 
-## 1. Posicionamento Blindado & Manifesto do Beta Aberto
+## 1. Posicionamento Blindado & Manifesto do Lançamento
 
-**Bora Pra Rua** é um fliperama arcade 2D independente, gratuito e desenhado à mão que mistura humor gráfico, cultura pop e paisagens icônicas do Brasil direto no navegador — sem cadastro, sem anúncios e sem sermão.
+**Bora Pra Rua** é um fliperama arcade 2D independente, gratuito e desenhado à mão que mistura humor gráfico, cultura pop e paisagens icônicas do Brasil (e Cascais!) direto no navegador — sem cadastro, sem anúncios e 100% offline.
 
-Lançado neste fim de ano como **presente de Natal da oficina** (`Beta Aberto`), o jogo já entrega **7 lutadores desenhados quadro a quadro (64 a 128 poses com viradas ao vivo no 1º Especial)**, **5 cenários brasileiros animados em 60fps** (*Rua Brasileira*, *Avenida Paulista*, *Brasília — A Rampa*, *Praia do Nordeste* e o *Boss Stage Quântico PB — 100 Qubits*), combos aéreos e 7 finalizações `EXPLODE` que deixam consequência permanente na arena.
+Lançado neste fim de ano como **presente de Natal da oficina** (`v0.57.3`), o jogo já entrega:
+- **8 lutadores jogáveis (64 a 128 poses com viradas ao vivo no 1º Especial) + Mary Tag-In:** Gostoso da Paulista, Luly, Janeral, Namastreze, Pyx & Karamelo, Mallipe, Fátima e Millipe.
+- **Modo Torre (Conquista Melhor de 3 & Torre Rápida)** com 8 andares, infectados pelo Vírus do Birolismo, Fase Bônus (*Muro das Fake News*), Sub-Chefe, Chefão Final Quântico PB e finais dedicados — além da **Luta Livre**.
+- **7 cenários vivos em 60fps:** *Rua Brasileira*, *Avenida Paulista*, *Brasília — A Rampa*, *Praia do Nordeste*, *Cascais*, *Cabana na Floresta (Dia/Noite)* e *Boss Stage Quântico PB — 100 Qubits*.
+- **Combate arcade + som de fliperama:** combos aéreos, **QUEBRA TUDO!!** (combo breaker), 8 finalizações `EXPLODE!`, D-pad 3D + 6 botões ilustrados com Editor Livre de HUD, Narrador brasileiro e 317 efeitos de áudio em MP3 44,1 kHz.
+- **Jogue onde quiser (100% offline):** direto no navegador, instalando como **PWA** (ícone `Bora`) ou baixando o **APK Android verificável** (compilado aberto no GitHub Actions com SHA-256 + link VirusTotal).
 
-Nesta primeira fase de testes, todo mundo encara o **Biro** (oponente caricatural fixo do Beta — onde o bem sempre vence) para desestressar, se divertir e mandar ideias, sugestões de novos lutadores/cenários e relatos de bugs direto na **`OFICINA DO BETA`** dentro do próprio jogo, construindo juntos o que vem em **2027**.
+Todo mundo pode mandar ideias, sugestões de novos lutadores/cenários e relatos de bugs direto na **`OFICINA DO BETA`** dentro do próprio jogo, construindo juntos o que vem em **2027** (incluindo o **Modo Versus**!).
 
 ### Doação Espontânea para Infraestrutura — PIX de R$ 13 (Com Prestação de Contas)
-- **Chave PIX:** `rafamass@proton.me` (já integrada com botão de 1 clique **`📋 COPIAR PIX`** dentro da `OFICINA DO BETA`).
+- **Chave PIX:** `rafamass@proton.me` (já integrada com botão de 1 clique **`COPIAR PIX`** dentro da `OFICINA DO BETA`).
 - **Finalidade clara:** doação civil espontânea de **R$ 13** (100% voluntária — o jogo é e sempre será gratuito) destinada **exclusivamente a custear domínio (`boraprarua.games`), hospedagem e infraestrutura técnica do site**, com **prestação de contas aberta** no `@xrafamass`.
 - **Base legal (disclaimer oficial):** *Doação civil espontânea de pequeno valor por mera liberalidade (Código Civil, Lei nº 10.406/2002, arts. 538 e 541, parágrafo único), sem contraprestação comercial, destinada exclusivamente à manutenção técnica do site gratuito — sem vínculo partidário ou eleitoral.*
-- **Evolução do Beta:** nesta fase você já pode sentar o cacete no Biro — e o **Modo Versus** vem aí!
 
 ---
 
-## 2. Kit de Textos de Lançamento (Revisados contra Shadowban & Risco Jurídico)
+## 2. Kit de Textos de Lançamento (Prontos pra Copiar e Colar — Dia D 20/12)
 
 > **Regra de Blindagem Algorítmica:** nunca combinar *figura política real + palavras de violência explícita* na legenda ou nos 2 primeiros segundos do vídeo. Use sempre linguagem de **fliperama, arcade 2D, charge/humor gráfico, obra satírica brasileira e oficina independente**.
 
 ### A. X / Twitter + Bluesky (Thread de 3 Posts — Dia D)
 
-**Post 1 (Principal — anexar `media/combos/01-gostoso-paulista-fazol.mp4` ou `assets/poster-bora-pra-rua.png`):**
+**Post 1 (Principal — anexar clipe de combo ou `assets/og-bora-pra-rua.jpg`):**
 > Presente de fim de ano da oficina: deixei uma ficha grátis na máquina pra vocês. 🕹️✨
 >
-> Abriu o **Beta Aberto de BORA PRA RUA** — fliperama 2D brasileiro desenhado à mão, gratuito e direto no navegador (celular, PC e controle Bluetooth).
+> Tá no ar **BORA PRA RUA** — fliperama arcade 2D brasileiro desenhado à mão, gratuito, sem anúncios e 100% offline (celular, PC, controle Bluetooth e APK Android verificado).
 >
-> • 7 lutadores (64 a 128 poses + viradas ao vivo)
-> • 5 cenários do Brasil (incl. Boss Stage do Computador Quântico da Paraíba ⚡)
-> • Combos aéreos e finais especiais
+> • 8 lutadores (64 a 128 poses + viradas ao vivo) + Mary Tag-In
+> • Modo Torre (8 andares, fase bônus e Chefão Quântico PB ⚡)
+> • 7 cenários vivos (do Brasil até Cascais!)
+> • Combos aéreos, QUEBRA TUDO!! e finais EXPLODE!
 >
-> Jogue agora sem baixar nada:
+> Jogue agora direto no navegador:
 > 👉 https://boraprarua.games
 
-**Reply 1 (Os 5 cenários + espírito do projeto):**
-> A ideia é cultura pop, humor gráfico de gibi e pautas que importam servidas em 60fps — leve, divertido e zero palestrinha.
+**Reply 1 (Os 7 cenários + Modo Torre + espírito do projeto):**
+> A ideia é cultura pop, humor gráfico de gibi e fliperama anos 90 servidos em 60fps — leve, divertido e zero palestrinha.
 >
-> Dá pra lutar na Rua Brasileira, Avenida Paulista (MASP), Rampa de Brasília, Praia do Nordeste e no Boss Stage Quântico de João Pessoa (100 Qubits com bobina de Tesla!).
+> Você pode escalar o **Modo Torre** (Conquista Melhor de 3 ou Torre Rápida) ou puxar Luta Livre na Rua Brasileira, Av. Paulista (MASP), Rampa de Brasília, Praia do Nordeste, Cascais, Cabana na Floresta e no Boss Stage Quântico da Paraíba!
 >
-> Desenvolvido por @xrafamass no tempo livre.
+> Feito à mão em HTML5 Canvas + Vanilla JS por @xrafamass.
 
-**Reply 2 (Oficina do Beta + Construção 2027 + PIX R$ 13):**
-> Como é **Beta Aberto**, nesta fase todo mundo encara o Biro pra desestressar enquanto construímos juntos o que vem em 2027.
+**Reply 2 (Instalar Offline + Oficina do Beta + PIX R$ 13):**
+> Roda 100% offline: dá pra instalar pelo navegador (PWA — ícone **Bora**) ou baixar o **APK Android** compilado aberto no GitHub com hash SHA-256 e link VirusTotal.
 >
-> Achou um bug ou quer sugerir o próximo lutador/cenário? Usa a **OFICINA DO BETA** direto dentro da capa ou da Pausa.
+> Achou um bug ou quer sugerir o próximo lutador/cenário? Usa a **OFICINA DO BETA** dentro do próprio jogo.
 >
-> Quer fortalecer o projeto? Tem apoio voluntário em **PIX fixo de R$ 13** (`rafamass@proton.me`) com prestação de contas aberta aqui no perfil. 🥊
+> Quer fortalecer a hospedagem e o domínio? Tem apoio voluntário em **PIX fixo de R$ 13** (`rafamass@proton.me`) com prestação de contas aberta aqui no perfil. 🥊
 
 ---
 
@@ -62,21 +67,20 @@ Nesta primeira fase de testes, todo mundo encara o **Biro** (oponente caricatura
 
 > Presente de fim de ano sem papel de embrulho: um fliperama 100% brasileiro direto no navegador. 🕹️🇧🇷
 >
-> Acaba de abrir o **Beta Aberto de BORA PRA RUA** — jogo de luta arcade 2D independente, gratuito e desenhado à mão (desenvolvido por @xrafamass).
+> Acaba de sair **BORA PRA RUA** — jogo de luta arcade 2D independente, gratuito, sem anúncios e desenhado à mão (por @xrafamass).
 >
-> O que já tá rodando liso hoje:
-> 🥊 7 lutadores autorais com viradas visuais no meio da luta
-> 🗺️ 5 cenários do Brasil: Rua Brasileira, Av. Paulista, Rampa de Brasília, Praia do Nordeste e Boss Stage Quântico PB (100 Qubits!)
-> 🎮 Funciona no celular (em pé ou deitado), PC e controle Bluetooth
->
-> É Beta Aberto pra se divertir, aliviar a cabeça e construir juntos rumo a 2027 — dá pra sugerir lutadores, cenários e avisar bugs dentro do próprio jogo.
+> O que já tá rodando liso em 60fps:
+> 🥊 8 lutadores autorais com viradas visuais ao vivo + Mary Tag-In
+> 🏆 Modo Torre de 8 andares (com Fase Bônus e Chefão Quântico PB!)
+> 🗺️ 7 cenários vivos: Rua Brasileira, Av. Paulista, Brasília, Praia do Nordeste, Cascais, Cabana na Floresta e Arena Quântica
+> 🎮 Funciona no celular (em pé ou deitado), PC, controle Bluetooth, PWA offline e APK Android verificado
 >
 > 🔗 Link na bio (ou acessa: boraprarua.games)
-> ☕ Apoio voluntário da comunidade: PIX fixo de R$ 13 (`rafamass@proton.me`) com prestação de contas aberta.
+> ☕ Apoio voluntário pra infraestrutura: PIX fixo de R$ 13 (`rafamass@proton.me`) com prestação de contas aberta.
 >
-> Qual lutador + cenário você vai testar primeiro? Comenta aí 👇
+> Qual lutador você vai zerar a Torre primeiro? Comenta aí 👇
 >
-> `#BoraPraRua #JogoBrasileiro #IndieGameBR #Fliperama #Arcade2D #Ilustracao #CulturaBrasileira #PixelArt`
+> `#BoraPraRua #JogoBrasileiro #IndieGameBR #Fliperama #Arcade2D #Ilustracao #CulturaBrasileira #GameDevBR`
 
 ---
 
@@ -84,11 +88,9 @@ Nesta primeira fase de testes, todo mundo encara o **Biro** (oponente caricatura
 
 > Presente de Natal da oficina pra desestressar no sofá 🕹️👇
 >
-> Saiu o **Beta Aberto de BORA PRA RUA**, um jogo de luta estilo fliperama anos 90 desenhado à mão por @xrafamass. Roda grátis direto no navegador do celular ou PC (sem baixar app, sem anúncio).
+> Saiu **BORA PRA RUA**, um jogo de luta estilo fliperama anos 90 desenhado à mão por @xrafamass. É 100% gratuito, sem anúncios e roda direto no navegador do celular ou PC (também instala offline como app ou APK Android verificado).
 >
-> Tem **7 lutadores** (Gostoso da Paulista, Luly, Fátima, Mallipe, Janeral, Namastreze e Pyx & Karamelo) e **5 cenários do Brasil** — incluindo Av. Paulista, Rampa de Brasília, Praia do Nordeste e um Boss Stage do 1º Computador Quântico na Paraíba!
->
-> É projeto independente construído com a comunidade rumo a 2027 (tem até botão dentro do jogo pra mandar ideias e bugs, além de apoio voluntário via PIX fixo de R$ 13 com prestação de contas).
+> Tem **8 lutadores** (Gostoso da Paulista, Luly, Fátima, Mallipe, Janeral, Namastreze, Pyx & Karamelo e Millipe + Mary), **Modo Torre com 8 andares** e **7 cenários vivos** — da Av. Paulista e Rampa de Brasília até Cascais e o Boss Stage do Computador Quântico da Paraíba!
 >
 > Abre e testa um round:
 > 👉 https://boraprarua.games
@@ -97,9 +99,9 @@ Nesta primeira fase de testes, todo mundo encara o **Biro** (oponente caricatura
 
 ### D. Reddit (`r/jogatina`, `r/brasil`, `r/gamedevbrasil`, comunidades de Fighting Games)
 
-**Título:** `Fiz sozinho um jogo de luta 2D brasileiro no navegador (64-128 poses desenhadas à mão, 5 cenários do Brasil, 60fps + controle Bluetooth) — Beta Aberto gratuito`
+**Título:** `Fiz sozinho um jogo de luta arcade 2D brasileiro no navegador (8 lutadores de 64-128 poses à mão, Modo Torre de 8 andares, 7 cenários, 60fps + controle Bluetooth + PWA/APK offline) — gratuito`
 
-**Corpo:** Enquadramento 100% *indie dev / bastidor técnico* (HTML5 Canvas 60Hz Zero-GC, sprites `ask64`, controle Bluetooth, Web Audio API com impactos em camadas, 5 cenários animados incluindo o CIQUANTA-PB em João Pessoa). Peça feedback técnico via botão `OFICINA DO BETA` dentro do jogo. *(Nunca postar com tom de panfleto no Reddit — o gancho técnico/artístico gera 5× mais upvotes e comentários reais!)*
+**Corpo:** Enquadramento 100% *indie dev / bastidor técnico* (HTML5 Canvas 60Hz Zero-GC sem frameworks, sprites `ask64`, Web Audio API espacial com 317 SFX MP3 44,1 kHz, controle Bluetooth com vibração, Editor Livre de HUD, build APK Android verificável com SLSA/SHA-256). Peça feedback técnico via botão `OFICINA DO BETA` dentro do jogo. *(Nunca postar com tom de panfleto no Reddit — o gancho técnico/artístico gera 5× mais upvotes e comentários reais!)*
 
 ---
 

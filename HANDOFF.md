@@ -1,8 +1,11 @@
 # HANDOFF — Bora Pra Rua (Retomada Imediata em Qualquer Máquina)
 
 > [!IMPORTANT]
-> **SESSÃO MAIS RECENTE (18/12/2026, `beta-torre` `v0.56.5`, NÃO publicada no `main`):** leia primeiro
-> [`docs/handoff/2026-12-18/SESSAO-2026-12-18.md`](docs/handoff/2026-12-18/SESSAO-2026-12-18.md) — D-pad 10 estados e 6 botões arcade ilustrados (repouso/pressionado/brilho) integrados no HUD e no Manual, revisão visual desktop + mobile retrato/paisagem concluída e auditada, aguardando OK do autor para commit/push.
+> **VERSÃO PRONTA PARA O LANÇAMENTO (`v0.57.3` — 19/12/2026, publicada em `main` → `https://boraprarua.games/` + Release Android `android-v0.57.3-apk`):**
+> - **Ícone arcade full-bleed + maskable (zona segura Android/PWA) e título curto `"Bora"`** (zero reticências na tela inicial do Android/iOS).
+> - **K.O. no 1º round corrigido + Engenharia Sonniss GDC 2026 (`+29 SFX`, 317 efeitos MP3 44,1 kHz):** impacto K.O. instantâneo (`ko_impact_boom` 1 & 2) + torcida instantânea (`ko_crowd_cheer`) + BGM preservada entre rounds + `outro-stage-paulista.mp3` sem silêncio inicial + 8 variações de golpes, snaps reais de Havaiana, 7 whooshes, violãozada/tinta/porcelana/latidos e vozes exclusivas da Mary.
+> - **Auditoria pré-lançamento 100% verde:** 0 erros de console/runtime, 0 arquivos 404, 0 overflow (Desktop, Mobile Retrato e Paisagem), PWA offline (`506 MEDIA_ASSETS`), APK Android verificável (SLSA + SHA-256 + VirusTotal) e kit de divulgação atualizado em [`docs/PLANO-LANCAMENTO-BETA.md`](docs/PLANO-LANCAMENTO-BETA.md).
+> - Histórico da sessão anterior (`v0.56.5`): [`docs/handoff/2026-12-18/SESSAO-2026-12-18.md`](docs/handoff/2026-12-18/SESSAO-2026-12-18.md).
 
 > [!TIP]
 > **VERSÃO PUBLICADA AO VIVO (`v0.53.0`, 13/12/2026) — `https://boraprarua.games/`**
