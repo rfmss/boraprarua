@@ -6,14 +6,16 @@
 
 const STORAGE_KEY = 'bpr_shell_skin_v1';
 
+const SKIN_ASSET_VER = '0.58.0';
+
 function buildStickerPaths(id) {
   return {
-    topBanner: `./assets/skins/${id}/top-banner.webp`,
-    botLeft: `./assets/skins/${id}/bot-left.webp`,
-    botRight: `./assets/skins/${id}/bot-right.webp`,
-    shoulderLeft: `./assets/skins/${id}/shoulder-left.webp`,
-    shoulderRight: `./assets/skins/${id}/shoulder-right.webp`,
-    corner: `./assets/skins/${id}/corner.webp`
+    topBanner: `./assets/skins/${id}/top-banner.webp?v=${SKIN_ASSET_VER}`,
+    botLeft: `./assets/skins/${id}/bot-left.webp?v=${SKIN_ASSET_VER}`,
+    botRight: `./assets/skins/${id}/bot-right.webp?v=${SKIN_ASSET_VER}`,
+    shoulderLeft: `./assets/skins/${id}/shoulder-left.webp?v=${SKIN_ASSET_VER}`,
+    shoulderRight: `./assets/skins/${id}/shoulder-right.webp?v=${SKIN_ASSET_VER}`,
+    corner: `./assets/skins/${id}/corner.webp?v=${SKIN_ASSET_VER}`
   };
 }
 
