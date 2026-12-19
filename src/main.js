@@ -137,6 +137,10 @@ const btnPauseResume = document.getElementById('btn-pause-resume');
 const btnPauseRoster = document.getElementById('btn-pause-roster');
 const btnPauseGuide = document.getElementById('btn-pause-guide');
 const btnPauseTitle = document.getElementById('btn-pause-title');
+const btnPauseAnnouncer = document.getElementById('btn-pause-announcer');
+const pauseAnnouncerLabel = document.getElementById('pause-announcer-label');
+const btnPauseSplash = document.getElementById('btn-pause-splash');
+const titleLogoTrigger = document.querySelector('#title-modal .title-svg-logo');
 const btnReduceFlash = document.getElementById('btn-reduce-flash');
 const btnHitbox = document.getElementById('btn-hitbox');
 const btnVibrate = document.getElementById('btn-vibrate');
@@ -1719,12 +1723,13 @@ function triggerSaiQuebrando(defender, attacker, who, comboDamageTaken) {
     state.ai.attackCooldown = 48;
   }
 
-  // Impacto cinema AAA (Hit-stop + tremor + onda de choque + cacos + som KI!)
+  // Impacto cinema AAA dobrado no QUEBRA TUDO!! (Hit-stop + tremor 2x + vibração forte + onda de choque + cacos + som KI!)
   state.hitstop = Math.max(state.hitstop, 18);
-  state.shakeFrames = Math.max(state.shakeFrames, 18);
-  state.shakeStrength = Math.max(state.shakeStrength, 10);
-  state.tableShake = Math.max(state.tableShake, 18);
-  state.tableShakeStrength = Math.max(state.tableShakeStrength, 1.15);
+  state.shakeFrames = Math.max(state.shakeFrames, 32);
+  state.shakeStrength = Math.max(state.shakeStrength, 20);
+  state.tableShake = Math.max(state.tableShake, 30);
+  state.tableShakeStrength = Math.max(state.tableShakeStrength, 2.3);
+  input.triggerImpactRumble([75, 30, 115, 35, 145], 1.0, 0.92, 380);
   sound.playSaiQuebrando(defender.x);
 
   spawnParticle('ring', defender.x, defender.y - 88, 0, 0, 88, 0, '#FED501', 18);
@@ -4682,6 +4687,29 @@ function runSplashToMenuTransition() {
   requestAnimationFrame(step);
 }
 
+function replayAnimatedSplash() {
+  sound.unlock({ startBgm: false });
+  sound.stopAllCinemaAudio(0.06);
+  if (typeof sound.stopBgm === 'function') sound.stopBgm();
+  if (pauseOpen) setPauseOpen(false);
+  if (guideOpen) setGuideOpen(false);
+  if (rosterOpen) setRosterOpen(false);
+  if (suggestOpen) setSuggestOpen(false);
+  if (titleOpen) setTitleOpen(false);
+  if (splashRafId) {
+    cancelAnimationFrame(splashRafId);
+    splashRafId = 0;
+  }
+  splashOpen = true;
+  state.paused = true;
+  splashStage = 'gate';
+  if (splashModal) {
+    splashModal.hidden = false;
+    splashModal.classList.remove('is-gate');
+  }
+  startSplashIntroWithAudio();
+}
+
 function enterFromSplash() {
   if (!splashOpen || splashStage !== 'playing') return;
   splashStage = 'done';
@@ -6225,9 +6253,16 @@ if (btnRosterStart) {
 
 if (rosterModal) {
   rosterModal.addEventListener('click', (e) => {
-    if (e.target === rosterModal && hasStartedFirstMatch) {
-      setRosterOpen(false);
+    const clickedBackdrop = e.target === rosterModal || !e.target.closest('.roster-slot, button, a, input, select, .roster-footer, .roster-tower-bar, .roster-header');
+    if (clickedBackdrop) {
       sound.playUiCursor();
+      if (hasStartedFirstMatch && !towerPickPending && !towerSwapHeroPending) {
+        setRosterOpen(false);
+      } else {
+        towerPickPending = false;
+        towerSwapHeroPending = false;
+        setTitleOpen(true);
+      }
     }
   });
 }
@@ -6372,9 +6407,39 @@ if (btnPauseTitle) {
     sound.playUiCursor();
   });
 }
+function syncAnnouncerUI() {
+  const on = sound.isAnnouncerEnabled();
+  if (pauseAnnouncerLabel) pauseAnnouncerLabel.textContent = on ? 'ON' : 'OFF';
+  if (btnPauseAnnouncer) {
+    btnPauseAnnouncer.setAttribute('aria-pressed', String(on));
+    btnPauseAnnouncer.classList.toggle('is-muted', !on);
+  }
+}
+syncAnnouncerUI();
+if (btnPauseAnnouncer) {
+  btnPauseAnnouncer.addEventListener('click', () => {
+    sound.unlock();
+    const next = !sound.isAnnouncerEnabled();
+    sound.setAnnouncerEnabled(next);
+    syncAnnouncerUI();
+    sound.playToggle(next);
+  });
+}
+if (btnPauseSplash) {
+  btnPauseSplash.addEventListener('click', () => {
+    replayAnimatedSplash();
+  });
+}
+if (titleLogoTrigger) {
+  titleLogoTrigger.style.cursor = 'pointer';
+  titleLogoTrigger.title = 'Clique para rever a abertura animada';
+  titleLogoTrigger.addEventListener('click', () => {
+    replayAnimatedSplash();
+  });
+}
 if (pauseModal) {
   pauseModal.addEventListener('click', (e) => {
-    if (e.target === pauseModal) {
+    if (e.target === pauseModal || !e.target.closest('button, a, input, select, textarea')) {
       setPauseOpen(false);
       sound.playUiCursor();
     }
@@ -6506,6 +6571,14 @@ if (btnInstallTipClose) {
   btnInstallTipClose.addEventListener('click', () => {
     sound.playUiCursor();
     if (installTipToast) installTipToast.hidden = true;
+  });
+}
+if (installTipToast) {
+  installTipToast.addEventListener('click', (e) => {
+    if (e.target === installTipToast) {
+      sound.playUiCursor();
+      installTipToast.hidden = true;
+    }
   });
 }
 syncInstallButtonsUI();
@@ -7058,9 +7131,10 @@ if (canvas) {
     return true;
   };
 
-  // Gravação ESTRITAMENTE em .MP4 (H.264/avc1) — nunca WebM nem WebP, pronto pra Reels/TikTok/Shorts/X!
-  const getMp4MimeCandidates = () => {
-    const mp4All = [
+  // Prioridade 1: .MP4 (H.264/AAC — Chrome, Safari, Edge -> Instagram/TikTok/WhatsApp/Shorts)
+  // Prioridade 2 (fallback Firefox): .WebM (VP9/VP8 + Opus -> TikTok Web, YouTube Shorts, Desktop)
+  const getRecordMimeCandidates = () => {
+    const ordered = [
       'video/mp4;codecs=avc1.42E01E,mp4a.40.2',
       'video/mp4;codecs=avc1.4d002a,mp4a.40.2',
       'video/mp4;codecs=avc1.640028,mp4a.40.2',
@@ -7070,10 +7144,15 @@ if (canvas) {
       'video/mp4;codecs=avc1,opus',
       'video/mp4;codecs=h264',
       'video/mp4;codecs=avc1',
-      'video/mp4'
+      'video/mp4',
+      'video/webm;codecs=vp9,opus',
+      'video/webm;codecs=vp8,opus',
+      'video/webm;codecs=vp9',
+      'video/webm;codecs=vp8',
+      'video/webm'
     ];
     if (typeof MediaRecorder === 'undefined' || typeof MediaRecorder.isTypeSupported !== 'function') return [];
-    return mp4All.filter((m) => MediaRecorder.isTypeSupported(m));
+    return ordered.filter((m) => MediaRecorder.isTypeSupported(m));
   };
 
   const formatDuration = (ms) => {
@@ -7125,9 +7204,9 @@ if (canvas) {
       return;
     }
     try {
-      const candidates = getMp4MimeCandidates();
+      const candidates = getRecordMimeCandidates();
       if (!candidates.length) {
-        showMediaToast('USE CHROME OU SAFARI P/ MP4', true);
+        showMediaToast('NAVEGADOR SEM GRAVAÇÃO DE VÍDEO', true);
         return;
       }
       // Qualidade balanceada (nítida e leve pra subir rápido no Reels/TikTok/Shorts/WhatsApp)
@@ -7189,7 +7268,7 @@ if (canvas) {
           const opts = { mimeType: cand, videoBitsPerSecond: targetBps, audioBitsPerSecond: 128000 };
           recorder = new MediaRecorder(combined, opts);
           const actualMime = (recorder.mimeType || cand || '').toLowerCase();
-          if (actualMime.includes('mp4')) {
+          if (actualMime.includes('mp4') || actualMime.includes('webm')) {
             recMime = actualMime;
             break;
           }
@@ -7200,7 +7279,7 @@ if (canvas) {
       }
       if (!recorder) {
         releaseVideoTracks();
-        showMediaToast('USE CHROME OU SAFARI P/ MP4', true);
+        showMediaToast('NAVEGADOR SEM GRAVAÇÃO DE VÍDEO', true);
         return;
       }
       recordedChunks = [];
@@ -7226,15 +7305,17 @@ if (canvas) {
           recLabel.textContent = '● REC';
           return;
         }
-        const blob = new Blob(recordedChunks, { type: 'video/mp4' });
+        const isMp4 = recMime.includes('mp4');
+        const blob = new Blob(recordedChunks, { type: isMp4 ? 'video/mp4' : 'video/webm' });
         recordedChunks = [];
         const charSlug = (hero && hero.profile ? hero.profile.id : 'luta').toLowerCase().replace(/[^a-z0-9]+/g, '-');
         const stageSlug = (state && state.stageId ? state.stageId : 'arena').toLowerCase().replace(/[^a-z0-9]+/g, '-');
         const stamp = new Date().toISOString().slice(11, 19).replace(/:/g, '');
-        const filename = `bora-pra-rua-${charSlug}-${stageSlug}-${stamp}.mp4`;
+        const ext = isMp4 ? 'mp4' : 'webm';
+        const filename = `bora-pra-rua-${charSlug}-${stageSlug}-${stamp}.${ext}`;
         recLabel.textContent = '● REC';
         saveBlobSilently(blob, filename).then(() => {
-          showMediaToast('SALVO NA GALERIA');
+          showMediaToast(isMp4 ? 'SALVO EM MP4 NA GALERIA' : 'SALVO EM WEBM (TIKTOK/SHORTS)');
         });
       };
       // Sem timeslice de 1000ms: grava contêiner contínuo com cabeçalho de duração real completa (fim do bug de 1s!)

@@ -2574,6 +2574,7 @@ body {
 /* --- 2. TELA DE SELEÇÃO DE PERSONAGENS — BÍBLIA 3D EXTRUDADA --- */
 .roster-card {
   width: min(780px, 96vw);
+  height: min(680px, calc(100dvh - 16px));
   max-height: calc(100dvh - 16px);
   background: transparent;
   border: none;
@@ -2581,7 +2582,7 @@ body {
   box-shadow: none;
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 8px;
   overflow: hidden;
   color: var(--bpr-white);
   font-family: var(--bpr-font);
@@ -2701,14 +2702,13 @@ body {
 }
 
 .roster-grid {
-  padding: 14px 8px 10px;
+  padding: 10px 8px 8px;
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 12px 10px;
-  overflow-y: auto;
-  -webkit-overflow-scrolling: touch;
-  touch-action: pan-y;
-  flex: 1 1 auto;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-rows: repeat(2, minmax(0, 1fr));
+  gap: 10px 10px;
+  overflow: hidden;
+  flex: 1 1 0;
   min-height: 0;
 }
 
@@ -2719,6 +2719,8 @@ body {
   align-items: stretch;
   justify-content: space-between;
   gap: 0;
+  min-height: 0;
+  height: 100%;
   padding: 4px;
   border-radius: 0;
   background: var(--bpr-white);
@@ -2767,7 +2769,8 @@ body {
 
 .slot-thumb {
   width: 100%;
-  aspect-ratio: 16 / 10;
+  flex: 1 1 0;
+  min-height: 0;
   border-radius: 0;
   background: var(--bpr-blue);
   border: none;
@@ -3122,13 +3125,29 @@ body {
     font-size: 18px;
   }
 
-  .roster-grid {
-    padding: 8px 8px 6px;
-    gap: 8px 6px;
+  .roster-card {
+    height: calc(100dvh - 10px);
+    max-height: calc(100dvh - 10px);
+    gap: 5px;
   }
 
-  .slot-thumb {
-    aspect-ratio: 16 / 6.2;
+  .roster-header {
+    padding: 2px 4px;
+    gap: 6px;
+  }
+
+  .roster-tower-bar {
+    padding: 4px 10px;
+    gap: 8px;
+  }
+
+  .roster-grid {
+    padding: 6px 6px 4px;
+    gap: 6px 6px;
+  }
+
+  .roster-slot {
+    padding: 3px;
   }
 
   .slot-name {
@@ -3137,12 +3156,22 @@ body {
   }
 
   .roster-footer {
-    padding: 6px 10px;
+    padding: 5px 10px;
+    gap: 8px;
+  }
+
+  .roster-sel-name {
+    font-size: 16px;
+  }
+
+  .roster-sel-meta {
+    font-size: 10.5px;
+    line-height: 1.15;
   }
 
   .roster-start-btn {
-    padding: 8px 18px;
-    font-size: 18px;
+    padding: 7px 16px;
+    font-size: 17px;
   }
 }
 
@@ -3158,12 +3187,24 @@ body {
     margin: 0 auto;
   }
 
-  .roster-header {
+  .roster-card {
+    height: calc(100dvh - 12px);
+    max-height: calc(100dvh - 12px);
     gap: 6px;
   }
 
+  .roster-header {
+    gap: 6px;
+    padding: 2px 2px;
+  }
+
   .roster-header h1 {
-    font-size: clamp(14px, 4.4vw, 18px);
+    font-size: clamp(13px, 4.1vw, 17px);
+  }
+
+  .roster-tower-bar {
+    padding: 5px 8px;
+    gap: 5px;
   }
 
   .roster-vs-pill small,
@@ -3172,26 +3213,38 @@ body {
   }
 
   .roster-grid {
-    grid-template-columns: repeat(2, 1fr);
-    padding: 12px 6px 8px;
-    gap: 12px 8px;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-rows: repeat(4, minmax(0, 1fr));
+    padding: 8px 4px 4px;
+    gap: 8px 7px;
   }
 
-  .slot-thumb {
-    aspect-ratio: 16 / 8.5;
+  .roster-slot {
+    padding: 3px;
+  }
+
+  .slot-name {
+    font-size: 11.5px;
+    padding: 2px 4px;
   }
 
   .roster-footer {
     flex-direction: column;
     align-items: stretch;
-    padding: 8px 10px;
-    gap: 8px;
+    padding: 6px 8px;
+    gap: 5px;
+  }
+
+  .roster-sel-meta {
+    font-size: 11px;
+    line-height: 1.15;
   }
 
   .roster-start-btn {
     width: 100%;
     text-align: center;
-    padding: 9px 14px;
+    padding: 7px 12px;
+    font-size: 18px;
   }
 }
 
@@ -4657,39 +4710,204 @@ html.has-gamepad .input-hint #ih-pad-status { color: var(--bpr-yellow); }
   to { width: 100%; }
 }
 
-/* Mobile retrato: cartaz compacto no topo + torre cheia embaixo */
-@media (max-width: 760px) {
+/* Mobile retrato: cartaz compacto no topo + torre 100% dentro da tela (zero corte!) */
+@media (max-width: 760px) and (orientation: portrait) {
   .tower-cinema-grid {
     grid-template-columns: 1fr;
-    grid-template-rows: auto auto 1fr;
-    height: 92vh;
-    gap: 8px;
-    padding-top: 8px;
+    grid-template-rows: auto auto minmax(0, 1fr);
+    width: 92vw;
+    height: calc(100dvh - 20px);
+    max-height: calc(100dvh - 20px);
+    gap: 6px;
+    padding: 6px 0 8px;
+    align-items: stretch;
   }
   .tower-hero-poster {
     flex-direction: row;
     justify-content: center;
+    align-items: center;
     transform: rotate(-2deg);
     gap: 10px;
   }
   .thp-frame {
-    width: 96px;
+    width: clamp(76px, 22vw, 96px);
     aspect-ratio: 1 / 1;
     border-width: 5px;
     box-shadow: 4px 4px 0 #DF9A00, 8px 8px 0 #FD0002;
   }
   .thp-name-bar { bottom: 4px; padding: 3px 6px; }
   .thp-name { font-size: 13px; }
+  .tower-pips { padding: 5px 10px; gap: 5px; }
+  .tower-pip { width: 12px; height: 9px; }
+  .tower-vs-bolt {
+    width: 44px;
+    height: 36px;
+    margin: -4px auto;
+  }
+  .tvb-text { font-size: 19px; }
+  .tower-totem {
+    width: 94%;
+    margin: 0 auto;
+    height: 100%;
+    max-height: 100%;
+    min-height: 0;
+    padding: 24px 0 10px;
+    transform: rotate(-1.2deg);
+    gap: 5px;
+  }
+  .tcard {
+    flex: 1 1 0;
+    min-height: 0;
+    height: auto;
+    max-height: 52px;
+    padding-right: 10px;
+  }
+  .tcard.is-boss {
+    flex: 1.15 1 0;
+    max-height: 58px;
+  }
+  .tcard.current {
+    flex: 1.42 1 0;
+    max-height: 68px;
+    transform: skewX(-4deg) scale(1.01);
+  }
+  .tcard-main {
+    padding-left: 10px;
+    padding-right: 48px;
+  }
+  .tcard-name-group {
+    gap: 6px;
+  }
+  .tcard-title {
+    font-size: clamp(16px, 4.4vw, 22px);
+  }
+  .tcard.current .tcard-title {
+    font-size: clamp(16px, 4.8vw, 24px);
+  }
+  .tcard-status {
+    font-size: clamp(10px, 2.7vw, 13px);
+    padding: 1px 6px;
+  }
+  .tcard-art-mark {
+    font-size: 24px;
+  }
+  .tcard-pop-sil {
+    transform: translateX(-50%) skewX(6deg) scaleX(-1) scale(0.74);
+    transform-origin: bottom center;
+  }
+  .tcard-pop-sil.is-wall {
+    transform: translateX(-50%) skewX(6deg) scale(0.74);
+    transform-origin: bottom center;
+  }
+  .tcard-virus-anim {
+    width: 42px;
+    height: 42px;
+    margin-top: -21px;
+    right: 6px;
+  }
+}
+
+/* Mobile paisagem (ex.: 844x390): torre 100% encaixada sem decepar o topo nem cortar a base! */
+@media (max-height: 520px) and (orientation: landscape) {
+  .tower-exit-chip {
+    top: 8px;
+    right: 8px;
+    width: 34px;
+    height: 34px;
+    font-size: 15px;
+  }
+  .tower-cinema-grid {
+    width: min(840px, 94vw);
+    height: calc(100dvh - 18px);
+    max-height: calc(100dvh - 18px);
+    grid-template-columns: minmax(135px, 0.72fr) auto minmax(280px, 1.38fr);
+    gap: 14px;
+    padding-right: 38px;
+    align-items: center;
+  }
+  .tower-hero-poster {
+    gap: 10px;
+    transform: rotate(-3deg);
+  }
+  .thp-frame {
+    width: min(176px, 22vw, 44dvh);
+    border-width: 5px;
+    box-shadow: 4px 4px 0 #DF9A00, 8px 8px 0 #FD0002, 12px 12px 0 #002497;
+  }
+  .thp-name-bar { bottom: 6px; padding: 4px 8px; }
+  .thp-name { font-size: clamp(14px, 2.2vw, 20px); }
+  .tower-pips { padding: 4px 10px; gap: 5px; }
+  .tower-pip { width: 11px; height: 8px; }
   .tower-vs-bolt {
     width: 48px;
-    height: 40px;
-    margin: -6px auto;
+    height: 48px;
+    box-shadow: 3px 3px 0 #DF9A00, 6px 6px 0 #FD0002, 9px 9px 0 #002497;
   }
-  .tvb-text { font-size: 20px; }
-  .tower-totem { transform: rotate(-1.5deg); gap: 7px; }
-  .tcard { height: 46px; }
-  .tcard.current { height: 64px; transform: skewX(-5deg) scale(1.03); }
-  .tcard.is-boss { height: 54px; }
+  .tvb-text { font-size: 24px; }
+  .tower-totem {
+    height: calc(100dvh - 28px);
+    max-height: calc(100dvh - 28px);
+    padding: 24px 6px 10px 0;
+    gap: 4px;
+    transform: rotate(-1.5deg);
+  }
+  .tcard {
+    flex: 1 1 0;
+    min-height: 0;
+    height: auto;
+    max-height: 42px;
+    padding-right: 10px;
+    box-shadow: 3px 3px 0 #002497;
+  }
+  .tcard.is-boss {
+    flex: 1.18 1 0;
+    max-height: 48px;
+    box-shadow: 4px 4px 0 #DF9A00, 7px 7px 0 #002497;
+  }
+  .tcard.current {
+    flex: 1.45 1 0;
+    max-height: 56px;
+    transform: skewX(-5deg) scale(1.015);
+  }
+  .tcard-art {
+    width: clamp(46px, 8vw, 66px);
+    border-right-width: 4px;
+  }
+  .tcard-art-mark {
+    font-size: 20px;
+  }
+  .tcard-main {
+    padding-left: 10px;
+    padding-right: 44px;
+  }
+  .tcard-title {
+    font-size: clamp(14px, 2.2vw, 20px);
+  }
+  .tcard.current .tcard-title {
+    font-size: clamp(16px, 2.6vw, 24px);
+  }
+  .tcard-status {
+    font-size: 11px;
+    padding: 1px 6px;
+  }
+  .tcard-pop-sil {
+    transform: translateX(-50%) skewX(6deg) scaleX(-1) scale(0.62);
+    transform-origin: bottom center;
+  }
+  .tcard-pop-sil.is-wall {
+    transform: translateX(-50%) skewX(6deg) scale(0.62);
+    transform-origin: bottom center;
+  }
+  .tcard-virus-anim {
+    width: 38px;
+    height: 38px;
+    margin-top: -19px;
+    right: 6px;
+  }
+}
+
+.pause-btn.is-muted {
+  opacity: 0.78;
 }
 
 /* =========================================================

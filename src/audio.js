@@ -528,6 +528,12 @@ export class AudioManager {
     this._voiceReadyScratch = [];
     this._sfxReadyScratch = [];
     this.lastSfxPick = Object.create(null);
+    this.announcerEnabled = true;
+    try {
+      if (typeof localStorage !== 'undefined' && localStorage.getItem('bpr_announcer_v1') === '0') {
+        this.announcerEnabled = false;
+      }
+    } catch (_) {}
     this.prevSfxPick = Object.create(null);
     this._lastBeamTickAt = 0;
     this._lastWhooshChannel = null;
@@ -1421,11 +1427,37 @@ export class AudioManager {
     return true;
   }
 
+  isAnnouncerEnabled() {
+    return this.announcerEnabled !== false;
+  }
+
+  setAnnouncerEnabled(enabled) {
+    this.announcerEnabled = Boolean(enabled);
+    try {
+      if (typeof localStorage !== 'undefined') {
+        localStorage.setItem('bpr_announcer_v1', this.announcerEnabled ? '1' : '0');
+      }
+    } catch (_) {}
+    if (!this.announcerEnabled && this._activeWweVoice) {
+      try {
+        const prev = this._activeWweVoice;
+        const t = this.ctx ? this.ctx.currentTime : 0;
+        prev.gain.gain.cancelScheduledValues(t);
+        prev.gain.gain.setValueAtTime(0.0001, t);
+        prev.src.stop(t + 0.01);
+      } catch (_) {}
+      this._activeWweVoice = null;
+      this._activeWweKey = '';
+      this._activeWweEndAt = 0;
+    }
+    return this.announcerEnabled;
+  }
+
   /**
    * Canal Exclusivo de Narrador WWE (zero sobreposição + ducking inteligente da BGM!).
    */
   playWweCall(key, { volume = 0.94, priority = false, cooldownMs = 650, delay = 0, duckRatio = 0.42 } = {}) {
-    if (!this.enabled || !this.ctx || !this.masterGain) return false;
+    if (!this.announcerEnabled || !this.enabled || !this.ctx || !this.masterGain) return false;
     const buf = this.buffers[key];
     if (!buf) return false;
     const nowMs = typeof performance !== 'undefined' ? performance.now() : Date.now();
@@ -2467,7 +2499,7 @@ export class AudioManager {
   }
 
   playAnnouncer(key) {
-    if (!VOICE_MANIFEST[key] || !this.buffers[key]) return false;
+    if (!this.announcerEnabled || !VOICE_MANIFEST[key] || !this.buffers[key]) return false;
     if (key === 'announcer_ko' || key === 'announcer_hyper_finish') {
       this.duckBgm(1.1, 0.30);
     }

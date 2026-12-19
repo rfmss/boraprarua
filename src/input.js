@@ -29,9 +29,9 @@ export function resolveDpadDirection(dx, dy, width) {
 const HAPTICS_STORAGE_KEY = 'rellik_haptics_v1';
 
 let lastVibrateTs = 0;
-function safeVibrate(pattern) {
+function safeVibrate(pattern, force = false) {
   const now = performance.now();
-  if (now - lastVibrateTs < 24) return; // Evita enfileirar IPC do vibrador no Android
+  if (!force && now - lastVibrateTs < 24) return; // Evita enfileirar IPC do vibrador no Android
   lastVibrateTs = now;
   if (typeof navigator !== 'undefined' && typeof navigator.vibrate === 'function') {
     try {
@@ -148,6 +148,28 @@ export class InputController {
     if (channel === 'dpad' && !this.haptics.dpad) return;
     if (channel === 'buttons' && !this.haptics.buttons) return;
     safeVibrate(pattern);
+  }
+
+  // Vibração forte para impactos especiais (QUEBRA TUDO!!, K.O., etc.) — celular + controle Bluetooth/USB
+  triggerImpactRumble(pattern, strong = 0.85, weak = 0.65, durationMs = 280) {
+    if (!this.haptics.buttons && !this.haptics.dpad) return;
+    safeVibrate(pattern, true);
+    if (typeof navigator !== 'undefined' && typeof navigator.getGamepads === 'function') {
+      try {
+        const pads = navigator.getGamepads() || [];
+        for (let i = 0; i < pads.length; i++) {
+          const pad = pads[i];
+          if (pad && pad.connected && pad.vibrationActuator && typeof pad.vibrationActuator.playEffect === 'function') {
+            pad.vibrationActuator.playEffect('dual-rumble', {
+              startDelay: 0,
+              duration: durationMs,
+              strongMagnitude: strong,
+              weakMagnitude: weak
+            }).catch(() => {});
+          }
+        }
+      } catch (_) {}
+    }
   }
 
   setPreset(preset) {
