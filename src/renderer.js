@@ -5163,8 +5163,9 @@ export class GameRenderer {
       }
     }
 
-    // Mini-etiqueta central abaixo do relógio: reta, legível e sem encavalar nos pips de rounds!
-    if (arc && arc.active) {
+    // Mini-etiqueta central abaixo do relógio: oculta durante tela de vitória SF2 para nunca encavalar em "GANHOU"!
+    const isVictoryShowing = Boolean(state.victory && state.victory.active);
+    if (!isVictoryShowing && arc && arc.active) {
       const diff = getDifficultyProfile(state.ai && state.ai.difficulty);
       const badgeY = topY + timerH + 7;
       const badgeText = arc.mode === 'quick' ? `RÁPIDA • ${diff.label}` : `CONQUISTA • ${diff.label}`;
@@ -5177,7 +5178,7 @@ export class GameRenderer {
       ctx.textBaseline = 'middle';
       ctx.fillStyle = '#FED501';
       ctx.fillText(badgeText, tx, badgeY + bh * 0.54);
-    } else if (state.sessionWins > 0) {
+    } else if (!isVictoryShowing && state.sessionWins > 0) {
       const pipY = topY + timerH + 4;
       const winsText = state.sessionWins <= 3 ? '★'.repeat(state.sessionWins) : `★×${state.sessionWins}`;
       ctx.font = `900 12px ${fontStack}`;
@@ -5496,7 +5497,7 @@ export class GameRenderer {
 
     // 1. Título "FÁTIMA WINS" flutuando limpo no alto (cor chapada da Bíblia, zero gradiente!)
     const titleSize = Math.max(20, Math.round(ch * 0.072));
-    const titleY = ch * 0.195;
+    const titleY = ch * 0.212;
     ctx.save();
     ctx.translate(cw * 0.5, titleY);
     ctx.scale(scalePop, scalePop);
@@ -5514,7 +5515,7 @@ export class GameRenderer {
     if (v.phase !== 'pose') {
       const rowSize = Math.max(13, Math.round(ch * 0.042));
       const rowGap = Math.max(18, Math.round(rowSize * 1.28));
-      const startY = v.perfect ? ch * 0.305 : ch * 0.285;
+      const startY = v.perfect ? ch * 0.325 : ch * 0.305;
       const colHalfW = Math.min(cw * 0.22, 138);
       const leftX = cw * 0.5 - colHalfW;
       const rightX = cw * 0.5 + colHalfW;

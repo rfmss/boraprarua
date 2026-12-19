@@ -203,7 +203,7 @@ for (let i = 0; i < PROJECTILE_POOL_SIZE; i++) {
 // Retângulo reutilizável para colisão de projétil (Zero-GC)
 const projRect = { x: 0, y: 0, w: 0, h: 0 };
 
-const APP_VERSION = 'v0.58.1';
+const APP_VERSION = 'v0.58.2';
 
 // Mantém --app-vh cravado na altura visível real do Chrome/Safari mobile (evita barra inferior comer o jogo!)
 function syncMobileViewportHeight() {
@@ -721,10 +721,6 @@ input = new InputController({
 input.setPreset(hudEditor.preset);
 
 input.onAction = (action) => {
-  if (action === 'EASTER_ARCADE') {
-    spawnEasterArcade(true);
-    return;
-  }
   if (state.arcade && state.arcade.active && (state.arcade.endingActive || state.arcade.quickCompleteActive || state.arcade.creditsActive)) {
     advanceEndingOrExit();
     return;

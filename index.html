@@ -66,7 +66,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@300;700;900&display=swap" />
-  <link rel="stylesheet" href="./styles/main.css?v=0.58.1" />
+  <link rel="stylesheet" href="./styles/main.css?v=0.58.2" />
   <style>
     /* Pré-carregamento minimalista 3D extrudado — barra e texto no MESMO ângulo diagonal (-6deg)! */
     #boot-loader {
@@ -841,8 +841,12 @@
             <span class="icb-title">1. INSTALAR PELO NAVEGADOR (PWA)</span>
             <small id="install-pwa-sub">iPhone, Android e PC • leve, 100% offline e atualiza sozinho</small>
           </button>
-          <a id="btn-install-apk" class="install-choice-btn choice-apk" href="https://github.com/rfmss/boraprarua/releases/latest" target="_blank" rel="noopener">
-            <span class="icb-title">2. BAIXAR APK ANDROID (COM ANTIVÍRUS)</span>
+          <a id="btn-install-apk" class="install-choice-btn choice-apk" href="https://github.com/rfmss/boraprarua/releases/latest/download/bora-pra-rua-latest.apk" download>
+            <span class="icb-title">2. CONFIO NO DEV — BAIXAR APK DIRETO</span>
+            <small>Pode verificar tudo no GitHub, mas aqui o APK já baixa direto no Android!</small>
+          </a>
+          <a id="btn-install-apk-verify" class="install-choice-btn choice-verify" href="https://github.com/rfmss/boraprarua/releases/latest" target="_blank" rel="noopener">
+            <span class="icb-title">3. VERIFICAR NO GITHUB (SHA-256 + ANTIVÍRUS)</span>
             <small>Build aberto GitHub + hash SHA-256 + link de verificação VirusTotal</small>
           </a>
         </div>
@@ -916,7 +920,7 @@
     </div>
   </div>
 
-  <script type="module" src="./src/main.js?v=0.58.1"></script>
+  <script type="module" src="./src/main.js?v=0.58.2"></script>
   <script data-goatcounter="https://boraprarua.goatcounter.com/count"
           async src="https://gc.zgo.at/count.js"></script>
 </body>

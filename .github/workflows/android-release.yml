@@ -149,11 +149,13 @@ jobs:
             APK_DST="$OUT_DIR/bora-pra-rua-v${VNAME}-${CHAN}.apk"
             AAB_DST="$OUT_DIR/bora-pra-rua-v${VNAME}-${CHAN}.aab"
             cp "$APK_SRC" "$APK_DST"
+            cp "$APK_SRC" "$OUT_DIR/bora-pra-rua-latest.apk"
             cp "$AAB_SRC" "$AAB_DST"
           else
             APK_SRC="android-app/android/app/build/outputs/apk/debug/app-debug.apk"
             APK_DST="$OUT_DIR/bora-pra-rua-v${VNAME}-${CHAN}-debug.apk"
             cp "$APK_SRC" "$APK_DST"
+            cp "$APK_SRC" "$OUT_DIR/bora-pra-rua-latest.apk"
           fi
 
           (cd "$OUT_DIR" && sha256sum * > SHA256SUMS.txt)

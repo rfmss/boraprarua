@@ -408,8 +408,8 @@ body {
 .skin-sticker-top {
   top: 0;
   left: 50%;
-  transform: translate(-50%, -62%);
-  height: clamp(36px, 5.4vw, 70px);
+  transform: translate(-50%, -56%);
+  height: clamp(30px, 5.2vh, 62px);
   width: auto;
   max-width: 48%;
 }
@@ -417,16 +417,16 @@ body {
 .skin-sticker-bot-l {
   bottom: 0;
   left: 9%;
-  transform: translateY(82%);
-  height: clamp(28px, 4.2vw, 56px);
+  transform: translateY(68%);
+  height: clamp(22px, 3.8vh, 48px);
   width: auto;
 }
 
 .skin-sticker-bot-r {
   bottom: 0;
   right: 9%;
-  transform: translateY(80%);
-  height: clamp(26px, 3.8vw, 50px);
+  transform: translateY(66%);
+  height: clamp(22px, 3.6vh, 44px);
   width: auto;
 }
 
@@ -2770,6 +2770,11 @@ body {
   background: var(--bpr-green);
   color: var(--bpr-white);
   box-shadow: 2px 2px 0 var(--bpr-green-r), 4px 4px 0 var(--bpr-green-b);
+}
+.install-choice-btn.choice-verify {
+  background: var(--bpr-yellow);
+  color: var(--bpr-ink);
+  box-shadow: 2px 2px 0 var(--bpr-yellow-r), 4px 4px 0 var(--bpr-yellow-b);
 }
 .install-tip-note {
   padding: 9px 11px;
