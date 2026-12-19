@@ -3,5 +3,6 @@ Allow: /
 Disallow: /docs/
 Disallow: /tools/
 Disallow: /scratch/
+Disallow: /painel-dev.html
 
 Sitemap: https://boraprarua.games/sitemap.xml

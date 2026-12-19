@@ -2909,6 +2909,7 @@ body {
   line-height: 1.1;
 }
 
+.roster-header h2,
 .roster-header h1 {
   font-size: clamp(15px, 2.5vw, 24px);
   font-weight: 900;
@@ -3385,7 +3386,8 @@ body {
     display: none;
   }
 
-  .roster-header h1 {
+  .roster-header h2,
+.roster-header h1 {
     font-size: 18px;
   }
 
@@ -3462,7 +3464,8 @@ body {
     padding: 2px 2px;
   }
 
-  .roster-header h1 {
+  .roster-header h2,
+.roster-header h1 {
     font-size: clamp(13px, 4.1vw, 17px);
   }
 

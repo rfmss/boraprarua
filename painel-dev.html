@@ -4,133 +4,743 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <meta name="robots" content="noindex, nofollow" />
-  <title>Painel do Criador — Opiniões Bora Pra Rua</title>
+  <title>QG do Criador — Opiniões &amp; Manual de Lançamento • #BoraPraRuaOGame</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
       min-height: 100dvh;
-      background: #141926;
+      background: #121724;
       color: #f2f1eb;
       font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 20px;
+      padding: 18px 14px 48px;
+      line-height: 1.45;
     }
-    .card {
-      width: min(520px, 100%);
-      background: #1e2538;
-      border: 3px solid #0a0f1c;
-      box-shadow: 6px 6px 0 #0a0f1c;
-      padding: 22px 20px;
+    .wrap {
+      width: min(860px, 100%);
+      margin: 0 auto;
       display: flex;
       flex-direction: column;
-      gap: 12px;
+      gap: 18px;
+    }
+    .card {
+      background: #1c2336;
+      border: 3px solid #090d18;
+      box-shadow: 6px 6px 0 #090d18;
+      padding: 20px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .kicker {
+      display: inline-block;
+      align-self: flex-start;
+      background: #fed501;
+      color: #090d18;
+      font-size: 11px;
+      font-weight: 900;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      padding: 3px 9px;
+      border: 2px solid #090d18;
     }
     h1 {
-      font-size: 22px;
+      font-size: clamp(21px, 4.4vw, 28px);
       font-weight: 900;
-      letter-spacing: 0.03em;
+      letter-spacing: 0.02em;
       color: #fed501;
       text-transform: uppercase;
     }
+    h2 {
+      font-size: clamp(17px, 3.6vw, 21px);
+      font-weight: 900;
+      color: #f7f5ee;
+      text-transform: uppercase;
+      letter-spacing: 0.02em;
+    }
     p.sub {
       font-size: 13.5px;
-      line-height: 1.45;
       color: #c8d0e2;
     }
     .grid {
       display: grid;
-      grid-template-columns: 1fr 1fr;
+      grid-template-columns: repeat(2, 1fr);
       gap: 10px;
-      margin-top: 4px;
     }
-    a.btn {
+    a.btn, button.btn {
       display: flex;
       flex-direction: column;
       gap: 3px;
-      padding: 12px 13px;
+      padding: 11px 13px;
       text-decoration: none;
+      text-align: left;
       color: #f8f7f2;
       font-weight: 800;
-      font-size: 14px;
-      border: 2px solid #0a0f1c;
-      box-shadow: 3px 3px 0 #0a0f1c;
+      font-size: 13.5px;
+      border: 2px solid #090d18;
+      box-shadow: 3px 3px 0 #090d18;
+      cursor: pointer;
       transition: transform 80ms ease, filter 80ms ease;
     }
-    a.btn:hover { filter: brightness(1.08); }
-    a.btn:active { transform: translate(2px, 2px); box-shadow: 1px 1px 0 #0a0f1c; }
-    a.btn small { font-size: 11px; font-weight: 600; opacity: 0.9; }
-    a.btn.full { grid-column: 1 / -1; }
+    a.btn:hover, button.btn:hover { filter: brightness(1.08); }
+    a.btn:active, button.btn:active { transform: translate(2px, 2px); box-shadow: 1px 1px 0 #090d18; }
+    a.btn small, button.btn small { font-size: 11px; font-weight: 600; opacity: 0.92; }
+    .full { grid-column: 1 / -1; }
     .c-all { background: #d91c22; }
     .c-char { background: #0034d0; }
     .c-stage { background: #018f45; }
     .c-idea { background: #7b2cbf; }
     .c-bug { background: #c74a00; }
-    .c-pulse { background: #fed501; color: #0a0f1c; }
-    .c-mail { background: #2d3852; color: #e9edf7; }
-    .tip {
+    .c-pulse { background: #fed501; color: #090d18 !important; }
+    .c-mail { background: #2d3852; }
+    .c-seo { background: #145c73; }
+
+    /* Barra de Progresso do Lançamento */
+    .progress-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .progress-stat {
+      font-size: 14px;
+      font-weight: 800;
+      color: #fed501;
+    }
+    .progress-track {
+      width: 100%;
+      height: 16px;
+      background: #0e1320;
+      border: 2px solid #090d18;
+      overflow: hidden;
+    }
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #01b51e, #fed501);
+      transition: width 220ms ease;
+    }
+    .toolbar-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+    .mini-btn {
+      padding: 7px 11px;
+      background: #2b3550;
+      color: #f4f2eb;
+      border: 2px solid #090d18;
+      box-shadow: 2px 2px 0 #090d18;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .mini-btn:hover { filter: brightness(1.12); }
+    .mini-btn.is-gold { background: #fed501; color: #090d18; }
+    .mini-btn.is-green { background: #018f45; color: #f6f6f2; }
+    .mini-btn.is-danger { background: #6b1d24; color: #ffd9dc; }
+
+    /* Fases e Tarefas Ticáveis */
+    .phase {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
       margin-top: 4px;
-      padding: 10px 12px;
-      background: #141a29;
+    }
+    .phase-title {
+      background: #121829;
+      border-left: 5px solid #fed501;
+      padding: 8px 12px;
+      font-size: 14px;
+      font-weight: 900;
+      letter-spacing: 0.03em;
+      color: #fed501;
+      text-transform: uppercase;
+    }
+    .task {
+      background: #151b2c;
+      border: 2px solid #090d18;
+      padding: 12px 13px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      transition: opacity 160ms ease, border-color 160ms ease;
+    }
+    .task.is-done {
+      opacity: 0.62;
+      border-color: #018f45;
+      background: #12211d;
+    }
+    .task-top {
+      display: flex;
+      align-items: flex-start;
+      gap: 11px;
+      cursor: pointer;
+    }
+    .task-top input[type="checkbox"] {
+      width: 22px;
+      height: 22px;
+      margin-top: 1px;
+      accent-color: #01b51e;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .task-meta {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      flex: 1;
+    }
+    .badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+    }
+    .pill {
+      font-size: 11px;
+      font-weight: 900;
+      padding: 2px 7px;
+      text-transform: uppercase;
+      border: 1.5px solid #090d18;
+    }
+    .p-time { background: #fed501; color: #090d18; }
+    .p-ig { background: #c13584; color: #faf9f5; }
+    .p-tt { background: #222634; color: #5ef2f2; }
+    .p-x { background: #1d4ed8; color: #faf9f5; }
+    .p-yt { background: #cc181e; color: #faf9f5; }
+    .p-wa { background: #0f8a42; color: #faf9f5; }
+    .p-rd { background: #d9480f; color: #faf9f5; }
+    .p-prep { background: #3b4768; color: #f4f2eb; }
+    .task-title {
+      font-size: 15px;
+      font-weight: 800;
+      color: #f6f4ed;
+    }
+    .task.is-done .task-title {
+      text-decoration: line-through;
+      color: #9be6b2;
+    }
+    .task-desc {
+      font-size: 13px;
+      color: #c8d1e6;
+    }
+    .copy-box {
+      background: #0d1220;
+      border: 1.5px dashed #3d4b70;
+      padding: 10px 11px;
+      font-size: 12.5px;
+      color: #e4e9f5;
+      white-space: pre-wrap;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      max-height: 220px;
+      overflow-y: auto;
+    }
+    .task-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+    .tip {
+      padding: 11px 13px;
+      background: #131929;
       border-left: 4px solid #fed501;
       font-size: 12.5px;
-      line-height: 1.45;
       color: #cbd3e6;
     }
     .tip strong { color: #fed501; }
-    @media (max-width: 460px) {
-      .grid { grid-template-columns: 1fr; }
+    .seo-list {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+      font-size: 12.5px;
+    }
+    .seo-item {
+      background: #131929;
+      border: 1.5px solid #2b3552;
+      padding: 8px 10px;
+    }
+    .seo-item strong { color: #6ee7a8; }
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: 18px;
+      transform: translateX(-50%);
+      background: #01b51e;
+      color: #090d18;
+      font-weight: 900;
+      font-size: 13px;
+      padding: 9px 16px;
+      border: 2px solid #090d18;
+      box-shadow: 4px 4px 0 #090d18;
+      z-index: 999;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 160ms ease;
+    }
+    .toast.show { opacity: 1; }
+    @media (max-width: 560px) {
+      .grid, .seo-list { grid-template-columns: 1fr; }
     }
   </style>
 </head>
 <body>
-  <main class="card">
-    <h1>★ Painel de Opiniões • Bora Pra Rua</h1>
-    <p class="sub">
-      Salve esta página nos favoritos do celular. Tudo que os jogadores enviam na <strong>Oficina do Beta</strong> (sem sair do jogo!) cai organizado nos filtros abaixo:
-    </p>
+  <div class="wrap">
+    <!-- BLOCO 1: PAINEL DE OPINIÕES (GOATCOUNTER) -->
+    <section class="card">
+      <span class="kicker">QG DO CRIADOR • @XRAFAMASS</span>
+      <h1>★ Painel de Opiniões &amp; Lançamento</h1>
+      <p class="sub">
+        Salve esta página nos favoritos do celular. Tudo que os jogadores enviam na <strong>Oficina do Beta</strong> (sem sair do jogo!) cai organizado nos botões abaixo:
+      </p>
 
-    <div class="grid">
-      <a class="btn full c-all" href="https://boraprarua.goatcounter.com/?filter=fb%2F" target="_blank" rel="noopener">
-        <span>📥 VER TODAS AS OPINIÕES (fb/)</span>
-        <small>Tudo junto: ideias, bugs e notas recebidas</small>
-      </a>
+      <div class="grid">
+        <a class="btn full c-all" href="https://boraprarua.goatcounter.com/?filter=fb%2F" target="_blank" rel="noopener">
+          <span>📥 VER TODAS AS OPINIÕES (fb/)</span>
+          <small>Tudo junto: ideias, bugs e notas recebidas</small>
+        </a>
+        <a class="btn c-char" href="https://boraprarua.goatcounter.com/?filter=fb%2Fchar%2F" target="_blank" rel="noopener">
+          <span>★ LUTADORES PEDIDOS</span>
+          <small>Soma automaticamente os mais pedidos</small>
+        </a>
+        <a class="btn c-stage" href="https://boraprarua.goatcounter.com/?filter=fb%2Fstage%2F" target="_blank" rel="noopener">
+          <span>🗺️ CENÁRIOS PEDIDOS</span>
+          <small>Lugares do Brasil sugeridos</small>
+        </a>
+        <a class="btn c-idea" href="https://boraprarua.goatcounter.com/?filter=fb%2Fidea%2F" target="_blank" rel="noopener">
+          <span>💡 GOLPES &amp; IDEIAS</span>
+          <small>Sugestões gerais de gameplay</small>
+        </a>
+        <a class="btn c-bug" href="https://boraprarua.goatcounter.com/?filter=fb%2Fbug%2F" target="_blank" rel="noopener">
+          <span>🐛 BUGS REPORTADOS</span>
+          <small>Já traz versão, lutador, palco e aparelho</small>
+        </a>
+        <a class="btn c-pulse" href="https://boraprarua.goatcounter.com/?filter=fb%2Fpulse%2F" target="_blank" rel="noopener">
+          <span>⭐ NOTAS &amp; COMENTÁRIOS</span>
+          <small>Termômetro rápido de quem jogou</small>
+        </a>
+        <a class="btn c-mail" href="https://boraprarua.goatcounter.com/user/pref" target="_blank" rel="noopener">
+          <span>✉️ RESUMO SEMANAL NO E-MAIL</span>
+          <small>Em "Email reports", marque Weekly ou Daily!</small>
+        </a>
+      </div>
+    </section>
 
-      <a class="btn c-char" href="https://boraprarua.goatcounter.com/?filter=fb%2Fchar%2F" target="_blank" rel="noopener">
-        <span>★ LUTADORES PEDIDOS</span>
-        <small>Soma automaticamente os mais pedidos</small>
-      </a>
+    <!-- BLOCO 2: MANUAL INTERATIVO DE LANÇAMENTO (#BoraPraRuaOGame) -->
+    <section class="card">
+      <div class="progress-head">
+        <div>
+          <span class="kicker">TAG OFICIAL: #BoraPraRuaOGame</span>
+          <h2 style="margin-top:6px;">🚀 Manual Passo a Passo de Lançamento (Dia D: 20/12)</h2>
+        </div>
+        <div id="progress-stat" class="progress-stat">0 / 14 feitos (0%)</div>
+      </div>
 
-      <a class="btn c-stage" href="https://boraprarua.goatcounter.com/?filter=fb%2Fstage%2F" target="_blank" rel="noopener">
-        <span>🗺️ CENÁRIOS PEDIDOS</span>
-        <small>Lugares do Brasil sugeridos</small>
-      </a>
+      <div class="progress-track" aria-label="Progresso do lançamento">
+        <div id="progress-fill" class="progress-fill"></div>
+      </div>
 
-      <a class="btn c-idea" href="https://boraprarua.goatcounter.com/?filter=fb%2Fidea%2F" target="_blank" rel="noopener">
-        <span>💡 GOLPES &amp; IDEIAS</span>
-        <small>Sugestões gerais de gameplay</small>
-      </a>
+      <div class="toolbar-row">
+        <button class="mini-btn is-gold" type="button" data-copy="#BoraPraRuaOGame #BoraPraRua #JogoBrasileiro #IndieGameBR #Fliperama #Arcade2D #GameDevBR #CulturaBrasileira">📋 COPIAR HASHTAGS OFICIAIS</button>
+        <button class="mini-btn is-green" type="button" data-copy="https://boraprarua.games">🔗 COPIAR LINK DO JOGO</button>
+        <button class="mini-btn" type="button" data-copy="https://github.com/rfmss/boraprarua/releases/latest/download/bora-pra-rua-latest.apk">📱 COPIAR LINK APK DIRETO</button>
+        <button id="btn-reset-checks" class="mini-btn is-danger" type="button">↺ ZERAR CHECKLIST</button>
+      </div>
 
-      <a class="btn c-bug" href="https://boraprarua.goatcounter.com/?filter=fb%2Fbug%2F" target="_blank" rel="noopener">
-        <span>🐛 BUGS REPORTADOS</span>
-        <small>Já traz versão, lutador, palco e aparelho</small>
-      </a>
+      <div class="tip">
+        <strong>Regra de Ouro Anti-Shadowban:</strong> Nunca combine nome de político real + palavras de violência explícita nos primeiros 2 segundos do vídeo ou na legenda. Use sempre linguagem de <strong>fliperama, arcade 2D, charge/humor gráfico, obra independente brasileira e #BoraPraRuaOGame</strong>!
+      </div>
 
-      <a class="btn full c-pulse" href="https://boraprarua.goatcounter.com/?filter=fb%2Fpulse%2F" target="_blank" rel="noopener">
-        <span>⭐ NOTAS &amp; COMENTÁRIOS DOS JOGADORES</span>
-        <small>Termômetro rápido de quem jogou</small>
-      </a>
+      <!-- FASE 0 -->
+      <div class="phase">
+        <div class="phase-title">FASE 0 — Pré-Lançamento (Hoje Sáb 19/12 • 19h às 22h)</div>
 
-      <a class="btn full c-mail" href="https://boraprarua.goatcounter.com/user/pref" target="_blank" rel="noopener">
-        <span>✉️ ATIVAR RESUMO NO E-MAIL (GOATCOUNTER)</span>
-        <small>Em "Email reports", marque Weekly ou Daily pra nunca esquecer!</small>
-      </a>
-    </div>
+        <article class="task" data-task-id="prep-smoke">
+          <label class="task-top">
+            <input type="checkbox" />
+            <div class="task-meta">
+              <div class="badges"><span class="pill p-time">HOJE 19h</span><span class="pill p-prep">TESTE FINAL</span></div>
+              <div class="task-title">Testar boraprarua.games no modo anônimo + baixar APK direto</div>
+              <div class="task-desc">Abra <strong>boraprarua.games</strong> no celular em aba anônima, teste 1 round (som de K.O., capinha de Natal, <code>TÁ FERRADO!</code>, <code>ABRAÇO BONITÃO!!</code>) e clique em <em>INSTALAR OFFLINE → 2. CONFIO NO DEV</em> pra conferir o download direto do APK.</div>
+            </div>
+          </label>
+        </article>
 
-    <div class="tip">
-      <strong>Dica rápida:</strong> No GoatCounter, selecione o período lá no topo (ex.: <em>Last 30 days</em> ou <em>Quarter</em>) e clique em qualquer linha para ver o texto completo no campo <em>Title</em>.
-    </div>
-  </main>
+        <article class="task" data-task-id="prep-email">
+          <label class="task-top">
+            <input type="checkbox" />
+            <div class="task-meta">
+              <div class="badges"><span class="pill p-time">HOJE 19h15</span><span class="pill p-prep">GOATCOUNTER + GOOGLE</span></div>
+              <div class="task-title">Ligar resumo semanal por e-mail no GoatCounter + enviar sitemap no Google</div>
+              <div class="task-desc">1) Clique em <strong>Resumo Semanal no E-mail</strong> lá em cima e marque <em>Weekly</em>.<br>2) Abra o <a href="https://search.google.com/search-console" target="_blank" rel="noopener" style="color:#fed501;font-weight:700;">Google Search Console</a>, adicione <code>boraprarua.games</code> e envie <code>https://boraprarua.games/sitemap.xml</code> pra acelerar o Google!</div>
+            </div>
+          </label>
+        </article>
+
+        <article class="task" data-task-id="prep-clips">
+          <label class="task-top">
+            <input type="checkbox" />
+            <div class="task-meta">
+              <div class="badges"><span class="pill p-time">HOJE 20h</span><span class="pill p-prep">GRAVAR 3 CLIPES (● REC)</span></div>
+              <div class="task-title">Gravar 3 clipes curtos de gameplay (10–15s cada) usando ● REC / tela do celular</div>
+              <div class="task-desc">Clique na <strong>bolinha verde BATT</strong> pra liberar <code>● REC</code> e <code>PRINT</code>:<br>• <strong>Clipe 1 (Horizontal 16:9 — X/Reddit):</strong> Combo na Av. Paulista + Especial + <code>EXPLODE!</code> (14s).<br>• <strong>Clipe 2 (Vertical 9:16 — Reels/TikTok/Shorts):</strong> Celular em pé jogando com a Capinha de Natal + grito <code>TÁ FERRADO!</code> + <code>ABRAÇO BONITÃO!!</code> (12–15s).<br>• <strong>Clipe 3 (Print com PRINT):</strong> 2 prints nítidos (já saem com a marca d'água <code>#BoraPraRuaOGame</code>!) pra Stories e capa.</div>
+            </div>
+          </label>
+        </article>
+
+        <article class="task" data-task-id="prep-bio">
+          <label class="task-top">
+            <input type="checkbox" />
+            <div class="task-meta">
+              <div class="badges"><span class="pill p-time">HOJE 21h</span><span class="pill p-prep">PERFIS</span></div>
+              <div class="task-title">Colocar https://boraprarua.games na bio do Instagram, TikTok, X e YouTube</div>
+              <div class="task-desc">Deixe o link clicável pronto antes de qualquer postagem amanhã, com frase curta: <code>🕹️ Jogue grátis: boraprarua.games • #BoraPraRuaOGame</code>.</div>
+            </div>
+          </label>
+        </article>
+      </div>
+
+      <!-- FASE 1 -->
+      <div class="phase">
+        <div class="phase-title">FASE 1 — Dia D Manhã (Dom 20/12 • 10h00 às 12h30)</div>
+
+        <article class="task" data-task-id="d1-whats">
+          <label class="task-top">
+            <input type="checkbox" />
+            <div class="task-meta">
+              <div class="badges"><span class="pill p-time">DOM 10h00</span><span class="pill p-wa">WHATSAPP / TELEGRAM</span></div>
+              <div class="task-title">Aquecer nos grupos de amigos e família (gera os primeiros acessos e prints!)</div>
+              <div class="task-desc">Mande o texto abaixo junto com o link <code>https://boraprarua.games</code> (o card oficial `og-bora-pra-rua.jpg` já carrega automático!).</div>
+            </div>
+          </label>
+          <pre class="copy-box" id="copy-whats">Presente de Natal da oficina pra desestressar no sofá 🕹️👇
+
+Saiu BORA PRA RUA, um jogo de luta estilo fliperama anos 90 desenhado à mão. É 100% gratuito, sem anúncios e roda direto no navegador do celular ou PC (também instala offline ou APK Android direto!).
+
+Tem 8 lutadores, Modo Torre com 8 andares, 7 cenários vivos (da Av. Paulista e Brasília até Cascais e o Computador Quântico da Paraíba!) e capinhas comemorativas de grafite.
+
+Abre e testa um round (e se curtir, posta print com #BoraPraRuaOGame!):
+👉 https://boraprarua.games</pre>
+          <div class="task-actions">
+            <button class="mini-btn is-gold" type="button" data-copy-from="copy-whats">📋 COPIAR TEXTO WHATSAPP</button>
+          </div>
+        </article>
+
+        <article class="task" data-task-id="d1-x">
+          <label class="task-top">
+            <input type="checkbox" />
+            <div class="task-meta">
+              <div class="badges"><span class="pill p-time">DOM 11h00</span><span class="pill p-x">X / TWITTER + BLUESKY</span></div>
+              <div class="task-title">Publicar Thread Oficial de Lançamento (Post 1 com vídeo 16:9 + 2 replies)</div>
+              <div class="task-desc">Anexe o <strong>Clipe 1 (16:9, 12–15s)</strong> no Post 1. Fixe o Post 1 no topo do perfil!</div>
+            </div>
+          </label>
+          <pre class="copy-box" id="copy-x1">POST 1 (com Clipe 1 de gameplay 16:9):
+Presente de fim de ano da oficina: deixei uma ficha grátis na máquina pra vocês. 🕹️✨
+
+Tá no ar BORA PRA RUA — fliperama arcade 2D brasileiro desenhado à mão, gratuito, sem anúncios e 100% offline (celular, PC, controle Bluetooth e APK Android).
+
+• 8 lutadores (64 a 128 poses + viradas ao vivo) + Mary Tag-In
+• Modo Torre (8 andares, fase bônus e Chefão Quântico PB ⚡)
+• 7 cenários vivos (do Brasil até Cascais!)
+• Combos aéreos, QUEBRA TUDO!! e finais EXPLODE!
+
+Jogue agora direto no navegador:
+👉 https://boraprarua.games
+#BoraPraRuaOGame</pre>
+          <pre class="copy-box" id="copy-x2">REPLY 1 (responder no seu próprio Post 1):
+Roda 100% offline: instala como app pelo navegador (PWA — ícone "Bora") ou baixa o APK Android direto (com código aberto, SHA-256 e VirusTotal no GitHub pra quem quiser conferir).
+
+Tem até capinha de grafite de Natal ativa agora (e 27 capitais do Brasil agendadas pra 2027!). Achou bug ou quer sugerir lutador? Usa a OFICINA DO BETA dentro do próprio jogo!
+
+Quer fortalecer o domínio e a hospedagem? Apoio voluntário PIX R$ 13 (rafamass@proton.me) com prestação de contas aberta aqui. 🥊 #BoraPraRuaOGame</pre>
+          <div class="task-actions">
+            <button class="mini-btn is-gold" type="button" data-copy-from="copy-x1">📋 COPIAR POST 1</button>
+            <button class="mini-btn" type="button" data-copy-from="copy-x2">📋 COPIAR REPLY 1</button>
+          </div>
+        </article>
+
+        <article class="task" data-task-id="d1-stories">
+          <label class="task-top">
+            <input type="checkbox" />
+            <div class="task-meta">
+              <div class="badges"><span class="pill p-time">DOM 11h30</span><span class="pill p-ig">INSTAGRAM STORIES</span></div>
+              <div class="task-title">Subir sequência de 3 Stories com figurinha de Link</div>
+              <div class="task-desc">• <strong>Story 1:</strong> Vídeo curto da tela do celular abrindo o jogo + sticker de LINK escrito <code>JOGAR GRÁTIS 🕹️</code> apontando pra <code>https://boraprarua.games</code>.<br>• <strong>Story 2:</strong> Print tirado com o botão <code>PRINT</code> (já sai com <code>#BoraPraRuaOGame</code>!) + texto <em>"8 lutadores • 7 cenários • grátis sem anúncio"</em>.<br>• <strong>Story 3:</strong> Enquete: <em>"Vai jogar onde?" → "No celular 📱" / "No PC 🖥️"</em>.</div>
+            </div>
+          </label>
+        </article>
+      </div>
+
+      <!-- FASE 2 -->
+      <div class="phase">
+        <div class="phase-title">FASE 2 — Dia D Pico de Alcance (Dom 20/12 • 15h00 às 20h30)</div>
+
+        <article class="task" data-task-id="d1-reels">
+          <label class="task-top">
+            <input type="checkbox" />
+            <div class="task-meta">
+              <div class="badges"><span class="pill p-time">DOM 15h00</span><span class="pill p-ig">INSTAGRAM REELS (9:16)</span></div>
+              <div class="task-title">Postar Reels principal (gameplay vertical 12–15s + texto na tela)</div>
+              <div class="task-desc">Use o <strong>Clipe 2 vertical (9:16)</strong> com texto curto nos 2 primeiros segundos: <em>"FIZ UM FLIPERAMA BRASILEIRO GRÁTIS NO NAVEGADOR 🕹️🇧🇷"</em>. Compartilhe o Reels nos Stories logo em seguida!</div>
+            </div>
+          </label>
+          <pre class="copy-box" id="copy-ig">Presente de fim de ano sem papel de embrulho: um fliperama 100% brasileiro direto no navegador. 🕹️🇧🇷
+
+Acaba de sair BORA PRA RUA — jogo de luta arcade 2D independente, gratuito, sem anúncios e desenhado à mão!
+
+O que já tá rodando liso em 60fps:
+🥊 8 lutadores autorais com viradas visuais ao vivo + Mary Tag-In
+🏆 Modo Torre de 8 andares (com Fase Bônus e Chefão Quântico PB!)
+🗺️ 7 cenários vivos: Rua Brasileira, Av. Paulista, Brasília, Praia do Nordeste, Cascais, Cabana na Floresta e Arena Quântica
+🎮 Jogue no celular (em pé ou deitado), PC, controle Bluetooth, PWA offline ou APK Android direto!
+
+🔗 Link na bio (ou acessa: boraprarua.games)
+💬 Marca seus prints e combos com #BoraPraRuaOGame!
+
+Qual lutador você vai zerar a Torre primeiro? Comenta aí 👇
+
+#BoraPraRuaOGame #BoraPraRua #JogoBrasileiro #IndieGameBR #Fliperama #Arcade2D #Ilustracao #CulturaBrasileira #GameDevBR</pre>
+          <div class="task-actions">
+            <button class="mini-btn is-gold" type="button" data-copy-from="copy-ig">📋 COPIAR LEGENDA REELS</button>
+          </div>
+        </article>
+
+        <article class="task" data-task-id="d1-tiktok">
+          <label class="task-top">
+            <input type="checkbox" />
+            <div class="task-meta">
+              <div class="badges"><span class="pill p-time">DOM 17h00</span><span class="pill p-tt">TIKTOK (9:16)</span></div>
+              <div class="task-title">Postar no TikTok (mesmo vídeo 9:16 sem marca d'água do IG!)</div>
+              <div class="task-desc">Suba o arquivo original do vídeo (nunca baixado do Instagram). Coloque o endereço <code>boraprarua.games</code> grande na tela nos 2 segundos finais!</div>
+            </div>
+          </label>
+          <pre class="copy-box" id="copy-tt">Fiz um fliperama arcade 2D brasileiro desenhado à mão — roda grátis no navegador do celular e do PC, sem anúncio! 🕹️🇧🇷
+
+8 lutadores, 7 cenários, Modo Torre de 8 andares e finais EXPLODE. Acessa boraprarua.games (link na bio) e comenta qual lutador você escolheu! 👇
+
+#BoraPraRuaOGame #JogoBrasileiro #IndieGameBR #Fliperama #JogosMobile #GameDevBR #Arcade2D</pre>
+          <div class="task-actions">
+            <button class="mini-btn is-gold" type="button" data-copy-from="copy-tt">📋 COPIAR LEGENDA TIKTOK</button>
+          </div>
+        </article>
+
+        <article class="task" data-task-id="d1-shorts">
+          <label class="task-top">
+            <input type="checkbox" />
+            <div class="task-meta">
+              <div class="badges"><span class="pill p-time">DOM 18h30</span><span class="pill p-yt">YOUTUBE SHORTS (9:16)</span></div>
+              <div class="task-title">Postar YouTube Short + fixar comentário com link</div>
+              <div class="task-desc">Use o mesmo vídeo 9:16 (12–15s). Depois de publicar, comente <code>Jogue grátis aqui: https://boraprarua.games 🕹️ #BoraPraRuaOGame</code> e <strong>fixe no topo</strong>.</div>
+            </div>
+          </label>
+          <pre class="copy-box" id="copy-yt">TÍTULO:
+Fiz um fliperama 2D brasileiro grátis no navegador! 🕹️🇧🇷 #BoraPraRuaOGame
+
+DESCRIÇÃO:
+Jogue agora sem instalar nada (ou baixe offline/APK Android): https://boraprarua.games
+8 lutadores desenhados à mão, 7 cenários vivos, Modo Torre de 8 andares, combos aéreos e finais EXPLODE!
+#BoraPraRuaOGame #JogoBrasileiro #IndieGameBR #Arcade2D #Fliperama</pre>
+          <div class="task-actions">
+            <button class="mini-btn is-gold" type="button" data-copy-from="copy-yt">📋 COPIAR TÍTULO + DESCRIÇÃO</button>
+          </div>
+        </article>
+
+        <article class="task" data-task-id="d1-reddit">
+          <label class="task-top">
+            <input type="checkbox" />
+            <div class="task-meta">
+              <div class="badges"><span class="pill p-time">DOM 20h00</span><span class="pill p-rd">REDDIT (r/jogatina + r/gamedevbrasil)</span></div>
+              <div class="task-title">Post técnico/indie no Reddit (vídeo curto + bastidor de desenvolvimento)</div>
+              <div class="task-desc">No Reddit, o foco técnico/artístico (HTML5 Canvas 60fps, Vanilla JS sem frameworks, 64–128 poses desenhadas, áudio espacial, APK verificável) gera MUITO engajamento real!</div>
+            </div>
+          </label>
+          <pre class="copy-box" id="copy-rd">TÍTULO:
+Fiz um jogo de luta arcade 2D brasileiro que roda grátis no navegador (8 lutadores de 64–128 poses, Modo Torre, 7 cenários, 60fps + controle Bluetooth + PWA/APK offline)
+
+CORPO:
+Oi pessoal! Queria compartilhar o lançamento do **Bora Pra Rua** (#BoraPraRuaOGame), um fliperama arcade 2D independente que desenvolvi em HTML5 Canvas + Vanilla JS (zero frameworks, loop 60Hz Zero-GC) + Web Audio API espacial com 318 SFX em 44.1kHz.
+
+O que tem jogável hoje (100% grátis, sem anúncios e sem cadastro):
+- 8 lutadores jogáveis (64 a 128 poses estilo Capcom/HQ) + Tag-In
+- Modo Torre de 8 andares (Conquista Melhor de 3 ou Rápida) + Fase Bônus + Chefão Final
+- 7 cenários (Av. Paulista, Brasília, Praia do Nordeste, Cascais, Arena Quântica PB, etc.)
+- Funciona no PC, celular (em pé ou deitado com Editor Livre de HUD), controle Bluetooth com vibração, PWA offline e APK Android compilado aberto no GitHub Actions (SHA-256 + SLSA + VirusTotal)
+
+Quem quiser testar e mandar críticas/bugs ou ideias de próximos lutadores, tem uma aba "Oficina do Beta" dentro do próprio jogo:
+https://boraprarua.games</pre>
+          <div class="task-actions">
+            <button class="mini-btn is-gold" type="button" data-copy-from="copy-rd">📋 COPIAR POST REDDIT</button>
+          </div>
+        </article>
+      </div>
+
+      <!-- FASE 3 -->
+      <div class="phase">
+        <div class="phase-title">FASE 3 — Fôlego Pós-Lançamento (21/12 até Virada 31/12)</div>
+
+        <article class="task" data-task-id="p3-fb">
+          <label class="task-top">
+            <input type="checkbox" />
+            <div class="task-meta">
+              <div class="badges"><span class="pill p-time">SEG 21/12 • 19h</span><span class="pill p-prep">PAINEL fb/</span></div>
+              <div class="task-title">Abrir o Painel de Opiniões lá em cima + repostar prints de #BoraPraRuaOGame</div>
+              <div class="task-desc">Busque a tag <strong>#BoraPraRuaOGame</strong> no Instagram/X/TikTok, reposte quem jogou nos Stories e confira os primeiros pedidos e bugs no GoatCounter!</div>
+            </div>
+          </label>
+        </article>
+
+        <article class="task" data-task-id="p3-easter">
+          <label class="task-top">
+            <input type="checkbox" />
+            <div class="task-meta">
+              <div class="badges"><span class="pill p-time">QUA 23/12 • 18h</span><span class="pill p-ig">REELS / TIKTOK #2</span></div>
+              <div class="task-title">Vídeo curto de Easter Eggs: "TÁ FERRADO!" (estilo Toasty!) + 6 cores de LED</div>
+              <div class="task-desc">Mostre em 12s: (1) trocando a cor do LED do direcional no menu de Pausa, (2) acertando um uppercut/combo 5 hits pra estourar você gritando <strong>"TÁ FERRADO!"</strong> no canto da tela!</div>
+            </div>
+          </label>
+          <pre class="copy-box" id="copy-r2">Quem cresceu jogando Mortal Kombat vai pegar essa referência na hora 😂🔥
+
+Coloquei meu próprio "Toasty!" gritando TÁ FERRADO! quando você encaixa um combo pesado no Bora Pra Rua — além de 6 cores de LED no direcional e capinha de grafite de Natal!
+
+Já achou esse easter egg? Testa grátis em boraprarua.games (link na bio) 🕹️
+#BoraPraRuaOGame #MortalKombat #Toasty #Fliperama #JogoBrasileiro #IndieGameBR</pre>
+          <div class="task-actions">
+            <button class="mini-btn is-gold" type="button" data-copy-from="copy-r2">📋 COPIAR LEGENDA REELS #2</button>
+          </div>
+        </article>
+
+        <article class="task" data-task-id="p3-ny">
+          <label class="task-top">
+            <input type="checkbox" />
+            <div class="task-meta">
+              <div class="badges"><span class="pill p-time">QUI 31/12 • 12h</span><span class="pill p-ig">REELS / X #3 (VIRADA!)</span></div>
+              <div class="task-title">Mostrar a troca automática pra Capinha de Ano Novo + spoiler das 27 Capitais 2027!</div>
+              <div class="task-desc">No dia 31/12 o console muda sozinho pra <strong>Capinha Grafite de Ano Novo</strong>! Grave 10s mostrando a carcaça nova e avise que em 2027 <strong>todas as 26 capitais + DF</strong> ganham capinha exclusiva no aniversário!</div>
+            </div>
+          </label>
+          <pre class="copy-box" id="copy-ny">Olha o que aconteceu hoje sozinho no Bora Pra Rua 🎆🕹️
+
+A carcaça do console trocou automaticamente pra Capinha Grafite de Ano Novo — e já tá programado pra 2027 inteiro: no aniversário oficial de CADA UMA das 26 capitais do Brasil + DF, o jogo veste um grafite exclusivo celebrando a cidade!
+
+Feliz Ano Novo pra todo mundo que jogou! 👉 boraprarua.games
+#BoraPraRuaOGame #AnoNovo #ArteUrbana #Grafite #JogoBrasileiro #IndieGameBR</pre>
+          <div class="task-actions">
+            <button class="mini-btn is-gold" type="button" data-copy-from="copy-ny">📋 COPIAR LEGENDA VIRADA</button>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- BLOCO 3: CHECKUP SEO DO SITE -->
+    <section class="card">
+      <span class="kicker">AUDITORIA SEO • BORAPRARUA.GAMES</span>
+      <h2>🔍 Saúde do SEO (Atualizado)</h2>
+      <div class="seo-list">
+        <div class="seo-item"><strong>✓ Title + Description + Keywords:</strong> otimizados com <code>#BoraPraRuaOGame</code>, 8 lutadores, 7 cenários e Modo Torre.</div>
+        <div class="seo-item"><strong>✓ Open Graph + X Card:</strong> pôster <code>1200×630</code> (<code>og-bora-pra-rua.jpg</code>) configurado pra WhatsApp, X, IG e Telegram.</div>
+        <div class="seo-item"><strong>✓ JSON-LD VideoGame:</strong> Schema.org completo (preço R$ 0, pt-BR, PWA + Android APK, autor <code>@xrafamass</code>).</div>
+        <div class="seo-item"><strong>✓ H1 único + &lt;noscript&gt;:</strong> 1 H1 canônico + texto editorial indexável para Googlebot e acessibilidade.</div>
+        <div class="seo-item"><strong>✓ robots.txt + sitemap.xml:</strong> liberando home/privacidade e bloqueando <code>painel-dev.html</code>, <code>docs/</code> e <code>tools/</code>.</div>
+        <div class="seo-item"><strong>★ Próximo passo no Google:</strong> validar o domínio no <a href="https://search.google.com/search-console" target="_blank" rel="noopener" style="color:#fed501;font-weight:700;">Google Search Console</a> e enviar <code>sitemap.xml</code>.</div>
+      </div>
+    </section>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite">COPIADO!</div>
+
+  <script>
+    (() => {
+      const STORAGE_KEY = 'bpr_launch_checklist_v1';
+      const tasks = Array.from(document.querySelectorAll('.task[data-task-id]'));
+      const progressStat = document.getElementById('progress-stat');
+      const progressFill = document.getElementById('progress-fill');
+      const toastEl = document.getElementById('toast');
+      let toastTimer = 0;
+
+      function showToast(msg) {
+        if (!toastEl) return;
+        toastEl.textContent = msg;
+        toastEl.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => toastEl.classList.remove('show'), 1800);
+      }
+
+      function loadState() {
+        try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}') || {}; }
+        catch (_) { return {}; }
+      }
+
+      function saveState(state) {
+        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (_) {}
+      }
+
+      function updateProgress() {
+        const total = tasks.length;
+        const done = tasks.filter(t => t.classList.contains('is-done')).length;
+        const pct = total ? Math.round((done / total) * 100) : 0;
+        if (progressStat) progressStat.textContent = `${done} / ${total} feitos (${pct}%)`;
+        if (progressFill) progressFill.style.width = `${pct}%`;
+      }
+
+      const saved = loadState();
+      tasks.forEach((task) => {
+        const id = task.dataset.taskId;
+        const cb = task.querySelector('input[type="checkbox"]');
+        if (!cb) return;
+        const isDone = Boolean(saved[id]);
+        cb.checked = isDone;
+        task.classList.toggle('is-done', isDone);
+        cb.addEventListener('change', () => {
+          const st = loadState();
+          st[id] = cb.checked;
+          saveState(st);
+          task.classList.toggle('is-done', cb.checked);
+          updateProgress();
+          showToast(cb.checked ? '✓ PASSO MARCADO COMO FEITO!' : 'PASSO DESMARCADO');
+        });
+      });
+      updateProgress();
+
+      document.getElementById('btn-reset-checks')?.addEventListener('click', () => {
+        if (!confirm('Zerar todas as marcações do checklist de lançamento?')) return;
+        saveState({});
+        tasks.forEach((task) => {
+          const cb = task.querySelector('input[type="checkbox"]');
+          if (cb) cb.checked = false;
+          task.classList.remove('is-done');
+        });
+        updateProgress();
+        showToast('CHECKLIST ZERADO!');
+      });
+
+      async function copyText(txt) {
+        try {
+          await navigator.clipboard.writeText(txt);
+          showToast('📋 COPIADO! AGORA É SÓ COLAR!');
+        } catch (_) {
+          const ta = document.createElement('textarea');
+          ta.value = txt;
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand('copy');
+          ta.remove();
+          showToast('📋 COPIADO! AGORA É SÓ COLAR!');
+        }
+      }
+
+      document.querySelectorAll('[data-copy]').forEach((btn) => {
+        btn.addEventListener('click', () => copyText(btn.dataset.copy || ''));
+      });
+      document.querySelectorAll('[data-copy-from]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const src = document.getElementById(btn.dataset.copyFrom);
+          if (src) copyText(src.textContent.trim());
+        });
+      });
+    })();
+  </script>
 </body>
 </html>
