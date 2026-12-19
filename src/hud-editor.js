@@ -537,8 +537,10 @@ export class HudEditor {
         if (!this.dragState.moved && Math.abs(dxPx) + Math.abs(dyPx) < 3) return;
         this.dragState.moved = true;
 
-        const dxPct = (dxPx / window.innerWidth) * 100;
-        const dyPct = (dyPx / window.innerHeight) * 100;
+        const vpW = (window.visualViewport && window.visualViewport.width) || window.innerWidth;
+        const vpH = (window.visualViewport && window.visualViewport.height) || window.innerHeight;
+        const dxPct = (dxPx / vpW) * 100;
+        const dyPct = (dyPx / vpH) * 100;
 
         if (this.dragState.isGroup && this.dragState.groupOrigins) {
           let minDx = -Infinity;

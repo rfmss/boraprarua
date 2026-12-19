@@ -202,7 +202,23 @@ for (let i = 0; i < PROJECTILE_POOL_SIZE; i++) {
 // Retângulo reutilizável para colisão de projétil (Zero-GC)
 const projRect = { x: 0, y: 0, w: 0, h: 0 };
 
-const APP_VERSION = 'v0.57.6';
+const APP_VERSION = 'v0.57.7';
+
+// Mantém --app-vh cravado na altura visível real do Chrome/Safari mobile (evita barra inferior comer o jogo!)
+function syncMobileViewportHeight() {
+  if (typeof window === 'undefined' || typeof document === 'undefined') return;
+  const vv = window.visualViewport;
+  const h = Math.max(240, Math.floor(vv && vv.height ? vv.height : window.innerHeight));
+  document.documentElement.style.setProperty('--app-vh', `${h}px`);
+}
+syncMobileViewportHeight();
+if (typeof window !== 'undefined') {
+  window.addEventListener('resize', syncMobileViewportHeight, { passive: true });
+  window.addEventListener('orientationchange', () => setTimeout(syncMobileViewportHeight, 120), { passive: true });
+  if (window.visualViewport) {
+    window.visualViewport.addEventListener('resize', syncMobileViewportHeight, { passive: true });
+  }
+}
 const BOOT_OPENED_AT = Date.now();
 
 const state = {
@@ -7683,7 +7699,7 @@ if (canvas) {
   bindTap(document.getElementById('btn-mary-accept'), triggerMaryTag);
   bindTap(document.getElementById('btn-mary-decline'), declineMaryCall);
   window.addEventListener('keydown', (e) => {
-    if (e.code === 'KeyT' && !e.repeat) {
+    if ((e.code === 'KeyY' || e.code === 'KeyT') && !e.repeat) {
       triggerMaryTag();
     }
   });

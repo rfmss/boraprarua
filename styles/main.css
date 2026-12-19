@@ -293,9 +293,12 @@ body {
    ========================================================= */
 .app-shell {
   position: fixed;
-  inset: 0;
-  width: 100vw;
-  height: 100dvh;
+  top: 0;
+  left: 0;
+  right: 0;
+  width: 100%;
+  height: var(--app-vh, 100dvh);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
   background: var(--gb-shell);
   overflow: hidden;
   display: flex;
@@ -339,7 +342,7 @@ body {
   position: relative;
   width: 65%;
   /* Celular 20:9 ocupa quase 100% da altura; abaixo há media query dedicada ao Tablet VAIO TL10 (5:3 / 16:10) */
-  height: min(calc(100dvh - 16px), 44vw);
+  height: min(calc(var(--app-vh, 100dvh) - 16px - env(safe-area-inset-bottom, 0px)), 44vw);
   min-height: 220px;
   padding: clamp(4px, 0.6vw, 7px);
   border-radius: 18px 18px 34px 18px;
@@ -360,7 +363,7 @@ body {
 @media (max-aspect-ratio: 18/10) and (min-width: 820px) {
   .gb-screen-well {
     width: 66%;
-    height: min(calc(100dvh - 20px), 49vw);
+    height: min(calc(var(--app-vh, 100dvh) - 20px - env(safe-area-inset-bottom, 0px)), 49vw);
   }
 
   .utility-group {
@@ -896,14 +899,14 @@ body {
    CAMADA DE CONTROLES (IMPRESSOS NO PLÁSTICO DO GAME BOY!)
    ========================================================= */
 .controls-layer {
-  position: fixed;
+  position: absolute;
   inset: 0;
   pointer-events: none;
   z-index: 25;
 }
 
 .hud-control {
-  position: fixed;
+  position: absolute;
   left: var(--ctrl-x, 9.2%);
   top: var(--ctrl-y, 71%);
   transform: translate(-50%, -50%) scale(var(--ctrl-scale, 1));
@@ -3981,6 +3984,8 @@ html.has-gamepad .input-hint #ih-pad-status { color: var(--bpr-yellow); }
   display: none !important;
 }
 .mary-call-action {
+  position: relative;
+  overflow: visible;
   width: 40px;
   height: 40px;
   margin-bottom: 10px;
@@ -3995,6 +4000,38 @@ html.has-gamepad .input-hint #ih-pad-status { color: var(--bpr-yellow); }
   -webkit-tap-highlight-color: transparent;
   padding: 0;
   transition: transform 0.1s ease;
+}
+.mary-key-badge {
+  position: absolute;
+  top: -8px;
+  right: -9px;
+  min-width: 22px;
+  height: 22px;
+  padding: 0 5px;
+  border-radius: 5px;
+  background: #fed501;
+  color: #16121d;
+  border: 2px solid #18141e;
+  box-shadow: 0 2px 0 #18141e;
+  font: 900 13px/18px 'Barlow Condensed', 'Impact', system-ui, sans-serif;
+  letter-spacing: 0.02em;
+  text-align: center;
+  pointer-events: none;
+}
+.mary-key-inline {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 22px;
+  height: 21px;
+  padding: 0 5px;
+  border-radius: 4px;
+  background: #fed501;
+  color: #16121d;
+  border: 2px solid #18141e;
+  box-shadow: 0 2px 0 #18141e;
+  font: 900 13px/1 'Barlow Condensed', 'Impact', system-ui, sans-serif;
+  margin-left: 2px;
 }
 .mary-call-action svg {
   width: 22px;
@@ -4027,7 +4064,8 @@ html.has-gamepad .input-hint #ih-pad-status { color: var(--bpr-yellow); }
 }
 .mary-tag-btn[hidden] { display: none !important; }
 .mary-tag-btn:not(.is-active) img,
-.mary-tag-btn:not(.is-active) .mary-tag-label {
+.mary-tag-btn:not(.is-active) .mary-tag-label,
+.mary-tag-btn:not(.is-active) .mary-key-inline {
   display: none;
 }
 .mary-phone-sprite {
