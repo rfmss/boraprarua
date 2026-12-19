@@ -30,7 +30,8 @@ const SHEET_FILES = {
   dogs: './assets/explode/dogs-explode-pix.webp',
   mallipe: './assets/explode/mallipe-explode-cama.webp',
   namastreze: './assets/explode/namastreze-explode-cinzas.webp',
-  millipe: './assets/explode/milipe-explode-sheet.webp'
+  millipe: './assets/explode/milipe-explode-sheet.webp',
+  millipeAbraco: './assets/sprites/milipe-abraco-bonitao.webp?v=0.58.3'
 };
 
 const ASSETS = {};
@@ -64,7 +65,10 @@ const ALIASES = {
   DOGS: 'PYX_KARAMELO',
   CACHORROS: 'PYX_KARAMELO',
   MILIPE: 'MILLIPE',
-  MARY: 'MILLIPE'
+  MARY: 'MILLIPE',
+  ABRACO: 'MILLIPE_ABRACO',
+  ABRAÇO: 'MILLIPE_ABRACO',
+  MILLIPE_ABRACO: 'MILLIPE_ABRACO'
 };
 export function resolveExplodeId(raw) {
   const id = String(raw || '').toUpperCase();
@@ -126,6 +130,7 @@ export function explodeFlags(ex) {
         ex.dim = Math.max(ex.dim, s.a0 + (s.a1 - s.a0) * ((t - s.t0) / Math.max(1, s.t1 - s.t0)));
         break;
       case 'worldSeq':
+      case 'stageWide4x4':
         if (s.hideBiro) ex.hideBiro = true;
         if (s.hideHero) ex.hideHero = true;
         break;
@@ -223,6 +228,44 @@ export function drawExplodeWorldTarget(ctx, ex, hero, dummy) {
         ctx.fill();
       }
       drawCellGrounded(ctx, s.sheet, idx, cx, gY, s.size || 244, sx, sy);
+    } else if (s.act === 'stageWide4x4') {
+      // Folha 4x4 widescreen (16:9, ex.: 2048x1152 -> células 512x288) aterrada no piso STAGE.floorY cobrindo o palco!
+      const img = getAsset(s.sheet);
+      if (img && img._ready && img.naturalWidth > 0) {
+        const idx = cellAtStep(s, t);
+        const cellW = img.naturalWidth / 4;
+        const cellH = img.naturalHeight / 4;
+        const dw = s.width || 720;
+        const dh = dw * (cellH / cellW);
+        const cx = STAGE.width * 0.5 + (s.dx || 0);
+        const footRatio = s.footRatio || 0.9306;
+        const gY = floorY + (s.groundDy || 0);
+        const dy = gY - dh * footRatio;
+        if (s.shadow) {
+          ctx.fillStyle = 'rgba(12, 14, 24, 0.30)';
+          if (idx >= 10) {
+            ctx.beginPath();
+            ctx.ellipse(cx, floorY + 3, dw * 0.14, 7, 0, 0, Math.PI * 2);
+            ctx.fill();
+          } else {
+            ctx.beginPath();
+            ctx.ellipse(cx - dw * 0.31, floorY + 3, dw * 0.10, 6, 0, 0, Math.PI * 2);
+            ctx.ellipse(cx + dw * 0.31, floorY + 3, dw * 0.10, 6, 0, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        }
+        ctx.drawImage(
+          img,
+          (idx % 4) * cellW,
+          ((idx / 4) | 0) * cellH,
+          cellW,
+          cellH,
+          cx - dw * 0.5,
+          dy,
+          dw,
+          dh
+        );
+      }
     } else if (s.act === 'impactFx') {
       drawCell(ctx, 'impacto', cellAtStep(s, t), dummy.x + (s.dx || 0), floorY + (s.dy !== undefined ? s.dy : 24), s.size || 250);
     }

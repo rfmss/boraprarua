@@ -1,4 +1,4 @@
-const CACHE_NAME = 'bora-pra-rua-v0.58.2';
+const CACHE_NAME = 'bora-pra-rua-v0.58.3';
 const CORE_ASSETS = [
   './',
   './index.html',
@@ -17,8 +17,8 @@ const CORE_ASSETS = [
   './assets/ui/dpad-states.webp?v=0.57.6',
   './assets/ui/arcade-btn-faces.webp',
   './assets/ui/ta-ferrado-pop.webp?v=0.58.1',
-  './styles/main.css?v=0.58.2',
-  './src/main.js?v=0.58.2',
+  './styles/main.css?v=0.58.3',
+  './src/main.js?v=0.58.3',
   './src/shell-skins.js',
   './src/constants.js',
   './src/menu-nav.js',
@@ -667,6 +667,7 @@ const MEDIA_ASSETS = [
   './assets/sprites/mary-sheet-2.webp',
   './assets/sprites/mary-sheet-3.webp',
   './assets/sprites/mary-sheet-4.webp',
+  './assets/sprites/milipe-abraco-bonitao.webp',
   './assets/sprites/milipe-projectiles.webp',
   './assets/sprites/milipe-reveal-sheet-1.webp',
   './assets/sprites/milipe-reveal-sheet-2.webp',

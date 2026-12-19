@@ -581,6 +581,55 @@ export const EXPLODE_TIMELINES = {
     ]
   },
 
+  // 8B. MILLIPE — "ABRAÇO BONITÃO!!" (Camisa azul viva estilo Venom laça o Filipe e puxa pro abraço!)
+  MILLIPE_ABRACO: {
+    total: 236,
+    aftermath: null,
+    steps: [
+      { t0: 0, t1: 236, act: 'dim', a0: 0.44, a1: 0.24 },
+      {
+        t0: 0,
+        t1: 236,
+        act: 'stageWide4x4',
+        sheet: 'millipeAbraco',
+        width: 486,
+        footRatio: 0.9306,
+        groundDy: 2,
+        shadow: true,
+        hideHero: true,
+        cells: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 14, 15],
+        durs:  [14, 14, 14, 14, 16, 16, 16, 12, 10, 12, 12, 14, 14, 12, 12, 12, 10, 12]
+      },
+      {
+        t0: 148,
+        t1: 232,
+        act: 'caption',
+        text: 'ABRAÇO BONITÃO!!',
+        kicker: '★ EXPLODE • MILLIPE ★',
+        palette: 'yellow',
+        yRatio: 0.14,
+        compact: true
+      }
+    ],
+    events: [
+      { t: 2, ev: 'sfx', id: 'millipeSparkle' },
+      { t: 28, ev: 'sfx', id: 'whooshLight' },
+      { t: 42, ev: 'flash' },
+      { t: 42, ev: 'sfx', id: 'millipePop' },
+      { t: 42, ev: 'sfx', id: 'hitMedium' },
+      { t: 88, ev: 'sfx', id: 'whooshHeavy' },
+      { t: 104, ev: 'hitstop', frames: 5 },
+      { t: 104, ev: 'flash' },
+      { t: 104, ev: 'shake' },
+      { t: 104, ev: 'biroDown' },
+      { t: 104, ev: 'sfx', id: 'millipeBlast' },
+      { t: 104, ev: 'sfx', id: 'hitHeavy' },
+      { t: 106, ev: 'sfx', id: 'voiceKo' },
+      { t: 138, ev: 'flash' },
+      { t: 140, ev: 'sfx', id: 'millipeHappy' }
+    ]
+  },
+
   // 7. NAMASTREZE — Biro pega fogo, vira raio-X cartunesco, torra, desmancha em cinzas e sobram os sapatos!
   NAMASTREZE: {
     total: 204,

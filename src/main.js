@@ -203,7 +203,7 @@ for (let i = 0; i < PROJECTILE_POOL_SIZE; i++) {
 // Retângulo reutilizável para colisão de projétil (Zero-GC)
 const projRect = { x: 0, y: 0, w: 0, h: 0 };
 
-const APP_VERSION = 'v0.58.2';
+const APP_VERSION = 'v0.58.3';
 
 // Mantém --app-vh cravado na altura visível real do Chrome/Safari mobile (evita barra inferior comer o jogo!)
 function syncMobileViewportHeight() {
@@ -967,6 +967,8 @@ function stepMaryExit() {
   }
 }
 
+let millipeExplodeUseAbraco = true;
+
 function triggerExplodeFinisher() {
   hideFinishWindow();
   const maryDockEl = document.getElementById('mary-call-dock');
@@ -1008,16 +1010,27 @@ function triggerExplodeFinisher() {
   hero.facing = hero.x <= dummy.x ? 1 : -1;
   dummy.facing = -hero.facing;
 
+  let explodePid = prof.id;
+  if (prof.id === 'MILLIPE') {
+    // Alterna automaticamente entre o novo "ABRAÇO BONITÃO!!" e "CLIMÃO EM CASCAIS!!" (começa pelo novo!)
+    explodePid = millipeExplodeUseAbraco ? 'MILLIPE_ABRACO' : 'MILLIPE';
+    millipeExplodeUseAbraco = !millipeExplodeUseAbraco;
+    if (explodePid === 'MILLIPE_ABRACO') {
+      // Posiciona o oponente no centro do palco para levar o chicote da camisa azul entre os dois!
+      dummy.x = STAGE.width * 0.5;
+    }
+  }
+
   state.explode.active = true;
-  state.explode.pid = prof.id;
+  state.explode.pid = explodePid;
   state.explode.aftermathPid = '';
   state.explode.timer = 0;
-  state.explode.maxTimer = hasExplode(prof.id) ? explodeDuration(prof.id) : 168;
+  state.explode.maxTimer = hasExplode(explodePid) ? explodeDuration(explodePid) : 168;
   state.explode.flash = 0;
   state.explode.camFocus = 'mid';
   state.explode.camZoom = 1;
   state.explode.hitstop = 0;
-  state.explode.quote = prof.explodeQuote || 'EXPLODE!!';
+  state.explode.quote = explodePid === 'MILLIPE_ABRACO' ? 'ABRAÇO BONITÃO!!' : (prof.explodeQuote || 'EXPLODE!!');
   state.shakeFrames = 10;
   state.shakeStrength = 6;
   sound.playExplodeTheme(prof.id, hero.x);
@@ -7155,15 +7168,22 @@ if ('serviceWorker' in navigator && navigator.serviceWorker) {
 applyOrientationAndResize();
 rafId = requestAnimationFrame(loop);
 
-// Modo debug: ?explode=<lutador> (janeral, namastreze, pyx, luly, mallipe, fatima, gostoso) — pula direto pro EXPLODE.
+// Modo debug: ?explode=<lutador> (janeral, namastreze, pyx, luly, mallipe, fatima, gostoso, abraco) — pula direto pro EXPLODE.
 (function bootExplodeDebug() {
   const id = resolveExplodeId(new URLSearchParams(location.search).get('explode'));
   if (!id) return;
-  hero.profile = CHARACTERS[id];
+  const charId = id === 'MILLIPE_ABRACO' ? 'MILLIPE' : id;
+  if (id === 'MILLIPE_ABRACO') millipeExplodeUseAbraco = true;
+  else if (id === 'MILLIPE') millipeExplodeUseAbraco = false;
+  hero.profile = CHARACTERS[charId];
   hero.name = hero.profile.name;
   hasStartedFirstMatch = true;
+  splashOpen = false;
+  splashStage = 'done';
+  if (splashModal) splashModal.hidden = true;
   setTitleOpen(false);
   setRosterOpen(false);
+  syncPausedState();
   resetRound();
   setTimeout(() => {
     dummy.hp = 0;
@@ -7171,7 +7191,7 @@ rafId = requestAnimationFrame(loop);
     dummy.state = 'HITSTUN';
     dummy.stunFrames = 999;
     triggerExplodeFinisher();
-  }, 6000);
+  }, 1500);
 })();
 
 // Proteção leve de UX: bloqueia menu de contexto acidental no canvas durante combos mobile/desktop
