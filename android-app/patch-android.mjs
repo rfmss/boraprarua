@@ -137,27 +137,43 @@ if (!manifest.includes('android:usesCleartextTraffic')) {
 fs.writeFileSync(manifestPath, manifest, 'utf8');
 console.log(`[patch-android] AndroidManifest.xml -> Dieta Zero aplicada (INTERNET=${withInternet ? 'SIM' : 'REMOVIDA'}, VIBRATE=SIM)`);
 
-// 4) Icones do Chapeu Panama (Adaptive Icon + Legacy mipmaps)
+// 4) Icones Fliperama Arcade (Adaptive Icon com zona segura + Legacy mipmaps) e titulo curto "Bora"
 const icon512 = path.join(repoRoot, 'assets', 'icon-512.png');
 const icon192 = path.join(repoRoot, 'assets', 'icon-192.png');
+const iconMask512 = path.join(repoRoot, 'assets', 'icon-maskable-512.png');
+const iconMask192 = path.join(repoRoot, 'assets', 'icon-maskable-192.png');
 const resDir = path.join(androidDir, 'app', 'src', 'main', 'res');
+
+const valuesDir = path.join(resDir, 'values');
+fs.mkdirSync(valuesDir, { recursive: true });
+const stringsXmlPath = path.join(valuesDir, 'strings.xml');
+if (fs.existsSync(stringsXmlPath)) {
+  let stringsXml = fs.readFileSync(stringsXmlPath, 'utf8');
+  stringsXml = stringsXml
+    .replace(/(<string name="app_name">)[^<]*(<\/string>)/, '$1Bora$2')
+    .replace(/(<string name="title_activity_main">)[^<]*(<\/string>)/, '$1Bora$2');
+  fs.writeFileSync(stringsXmlPath, stringsXml, 'utf8');
+  console.log('[patch-android] strings.xml -> app_name="Bora" (sem reticencias na home Android).');
+}
 
 if (fs.existsSync(icon512)) {
   const mipmapDirs = ['mipmap-mdpi', 'mipmap-hdpi', 'mipmap-xhdpi', 'mipmap-xxhdpi', 'mipmap-xxxhdpi'];
   for (const d of mipmapDirs) {
     const dirPath = path.join(resDir, d);
     fs.mkdirSync(dirPath, { recursive: true });
-    const src = (d === 'mipmap-mdpi' || d === 'mipmap-hdpi') && fs.existsSync(icon192) ? icon192 : icon512;
-    fs.copyFileSync(src, path.join(dirPath, 'ic_launcher.png'));
-    fs.copyFileSync(src, path.join(dirPath, 'ic_launcher_round.png'));
-    fs.copyFileSync(src, path.join(dirPath, 'ic_launcher_foreground.png'));
+    const useSmall = (d === 'mipmap-mdpi' || d === 'mipmap-hdpi');
+    const legacySrc = useSmall && fs.existsSync(icon192) ? icon192 : icon512;
+    const fgSrc = useSmall && fs.existsSync(iconMask192)
+      ? iconMask192
+      : (fs.existsSync(iconMask512) ? iconMask512 : legacySrc);
+    fs.copyFileSync(legacySrc, path.join(dirPath, 'ic_launcher.png'));
+    fs.copyFileSync(legacySrc, path.join(dirPath, 'ic_launcher_round.png'));
+    fs.copyFileSync(fgSrc, path.join(dirPath, 'ic_launcher_foreground.png'));
   }
 
-  const valuesDir = path.join(resDir, 'values');
-  fs.mkdirSync(valuesDir, { recursive: true });
   fs.writeFileSync(
     path.join(valuesDir, 'ic_launcher_background.xml'),
-    `<?xml version="1.0" encoding="utf-8"?>\n<resources>\n    <color name="ic_launcher_background">#0034D0</color>\n</resources>\n`,
+    `<?xml version="1.0" encoding="utf-8"?>\n<resources>\n    <color name="ic_launcher_background">#0C6EC5</color>\n</resources>\n`,
     'utf8'
   );
 
@@ -171,7 +187,7 @@ if (fs.existsSync(icon512)) {
 `;
   fs.writeFileSync(path.join(anydpiDir, 'ic_launcher.xml'), adaptiveXml, 'utf8');
   fs.writeFileSync(path.join(anydpiDir, 'ic_launcher_round.xml'), adaptiveXml, 'utf8');
-  console.log('[patch-android] Icones do Chapeu Panama (Adaptive + Legacy) aplicados.');
+  console.log('[patch-android] Icones Fliperama Arcade (Adaptive + Legacy) aplicados.');
 }
 
 // 5) MainActivity.java -> Tela cheia imersiva (esconde barra de status/navegacao durante a luta)

@@ -202,7 +202,7 @@ for (let i = 0; i < PROJECTILE_POOL_SIZE; i++) {
 // Retângulo reutilizável para colisão de projétil (Zero-GC)
 const projRect = { x: 0, y: 0, w: 0, h: 0 };
 
-const APP_VERSION = 'v0.57.2';
+const APP_VERSION = 'v0.57.3';
 const BOOT_OPENED_AT = Date.now();
 
 const state = {
@@ -541,7 +541,8 @@ function openContinueModal() {
 
 function triggerRoundBreak(winner, bannerText) {
   if (state.roundBreak.active || state.victory.active || state.finishWindow.active) return;
-  sound.stopSpecialAudio(0.08, false);
+  // Restaura a BGM caso o golpe final tenha acontecido durante um Especial (nunca deixa a musica presa em 0.16!)
+  sound.stopSpecialAudio(0.08, true);
   const maryDockEl = document.getElementById('mary-call-dock');
   if (maryDockEl) maryDockEl.hidden = true;
   state.comboAcid.active = false;
@@ -575,14 +576,25 @@ function triggerRoundBreak(winner, bannerText) {
     dummy.koLocked = true;
     dummy.state = 'KNOCKDOWN';
     dummy.vx = hero.facing * 4.5;
-    hero.startVictory();
-    if (typeof sound.playKoImpact === 'function') sound.playKoImpact(dummy.x);
+    if (hero.y >= STAGE.floorY - 1) {
+      hero.startVictory();
+    } else {
+      hero.currentMove = null;
+      hero.state = 'JUMP';
+    }
+    const oppId = dummy.profile ? dummy.profile.id : 'BIRO';
+    if (typeof sound.playKoImpact === 'function') {
+      sound.playKoImpact(dummy.x, { keepRhythm: true, withCrowd: true });
+    }
+    if (oppId !== 'BONUS_WALL') {
+      sound.playVoice('voice_ko', dummy.x, oppId);
+    }
     sound.playKnockdown(dummy.x);
     if (input && typeof input.triggerImpactRumble === 'function') {
       input.triggerImpactRumble([60, 30, 120], 0.95, 0.75, 260);
     }
     if (typeof sound.playWweCall === 'function') {
-      sound.playWweCall('announcer_ko_wwe', { volume: 0.96, priority: true, delay: 0.14 });
+      sound.playWweCall('announcer_ko_wwe', { volume: 1.0, priority: true, delay: 0.04, duckRatio: 0.56 });
     }
   } else {
     hero.koLocked = true;
@@ -594,15 +606,17 @@ function triggerRoundBreak(winner, bannerText) {
     dummy.moveFrame = 0;
     dummy.vx = 0;
     dummy.vy = 0;
-    if (typeof sound.playKoImpact === 'function') sound.playKoImpact(hero.x);
+    if (typeof sound.playKoImpact === 'function') {
+      sound.playKoImpact(hero.x, { keepRhythm: true, withCrowd: false });
+    }
     if (input && typeof input.triggerImpactRumble === 'function') {
       input.triggerImpactRumble([80, 40, 140], 1.0, 0.80, 300);
     }
     sound.playVoice('voice_ko', hero.x, hero.profile ? hero.profile.id : '');
     sound.playKnockdown(hero.x);
   }
-  state.shakeFrames = Math.max(state.shakeFrames, 12);
-  state.shakeStrength = Math.max(state.shakeStrength, 8);
+  state.shakeFrames = Math.max(state.shakeFrames, 14);
+  state.shakeStrength = Math.max(state.shakeStrength, 9);
 }
 
 function syncBgmContext(forceReselect = false) {
@@ -759,6 +773,22 @@ function everyoneGrounded() {
 
 function queueOrOpenFinishWindow() {
   const isBonusWall = Boolean(dummy.profile && dummy.profile.id === 'BONUS_WALL');
+  const superCinemaRunning =
+    (state.crowdRush && state.crowdRush.active) ||
+    (state.lulySuper && state.lulySuper.active) ||
+    (state.rosterSuper && state.rosterSuper.active) ||
+    (state.opticBeam && state.opticBeam.active);
+
+  // Modo Conquista (Melhor de 3): em round NÃO decisivo, dispara K.O.!! IMEDIATAMENTE no golpe final (zero silêncio esperando aterrissar!)
+  if (!isBonusWall && !superCinemaRunning && state.arcade && state.arcade.active && state.arcade.mode === 'conquest') {
+    const fl = state.arcade.floors[state.arcade.floorIndex];
+    const needed = (fl && fl.kind === 'bonus') ? 1 : (state.arcade.roundsToWin || 2);
+    if (state.arcade.p1Rounds + 1 < needed) {
+      triggerRoundBreak('p1', 'K.O.!!');
+      return;
+    }
+  }
+
   // Dispara IMEDIATAMENTE no último golpe de um combo (2+ hits): Explosão Ácida + Chuva Ácida em loop atrás dos lutadores até o EXPLODE!
   if (!isBonusWall && state.combo && state.combo.hits >= 2 && !state.comboAcid.active) {
     state.comboAcid.active = true;
@@ -766,12 +796,10 @@ function queueOrOpenFinishWindow() {
     sound.playBombExplode(dummy.x);
     if (typeof sound.playRainVictory === 'function') sound.playRainVictory();
   }
-  const superCinemaRunning =
-    (state.crowdRush && state.crowdRush.active) ||
-    (state.lulySuper && state.lulySuper.active) ||
-    (state.rosterSuper && state.rosterSuper.active) ||
-    (state.opticBeam && state.opticBeam.active);
   if (superCinemaRunning || !everyoneGrounded()) {
+    if (!state.victory.pendingKo && !superCinemaRunning && typeof sound.playKoImpact === 'function') {
+      sound.playKoImpact(dummy.x, { keepRhythm: true, withCrowd: false });
+    }
     state.victory.pendingKo = true;
     if (input && input.buffer) input.buffer.length = 0;
   } else {
@@ -2643,6 +2671,18 @@ function stepSimulation() {
     state.roundBreak.timer++;
     if (state.roundBreak.winner === 'p1') {
       dummy.updateDummy(hero, fighterCallbacks);
+      if (hero.y < STAGE.floorY || hero.vy < 0) {
+        hero.vy += STAGE.gravity;
+        hero.y += hero.vy;
+        hero.x = Math.max(STAGE.leftWall, Math.min(STAGE.rightWall, hero.x + hero.vx * 0.45));
+        hero.vx *= 0.88;
+        if (hero.y >= STAGE.floorY) {
+          hero.y = STAGE.floorY;
+          hero.vy = 0;
+          hero.vx = 0;
+          hero.startVictory();
+        }
+      }
     } else {
       hero.updateDummy(dummy, fighterCallbacks);
     }

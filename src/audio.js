@@ -155,6 +155,7 @@ export const SFX_MANIFEST = {
   movement_knockdown: './assets/sfx/movement_knockdown.mp3',
   movement_knockdown_02: './assets/sfx/movement_knockdown_02.mp3',
   movement_knockdown_03: './assets/sfx/movement_knockdown_03.mp3',
+  movement_knockdown_04: './assets/sfx/movement_knockdown_04.mp3',
   movement_getup: './assets/sfx/movement_getup.mp3',
   movement_getup_02: './assets/sfx/movement_getup_02.mp3',
 
@@ -164,16 +165,22 @@ export const SFX_MANIFEST = {
   whoosh_light_03: './assets/sfx/whoosh_light_03.mp3',
   whoosh_light_04: './assets/sfx/whoosh_light_04.mp3',
   whoosh_light_05: './assets/sfx/whoosh_light_05.mp3',
+  whoosh_light_06: './assets/sfx/whoosh_light_06.mp3',
+  whoosh_light_07: './assets/sfx/whoosh_light_07.mp3',
   whoosh_medium: './assets/sfx/whoosh_medium.mp3',
   whoosh_medium_02: './assets/sfx/whoosh_medium_02.mp3',
   whoosh_medium_03: './assets/sfx/whoosh_medium_03.mp3',
   whoosh_medium_04: './assets/sfx/whoosh_medium_04.mp3',
   whoosh_medium_05: './assets/sfx/whoosh_medium_05.mp3',
+  whoosh_medium_06: './assets/sfx/whoosh_medium_06.mp3',
+  whoosh_medium_07: './assets/sfx/whoosh_medium_07.mp3',
   whoosh_heavy: './assets/sfx/whoosh_heavy.mp3',
   whoosh_heavy_02: './assets/sfx/whoosh_heavy_02.mp3',
   whoosh_heavy_03: './assets/sfx/whoosh_heavy_03.mp3',
   whoosh_heavy_04: './assets/sfx/whoosh_heavy_04.mp3',
   whoosh_heavy_05: './assets/sfx/whoosh_heavy_05.mp3',
+  whoosh_heavy_06: './assets/sfx/whoosh_heavy_06.mp3',
+  whoosh_heavy_07: './assets/sfx/whoosh_heavy_07.mp3',
   whoosh_special: './assets/sfx/whoosh_special.mp3',
   whoosh_special_02: './assets/sfx/whoosh_special_02.mp3',
   whoosh_special_03: './assets/sfx/whoosh_special_03.mp3',
@@ -185,26 +192,36 @@ export const SFX_MANIFEST = {
   hit_light_04: './assets/sfx/hit_light_04.mp3',
   hit_light_05: './assets/sfx/hit_light_05.mp3',
   hit_light_06: './assets/sfx/hit_light_06.mp3',
+  hit_light_07: './assets/sfx/hit_light_07.mp3',
+  hit_light_08: './assets/sfx/hit_light_08.mp3',
   hit_medium: './assets/sfx/hit_medium.mp3',
   hit_medium_02: './assets/sfx/hit_medium_02.mp3',
   hit_medium_03: './assets/sfx/hit_medium_03.mp3',
   hit_medium_04: './assets/sfx/hit_medium_04.mp3',
   hit_medium_05: './assets/sfx/hit_medium_05.mp3',
   hit_medium_06: './assets/sfx/hit_medium_06.mp3',
+  hit_medium_07: './assets/sfx/hit_medium_07.mp3',
+  hit_medium_08: './assets/sfx/hit_medium_08.mp3',
   hit_heavy: './assets/sfx/hit_heavy.mp3',
   hit_heavy_02: './assets/sfx/hit_heavy_02.mp3',
   hit_heavy_03: './assets/sfx/hit_heavy_03.mp3',
   hit_heavy_04: './assets/sfx/hit_heavy_04.mp3',
   hit_heavy_05: './assets/sfx/hit_heavy_05.mp3',
   hit_heavy_06: './assets/sfx/hit_heavy_06.mp3',
+  hit_heavy_07: './assets/sfx/hit_heavy_07.mp3',
+  hit_heavy_08: './assets/sfx/hit_heavy_08.mp3',
   hit_snap_light: './assets/sfx/hit_snap_light.mp3',
   hit_snap_light_02: './assets/sfx/hit_snap_light_02.mp3',
   hit_snap_light_03: './assets/sfx/hit_snap_light_03.mp3',
   hit_snap_light_04: './assets/sfx/hit_snap_light_04.mp3',
+  hit_snap_light_05: './assets/sfx/hit_snap_light_05.mp3',
+  hit_snap_light_06: './assets/sfx/hit_snap_light_06.mp3',
   hit_snap_heavy: './assets/sfx/hit_snap_heavy.mp3',
   hit_snap_heavy_02: './assets/sfx/hit_snap_heavy_02.mp3',
   hit_snap_heavy_03: './assets/sfx/hit_snap_heavy_03.mp3',
   hit_snap_heavy_04: './assets/sfx/hit_snap_heavy_04.mp3',
+  hit_snap_heavy_05: './assets/sfx/hit_snap_heavy_05.mp3',
+  hit_snap_heavy_06: './assets/sfx/hit_snap_heavy_06.mp3',
   hit_counter: './assets/sfx/hit_counter.mp3',
   hit_counter_02: './assets/sfx/hit_counter_02.mp3',
   hit_counter_03: './assets/sfx/hit_counter_03.mp3',
@@ -222,12 +239,17 @@ export const SFX_MANIFEST = {
   millipe_guitar_hit: './assets/sfx/millipe_guitar_hit.mp3',
   millipe_guitar_hit_02: './assets/sfx/millipe_guitar_hit_02.mp3',
   millipe_guitar_hit_03: './assets/sfx/millipe_guitar_hit_03.mp3',
+  millipe_guitar_hit_04: './assets/sfx/millipe_guitar_hit_04.mp3',
+  millipe_guitar_hit_05: './assets/sfx/millipe_guitar_hit_05.mp3',
   millipe_guitar_cast: './assets/sfx/millipe_guitar_cast.mp3',
   millipe_paint_hit: './assets/sfx/millipe_paint_hit.mp3',
   millipe_paint_hit_02: './assets/sfx/millipe_paint_hit_02.mp3',
+  millipe_paint_hit_03: './assets/sfx/millipe_paint_hit_03.mp3',
+  millipe_paint_hit_04: './assets/sfx/millipe_paint_hit_04.mp3',
   millipe_paint_cast: './assets/sfx/millipe_paint_cast.mp3',
   mary_teacup_hit: './assets/sfx/mary_teacup_hit.mp3',
   mary_teacup_hit_02: './assets/sfx/mary_teacup_hit_02.mp3',
+  mary_teacup_hit_03: './assets/sfx/mary_teacup_hit_03.mp3',
   mary_champagne_pop: './assets/sfx/mary_champagne_pop.mp3',
   mary_champagne_fizz: './assets/sfx/mary_champagne_fizz.mp3',
   mary_phone_ring: './assets/sfx/mary_phone_ring.mp3',
@@ -283,6 +305,8 @@ export const SFX_MANIFEST = {
   special_hyper_finish_02: './assets/sfx/special_hyper_finish_02.mp3',
   lock_snap: './assets/sfx/lock_snap.mp3',
   ko_impact_boom: './assets/sfx/ko_impact_boom.mp3',
+  ko_impact_boom_02: './assets/sfx/ko_impact_boom_02.mp3',
+  ko_crowd_cheer: './assets/sfx/ko_crowd_cheer.mp3',
   quebra_tudo: './assets/sfx/quebra_tudo.mp3',
   burn_ignite: './assets/sfx/burn_ignite.mp3',
   special_fazol_call: './assets/sfx/special_fazol_call.mp3',
@@ -370,13 +394,18 @@ export const VOICE_MANIFEST = {
   voice_dog_attack_light_02: './assets/sfx/voice_dog_attack_light_02.mp3',
   voice_dog_attack_light_03: './assets/sfx/voice_dog_attack_light_03.mp3',
   voice_dog_attack_light_04: './assets/sfx/voice_dog_attack_light_04.mp3',
+  voice_dog_attack_light_05: './assets/sfx/voice_dog_attack_light_05.mp3',
+  voice_dog_attack_light_06: './assets/sfx/voice_dog_attack_light_06.mp3',
   voice_dog_attack_heavy: './assets/sfx/voice_dog_attack_heavy.mp3',
   voice_dog_attack_heavy_02: './assets/sfx/voice_dog_attack_heavy_02.mp3',
   voice_dog_attack_heavy_03: './assets/sfx/voice_dog_attack_heavy_03.mp3',
+  voice_dog_attack_heavy_04: './assets/sfx/voice_dog_attack_heavy_04.mp3',
   voice_dog_hurt_01: './assets/sfx/voice_dog_hurt_01.mp3',
   voice_dog_hurt_02: './assets/sfx/voice_dog_hurt_02.mp3',
   voice_ko: './assets/sfx/voice_ko.mp3',
   voice_ko_02: './assets/sfx/voice_ko_02.mp3',
+  voice_ko_03: './assets/sfx/voice_ko_03.mp3',
+  voice_female_ko: './assets/sfx/voice_female_ko.mp3',
   voice_special_fireball: './assets/sfx/voice_special_fireball.mp3',
   voice_special_fireball_02: './assets/sfx/voice_special_fireball_02.mp3',
   voice_special_fireball_03: './assets/sfx/voice_special_fireball_03.mp3',
@@ -444,24 +473,25 @@ export const VOICE_MANIFEST = {
 const AVAILABLE_VOICE_SLOTS = Object.keys(VOICE_MANIFEST);
 
 const SFX_VARIANTS = {
-  hit_light: ['hit_light', 'hit_light_02', 'hit_light_03', 'hit_light_04', 'hit_light_05', 'hit_light_06'],
-  hit_medium: ['hit_medium', 'hit_medium_02', 'hit_medium_03', 'hit_medium_04', 'hit_medium_05', 'hit_medium_06'],
-  hit_heavy: ['hit_heavy', 'hit_heavy_02', 'hit_heavy_03', 'hit_heavy_04', 'hit_heavy_05', 'hit_heavy_06'],
-  hit_snap_light: ['hit_snap_light', 'hit_snap_light_02', 'hit_snap_light_03', 'hit_snap_light_04'],
-  hit_snap_heavy: ['hit_snap_heavy', 'hit_snap_heavy_02', 'hit_snap_heavy_03', 'hit_snap_heavy_04'],
+  ko_impact_boom: ['ko_impact_boom', 'ko_impact_boom_02'],
+  hit_light: ['hit_light', 'hit_light_02', 'hit_light_03', 'hit_light_04', 'hit_light_05', 'hit_light_06', 'hit_light_07', 'hit_light_08'],
+  hit_medium: ['hit_medium', 'hit_medium_02', 'hit_medium_03', 'hit_medium_04', 'hit_medium_05', 'hit_medium_06', 'hit_medium_07', 'hit_medium_08'],
+  hit_heavy: ['hit_heavy', 'hit_heavy_02', 'hit_heavy_03', 'hit_heavy_04', 'hit_heavy_05', 'hit_heavy_06', 'hit_heavy_07', 'hit_heavy_08'],
+  hit_snap_light: ['hit_snap_light', 'hit_snap_light_02', 'hit_snap_light_03', 'hit_snap_light_04', 'hit_snap_light_05', 'hit_snap_light_06'],
+  hit_snap_heavy: ['hit_snap_heavy', 'hit_snap_heavy_02', 'hit_snap_heavy_03', 'hit_snap_heavy_04', 'hit_snap_heavy_05', 'hit_snap_heavy_06'],
   hit_counter: ['hit_counter', 'hit_counter_02', 'hit_counter_03'],
   hit_sweep: ['hit_sweep', 'hit_sweep_02', 'hit_sweep_03'],
   hit_launcher: ['hit_launcher', 'hit_launcher_02', 'hit_launcher_03'],
   hit_ground_slam: ['hit_ground_slam', 'hit_ground_slam_02', 'hit_ground_slam_03'],
-  millipe_guitar_hit: ['millipe_guitar_hit', 'millipe_guitar_hit_02', 'millipe_guitar_hit_03'],
-  millipe_paint_hit: ['millipe_paint_hit', 'millipe_paint_hit_02'],
-  mary_teacup_hit: ['mary_teacup_hit', 'mary_teacup_hit_02'],
+  millipe_guitar_hit: ['millipe_guitar_hit', 'millipe_guitar_hit_02', 'millipe_guitar_hit_03', 'millipe_guitar_hit_04', 'millipe_guitar_hit_05'],
+  millipe_paint_hit: ['millipe_paint_hit', 'millipe_paint_hit_02', 'millipe_paint_hit_03', 'millipe_paint_hit_04'],
+  mary_teacup_hit: ['mary_teacup_hit', 'mary_teacup_hit_02', 'mary_teacup_hit_03'],
   wall_hit: ['wall_hit_01', 'wall_hit_02', 'wall_hit_03'],
   virus_glitch: ['virus_glitch_01', 'virus_glitch_02'],
   parry_perfect: ['parry_perfect', 'parry_perfect_02'],
-  whoosh_light: ['whoosh_light', 'whoosh_light_02', 'whoosh_light_03', 'whoosh_light_04', 'whoosh_light_05'],
-  whoosh_medium: ['whoosh_medium', 'whoosh_medium_02', 'whoosh_medium_03', 'whoosh_medium_04', 'whoosh_medium_05'],
-  whoosh_heavy: ['whoosh_heavy', 'whoosh_heavy_02', 'whoosh_heavy_03', 'whoosh_heavy_04', 'whoosh_heavy_05'],
+  whoosh_light: ['whoosh_light', 'whoosh_light_02', 'whoosh_light_03', 'whoosh_light_04', 'whoosh_light_05', 'whoosh_light_06', 'whoosh_light_07'],
+  whoosh_medium: ['whoosh_medium', 'whoosh_medium_02', 'whoosh_medium_03', 'whoosh_medium_04', 'whoosh_medium_05', 'whoosh_medium_06', 'whoosh_medium_07'],
+  whoosh_heavy: ['whoosh_heavy', 'whoosh_heavy_02', 'whoosh_heavy_03', 'whoosh_heavy_04', 'whoosh_heavy_05', 'whoosh_heavy_06', 'whoosh_heavy_07'],
   whoosh_special: ['whoosh_special', 'whoosh_special_02', 'whoosh_special_03'],
   guard_light: ['guard_light', 'guard_light_02', 'guard_light_03'],
   guard_heavy: ['guard_heavy', 'guard_heavy_02', 'guard_heavy_03'],
@@ -478,7 +508,7 @@ const SFX_VARIANTS = {
   movement_step: ['movement_step_01', 'movement_step_02', 'movement_step_03', 'movement_step_04', 'movement_step_05', 'movement_step_06', 'movement_step_07', 'movement_step_08'],
   movement_jump: ['movement_jump', 'movement_jump_02', 'movement_jump_03'],
   movement_land: ['movement_land', 'movement_land_02', 'movement_land_03'],
-  movement_knockdown: ['movement_knockdown', 'movement_knockdown_02', 'movement_knockdown_03'],
+  movement_knockdown: ['movement_knockdown', 'movement_knockdown_02', 'movement_knockdown_03', 'movement_knockdown_04'],
   movement_getup: ['movement_getup', 'movement_getup_02'],
   movement_dash_forward: ['movement_dash_forward', 'movement_dash_forward_02', 'movement_dash_forward_03'],
   movement_dash_back: ['movement_dash_back', 'movement_dash_back_02', 'movement_dash_back_03']
@@ -493,16 +523,17 @@ const VOICE_VARIANTS = {
   voice_female_attack_heavy: ['voice_female_attack_heavy', 'voice_female_attack_heavy_02'],
   voice_female_hurt_light: ['voice_female_hurt_light', 'voice_female_hurt_light_02'],
   voice_female_hurt_heavy: ['voice_female_hurt_heavy', 'voice_female_hurt_heavy_02'],
+  voice_female_ko: ['voice_female_ko', 'voice_female_hurt_heavy'],
   voice_female_special: ['voice_female_special', 'voice_female_special_02'],
   voice_mary_attack_light: ['voice_mary_attack_light_01', 'voice_mary_attack_light_02'],
   voice_mary_attack_heavy: ['voice_mary_attack_heavy_01', 'voice_mary_attack_heavy_02'],
   voice_mary_hurt: ['voice_mary_hurt_01', 'voice_mary_hurt_02'],
-  voice_dog_attack_light: ['voice_dog_attack_light', 'voice_dog_attack_light_02', 'voice_dog_attack_light_03', 'voice_dog_attack_light_04'],
-  voice_dog_attack_heavy: ['voice_dog_attack_heavy', 'voice_dog_attack_heavy_02', 'voice_dog_attack_heavy_03'],
+  voice_dog_attack_light: ['voice_dog_attack_light', 'voice_dog_attack_light_02', 'voice_dog_attack_light_03', 'voice_dog_attack_light_04', 'voice_dog_attack_light_05', 'voice_dog_attack_light_06'],
+  voice_dog_attack_heavy: ['voice_dog_attack_heavy', 'voice_dog_attack_heavy_02', 'voice_dog_attack_heavy_03', 'voice_dog_attack_heavy_04'],
   voice_dog_hurt: ['voice_dog_hurt_01', 'voice_dog_hurt_02'],
   voice_special_fireball: ['voice_special_fireball', 'voice_special_fireball_02', 'voice_special_fireball_03'],
   voice_super_start: ['voice_super_start', 'voice_super_start_02'],
-  voice_ko: ['voice_ko', 'voice_ko_02']
+  voice_ko: ['voice_ko', 'voice_ko_02', 'voice_ko_03']
 };
 
 function clamp(v, min, max) {
@@ -850,7 +881,7 @@ export class AudioManager {
     for (let i = 0; i < sfxKeys.length; i++) {
       const key = sfxKeys[i];
       const url = SFX_MANIFEST[key];
-      if (key.startsWith('ui_') || key.startsWith('hit_') || key.startsWith('whoosh_') || key === 'quebra_tudo' || key === 'ko_impact_boom') {
+      if (key.startsWith('ui_') || key.startsWith('hit_') || key.startsWith('whoosh_') || key === 'quebra_tudo' || key.startsWith('ko_')) {
         if (this.rawPreloadCache[key]) {
           this._decodeArrayBuffer(key, this.rawPreloadCache[key].slice(0));
         } else {
@@ -1462,7 +1493,11 @@ export class AudioManager {
   playWweCall(key, { volume = 0.94, priority = false, cooldownMs = 650, delay = 0, duckRatio = 0.42 } = {}) {
     if (!this.announcerEnabled || !this.enabled || !this.ctx || !this.masterGain) return false;
     const buf = this.buffers[key];
-    if (!buf) return false;
+    if (!buf) {
+      const url = VOICE_MANIFEST[key] || SFX_MANIFEST[key];
+      if (url) this._loadBuffer(key, url);
+      return false;
+    }
     const nowMs = typeof performance !== 'undefined' ? performance.now() : Date.now();
     if (!priority && nowMs - this._lastWweCallAt < cooldownMs) return false;
     this._lastWweCallAt = nowMs;
@@ -1598,30 +1633,83 @@ export class AudioManager {
     return this.playWweCall('announcer_parry', { volume: 0.88, priority: false, cooldownMs: 1200 });
   }
 
-  playKoImpact(x = STAGE.width * 0.5) {
+  _playDirectMasterSample(key, { volume = 1.0, delay = 0, rate = 1.0 } = {}) {
     if (!this.enabled || !this.ctx || !this.masterGain) return false;
-    this.duckBgm(1.65, 0.34);
-    const ok = this._playSample('ko_impact_boom', {
-      volume: 0.96,
-      pitchMin: 0.98,
-      pitchMax: 1.02,
-      volMin: 1.0,
-      volMax: 1.0,
-      priority: true,
-      x
+    const buf = this.buffers[key];
+    if (!buf) return false;
+    try {
+      const now = this.ctx.currentTime;
+      const startAt = now + Math.max(0, delay);
+      const src = this.ctx.createBufferSource();
+      src.buffer = buf;
+      src.playbackRate.setValueAtTime(clamp(rate, 0.5, 2.0), startAt);
+      const gain = this.ctx.createGain();
+      gain.gain.setValueAtTime(clamp(volume, 0, 1.35), startAt);
+      src.connect(gain);
+      gain.connect(this.masterGain);
+      src.onended = () => {
+        try { src.disconnect(); gain.disconnect(); } catch (_) {}
+      };
+      src.start(startAt);
+      return true;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  _playSynthKoSubPunch() {
+    if (!this.enabled || !this.ctx || !this.masterGain) return;
+    try {
+      const now = this.ctx.currentTime;
+      const osc = this.ctx.createOscillator();
+      const g = this.ctx.createGain();
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(118, now);
+      osc.frequency.exponentialRampToValueAtTime(34, now + 0.36);
+      g.gain.setValueAtTime(0.001, now);
+      g.gain.linearRampToValueAtTime(0.62, now + 0.008);
+      g.gain.exponentialRampToValueAtTime(0.001, now + 0.42);
+      osc.connect(g);
+      g.connect(this.masterGain);
+      osc.start(now);
+      osc.stop(now + 0.44);
+    } catch (_) {}
+  }
+
+  playKoImpact(x = STAGE.width * 0.5, { keepRhythm = false, withCrowd = true } = {}) {
+    if (!this.enabled || !this.ctx || !this.masterGain) return false;
+    if (this.ctx.state === 'suspended') {
+      this.ctx.resume().catch(() => {});
+    }
+    // Em transicao de round (Round 1 -> Round 2), mantem o ritmo da trilha vivo (duck suave 0.56 em vez de silencio)!
+    this.duckBgm(keepRhythm ? 1.25 : 1.55, keepRhythm ? 0.56 : 0.40);
+    const boomKey = this._pickSfxVariant('ko_impact_boom');
+    const ok = this._playDirectMasterSample(boomKey, {
+      volume: 1.06,
+      rate: randomRange(0.98, 1.02)
     });
     if (!ok) {
-      return this._playSample(this._pickSfxVariant('hit_ground_slam'), { volume: 0.92, rate: 0.78, priority: true, x });
+      this._playSample(this._pickSfxVariant('hit_heavy'), { volume: 1.05, rate: 0.88, priority: true, x });
+      this._playSample(this._pickSfxVariant('hit_ground_slam'), { volume: 0.96, rate: 0.80, priority: true, x });
+      this._playSynthKoSubPunch();
+    }
+    // Torcida explode logo atras do impacto pra nunca ficar vacuo silencioso entre rounds ou na troca pro outro!
+    if (withCrowd) {
+      this._playDirectMasterSample('ko_crowd_cheer', {
+        volume: keepRhythm ? 0.52 : 0.60,
+        delay: 0.07,
+        rate: randomRange(0.98, 1.03)
+      });
     }
     return true;
   }
 
   playWweVictory({ timeOver = false, perfect = false, isBoss = false } = {}) {
-    if (timeOver) return this.playWweCall('announcer_time_over_wwe', { volume: 0.96, priority: true });
-    if (isBoss) return this.playWweCall('announcer_game_over_wwe', { volume: 0.98, priority: true, delay: 0.15 });
-    if (perfect) return this.playWweCall('announcer_perfect_wwe', { volume: 0.96, priority: true, delay: 0.12 });
+    if (timeOver) return this.playWweCall('announcer_time_over_wwe', { volume: 0.96, priority: true, delay: 0.03 });
+    if (isBoss) return this.playWweCall('announcer_game_over_wwe', { volume: 0.98, priority: true, delay: 0.08 });
+    if (perfect) return this.playWweCall('announcer_perfect_wwe', { volume: 0.96, priority: true, delay: 0.06 });
     const key = Math.random() < 0.55 ? 'announcer_ko_wwe' : 'announcer_victory_wwe';
-    return this.playWweCall(key, { volume: 0.95, priority: true, delay: 0.10 });
+    return this.playWweCall(key, { volume: 0.98, priority: true, delay: 0.05 });
   }
 
   playTeslaZap(x, volume = 0.62) {
@@ -2449,14 +2537,22 @@ export class AudioManager {
       if (key === 'voice_attack_light') return 'voice_female_attack_light';
       if (key === 'voice_attack_heavy') return 'voice_female_attack_heavy';
       if (key === 'voice_hurt_light') return 'voice_female_hurt_light';
-      if (key === 'voice_hurt_heavy' || key === 'voice_ko') return 'voice_female_hurt_heavy';
+      if (key === 'voice_hurt_heavy') return 'voice_female_hurt_heavy';
+      if (key === 'voice_ko') return 'voice_female_ko';
       if (key === 'voice_special_fireball' || key === 'voice_super_start') return 'voice_female_special';
-    } else if (id === 'MARY' || id === 'NIKELE') {
-      // Voz feminina (Mary madura / Nikele Bruxa)
+    } else if (id === 'MARY') {
+      // Voz dedicada da Mary (anime enérgica + K.O. feminino!)
+      if (key === 'voice_attack_light') return 'voice_mary_attack_light';
+      if (key === 'voice_attack_heavy' || key === 'voice_special_fireball' || key === 'voice_super_start') return 'voice_mary_attack_heavy';
+      if (key === 'voice_hurt_light' || key === 'voice_hurt_heavy') return 'voice_mary_hurt';
+      if (key === 'voice_ko') return 'voice_female_ko';
+    } else if (id === 'NIKELE') {
+      // Voz feminina (Nikele Bruxa)
       if (key === 'voice_attack_light') return 'voice_female_attack_light';
       if (key === 'voice_attack_heavy' || key === 'voice_special_fireball' || key === 'voice_super_start') return 'voice_female_attack_heavy';
       if (key === 'voice_hurt_light') return 'voice_female_hurt_light';
-      if (key === 'voice_hurt_heavy' || key === 'voice_ko') return 'voice_female_hurt_heavy';
+      if (key === 'voice_hurt_heavy') return 'voice_female_hurt_heavy';
+      if (key === 'voice_ko') return 'voice_female_ko';
     } else if (id === 'PYX_KARAMELO') {
       if (key === 'voice_attack_light') return 'voice_dog_attack_light';
       if (key === 'voice_attack_heavy' || key === 'voice_special_fireball' || key === 'voice_super_start') {

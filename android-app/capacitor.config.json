@@ -1,6 +1,6 @@
 {
   "appId": "games.boraprarua.app",
-  "appName": "Bora Pra Rua",
+  "appName": "Bora",
   "webDir": "www",
   "server": {
     "androidScheme": "https",
