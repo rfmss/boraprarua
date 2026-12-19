@@ -203,7 +203,7 @@ for (let i = 0; i < PROJECTILE_POOL_SIZE; i++) {
 // Retângulo reutilizável para colisão de projétil (Zero-GC)
 const projRect = { x: 0, y: 0, w: 0, h: 0 };
 
-const APP_VERSION = 'v0.58.3';
+const APP_VERSION = 'v0.58.4';
 
 // Mantém --app-vh cravado na altura visível real do Chrome/Safari mobile (evita barra inferior comer o jogo!)
 function syncMobileViewportHeight() {
@@ -971,6 +971,11 @@ let millipeExplodeUseAbraco = true;
 
 function triggerExplodeFinisher() {
   hideFinishWindow();
+  // Limpa quaisquer projéteis voando ou 2º projétil atrasado do Millipe pra nunca congelarem em cima do EXPLODE!
+  state.delayedProj = null;
+  for (let i = 0; i < PROJECTILE_POOL_SIZE; i++) {
+    projectiles[i].active = false;
+  }
   const maryDockEl = document.getElementById('mary-call-dock');
   if (maryDockEl) maryDockEl.hidden = true;
   // Se a Mary estiver em campo na hora do EXPLODE, ela sai correndo animada (16 frames) devolvendo pros Millipe!
@@ -1039,6 +1044,10 @@ function triggerExplodeFinisher() {
 
 function triggerVictory(bannerText = 'K.O.!!') {
   if (state.victory.active) return;
+  state.delayedProj = null;
+  for (let i = 0; i < PROJECTILE_POOL_SIZE; i++) {
+    projectiles[i].active = false;
+  }
   const maryDockEl = document.getElementById('mary-call-dock');
   if (maryDockEl) maryDockEl.hidden = true;
   if (hero && hero.maryActive) {
@@ -1332,6 +1341,7 @@ window.__bprTriggerTaFerrado = () => triggerTaFerrado(true);
 
 function resetRound(playIntro = true) {
   taFerradoRoundCount = 0;
+  state.delayedProj = null;
   sound.stopAllCinemaAudio(0.08);
   hero.resetForRound(280, 1);
   dummy.resetForRound(560, -1);
@@ -1643,9 +1653,12 @@ function spawnProjectileFromPool(fighter, move) {
     const guitarFirst = Math.random() < 0.5;
     slot.kind = guitarFirst ? 'millipeGuitar' : 'millipeBrush';
     state.delayedProj = {
-      timer: 8,
+      timer: 11,
       fighter,
       move,
+      facing: fighter.facing,
+      x: fighter.x + fighter.facing * spec.offsetX,
+      y: fighter.y + spec.offsetY - 6,
       kind: guitarFirst ? 'millipeBrush' : 'millipeGuitar'
     };
   } else if (slot.kind === 'maryTea') {
@@ -3863,41 +3876,56 @@ function stepSimulation() {
 
   // === 2º PROJÉTIL ATRASADO DO MILLIPE (VIOLÃO <-> PINCEL) + BOTÃO TAG-IN DA MARY ===
   if (state.delayedProj) {
-    state.delayedProj.timer--;
-    if (state.delayedProj.timer <= 0) {
-      const dp = state.delayedProj;
+    const dp = state.delayedProj;
+    const cancelDelayed = Boolean(
+      state.explode.active ||
+      state.victory.active ||
+      state.roundBreak.active ||
+      state.finishWindow.active ||
+      !dp.fighter ||
+      dp.fighter.state === 'HITSTUN' ||
+      dp.fighter.state === 'KNOCKDOWN' ||
+      dp.fighter.hp <= 0
+    );
+    if (cancelDelayed) {
       state.delayedProj = null;
-      const spec = dp.move.projectile;
-      let slot = null;
-      for (let pi = 0; pi < PROJECTILE_POOL_SIZE; pi++) {
-        if (!projectiles[pi].active) { slot = projectiles[pi]; break; }
+    } else {
+      dp.timer--;
+      if (dp.timer <= 0) {
+        state.delayedProj = null;
+        const spec = dp.move.projectile;
+        let slot = null;
+        for (let pi = 0; pi < PROJECTILE_POOL_SIZE; pi++) {
+          if (!projectiles[pi].active) { slot = projectiles[pi]; break; }
+        }
+        if (!slot) slot = projectiles[0];
+        slot.active = true;
+        slot.kind = dp.kind;
+        slot.setsFire = false;
+        slot.socialKind = 0;
+        slot.socialSeed = 0;
+        slot.label = '';
+        slot.owner = dp.fighter.id;
+        slot.facing = dp.facing;
+        slot.x = dp.x;
+        slot.y = dp.y;
+        // Cadência limpa (0.94x) para o 2º projétil nunca alcançar nem embolar em cima do 1º!
+        slot.vx = dp.facing * (spec.speed * 0.94);
+        slot.vy = spec.vy || 0;
+        slot.radius = spec.radius;
+        slot.damage = spec.damage;
+        slot.chip = spec.chip;
+        slot.hitstun = spec.hitstun;
+        slot.blockstun = spec.blockstun;
+        slot.hitstop = spec.hitstop;
+        slot.pushback = spec.pushback;
+        slot.launchY = spec.launchY || 0;
+        slot.colorOuter = spec.colorOuter;
+        slot.colorInner = spec.colorInner;
+        slot.hitsLeft = spec.hits || 1;
+        slot.hitCooldown = 0;
+        slot.isSuper = false;
       }
-      if (!slot) slot = projectiles[0];
-      slot.active = true;
-      slot.kind = dp.kind;
-      slot.setsFire = false;
-      slot.socialKind = 0;
-      slot.socialSeed = 0;
-      slot.label = '';
-      slot.owner = dp.fighter.id;
-      slot.facing = dp.fighter.facing;
-      slot.x = dp.fighter.x + dp.fighter.facing * spec.offsetX;
-      slot.y = dp.fighter.y + spec.offsetY - 8;
-      slot.vx = dp.fighter.facing * (spec.speed * 1.06);
-      slot.vy = spec.vy || 0;
-      slot.radius = spec.radius;
-      slot.damage = spec.damage;
-      slot.chip = spec.chip;
-      slot.hitstun = spec.hitstun;
-      slot.blockstun = spec.blockstun;
-      slot.hitstop = spec.hitstop;
-      slot.pushback = spec.pushback;
-      slot.launchY = spec.launchY || 0;
-      slot.colorOuter = spec.colorOuter;
-      slot.colorInner = spec.colorInner;
-      slot.hitsLeft = spec.hits || 1;
-      slot.hitCooldown = 0;
-      slot.isSuper = false;
     }
   }
   const maryDockEl = document.getElementById('mary-call-dock');
@@ -4059,8 +4087,14 @@ function stepSimulation() {
     }
 
     if (p.y > STAGE.floorY - 6) {
-      // Estrela aérea (AIR_SP) também se dissipa em anel ao tocar a calçada!
-      spawnParticle('starBurst', p.x, STAGE.floorY - 14, 0, 0, 0.86, 0, '#e52432', 18);
+      // Estrela aérea / Violão / Pincel aéreo se dissipam no chão com seu VFX próprio!
+      if (p.kind === 'millipeBrush') {
+        spawnParticle('millipePaintSplatter', p.x, STAGE.floorY - 18, 0, 0, 148, 0, '#d62839', 18);
+      } else if (p.kind === 'millipeGuitar') {
+        spawnParticle('millipeNotesBurst', p.x, STAGE.floorY - 18, 0, 0, 152, 0, '#ffd166', 18);
+      } else {
+        spawnParticle('starBurst', p.x, STAGE.floorY - 14, 0, 0, 0.86, 0, '#e52432', 18);
+      }
       p.active = false;
     } else if (p.x < -90 || p.x > STAGE.width + 90) {
       p.active = false;

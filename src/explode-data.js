@@ -592,7 +592,7 @@ export const EXPLODE_TIMELINES = {
         t1: 236,
         act: 'stageWide4x4',
         sheet: 'millipeAbraco',
-        width: 486,
+        width: 344,
         footRatio: 0.9306,
         groundDy: 2,
         shadow: true,
