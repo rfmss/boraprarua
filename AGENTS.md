@@ -7,7 +7,7 @@ Repositório: **`rfmss/boraprarua`** (branch `main`, publicação direta em `htt
 Quando o autor disser **`bora pra rua`** (mesmo sem contexto extra, em qualquer máquina ou chat):
 1. Rode `git pull --ff-only origin main`.
 2. Leia [`HANDOFF.md`](HANDOFF.md) e [`docs/prompts/FILA-SPRITES-ELENCO.md`](docs/prompts/FILA-SPRITES-ELENCO.md).
-3. Mostre um resumo de 5–6 linhas do estado atual e dos 3 próximos passos naturais, perguntando qual puxar (ou execute direto se o autor já trouxe uma folha/pedido).
+3. Mostre um resumo de 5–6 linhas do estado atual e dos 3 próximos passos naturais, incluindo sempre o lembrete do **Painel de Opiniões** (`https://boraprarua.games/painel-dev.html` / [`docs/PAINEL-OPINIOES.md`](docs/PAINEL-OPINIOES.md)) pra conferir pedidos e bugs da Oficina do Beta, perguntando qual puxar (ou execute direto se o autor já trouxe uma folha/pedido).
 
 ## Regras Vivas do Projeto (Nunca Quebrar)
 

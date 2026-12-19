@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>Painel do Criador — Opiniões Bora Pra Rua</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      min-height: 100dvh;
+      background: #141926;
+      color: #f2f1eb;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .card {
+      width: min(520px, 100%);
+      background: #1e2538;
+      border: 3px solid #0a0f1c;
+      box-shadow: 6px 6px 0 #0a0f1c;
+      padding: 22px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    h1 {
+      font-size: 22px;
+      font-weight: 900;
+      letter-spacing: 0.03em;
+      color: #fed501;
+      text-transform: uppercase;
+    }
+    p.sub {
+      font-size: 13.5px;
+      line-height: 1.45;
+      color: #c8d0e2;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 4px;
+    }
+    a.btn {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      padding: 12px 13px;
+      text-decoration: none;
+      color: #f8f7f2;
+      font-weight: 800;
+      font-size: 14px;
+      border: 2px solid #0a0f1c;
+      box-shadow: 3px 3px 0 #0a0f1c;
+      transition: transform 80ms ease, filter 80ms ease;
+    }
+    a.btn:hover { filter: brightness(1.08); }
+    a.btn:active { transform: translate(2px, 2px); box-shadow: 1px 1px 0 #0a0f1c; }
+    a.btn small { font-size: 11px; font-weight: 600; opacity: 0.9; }
+    a.btn.full { grid-column: 1 / -1; }
+    .c-all { background: #d91c22; }
+    .c-char { background: #0034d0; }
+    .c-stage { background: #018f45; }
+    .c-idea { background: #7b2cbf; }
+    .c-bug { background: #c74a00; }
+    .c-pulse { background: #fed501; color: #0a0f1c; }
+    .c-mail { background: #2d3852; color: #e9edf7; }
+    .tip {
+      margin-top: 4px;
+      padding: 10px 12px;
+      background: #141a29;
+      border-left: 4px solid #fed501;
+      font-size: 12.5px;
+      line-height: 1.45;
+      color: #cbd3e6;
+    }
+    .tip strong { color: #fed501; }
+    @media (max-width: 460px) {
+      .grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <main class="card">
+    <h1>★ Painel de Opiniões • Bora Pra Rua</h1>
+    <p class="sub">
+      Salve esta página nos favoritos do celular. Tudo que os jogadores enviam na <strong>Oficina do Beta</strong> (sem sair do jogo!) cai organizado nos filtros abaixo:
+    </p>
+
+    <div class="grid">
+      <a class="btn full c-all" href="https://boraprarua.goatcounter.com/?filter=fb%2F" target="_blank" rel="noopener">
+        <span>📥 VER TODAS AS OPINIÕES (fb/)</span>
+        <small>Tudo junto: ideias, bugs e notas recebidas</small>
+      </a>
+
+      <a class="btn c-char" href="https://boraprarua.goatcounter.com/?filter=fb%2Fchar%2F" target="_blank" rel="noopener">
+        <span>★ LUTADORES PEDIDOS</span>
+        <small>Soma automaticamente os mais pedidos</small>
+      </a>
+
+      <a class="btn c-stage" href="https://boraprarua.goatcounter.com/?filter=fb%2Fstage%2F" target="_blank" rel="noopener">
+        <span>🗺️ CENÁRIOS PEDIDOS</span>
+        <small>Lugares do Brasil sugeridos</small>
+      </a>
+
+      <a class="btn c-idea" href="https://boraprarua.goatcounter.com/?filter=fb%2Fidea%2F" target="_blank" rel="noopener">
+        <span>💡 GOLPES &amp; IDEIAS</span>
+        <small>Sugestões gerais de gameplay</small>
+      </a>
+
+      <a class="btn c-bug" href="https://boraprarua.goatcounter.com/?filter=fb%2Fbug%2F" target="_blank" rel="noopener">
+        <span>🐛 BUGS REPORTADOS</span>
+        <small>Já traz versão, lutador, palco e aparelho</small>
+      </a>
+
+      <a class="btn full c-pulse" href="https://boraprarua.goatcounter.com/?filter=fb%2Fpulse%2F" target="_blank" rel="noopener">
+        <span>⭐ NOTAS &amp; COMENTÁRIOS DOS JOGADORES</span>
+        <small>Termômetro rápido de quem jogou</small>
+      </a>
+
+      <a class="btn full c-mail" href="https://boraprarua.goatcounter.com/user/pref" target="_blank" rel="noopener">
+        <span>✉️ ATIVAR RESUMO NO E-MAIL (GOATCOUNTER)</span>
+        <small>Em "Email reports", marque Weekly ou Daily pra nunca esquecer!</small>
+      </a>
+    </div>
+
+    <div class="tip">
+      <strong>Dica rápida:</strong> No GoatCounter, selecione o período lá no topo (ex.: <em>Last 30 days</em> ou <em>Quarter</em>) e clique em qualquer linha para ver o texto completo no campo <em>Title</em>.
+    </div>
+  </main>
+</body>
+</html>
