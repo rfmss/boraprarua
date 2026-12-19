@@ -202,7 +202,7 @@ for (let i = 0; i < PROJECTILE_POOL_SIZE; i++) {
 // Retângulo reutilizável para colisão de projétil (Zero-GC)
 const projRect = { x: 0, y: 0, w: 0, h: 0 };
 
-const APP_VERSION = 'v0.57.4';
+const APP_VERSION = 'v0.57.5';
 const BOOT_OPENED_AT = Date.now();
 
 const state = {
