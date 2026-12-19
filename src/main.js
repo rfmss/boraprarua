@@ -202,7 +202,7 @@ for (let i = 0; i < PROJECTILE_POOL_SIZE; i++) {
 // Retângulo reutilizável para colisão de projétil (Zero-GC)
 const projRect = { x: 0, y: 0, w: 0, h: 0 };
 
-const APP_VERSION = 'v0.57.5';
+const APP_VERSION = 'v0.57.6';
 const BOOT_OPENED_AT = Date.now();
 
 const state = {
@@ -6528,6 +6528,85 @@ if (btnReduceFlash) {
     try { localStorage.setItem('bpr_reduce_flash', state.reduceFlash ? '1' : '0'); } catch (_) {}
     syncReduceFlashUI();
     sound.playToggle(state.reduceFlash);
+  });
+}
+
+// Seletor de cor do LED do direcional (6 cores: rosa, azul, verde, amarelo, vermelho, branco)
+const DPAD_LED_COLORS = [
+  { id: 'rosa', label: 'ROSA' },
+  { id: 'azul', label: 'AZUL' },
+  { id: 'verde', label: 'VERDE' },
+  { id: 'amarelo', label: 'AMARELO' },
+  { id: 'vermelho', label: 'VERMELHO' },
+  { id: 'branco', label: 'BRANCO' }
+];
+const DPAD_LED_KEY = 'bpr_dpad_led_v1';
+let currentDpadLed = 'rosa';
+let dpadLedPreviewTimer = 0;
+const dpadLedSwatches = Array.from(document.querySelectorAll('[data-dpad-led-opt]'));
+const btnPauseDpadLed = document.getElementById('btn-pause-dpad-led');
+const pauseDpadLedDot = document.getElementById('pause-dpad-led-dot');
+const pauseDpadLedLabel = document.getElementById('pause-dpad-led-label');
+
+function applyDpadLedColor(colorId, { save = true, preview = false } = {}) {
+  const found = DPAD_LED_COLORS.find((c) => c.id === colorId) || DPAD_LED_COLORS[0];
+  currentDpadLed = found.id;
+  if (dpadZone) {
+    if (found.id === 'rosa') delete dpadZone.dataset.dpadLed;
+    else dpadZone.dataset.dpadLed = found.id;
+  }
+  for (let i = 0; i < dpadLedSwatches.length; i++) {
+    const sw = dpadLedSwatches[i];
+    const active = sw.dataset.dpadLedOpt === found.id;
+    sw.classList.toggle('active', active);
+    sw.setAttribute('aria-checked', String(active));
+  }
+  if (pauseDpadLedLabel) pauseDpadLedLabel.textContent = found.label;
+  if (pauseDpadLedDot) {
+    pauseDpadLedDot.className = `pause-led-dot is-${found.id}`;
+  }
+  if (save) {
+    try { localStorage.setItem(DPAD_LED_KEY, found.id); } catch (_) {}
+  }
+  if (preview && dpadZone) {
+    if (dpadLedPreviewTimer) clearTimeout(dpadLedPreviewTimer);
+    dpadZone.dataset.dpadState = 'UL';
+    dpadLedPreviewTimer = window.setTimeout(() => {
+      dpadLedPreviewTimer = 0;
+      if (input && typeof input._syncDpadVisual === 'function') {
+        input._lastDpadVisual = '';
+        input._syncDpadVisual();
+      } else if (dpadZone) {
+        dpadZone.dataset.dpadState = 'N';
+      }
+    }, 900);
+  }
+}
+
+try {
+  const savedLed = localStorage.getItem(DPAD_LED_KEY);
+  if (savedLed) applyDpadLedColor(savedLed, { save: false, preview: false });
+  else applyDpadLedColor('rosa', { save: false, preview: false });
+} catch (_) {
+  applyDpadLedColor('rosa', { save: false, preview: false });
+}
+
+for (let i = 0; i < dpadLedSwatches.length; i++) {
+  const sw = dpadLedSwatches[i];
+  sw.addEventListener('click', () => {
+    sound.unlock();
+    applyDpadLedColor(sw.dataset.dpadLedOpt, { save: true, preview: true });
+    sound.playUiConfirm();
+  });
+}
+
+if (btnPauseDpadLed) {
+  btnPauseDpadLed.addEventListener('click', () => {
+    sound.unlock();
+    const idx = DPAD_LED_COLORS.findIndex((c) => c.id === currentDpadLed);
+    const next = DPAD_LED_COLORS[(idx + 1) % DPAD_LED_COLORS.length];
+    applyDpadLedColor(next.id, { save: true, preview: false });
+    sound.playUiConfirm();
   });
 }
 

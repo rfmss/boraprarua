@@ -1,4 +1,4 @@
-const CACHE_NAME = 'bora-pra-rua-v0.57.5';
+const CACHE_NAME = 'bora-pra-rua-v0.57.6';
 const CORE_ASSETS = [
   './',
   './index.html',
@@ -14,10 +14,10 @@ const CORE_ASSETS = [
   './assets/icon.svg',
   './assets/logo-bora-pra-rua.webp?v=0.55.0',
   './assets/logo-bone.webp',
-  './assets/ui/dpad-states.webp?v=0.57.5',
+  './assets/ui/dpad-states.webp?v=0.57.6',
   './assets/ui/arcade-btn-faces.webp',
-  './styles/main.css?v=0.57.5',
-  './src/main.js?v=0.57.5',
+  './styles/main.css?v=0.57.6',
+  './src/main.js?v=0.57.6',
   './src/constants.js',
   './src/menu-nav.js',
   './src/audio.js',
@@ -507,6 +507,11 @@ const MEDIA_ASSETS = [
   './assets/ui/arrow-left.webp',
   './assets/ui/arrow-right.webp',
   './assets/ui/arrow-up.webp',
+  './assets/ui/dpad-states-amarelo.webp',
+  './assets/ui/dpad-states-azul.webp',
+  './assets/ui/dpad-states-branco.webp',
+  './assets/ui/dpad-states-verde.webp',
+  './assets/ui/dpad-states-vermelho.webp',
   './assets/ui/guide-icons-sheet.webp',
   './assets/ui/ico-btn-super.webp',
   './assets/ui/ico-dash-back.webp',
