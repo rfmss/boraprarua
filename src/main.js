@@ -8,6 +8,7 @@ import {
   INTRO_FIGHT_FRAMES,
   INTRO_FIGHT_LOCK_FRAMES,
   INTRO_TITLE_FRAMES,
+  MOVES,
   PALETTE,
   ROSTER,
   ROUND_TIME_FRAMES,
@@ -203,7 +204,7 @@ for (let i = 0; i < PROJECTILE_POOL_SIZE; i++) {
 // Retângulo reutilizável para colisão de projétil (Zero-GC)
 const projRect = { x: 0, y: 0, w: 0, h: 0 };
 
-const APP_VERSION = 'v0.58.5';
+const APP_VERSION = 'v0.58.6';
 
 // Mantém --app-vh cravado na altura visível real do Chrome/Safari mobile (evita barra inferior comer o jogo!)
 function syncMobileViewportHeight() {
