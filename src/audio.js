@@ -282,6 +282,7 @@ export const SFX_MANIFEST = {
   special_hyper_finish: './assets/sfx/special_hyper_finish.mp3',
   special_hyper_finish_02: './assets/sfx/special_hyper_finish_02.mp3',
   lock_snap: './assets/sfx/lock_snap.mp3',
+  ko_impact_boom: './assets/sfx/ko_impact_boom.mp3',
   quebra_tudo: './assets/sfx/quebra_tudo.mp3',
   burn_ignite: './assets/sfx/burn_ignite.mp3',
   special_fazol_call: './assets/sfx/special_fazol_call.mp3',
@@ -849,7 +850,7 @@ export class AudioManager {
     for (let i = 0; i < sfxKeys.length; i++) {
       const key = sfxKeys[i];
       const url = SFX_MANIFEST[key];
-      if (key.startsWith('ui_') || key.startsWith('hit_') || key.startsWith('whoosh_') || key === 'quebra_tudo') {
+      if (key.startsWith('ui_') || key.startsWith('hit_') || key.startsWith('whoosh_') || key === 'quebra_tudo' || key === 'ko_impact_boom') {
         if (this.rawPreloadCache[key]) {
           this._decodeArrayBuffer(key, this.rawPreloadCache[key].slice(0));
         } else {
@@ -1394,6 +1395,7 @@ export class AudioManager {
       if (!el) return;
       try {
         this.pauseBgm();
+        this.bgmStartPending = false;
         el.loop = false;
         el.onended = () => {
           el.onended = null;
@@ -1403,6 +1405,7 @@ export class AudioManager {
           }
         };
         el.src = outroUrl;
+        try { el.load(); } catch (_) {}
         el.currentTime = 0;
         this.startBgm();
         if (this.ctx && this.bgmBus) {
@@ -1593,6 +1596,24 @@ export class AudioManager {
     if (nowMs - this._lastWweParryAt < 3500) return false;
     this._lastWweParryAt = nowMs;
     return this.playWweCall('announcer_parry', { volume: 0.88, priority: false, cooldownMs: 1200 });
+  }
+
+  playKoImpact(x = STAGE.width * 0.5) {
+    if (!this.enabled || !this.ctx || !this.masterGain) return false;
+    this.duckBgm(1.65, 0.34);
+    const ok = this._playSample('ko_impact_boom', {
+      volume: 0.96,
+      pitchMin: 0.98,
+      pitchMax: 1.02,
+      volMin: 1.0,
+      volMax: 1.0,
+      priority: true,
+      x
+    });
+    if (!ok) {
+      return this._playSample(this._pickSfxVariant('hit_ground_slam'), { volume: 0.92, rate: 0.78, priority: true, x });
+    }
+    return true;
   }
 
   playWweVictory({ timeOver = false, perfect = false, isBoss = false } = {}) {

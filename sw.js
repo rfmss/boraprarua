@@ -1,4 +1,4 @@
-const CACHE_NAME = 'bora-pra-rua-v0.57.0';
+const CACHE_NAME = 'bora-pra-rua-v0.57.1';
 const CORE_ASSETS = [
   './',
   './index.html',
@@ -14,8 +14,8 @@ const CORE_ASSETS = [
   './assets/logo-bone.webp',
   './assets/ui/dpad-states.webp',
   './assets/ui/arcade-btn-faces.webp',
-  './styles/main.css?v=0.57.0',
-  './src/main.js?v=0.57.0',
+  './styles/main.css?v=0.57.1',
+  './src/main.js?v=0.57.1',
   './src/constants.js',
   './src/menu-nav.js',
   './src/audio.js',
@@ -204,6 +204,7 @@ const MEDIA_ASSETS = [
   './assets/sfx/hit_sweep_02.mp3',
   './assets/sfx/hit_sweep_03.mp3',
   './assets/sfx/janeral_boom.mp3',
+  './assets/sfx/ko_impact_boom.mp3',
   './assets/sfx/lock_snap.mp3',
   './assets/sfx/mary_champagne_fizz.mp3',
   './assets/sfx/mary_champagne_pop.mp3',

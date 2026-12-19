@@ -573,8 +573,13 @@ function triggerRoundBreak(winner, bannerText) {
     dummy.state = 'KNOCKDOWN';
     dummy.vx = hero.facing * 4.5;
     hero.startVictory();
+    if (typeof sound.playKoImpact === 'function') sound.playKoImpact(dummy.x);
+    sound.playKnockdown(dummy.x);
+    if (input && typeof input.triggerImpactRumble === 'function') {
+      input.triggerImpactRumble([60, 30, 120], 0.95, 0.75, 260);
+    }
     if (typeof sound.playWweCall === 'function') {
-      sound.playWweCall('announcer_ko_wwe', { volume: 0.94, priority: true });
+      sound.playWweCall('announcer_ko_wwe', { volume: 0.96, priority: true, delay: 0.14 });
     }
   } else {
     hero.koLocked = true;
@@ -586,6 +591,10 @@ function triggerRoundBreak(winner, bannerText) {
     dummy.moveFrame = 0;
     dummy.vx = 0;
     dummy.vy = 0;
+    if (typeof sound.playKoImpact === 'function') sound.playKoImpact(hero.x);
+    if (input && typeof input.triggerImpactRumble === 'function') {
+      input.triggerImpactRumble([80, 40, 140], 1.0, 0.80, 300);
+    }
     sound.playVoice('voice_ko', hero.x, hero.profile ? hero.profile.id : '');
     sound.playKnockdown(hero.x);
   }
@@ -994,6 +1003,10 @@ function triggerVictory(bannerText = 'K.O.!!') {
   const usedAntiDefeat = Boolean(state.assist && state.assist.roundSaves > 0);
   const isPerfectWin = Boolean(hero && hero.hp >= hero.maxHp * 0.99 && !usedAntiDefeat);
   const isBossWin = state.stageId === 'QUANTICO_NE';
+  // 0. Impacto K.O. / Fechamento de round (sempre toca, mesmo se o Narrador estiver OFF!)
+  if (typeof sound.playKoImpact === 'function') {
+    sound.playKoImpact(dummy ? dummy.x : STAGE.width * 0.5);
+  }
   // 1. Locutor WWE anuncia o fim de round!
   if (typeof sound.playWweVictory === 'function') {
     sound.playWweVictory({ timeOver: isTimeOverWin, perfect: isPerfectWin, isBoss: isBossWin });
