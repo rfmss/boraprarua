@@ -1,16 +1,59 @@
-# Bora Pra Rua
+<div align="center">
 
-Jogo de luta 2D leve, fluido e focado em *game feel* para Android (PWA em tela cheia paisagem), unindo combos **Marvel vs. Capcom 2** (*Air Rave* + `LP→MP` / `LK→MK` + *Hyper Background*), controles físicos estilo **Super Nintendo / Arcade** sem gradientes e **Editor Livre** com 2 presets (**Arcade MvC2** e **KOF Allstar**).
+<img src="./assets/logo-bora-pra-rua.webp" width="380" alt="Bora Pra Rua — Jogo de Luta 2D Brasileiro" />
 
-- **Jogar / Testar no celular:** https://rafa.pro.br/boraprarua/
-- **Laboratório do Personagem (Gostoso da Paulista):** https://rafa.pro.br/boraprarua/teste-anatomia.html
-- **Bíblia do Projeto:** [docs/BIBLIA.md](docs/BIBLIA.md)
-- **Roteiro de Vozes e Locução:** [docs/ROTEIRO-VOZES.md](docs/ROTEIRO-VOZES.md)
+### Fliperama arcade 2D brasileiro — gratuito, leve e 100% offline no navegador.
 
-## Destaques
-- **Elenco em desenvolvimento:** **Gostoso da Paulista** (primeiro lutador personalizado sobre o manequim Mo.co × postura MK com contorno externo único e zero strokes internos), **Biro** e mais personagens em construção.
-- **Minutagem oficial de 99s:** cronômetro central em 60 Hz fixos com pausa no Super Freeze, alerta nos últimos 10s, *TIME OVER!* e reinício rápido (`↻ 99s`).
-- **Trilha Sonora BGM Aleatória:** *Rage Against It All* e *Rage Against It All 2.0* sorteadas a cada entrada via streaming leve com *Audio Ducking* automático.
-- **Áudio Real de Luta CC0 (`assets/sfx/`, 31 `.ogg` Mono):** pancadas reais, cortes marciais e efeitos de especial em pool Zero-GC com Limiter e panning espacial.
-- **Cenário Brazilcore Barzinho + Camada Acetato (estilo Fiona Staples):** torcida, caramelo abanando o rabo e Mesa de Bar que chacoalha a cada pancada.
-- **Editor Livre de Controles (`EDITAR`):** arraste o D-pad e cada botão individualmente, ajuste tamanho, opacidade e vibração independente (`Tudo / Direcional / Botões`), e alterne entre **ARCADE MvC2** e **KOF ALLSTAR**.
+[![Jogar Agora](https://img.shields.io/badge/JOGAR_AGORA-BORAPRARUA.GAMES-FD0002?style=for-the-badge&labelColor=0A1638)](https://boraprarua.games/)
+[![PWA Offline](https://img.shields.io/badge/PWA-100%25_OFFLINE-00A859?style=for-the-badge&labelColor=0A1638)](https://boraprarua.games/)
+[![Stack](https://img.shields.io/badge/VANILLA_JS-HTML5_CANVAS_60HZ-FED501?style=for-the-badge&labelColor=0A1638)](https://boraprarua.games/)
+
+<br />
+
+<img src="./assets/og-bora-pra-rua.jpg" width="100%" alt="Bora Pra Rua — Captura oficial do elenco e arena" />
+
+</div>
+
+---
+
+## Sobre o jogo
+
+**Bora Pra Rua** é um jogo de luta arcade 2D independente, satírico e gratuito criado por **Rafa Mass (`@xrafamass`)**. Feito em **HTML5 Canvas + Vanilla JavaScript + Web Audio API** sem frameworks externos, roda direto no celular (em pé ou deitado) e no PC — e pode ser instalado como aplicativo **PWA 100% offline**.
+
+### Principais recursos
+
+- **8 lutadores jogáveis (64 poses cada) + Mary Tag-In:** Gostoso da Paulista, Luly, Janeral, Namastreze, Pyx & Karamelo, Mallipe, Fátima e Millipe — cada um com golpes exclusivos, projéteis, **RAJADÃO** (especiais cinematográficos) e finalização **EXPLODE!**.
+- **Modo Torre (Conquista & Rápida):** escalada arcade de 8 andares com infectados pelo Vírus do Birolismo, Fase Bônus (*Muro das Fake News*), Sub-Chefe, Chefão Final e finais dedicados.
+- **7 cenários vivos em 60 Hz:** Rua Brasileira, Av. Paulista, Brasília, Praia do Nordeste, Cascais, Cabana na Floresta e Arena Quântica PB.
+- **Combate arcade responsivo:** rounds de `90s`, combos de chão e aéreos, **QUEBRA TUDO!!** (combo breaker com recuperação de vida), defesa e rolamento.
+- **Controles para qualquer dispositivo:**
+  - **Celular (vertical e horizontal):** D-pad 3D ilustrado + 6 botões arcade + **Editor Livre de HUD** (arraste, redimensione e ajuste opacidade e vibração).
+  - **PC & Controle Bluetooth/USB:** navegação 100% por teclado (`WASD`/Setas + `U/I/O/J/K/L`, `Espaço` defesa, `Shift` rolar, `Enter`/`Esc` pausa) e suporte nativo à Gamepad API com vibração.
+- **Áudio espacial & compatibilidade universal:** trilha 8-bit por cenário, narrador brasileiro (com opção de desligar na Pausa) e 288 efeitos em MP3 44,1 kHz (compatível com iOS Safari, Android e Desktop). Créditos completos em [docs/CREDITOS-AUDIO.md](docs/CREDITOS-AUDIO.md).
+- **Ferramentas integradas:** captura de print com marca d'água (`PRINT`) e gravador de vídeo in-game (`● REC` em MP4/WebM).
+
+---
+
+## Rodar localmente
+
+Não há etapa de build obrigatória — basta servir a raiz com qualquer servidor HTTP estático:
+
+```bash
+python3 -m http.server 8080
+```
+
+Depois abra `http://127.0.0.1:8080/` no navegador.
+
+## Privacidade & Isenção
+
+- **Site oficial:** [boraprarua.games](https://boraprarua.games/)
+- **Política de Privacidade:** [boraprarua.games/privacidade.html](https://boraprarua.games/privacidade.html)
+- Obra artística independente, gratuita e satírica, sem coleta de dados pessoais nem anúncios.
+
+---
+
+<div align="center">
+
+Desenvolvido por **[Rafa Mass](https://rafa.pro.br)** · [@xrafamass](https://x.com/xrafamass)
+
+</div>
