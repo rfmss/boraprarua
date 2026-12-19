@@ -65,7 +65,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@300;700;900&display=swap" />
-  <link rel="stylesheet" href="./styles/main.css?v=0.57.1" />
+  <link rel="stylesheet" href="./styles/main.css?v=0.57.2" />
   <style>
     /* Pré-carregamento minimalista 3D extrudado — barra e texto no MESMO ângulo diagonal (-6deg)! */
     #boot-loader {
@@ -806,12 +806,23 @@
       </div>
     </div>
 
-    <!-- Toast leve para dicas de instalação offline (iOS/manual) -->
-    <div id="install-tip-toast" class="install-tip-toast" hidden role="status" aria-live="polite">
+    <!-- Modal de Instalação Offline: 2 opções (App Web PWA ou APK Android verificado com antivírus/SHA-256) -->
+    <div id="install-tip-toast" class="install-tip-toast" hidden role="dialog" aria-modal="true" aria-labelledby="install-tip-title">
       <div class="install-tip-card">
-        <strong id="install-tip-title">INSTALAR OFFLINE</strong>
-        <p id="install-tip-body"></p>
-        <button id="btn-install-tip-close" class="editor-action-btn primary" type="button">ENTENDI</button>
+        <strong id="install-tip-title">BAIXAR &amp; JOGAR OFFLINE</strong>
+        <p class="install-choice-intro">Escolha como prefere instalar o <strong>Bora Pra Rua</strong> (100% gratuito e sem anúncios):</p>
+        <div class="install-choice-stack">
+          <button id="btn-install-pwa" class="install-choice-btn choice-pwa" type="button">
+            <span class="icb-title">1. INSTALAR PELO NAVEGADOR (PWA)</span>
+            <small id="install-pwa-sub">iPhone, Android e PC • leve, 100% offline e atualiza sozinho</small>
+          </button>
+          <a id="btn-install-apk" class="install-choice-btn choice-apk" href="https://github.com/rfmss/boraprarua/releases/latest" target="_blank" rel="noopener">
+            <span class="icb-title">2. BAIXAR APK ANDROID (COM ANTIVÍRUS)</span>
+            <small>Build aberto GitHub + hash SHA-256 + link de verificação VirusTotal</small>
+          </a>
+        </div>
+        <p id="install-tip-body" class="install-tip-note" hidden></p>
+        <button id="btn-install-tip-close" class="editor-action-btn" type="button">FECHAR</button>
       </div>
     </div>
 
@@ -880,7 +891,7 @@
     </div>
   </div>
 
-  <script type="module" src="./src/main.js?v=0.57.1"></script>
+  <script type="module" src="./src/main.js?v=0.57.2"></script>
   <script data-goatcounter="https://boraprarua.goatcounter.com/count"
           async src="https://gc.zgo.at/count.js"></script>
 </body>

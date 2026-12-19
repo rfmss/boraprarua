@@ -129,6 +129,9 @@ const btnPauseInstall = document.getElementById('btn-pause-install');
 const installTipToast = document.getElementById('install-tip-toast');
 const installTipBody = document.getElementById('install-tip-body');
 const btnInstallTipClose = document.getElementById('btn-install-tip-close');
+const btnInstallPwa = document.getElementById('btn-install-pwa');
+const installPwaSub = document.getElementById('install-pwa-sub');
+const btnInstallApk = document.getElementById('btn-install-apk');
 const copyPixLabel = document.getElementById('copy-pix-label');
 const btnPause = document.getElementById('btn-pause');
 const pauseModal = document.getElementById('pause-modal');
@@ -199,7 +202,7 @@ for (let i = 0; i < PROJECTILE_POOL_SIZE; i++) {
 // Retângulo reutilizável para colisão de projétil (Zero-GC)
 const projRect = { x: 0, y: 0, w: 0, h: 0 };
 
-const APP_VERSION = 'v0.50.0';
+const APP_VERSION = 'v0.57.2';
 const BOOT_OPENED_AT = Date.now();
 
 const state = {
@@ -6524,19 +6527,32 @@ function syncInstallButtonsUI() {
   if (btnTitleInstall) btnTitleInstall.hidden = installed;
   if (btnPauseInstall) btnPauseInstall.hidden = installed;
   if (titleInstallSub && !installed) {
-    titleInstallSub.textContent = deferredInstallPrompt
-      ? 'TOQUE PARA INSTALAR AGORA (100% OFFLINE)'
-      : 'BAIXAR APP NO CELULAR / PC';
+    titleInstallSub.textContent = 'PWA NO NAVEGADOR OU APK ANDROID (ANTIVÍRUS)';
+  }
+  if (installPwaSub) {
+    installPwaSub.textContent = deferredInstallPrompt
+      ? 'Toque aqui para instalar direto no aparelho (100% offline)'
+      : 'iPhone, Android e PC • leve, 100% offline e atualiza sozinho';
   }
 }
 
-function showInstallTipToast(text) {
-  if (!installTipToast || !installTipBody) return;
-  installTipBody.textContent = text;
+function showInstallTipToast(text = '') {
+  if (!installTipToast) return;
+  if (installTipBody) {
+    installTipBody.textContent = text;
+    installTipBody.hidden = !text;
+  }
   installTipToast.hidden = false;
 }
 
-async function triggerAppInstall() {
+function openInstallChooser() {
+  sound.unlock();
+  sound.playUiConfirm();
+  syncInstallButtonsUI();
+  showInstallTipToast('');
+}
+
+async function triggerPwaInstall() {
   sound.unlock();
   sound.playUiConfirm();
   if (deferredInstallPrompt) {
@@ -6547,6 +6563,7 @@ async function triggerAppInstall() {
         deferredInstallPrompt = null;
         if (btnTitleInstall) btnTitleInstall.hidden = true;
         if (btnPauseInstall) btnPauseInstall.hidden = true;
+        if (installTipToast) installTipToast.hidden = true;
       }
       return;
     } catch (_) {}
@@ -6554,9 +6571,9 @@ async function triggerAppInstall() {
   const ua = navigator.userAgent || '';
   const isIOS = /iPad|iPhone|iPod/i.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
   if (isIOS) {
-    showInstallTipToast('No iPhone/iPad (Safari): toque no botão Compartilhar (↑) na barra inferior e escolha "Adicionar à Tela de Início" para jogar offline!');
+    showInstallTipToast('No iPhone/iPad (Safari): toque em Compartilhar (↑) na barra inferior e escolha "Adicionar à Tela de Início" para jogar offline!');
   } else {
-    showInstallTipToast('Para instalar e jogar 100% offline: abra o menu do navegador (⋮ ou ícone de instalar na barra de endereço) e toque em "Instalar Bora Pra Rua".');
+    showInstallTipToast('Para instalar pelo navegador: abra o menu (⋮ ou ícone de instalar na barra de endereço) e toque em "Instalar Bora Pra Rua".');
   }
 }
 
@@ -6573,11 +6590,19 @@ window.addEventListener('appinstalled', () => {
   if (installTipToast) installTipToast.hidden = true;
 });
 
-if (btnTitleInstall) btnTitleInstall.addEventListener('click', triggerAppInstall);
+if (btnTitleInstall) btnTitleInstall.addEventListener('click', openInstallChooser);
 if (btnPauseInstall) {
   btnPauseInstall.addEventListener('click', () => {
     setPauseOpen(false);
-    triggerAppInstall();
+    openInstallChooser();
+  });
+}
+if (btnInstallPwa) btnInstallPwa.addEventListener('click', triggerPwaInstall);
+if (btnInstallApk) {
+  btnInstallApk.addEventListener('click', () => {
+    sound.unlock();
+    sound.playUiConfirm();
+    sendGoatCounterEvent('install/apk-click', `APK Download Click (${APP_VERSION})`);
   });
 }
 if (btnInstallTipClose) {
