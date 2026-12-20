@@ -31,7 +31,7 @@
 
 ## Autoria e processo
 
-Criado e dirigido por **[Rafa Mass](https://rafa.pro.br)** (*Creative Technologist | LLM-Native Builder*), usando IA na programação e nos testes. Obra artística independente, gratuita e satírica, sem coleta de dados pessoais nem anúncios.
+Criado e dirigido por **[Rafa Mass](https://rafa.pro.br)** (*Creative Technologist | Maker*), usando IA na programação e nos testes. Obra artística independente, gratuita e satírica, sem coleta de dados pessoais nem anúncios.
 
 - **Site oficial:** [boraprarua.games](https://boraprarua.games/?ref=github)
 - **Política de Privacidade:** [boraprarua.games/privacidade.html](https://boraprarua.games/privacidade.html)
@@ -60,7 +60,7 @@ python3 -m http.server 8080
 *Note on language: menus and satirical cultural references are in Brazilian Portuguese.*
 
 - **[▶ Play in browser ↗](https://boraprarua.games/?ref=github)** — 8 fighters, 7 stages, 8-floor Tower Mode, touch HUD editor, keyboard and gamepad support.
-- Created and directed by **[Rafa Mass](https://rafa.pro.br)** (*Creative Technologist | LLM-Native Builder*), built with AI assistance.
+- Created and directed by **[Rafa Mass](https://rafa.pro.br)** (*Creative Technologist | Maker*), built with AI assistance.
 
 ## Licença
 
