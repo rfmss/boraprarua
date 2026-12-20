@@ -2,12 +2,9 @@
 
 <img src="./assets/logo-bora-pra-rua.webp" width="380" alt="Bora Pra Rua — Jogo de Luta 2D Brasileiro" />
 
-### Fliperama arcade 2D brasileiro — gratuito, leve e 100% offline no navegador.
+### Fliperama arcade 2D brasileiro — abra no navegador e jogue de graça, sem instalar nada.
 
-[![Jogar Agora](https://img.shields.io/badge/JOGAR_AGORA-BORAPRARUA.GAMES-FD0002?style=for-the-badge&labelColor=0A1638)](https://boraprarua.games/)
-[![PWA Offline](https://img.shields.io/badge/PWA-100%25_OFFLINE-00A859?style=for-the-badge&labelColor=0A1638)](https://boraprarua.games/)
-[![APK Android](https://img.shields.io/badge/APK_ANDROID-VERIFICADO_SHA--256-0076D6?style=for-the-badge&labelColor=0A1638)](https://github.com/rfmss/boraprarua/releases/latest)
-[![Stack](https://img.shields.io/badge/VANILLA_JS-HTML5_CANVAS_60HZ-FED501?style=for-the-badge&labelColor=0A1638)](https://boraprarua.games/)
+[**▶ Jogar agora no navegador ↗**](https://boraprarua.games/?ref=github) · [APK Android verificável](https://github.com/rfmss/boraprarua/releases/latest) · [English](#english)
 
 <br />
 
@@ -17,45 +14,54 @@
 
 ---
 
-## Sobre o jogo
+## Como jogar em menos de 1 minuto
 
-**Bora Pra Rua** é um jogo de luta arcade 2D independente, satírico e gratuito criado por **Rafa Mass (`@xrafamass`)**. Feito em **HTML5 Canvas + Vanilla JavaScript + Web Audio API** sem frameworks externos, roda direto no celular (em pé ou deitado) e no PC — e pode ser instalado como aplicativo **PWA 100% offline**.
+1. Abra **[boraprarua.games](https://boraprarua.games/?ref=github)** no celular (em pé ou deitado) ou no PC.
+2. Escolha **Modo Torre** ou **Luta Livre / Treino**, selecione seu lutador e comece.
+3. Gratuito, sem cadastro, sem anúncios e funciona offline após o primeiro carregamento — com opção de instalar como **PWA** (ícone curto `Bora`) ou baixar o **[APK Android verificável](https://github.com/rfmss/boraprarua/releases/latest)** (compilado no GitHub Actions com Atestado SLSA, SHA-256 e link VirusTotal).
 
-### Principais recursos
+## Principais recursos
 
-- **8 lutadores jogáveis (64 poses cada) + Mary Tag-In:** Gostoso da Paulista, Luly, Janeral, Namastreze, Pyx & Karamelo, Mallipe, Fátima e Millipe — cada um com golpes exclusivos, projéteis, **RAJADÃO** (especiais cinematográficos) e finalização **EXPLODE!**.
-- **Modo Torre (Conquista & Rápida):** escalada arcade de 8 andares com infectados pelo Vírus do Birolismo, Fase Bônus (*Muro das Fake News*), Sub-Chefe, Chefão Final e finais dedicados.
+- **8 lutadores jogáveis (64 poses cada) + Mary Tag-In:** Gostoso da Paulista, Luly, Janeral, Namastreze, Pyx & Karamelo, Mallipe, Fátima e Millipe — golpes exclusivos, projéteis, **RAJADÃO** e finalização **EXPLODE!**.
+- **Modo Torre (Conquista & Rápida):** 8 andares, Fase Bônus (*Muro das Fake News*), Sub-Chefe, Chefão Final e finais dedicados.
 - **7 cenários vivos em 60 Hz:** Rua Brasileira, Av. Paulista, Brasília, Praia do Nordeste, Cascais, Cabana na Floresta e Arena Quântica PB.
-- **Combate arcade responsivo:** rounds de `90s`, combos de chão e aéreos, **QUEBRA TUDO!!** (combo breaker com recuperação de vida), defesa e rolamento.
-- **Controles para qualquer dispositivo:**
-  - **Celular (vertical e horizontal):** D-pad 3D ilustrado + 6 botões arcade + **Editor Livre de HUD** (arraste, redimensione e ajuste opacidade e vibração).
-  - **PC & Controle Bluetooth/USB:** navegação 100% por teclado (`WASD`/Setas + `U/I/O/J/K/L`, `Espaço` defesa, `Shift` rolar, `Enter`/`Esc` pausa) e suporte nativo à Gamepad API com vibração.
-- **Áudio espacial & compatibilidade universal:** trilha 8-bit por cenário, narrador brasileiro (com opção de desligar na Pausa), impacto K.O. + torcida em camadas e 317 efeitos em MP3 44,1 kHz (compatível com iOS Safari, Android e Desktop). Créditos completos em [docs/CREDITOS-AUDIO.md](docs/CREDITOS-AUDIO.md).
-- **Instalação 100% offline:** direto pelo navegador (**PWA** — ícone curto **`Bora`**) ou via **[APK Android verificável](https://github.com/rfmss/boraprarua/releases/latest)** compilado na nuvem pelo GitHub Actions com Atestado SLSA, hash SHA-256 e link VirusTotal.
-- **Ferramentas integradas:** captura de print com marca d'água (`PRINT`) e gravador de vídeo in-game (`● REC` em MP4/WebM).
+- **Combate arcade:** rounds de `90s`, combos de chão e aéreos, **QUEBRA TUDO!!**, defesa e rolamento.
+- **Controles:** D-pad 3D + 6 botões + **Editor Livre de HUD** no celular; teclado (`WASD`/Setas + `U/I/O/J/K/L`, `Espaço` defesa, `Shift` rolar, `Enter`/`Esc` pausa) e suporte nativo à **Gamepad API** no PC/Bluetooth.
+- **Áudio e captura:** trilha 8-bit por cenário, narrador brasileiro opcional, efeitos em MP3 44,1 kHz (créditos em [docs/CREDITOS-AUDIO.md](docs/CREDITOS-AUDIO.md)), captura de tela (`PRINT`) e gravador de vídeo (`● REC`).
 
----
+## Autoria e processo
 
-## Rodar localmente
+Criado e dirigido por **[Rafa Mass](https://rafa.pro.br)** (*Creative Technologist | LLM-Native Builder*), usando IA na programação e nos testes. Obra artística independente, gratuita e satírica, sem coleta de dados pessoais nem anúncios.
 
-Não há etapa de build obrigatória — basta servir a raiz com qualquer servidor HTTP estático:
+- **Site oficial:** [boraprarua.games](https://boraprarua.games/?ref=github)
+- **Política de Privacidade:** [boraprarua.games/privacidade.html](https://boraprarua.games/privacidade.html)
+- **Portfólio e outros projetos:** [rafa.pro.br](https://rafa.pro.br)
+
+<details>
+<summary><strong>Rodar localmente</strong></summary>
+
+Não há etapa de build obrigatória — sirva a raiz com qualquer servidor HTTP estático:
 
 ```bash
 python3 -m http.server 8080
+# Abra http://127.0.0.1:8080/
 ```
 
-Depois abra `http://127.0.0.1:8080/` no navegador.
-
-## Privacidade & Isenção
-
-- **Site oficial:** [boraprarua.games](https://boraprarua.games/)
-- **Política de Privacidade:** [boraprarua.games/privacidade.html](https://boraprarua.games/privacidade.html)
-- Obra artística independente, gratuita e satírica, sem coleta de dados pessoais nem anúncios.
+</details>
 
 ---
 
-<div align="center">
+<a id="english"></a>
 
-Desenvolvido por **[Rafa Mass](https://rafa.pro.br)** · [@xrafamass](https://x.com/xrafamass)
+## English
 
-</div>
+**Bora pra Rua** is a free, satirical 2D Brazilian arcade fighting game playable directly in the browser (mobile and desktop, offline-first PWA + verifiable Android APK) — no install, no account, no ads.
+
+*Note on language: menus and satirical cultural references are in Brazilian Portuguese.*
+
+- **[▶ Play in browser ↗](https://boraprarua.games/?ref=github)** — 8 fighters, 7 stages, 8-floor Tower Mode, touch HUD editor, keyboard and gamepad support.
+- Created and directed by **[Rafa Mass](https://rafa.pro.br)** (*Creative Technologist | LLM-Native Builder*), built with AI assistance.
+
+## Licença
+
+Código-fonte original sob licença **[MIT](LICENSE)**. Artes, sprites, textos criativos e bibliotecas de áudio em `assets/` possuem regimes próprios e **não** estão cobertos pela licença MIT — consulte [docs/CREDITOS-AUDIO.md](docs/CREDITOS-AUDIO.md).
