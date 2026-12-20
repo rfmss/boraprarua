@@ -10,7 +10,7 @@
 
 ## 1. Posicionamento Blindado & Manifesto do Lançamento
 
-**Bora Pra Rua** é um fliperama arcade 2D independente, gratuito e desenhado à mão que mistura humor gráfico, cultura pop e paisagens icônicas do Brasil (e Cascais!) direto no navegador — sem cadastro, sem anúncios e 100% offline.
+**Bora Pra Rua** é um fliperama arcade 2D independente, gratuito e em estilo HQ que mistura humor gráfico, cultura pop e paisagens icônicas do Brasil (e Cascais!) direto no navegador — sem cadastro, sem anúncios e 100% offline.
 
 Lançado neste fim de ano como **presente de Natal da oficina** (`v0.57.3`), o jogo já entrega:
 - **8 lutadores jogáveis (64 a 128 poses com viradas ao vivo no 1º Especial) + Mary Tag-In:** Gostoso da Paulista, Luly, Janeral, Namastreze, Pyx & Karamelo, Mallipe, Fátima e Millipe.
@@ -37,7 +37,7 @@ Todo mundo pode mandar ideias, sugestões de novos lutadores/cenários e relatos
 **Post 1 (Principal — anexar clipe de combo ou `assets/og-bora-pra-rua.jpg`):**
 > Presente de fim de ano da oficina: deixei uma ficha grátis na máquina pra vocês. 🕹️✨
 >
-> Tá no ar **BORA PRA RUA** — fliperama arcade 2D brasileiro desenhado à mão, gratuito, sem anúncios e 100% offline (celular, PC, controle Bluetooth e APK Android verificado).
+> Tá no ar **BORA PRA RUA** — fliperama arcade 2D brasileiro com estética de HQ, gratuito, sem anúncios e 100% offline (celular, PC, controle Bluetooth e APK Android verificado).
 >
 > • 8 lutadores (64 a 128 poses + viradas ao vivo) + Mary Tag-In
 > • Modo Torre (8 andares, fase bônus e Chefão Quântico PB ⚡)
@@ -52,7 +52,7 @@ Todo mundo pode mandar ideias, sugestões de novos lutadores/cenários e relatos
 >
 > Você pode escalar o **Modo Torre** (Conquista Melhor de 3 ou Torre Rápida) ou puxar Luta Livre na Rua Brasileira, Av. Paulista (MASP), Rampa de Brasília, Praia do Nordeste, Cascais, Cabana na Floresta e no Boss Stage Quântico da Paraíba!
 >
-> Feito à mão em HTML5 Canvas + Vanilla JS por @xrafamass.
+> Feito em HTML5 Canvas + Vanilla JS por @xrafamass.
 
 **Reply 2 (Instalar Offline + Oficina do Beta + PIX R$ 13):**
 > Roda 100% offline: dá pra instalar pelo navegador (PWA — ícone **Bora**) ou baixar o **APK Android** compilado aberto no GitHub com hash SHA-256 e link VirusTotal.
@@ -67,7 +67,7 @@ Todo mundo pode mandar ideias, sugestões de novos lutadores/cenários e relatos
 
 > Presente de fim de ano sem papel de embrulho: um fliperama 100% brasileiro direto no navegador. 🕹️🇧🇷
 >
-> Acaba de sair **BORA PRA RUA** — jogo de luta arcade 2D independente, gratuito, sem anúncios e desenhado à mão (por @xrafamass).
+> Acaba de sair **BORA PRA RUA** — jogo de luta arcade 2D independente, gratuito, sem anúncios e com estética de HQ (por @xrafamass).
 >
 > O que já tá rodando liso em 60fps:
 > 🥊 8 lutadores autorais com viradas visuais ao vivo + Mary Tag-In
@@ -80,7 +80,7 @@ Todo mundo pode mandar ideias, sugestões de novos lutadores/cenários e relatos
 >
 > Qual lutador você vai zerar a Torre primeiro? Comenta aí 👇
 >
-> `#BoraPraRua #JogoBrasileiro #IndieGameBR #Fliperama #Arcade2D #Ilustracao #CulturaBrasileira #GameDevBR`
+> `#BoraPraRuaOGame #BoraPraRua #JogoBrasileiro #IndieGameBR #Fliperama #Arcade2D #CulturaBrasileira #GameDevBR`
 
 ---
 
@@ -88,7 +88,7 @@ Todo mundo pode mandar ideias, sugestões de novos lutadores/cenários e relatos
 
 > Presente de Natal da oficina pra desestressar no sofá 🕹️👇
 >
-> Saiu **BORA PRA RUA**, um jogo de luta estilo fliperama anos 90 desenhado à mão por @xrafamass. É 100% gratuito, sem anúncios e roda direto no navegador do celular ou PC (também instala offline como app ou APK Android verificado).
+> Saiu **BORA PRA RUA**, um jogo de luta estilo fliperama anos 90 com visual de HQ por @xrafamass. É 100% gratuito, sem anúncios e roda direto no navegador do celular ou PC (também instala offline como app ou APK Android verificado).
 >
 > Tem **8 lutadores** (Gostoso da Paulista, Luly, Fátima, Mallipe, Janeral, Namastreze, Pyx & Karamelo e Millipe + Mary), **Modo Torre com 8 andares** e **7 cenários vivos** — da Av. Paulista e Rampa de Brasília até Cascais e o Boss Stage do Computador Quântico da Paraíba!
 >
@@ -99,7 +99,7 @@ Todo mundo pode mandar ideias, sugestões de novos lutadores/cenários e relatos
 
 ### D. Reddit (`r/jogatina`, `r/brasil`, `r/gamedevbrasil`, comunidades de Fighting Games)
 
-**Título:** `Fiz sozinho um jogo de luta arcade 2D brasileiro no navegador (8 lutadores de 64-128 poses à mão, Modo Torre de 8 andares, 7 cenários, 60fps + controle Bluetooth + PWA/APK offline) — gratuito`
+**Título:** `Fiz sozinho um jogo de luta arcade 2D brasileiro no navegador (8 lutadores de 64-128 poses estilo HQ, Modo Torre de 8 andares, 7 cenários, 60fps + controle Bluetooth + PWA/APK offline) — gratuito`
 
 **Corpo:** Enquadramento 100% *indie dev / bastidor técnico* (HTML5 Canvas 60Hz Zero-GC sem frameworks, sprites `ask64`, Web Audio API espacial com 317 SFX MP3 44,1 kHz, controle Bluetooth com vibração, Editor Livre de HUD, build APK Android verificável com SLSA/SHA-256). Peça feedback técnico via botão `OFICINA DO BETA` dentro do jogo. *(Nunca postar com tom de panfleto no Reddit — o gancho técnico/artístico gera 5× mais upvotes e comentários reais!)*
 
@@ -150,7 +150,7 @@ Todo mundo pode mandar ideias, sugestões de novos lutadores/cenários e relatos
 | **Instagram (Reels + Stories)** | **Reels 9:16** (10–15s, ritmo rápido a cada 2s) + **Stories com sticker de Link** | **12h00–13h00** e **18h30–20h30** | **Retenção nos primeiros 1.5s + Replays + Envios por DM (Aviãozinho)** valem mais que likes! Comece o vídeo JÁ no golpe/raios de Tesla (nunca em tela parada). Coloque o link na Bio + Story fixo no Destaque `BORA PRA RUA`. | **Nunca** colocar palavras como *"porradaria"*, *"bater em fascista"*, *"explode"* na legenda ou texto em tela do Reels (OCR do IG derruba entrega!). Use *"combos"*, *"finais especiais"*, *"fliperama"*. |
 | **TikTok** | **Vídeo 9:16** (9–14s, loop limpo) com legenda curta e pergunta no final | **12h00–14h00**, **18h00–20h00** e **21h30–23h00** | TikTok testa em lotes (200 → 1k → 10k) baseado em **taxa de conclusão (%)** e **comentários**. Vídeos de **10–12s** com texto grande centralizado (*"Fiz um fliperama do Brasil de presente de Natal — tem até o Computador Quântico da Paraíba!"*) batem >80% de conclusão. | **Regra estrita dos 2s:** abrir com os cenários brasileiros / Mallipe / Pyx & Karamelo / Quântico PB; jamais abrir no frame 0 com símbolos geopolíticos sensíveis. |
 | **WhatsApp & Telegram** | **Link limpo** (`https://boraprarua.games/`) — puxa automaticamente nosso **Card OG 1200×630**! + **1 clipe leve (<4 MB)** | **11h00–13h00** e **19h00–21h00** (e **24–25/12** no sofá!) | Mensagem curta (máx. 4 parágrafos curtos) pronta para **Encaminhar**. Quem joga 1 round no celular encaminha o link pro grupo da família/amigos na hora. | Evitar textão bloco único ou múltiplos links na mesma mensagem. |
-| **Reddit** | **Vídeo nativo direto no post** (`01` ou `04`) + link nos comentários / corpo | **09h30–11h30** e **18h00–20h00** | Postar como **Dev Indie brasileiro** mostrando conquista técnica/artística (*"64–128 poses desenhadas à mão, 5 cenários do Brasil, 60fps no navegador"*). Responder dúvidas técnicas nos comentários. | Jamais fazer spam em 10 subs no mesmo minuto; respeitar regras de auto-promoção de cada sub (ex.: `r/jogatina`, `r/gamedevbrasil`, `r/brasil`). |
+| **Reddit** | **Vídeo nativo direto no post** (`01` ou `04`) + link nos comentários / corpo | **09h30–11h30** e **18h00–20h00** | Postar como **Dev Indie brasileiro** mostrando conquista técnica/artística (*"64–128 poses estilo HQ, 7 cenários, 60fps no navegador"*). Responder dúvidas técnicas nos comentários. | Jamais fazer spam em 10 subs no mesmo minuto; respeitar regras de auto-promoção de cada sub (ex.: `r/jogatina`, `r/gamedevbrasil`, `r/brasil`). |
 
 ---
 

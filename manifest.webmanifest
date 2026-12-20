@@ -1,7 +1,7 @@
 {
   "name": "Bora Pra Rua",
   "short_name": "Bora",
-  "description": "Fliperama 2D brasileiro gratuito feito à mão — desenvolvido por @xrafamass.",
+  "description": "Fliperama arcade 2D brasileiro gratuito em estilo HQ — desenvolvido por @xrafamass.",
   "start_url": "./",
   "scope": "./",
   "display": "fullscreen",
