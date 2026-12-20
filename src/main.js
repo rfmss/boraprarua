@@ -204,7 +204,7 @@ for (let i = 0; i < PROJECTILE_POOL_SIZE; i++) {
 // Retângulo reutilizável para colisão de projétil (Zero-GC)
 const projRect = { x: 0, y: 0, w: 0, h: 0 };
 
-const APP_VERSION = 'v0.58.6';
+const APP_VERSION = 'v0.58.7';
 
 // Mantém --app-vh cravado na altura visível real do Chrome/Safari mobile (evita barra inferior comer o jogo!)
 function syncMobileViewportHeight() {
@@ -506,11 +506,12 @@ function closeContinueModal() {
 
 function triggerTowerGameOver() {
   clearContinueTimer();
+  clearTowerProgress();
   continueIsGameOver = true;
   if (continueCard) continueCard.classList.add('is-gameover');
   if (continueTitle) continueTitle.textContent = 'GAME OVER';
   if (continueCountdownEl) continueCountdownEl.textContent = '0';
-  if (continueSub) continueSub.textContent = 'O FEITIÇO RESISTIU... VOLTE MAIS FORTE PRA RUA!';
+  if (continueSub) continueSub.textContent = 'TORRE ZERADA! VOLTE MAIS FORTE E ESCOLHA SEU LUTADOR!';
   if (continueActions) continueActions.hidden = true;
   if (typeof sound.playWweCall === 'function') {
     sound.playWweCall('announcer_game_over_wwe', { volume: 0.96, priority: true });
@@ -518,6 +519,9 @@ function triggerTowerGameOver() {
   window.setTimeout(() => {
     closeContinueModal();
     state.arcade.active = false;
+    state.arcade.floorIndex = 0;
+    state.arcade.p1Rounds = 0;
+    state.arcade.p2Rounds = 0;
     setTitleOpen(true);
     syncTowerTitleButton();
   }, 2400);
@@ -1314,8 +1318,8 @@ function triggerTaFerrado(force = false) {
   if (!taFerradoPopEl) return false;
   const now = performance.now();
   if (!force) {
-    if (taFerradoRoundCount >= 2) return false;
-    if (taFerradoLastMs > 0 && now - taFerradoLastMs < 14000) return false;
+    if (taFerradoRoundCount >= 1) return false;
+    if (taFerradoLastMs > 0 && now - taFerradoLastMs < 45000) return false;
   }
   taFerradoLastMs = now;
   taFerradoRoundCount += 1;
@@ -2165,13 +2169,16 @@ function registerHitOnDummy(hitSpec, impactX, impactY, moveTag) {
         midHit === 'CROUCH_HP' ||
         midHit === 'SP_SHORYUKEN' ||
         (typeof hitSpec.launchY === 'number' && hitSpec.launchY <= -9.5);
-      const isMilestoneCombo = state.combo.hits === 5 || state.combo.hits === 8 || state.combo.hits === 12;
-      const isBrutalStrike = Boolean(hitSpec.isHyperFinish || (isTrueCounter && heavy) || (hitSpec.isSuper && result.damage >= 150));
-      if (isMilestoneCombo) {
+      const isMilestoneCombo = state.combo.hits === 7 || state.combo.hits === 10 || state.combo.hits === 14;
+      const isCounterHeavy = Boolean(isTrueCounter && heavy);
+      const isBrutalStrike = Boolean(hitSpec.isHyperFinish || (hitSpec.isSuper && result.damage >= 150));
+      if (isMilestoneCombo && Math.random() < 0.18) {
         triggerTaFerrado();
-      } else if (isUppercut && (taFerradoTotalCount === 0 || Math.random() < 0.58)) {
+      } else if (isCounterHeavy && Math.random() < 0.15) {
         triggerTaFerrado();
-      } else if (isBrutalStrike && Math.random() < 0.62) {
+      } else if (isUppercut && Math.random() < 0.12) {
+        triggerTaFerrado();
+      } else if (isBrutalStrike && Math.random() < 0.16) {
         triggerTaFerrado();
       }
     }
@@ -5187,6 +5194,14 @@ function setRosterOpen(open) {
     if (towerSetupBar) {
       towerSetupBar.hidden = !isTowerPick;
     }
+    const rosterTitleEl = document.getElementById('roster-title');
+    if (rosterTitleEl) {
+      if (towerSwapHeroPending && state.arcade && state.arcade.active) {
+        rosterTitleEl.textContent = `TROCAR LUTADOR • ANDAR ${state.arcade.floorIndex + 1} / 8`;
+      } else {
+        rosterTitleEl.textContent = 'ESCOLHA SEU LUTADOR';
+      }
+    }
     const vsPill = rosterModal ? rosterModal.querySelector('.roster-vs-pill') : null;
     if (vsPill) vsPill.hidden = isTowerPick;
     if (btnRosterStage) btnRosterStage.hidden = isTowerPick;
@@ -6418,9 +6433,13 @@ if (btnRoster) {
   btnRoster.addEventListener('click', () => {
     sound.unlock();
     if (rosterOpen) {
+      towerSwapHeroPending = false;
       setRosterOpen(false);
       sound.playToggle(false);
     } else {
+      if (state.arcade && state.arcade.active) {
+        towerSwapHeroPending = true;
+      }
       openRosterWithBomb();
     }
   });
@@ -6568,6 +6587,9 @@ if (btnPauseRoster) {
   btnPauseRoster.addEventListener('click', () => {
     sound.unlock();
     setPauseOpen(false);
+    if (state.arcade && state.arcade.active) {
+      towerSwapHeroPending = true;
+    }
     openRosterWithBomb();
   });
 }

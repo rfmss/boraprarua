@@ -271,9 +271,9 @@ export function initShellSkins({
     }
     if (btnSecretSkin) {
       btnSecretSkin.classList.toggle('is-skin-active', !isClassic);
-      btnSecretSkin.title = sk.eduFact
-        ? `Capinha ativa: ${sk.eduFact} (clique para explorar todas as 33 capinhas)`
-        : 'Explorar capinhas grafite sazonais e das 27 capitais';
+      btnSecretSkin.title = mode === 'off'
+        ? 'Ligar capinha comemorativa do dia'
+        : (sk.eduFact ? `Capinha ativa: ${sk.eduFact} (clique para desligar)` : 'Ligar/Desligar capinha do dia');
     }
     if (pauseSkinLabel) {
       if (mode === 'off') {
@@ -404,9 +404,10 @@ export function initShellSkins({
     return applyMode(readySkins[nextIdx].id, true, true);
   }
 
+  // Botão secreto CAPA: apenas liga/desliga a capinha oficial da data atual (as outras ficam agendadas pro dia certo!)
   if (btnSecretSkin) {
     btnSecretSkin.addEventListener('click', () => {
-      cycleSkin();
+      toggleEnabled();
     });
   }
   if (btnPauseSkin) {

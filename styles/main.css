@@ -367,15 +367,15 @@ body {
 
 .skin-corner {
   position: absolute;
-  width: clamp(96px, 12.8vw, 195px);
+  width: clamp(118px, 16vw, 236px);
   height: auto;
-  opacity: 0.62;
+  opacity: 0.78;
   pointer-events: none;
 }
-.skin-corner.is-tl { top: -6px; left: -6px; transform: none; }
-.skin-corner.is-tr { top: -6px; right: -6px; transform: scaleX(-1); }
-.skin-corner.is-bl { bottom: -6px; left: -6px; transform: scaleY(-1); }
-.skin-corner.is-br { bottom: -6px; right: -6px; transform: scale(-1, -1); }
+.skin-corner.is-tl { top: -8px; left: -8px; transform: none; }
+.skin-corner.is-tr { top: -8px; right: -8px; transform: scaleX(-1); }
+.skin-corner.is-bl { bottom: -8px; left: -8px; transform: scaleY(-1); }
+.skin-corner.is-br { bottom: -8px; right: -8px; transform: scale(-1, -1); }
 
 .skin-sticker {
   position: absolute;
@@ -385,16 +385,18 @@ body {
   opacity: 0.96;
 }
 
+/* Lateral esquerda: Monumento / Arte da cidade bem visível no vão entre os botões do topo e o D-pad */
 .skin-sticker-shoulder-l {
-  left: clamp(12px, 4.8vw, 68px);
-  top: clamp(144px, 32%, 242px);
-  width: clamp(54px, 6.8vw, 96px);
+  left: clamp(8px, 2.8vw, 44px);
+  top: clamp(128px, 28%, 224px);
+  width: clamp(92px, 11.8vw, 158px);
 }
 
+/* Lateral direita: Gíria da cidade (UAI SÔ!, MEO!, HO HO HO!) no vão simétrico entre TELA e os 6 botões */
 .skin-sticker-shoulder-r {
-  right: clamp(74px, 8.8vw, 132px);
-  top: clamp(12px, 3.8%, 38px);
-  width: clamp(58px, 6.6vw, 94px);
+  right: clamp(8px, 2.8vw, 44px);
+  top: clamp(116px, 24%, 206px);
+  width: clamp(94px, 11.8vw, 158px);
 }
 
 .shell-skin-screen-decals {
@@ -409,24 +411,24 @@ body {
   top: 0;
   left: 50%;
   transform: translate(-50%, -56%);
-  height: clamp(30px, 5.2vh, 62px);
+  height: clamp(36px, 6.2vh, 74px);
   width: auto;
-  max-width: 48%;
+  max-width: 56%;
 }
 
 .skin-sticker-bot-l {
   bottom: 0;
-  left: 9%;
-  transform: translateY(68%);
-  height: clamp(22px, 3.8vh, 48px);
+  left: 7%;
+  transform: translateY(64%);
+  height: clamp(28px, 4.8vh, 56px);
   width: auto;
 }
 
 .skin-sticker-bot-r {
   bottom: 0;
-  right: 9%;
-  transform: translateY(66%);
-  height: clamp(22px, 3.6vh, 44px);
+  right: 7%;
+  transform: translateY(64%);
+  height: clamp(26px, 4.6vh, 54px);
   width: auto;
 }
 
@@ -439,37 +441,48 @@ body {
   box-shadow: 0 2px 0 #0d2b1e, 0 0 8px rgba(70, 198, 138, 0.45);
 }
 
+/* Celular Deitado (Paisagem compacto): todas as 6 artes presentes nos vãos laterais, topo e rodapé! */
 @media (max-height: 460px) and (orientation: landscape) {
-  .skin-sticker-top { height: clamp(22px, 6.0vh, 34px); transform: translate(-50%, -62%); }
+  .skin-corner { width: clamp(78px, 12vw, 130px); opacity: 0.68; }
+  .skin-sticker-top { height: clamp(24px, 6.6vh, 38px); transform: translate(-50%, -58%); max-width: 52%; }
   .skin-sticker-bot-l,
-  .skin-sticker-bot-r { height: clamp(16px, 4.2vh, 24px); transform: translateY(64%); }
-  .skin-sticker-shoulder-l { top: 40%; width: clamp(32px, 4.4vw, 48px); }
-  .skin-sticker-shoulder-r { display: none; }
+  .skin-sticker-bot-r { height: clamp(19px, 5.2vh, 28px); transform: translateY(60%); }
+  .skin-sticker-shoulder-l { left: 10px; top: 32%; width: clamp(54px, 8.6vw, 86px); }
+  .skin-sticker-shoulder-r { right: 10px; top: 28%; width: clamp(54px, 8.6vw, 86px); display: block; }
 }
 
+/* Celular em Pé (Retrato): Monumento + Gíria grandes na faixa nobre entre a tela e o D-pad/botões! */
 @media (orientation: portrait) {
-  .skin-sticker-shoulder-l,
-  .skin-sticker-shoulder-r {
-    display: none;
-  }
   .skin-corner {
-    width: clamp(72px, 22vw, 118px);
-    opacity: 0.28;
+    width: clamp(92px, 27vw, 146px);
+    opacity: 0.56;
+  }
+  .skin-sticker-shoulder-l {
+    display: block;
+    left: 5%;
+    top: 56%;
+    width: clamp(86px, 26vw, 134px);
+  }
+  .skin-sticker-shoulder-r {
+    display: block;
+    right: 5%;
+    top: 55%;
+    width: clamp(86px, 26vw, 134px);
   }
   .skin-sticker-top {
-    height: clamp(30px, 8.8vw, 46px);
-    transform: translate(-50%, -62%);
-    max-width: 68%;
+    height: clamp(36px, 10.6vw, 56px);
+    transform: translate(-50%, -60%);
+    max-width: 74%;
   }
   .skin-sticker-bot-l {
-    left: 6%;
-    height: clamp(22px, 6.2vw, 34px);
-    transform: translateY(95%);
+    left: 4%;
+    height: clamp(26px, 7.6vw, 42px);
+    transform: translateY(88%);
   }
   .skin-sticker-bot-r {
-    right: 6%;
-    height: clamp(22px, 5.8vw, 32px);
-    transform: translateY(95%);
+    right: 4%;
+    height: clamp(26px, 7.4vw, 40px);
+    transform: translateY(88%);
   }
 }
 
