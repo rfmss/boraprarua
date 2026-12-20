@@ -182,6 +182,40 @@ def configured_networks(env: dict[str, str]) -> list[str]:
     return nets
 
 
+def register_commands(token: str) -> None:
+    try:
+        tg_call(
+            token,
+            "setMyCommands",
+            {
+                "commands": [
+                    {"command": "oi", "description": "Mostrar atalhos e comandos úteis"},
+                    {"command": "status", "description": "Ver redes conectadas no .env"},
+                    {"command": "masto", "description": "Publicar só no Mastodon"},
+                    {"command": "bsky", "description": "Publicar só no Bluesky"},
+                    {"command": "ajuda", "description": "Como usar foto, vídeo e texto"},
+                ]
+            },
+        )
+    except Exception as e:
+        print(f"[TG setMyCommands err] {e}", flush=True)
+
+
+def shortcuts_message(env: dict[str, str]) -> str:
+    nets = configured_networks(env)
+    nets_str = ", ".join(nets) if nets else "nenhuma"
+    return (
+        "🕹️ Oi, Rafa! Atalhos do @rafamassbot:\n\n"
+        f"📡 Redes ativas: {nets_str}\n\n"
+        "• Mande texto, foto ou vídeo → publica em TODAS as redes ativas\n"
+        "• /masto texto → publica só no Mastodon\n"
+        "• /bsky texto → publica só no Bluesky\n"
+        "• /status → checar redes conectadas (não publica nada)\n"
+        "• /oi ou /ajuda → ver estes atalhos de novo\n\n"
+        "💡 Dica: mandar 'oi', 'olá', 'menu' ou 'teste' nunca publica nas redes."
+    )
+
+
 def handle_message(token: str, env: dict[str, str], msg: dict) -> None:
     chat_id = msg["chat"]["id"]
     user = msg.get("from", {})
@@ -203,22 +237,12 @@ def handle_message(token: str, env: dict[str, str], msg: dict) -> None:
     if uid != allowed:
         return  # Ignora silenciosamente qualquer estranho
 
-    if raw_text in ("/start", "/ajuda", "/help"):
-        nets = ", ".join(configured_networks(env)) or "nenhuma"
-        tg_reply(
-            token,
-            chat_id,
-            "🕹️ Controle Remoto Rafa Mass pronto!\n\n"
-            f"Redes conectadas: {nets}\n\n"
-            "• Mande qualquer texto, foto ou vídeo → publica em TODAS as redes conectadas.\n"
-            "• /masto <texto> → só Mastodon\n"
-            "• /bsky <texto> → só Bluesky\n"
-            "• /x <texto> → só X\n"
-            "• /status → ver redes ativas",
-        )
+    low = raw_text.lower().strip("!?., ")
+    if low in ("/start", "/oi", "/ajuda", "/help", "/menu", "oi", "ola", "olá", "menu", "ajuda", "teste"):
+        tg_reply(token, chat_id, shortcuts_message(env))
         return
 
-    if raw_text == "/status":
+    if low == "/status":
         nets = configured_networks(env)
         tg_reply(token, chat_id, "✅ Redes ativas no .env:\n" + ("\n".join(f"• {n}" for n in nets) or "Nenhuma"))
         return
@@ -285,6 +309,7 @@ def main() -> None:
         sys.exit(1)
 
     me = tg_call(token, "getMe")["result"]
+    register_commands(token)
     print(f"✓ Bot @{me['username']} online! Redes ativas: {', '.join(configured_networks(env)) or 'nenhuma'}", flush=True)
     if not env.get("TELEGRAM_ALLOWED_USER_ID"):
         print("⚠️  TELEGRAM_ALLOWED_USER_ID vazio — mande /start pro bot no Telegram pra descobrir seu ID!", flush=True)
