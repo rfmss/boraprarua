@@ -167,7 +167,7 @@ def make_endcard_9x16(path: Path) -> None:
     f_cta = load_font(FONT_DISPLAY, 44)
     f_sub = load_font(FONT_BOLD, 32)
 
-    draw_pill(draw, W // 2, 230, "PRESENTE DE FIM DE ANO DA OFICINA", f_kicker, C_GOLD, C_INK, px=26, py=10)
+    draw_pill(draw, W // 2, 230, "PRESENTE DE FIM DE ANO", f_kicker, C_GOLD, C_INK, px=26, py=10)
     draw_centered_text(draw, W // 2, 325, "BORA PRA RUA", f_big, C_PAPER, stroke_width=6)
 
     # Arte oficial no meio

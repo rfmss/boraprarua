@@ -41,42 +41,42 @@ VIDEO_16X9 = LAUNCH_DIR / "01-lancamento-16x9.mp4"
 
 # ==================== TEXTOS OFICIAIS DE LANÇAMENTO (v0.58.8) ====================
 
-MASTODON_POST_1 = """Presente de fim de ano da oficina: deixei uma ficha grátis na máquina. 🕹️✨
+MASTODON_POST_1 = """Presente de fim de ano: deixei uma ficha grátis na máquina. 🕹️✨
 
-Tá no ar BORA PRA RUA — fliperama arcade 2D brasileiro em estilo HQ, grátis, sem anúncios e 100% offline (celular, PC, Bluetooth, PWA e APK).
+Tá no ar BORA PRA RUA — fliperama arcade 2D brasileiro em estilo HQ, grátis, sem anúncios e 100% offline.
 
 • 8 lutadores + Mary Tag-In
 • Modo Torre (8 andares + Chefão Quântico PB ⚡)
 • 7 cenários vivos (do Brasil até Cascais!)
-• Combos aéreos e finais EXPLODE!
+• Jogue no navegador (PC/iPhone/Android) ou baixe o APK no Android!
 
 👉 https://boraprarua.games
 
 #BoraPraRuaOGame #JogoBrasileiro #Fliperama #IndieDev #CreativeTech #GameDevBR"""
 
-MASTODON_REPLY_1 = """Sobre o projeto: 10 anos dirigindo projetos digitais, hoje construindo jogos e ferramentas abertas na web (HTML5 Canvas + Vanilla JS 60Hz + PWA offline + APK compilado no GitHub Actions com SHA-256).
+MASTODON_REPLY_1 = """Sobre o projeto: 10 anos dirigindo projetos digitais, hoje construindo jogos e ferramentas abertas na web (HTML5 Canvas + Vanilla JS 60Hz). Instala como app no iPhone/PC/Android (PWA) ou via APK direto para Android (com SHA-256 no GitHub).
 
-Tem capinha comemorativa de grafite de Natal ativa agora (e todas as 26 capitais do Brasil + DF agendadas pra 2027!). Achou bug ou quer sugerir lutador? Usa a OFICINA DO BETA dentro do próprio jogo.
+Tem capinha de grafite de Natal ativa agora e as 27 capitais do Brasil agendadas pra 2027! Ideias e bugs direto na OFICINA DO BETA no jogo.
 
-Portfólio e outros projetos: https://rafa.pro.br
+Portfólio: https://rafa.pro.br
 #BoraPraRuaOGame #WebGames #OpenWeb"""
 
-BSKY_POST_1 = """Presente de fim de ano da oficina: deixei uma ficha grátis na máquina pra vocês. 🕹️✨
+BSKY_POST_1 = """Presente de fim de ano: deixei uma ficha grátis na máquina pra vocês. 🕹️✨
 
 Tá no ar BORA PRA RUA — fliperama arcade 2D brasileiro em estilo HQ, grátis, sem anúncios e 100% offline.
 
-8 lutadores • 7 cenários • Modo Torre • PWA & APK.
+8 lutadores • 7 cenários • Modo Torre.
 
 👉 https://boraprarua.games
 #BoraPraRuaOGame"""
 
-BSKY_REPLY_1 = """Roda no celular (em pé ou deitado), PC e controle Bluetooth — instala offline (ícone "Bora") ou baixa o APK Android verificável no GitHub.
+BSKY_REPLY_1 = """Roda no navegador (PC, iPhone e Android) + controle Bluetooth. Dá pra instalar como app no iPhone/PC/Android (PWA) ou baixar o APK direto para usuários Android!
 
-Tem capinha de grafite de Natal ativa agora e as 27 capitais do Brasil agendadas pra 2027! Ideias e bugs direto na OFICINA DO BETA no jogo. 🥊 #BoraPraRuaOGame"""
+Tem capinha de grafite de Natal ativa agora e as 27 capitais do Brasil agendadas pra 2027. 🥊 #BoraPraRuaOGame"""
 
-X_POST_1 = """Presente de fim de ano da oficina: deixei uma ficha grátis na máquina pra vocês. 🕹️✨
+X_POST_1 = """Presente de fim de ano: deixei uma ficha grátis na máquina pra vocês. 🕹️✨
 
-Tá no ar BORA PRA RUA — fliperama arcade 2D brasileiro com estética de HQ, gratuito, sem anúncios e 100% offline (celular, PC, controle Bluetooth e APK Android).
+Tá no ar BORA PRA RUA — fliperama arcade 2D brasileiro com estética de HQ, gratuito, sem anúncios e 100% offline (navegador no PC/iPhone/Android, controle Bluetooth ou APK direto para Android).
 
 • 8 lutadores (64 a 128 poses + viradas ao vivo) + Mary Tag-In
 • Modo Torre (8 andares, fase bônus e Chefão Quântico PB ⚡)
@@ -87,7 +87,7 @@ Jogue agora direto no navegador:
 👉 https://boraprarua.games
 #BoraPraRuaOGame"""
 
-X_REPLY_1 = """Roda 100% offline: instala como app pelo navegador (PWA — ícone "Bora") ou baixa o APK Android direto (com código aberto, SHA-256 e VirusTotal no GitHub pra quem quiser conferir).
+X_REPLY_1 = """Roda 100% offline: instala como app pelo navegador no iPhone, PC ou Android (PWA — ícone "Bora") ou baixa o APK direto para usuários Android (com código aberto, SHA-256 e VirusTotal no GitHub).
 
 Tem capinha de grafite de Natal ativa agora (e as 27 capitais do Brasil agendadas pra 2027!). Achou bug ou quer sugerir lutador? Usa a OFICINA DO BETA dentro do próprio jogo!
 
@@ -96,7 +96,7 @@ Quer fortalecer o domínio e a hospedagem? Apoio voluntário PIX R$ 13 (rafamass
 LEMMY_TITLE_PT = "Lancei BORA PRA RUA — fliperama arcade 2D brasileiro grátis no navegador (8 lutadores, 7 cenários, Modo Torre, 60fps + PWA/APK offline)"
 LEMMY_BODY_PT = """Oi pessoal! Queria compartilhar o lançamento do **Bora Pra Rua** (`#BoraPraRuaOGame`), um fliperama arcade 2D independente que desenvolvi em **HTML5 Canvas + Vanilla JS** (sem frameworks, loop 60Hz Zero-GC) + Web Audio API espacial.
 
-*(Transparência de criação: fui diretor de arte por 10 anos e hoje construo jogos e ferramentas próprias usando IA como parceira de execução — todo o conceito, direção de arte, mecânica e código foram dirigidos e montados na oficina.)*
+*(Transparência de criação: fui diretor de arte por 10 anos e hoje construo jogos e ferramentas próprias usando IA como parceira de execução — todo o conceito, direção de arte, mecânica e código foram dirigidos e montados do zero.)*
 
 O que já tá jogável hoje (**100% gratuito, sem anúncios e sem cadastro**):
 - **8 lutadores jogáveis** (64 a 128 poses com viradas visuais ao vivo) + Mary Tag-In
