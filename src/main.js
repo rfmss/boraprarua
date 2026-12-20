@@ -204,7 +204,7 @@ for (let i = 0; i < PROJECTILE_POOL_SIZE; i++) {
 // Retângulo reutilizável para colisão de projétil (Zero-GC)
 const projRect = { x: 0, y: 0, w: 0, h: 0 };
 
-const APP_VERSION = 'v0.58.8';
+const APP_VERSION = 'v0.58.9';
 
 // Mantém --app-vh cravado na altura visível real do Chrome/Safari mobile (evita barra inferior comer o jogo!)
 function syncMobileViewportHeight() {

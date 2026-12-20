@@ -1,4 +1,4 @@
-const CACHE_NAME = 'bora-pra-rua-v0.58.8';
+const CACHE_NAME = 'bora-pra-rua-v0.58.9';
 const CORE_ASSETS = [
   './',
   './index.html',
@@ -17,8 +17,8 @@ const CORE_ASSETS = [
   './assets/ui/dpad-states.webp?v=0.57.6',
   './assets/ui/arcade-btn-faces.webp',
   './assets/ui/ta-ferrado-pop.webp?v=0.58.1',
-  './styles/main.css?v=0.58.8',
-  './src/main.js?v=0.58.8',
+  './styles/main.css?v=0.58.9',
+  './src/main.js?v=0.58.9',
   './src/shell-skins.js',
   './src/constants.js',
   './src/menu-nav.js',
