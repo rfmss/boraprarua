@@ -19,7 +19,7 @@ const PRIMARY_SELECTOR_BY_MODAL = {
   'guide-modal': '#btn-guide-close',
   'pause-modal': '#btn-pause-resume',
   'tower-modal': '#btn-tower-start, #btn-tower-next, button.primary',
-  'roster-modal': '.roster-slot.selected, .roster-slot',
+  'roster-modal': '#wizard-step-mode:not([hidden]) .wizard-choice-card, #wizard-step-level:not([hidden]) .wizard-choice-card.is-recommended, #wizard-step-level:not([hidden]) .wizard-choice-card, #btn-roster-start:not([hidden]):not(:disabled), .roster-slot.selected, .roster-slot',
   'splash-modal': '#btn-splash-gate, #btn-splash-start',
   'title-modal': '#btn-title-tower, #btn-title-roster',
   'victory-actions-bar': '#btn-victory-rematch, #btn-victory-next-floor'
@@ -210,15 +210,15 @@ export function bindKeyboardMenuNav({ sound, onEscape, onToggleStage, isHudEditi
       e.preventDefault();
       if (sound) sound.unlock();
 
-      // No Elenco, Enter inicia direto o lutador selecionado (como botão Start no fliperama!)
+      // No Elenco/Assistente Guiado, Enter clica no item focado (passo 1/2 ou lutador/lutar/trocar)
       if (modal.id === 'roster-modal' && e.code === 'Enter') {
         const active = document.activeElement;
-        if (active && modal.contains(active) && !active.classList.contains('roster-slot') && active.tagName === 'BUTTON') {
+        if (active && modal.contains(active) && typeof active.click === 'function') {
           active.click();
           return;
         }
         const goBtn = modal.querySelector('#btn-roster-start');
-        if (goBtn && !goBtn.disabled) {
+        if (goBtn && !goBtn.hidden && !goBtn.disabled && goBtn.offsetParent !== null) {
           goBtn.click();
           return;
         }

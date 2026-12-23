@@ -52,7 +52,7 @@
     "gamePlatform": ["Web Browser", "Mobile Web", "PWA", "Android APK"],
     "operatingSystem": "Any",
     "applicationCategory": "Game",
-    "softwareVersion": "0.58.9",
+    "softwareVersion": "0.58.10",
     "datePublished": "2026-12-20",
     "isAccessibleForFree": true,
     "offers": {
@@ -78,7 +78,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@300;700;900&display=swap" />
-  <link rel="stylesheet" href="./styles/main.css?v=0.58.9" />
+  <link rel="stylesheet" href="./styles/main.css?v=0.58.10" />
   <style>
     /* Pré-carregamento minimalista 3D extrudado — barra e texto no MESMO ângulo diagonal (-6deg)! */
     #boot-loader {
@@ -187,11 +187,31 @@
 
           <div id="arena-viewport" class="arena-viewport" aria-label="Arena Bora Pra Rua">
             <canvas id="game-canvas"></canvas>
+            <div id="match-loader" class="match-loader" hidden role="status" aria-live="polite" aria-label="Carregando arena e lutadores">
+              <div class="match-loader-card">
+                <div id="match-loader-title" class="match-loader-title">CARREGANDO ARENA...</div>
+                <div class="match-loader-track"><div id="match-loader-fill" class="match-loader-fill"></div></div>
+                <div id="match-loader-sub" class="match-loader-sub">PREPARANDO LUTADORES E CENÁRIO</div>
+              </div>
+            </div>
             <div id="two-finger-badge" class="two-finger-badge" aria-hidden="true">DEFESA 2 DEDOS</div>
             <div id="explode-prompt" class="explode-prompt-overlay" hidden aria-live="assertive">
-              <button id="btn-explode-now" class="explode-cta-btn" type="button">
-                <span class="explode-cta-main">★ EXPLODE! ★</span>
-                <span class="explode-cta-sub">TOQUE OU APERTE ★</span>
+              <button id="btn-explode-now" class="explode-cta-btn" type="button" aria-label="Aperte o botão estrela para disparar o EXPLODE!">
+                <span class="explode-mash-stage" aria-hidden="true">
+                  <span class="explode-shock-ring ring-a"></span>
+                  <span class="explode-shock-ring ring-b"></span>
+                  <span class="explode-arcade-star"></span>
+                  <span class="explode-tap-hand">
+                    <svg viewBox="0 0 64 64" width="44" height="44" fill="none" aria-hidden="true">
+                      <path d="M28 6v26M28 6c-3.5 0-6 2.6-6 6v20l-5.5-5.2c-2.5-2.3-6.4-2-8.5.7-1.9 2.4-1.5 5.9.9 7.9L23 49c3.4 3.4 8 5.2 12.8 5.2H42c8.3 0 15-6.7 15-15V26c0-3-2.4-5.4-5.4-5.4-1.7 0-3.2.8-4.2 2-.8-2.4-3-4.1-5.6-4.1-1.9 0-3.6.9-4.7 2.3-.9-2.2-3-3.8-5.5-3.8-1.3 0-2.5.4-3.6 1.2V12c0-3.4-2.5-6-6-6Z" fill="#f7f0de" stroke="#141828" stroke-width="4.2" stroke-linejoin="round" stroke-linecap="round"/>
+                    </svg>
+                  </span>
+                  <span class="explode-tap-sparks">✦</span>
+                </span>
+                <span class="explode-cta-pill">
+                  <span class="explode-cta-main">APERTE ★ EXPLODE!</span>
+                  <span class="explode-cta-sub">TOQUE AQUI OU NO BOTÃO ★</span>
+                </span>
               </button>
             </div>
             <!-- Ações minimalistas pós-contagem SF2 (sem fundo, sem modal — 100% foco na pose de vitória!) -->
@@ -441,6 +461,11 @@
               <span class="cmb-text"><strong id="title-tower-label">MODO TORRE</strong><small id="title-tower-sub">8 FASES • BÔNUS • NIKELE • BOSS QUÂNTICO</small></span>
               <span class="cmb-arrow">▶</span>
             </button>
+            <button id="btn-title-reset-tower" class="comic-menu-btn danger tower-reset-cta" type="button" hidden>
+              <span class="cmb-tag">✕</span>
+              <span class="cmb-text"><strong>SAIR E ZERAR TORRE</strong><small>APAGAR PROGRESSO E COMEÇAR TUDO DO ZERO</small></span>
+              <span class="cmb-arrow">↻</span>
+            </button>
             <button id="btn-title-roster" class="comic-menu-btn secondary" type="button">
               <span class="cmb-tag">01</span>
               <span class="cmb-text"><strong>LUTA LIVRE / TREINO</strong><small>8 LUTADORES • 7 CENÁRIOS</small></span>
@@ -561,18 +586,22 @@
     <!-- Canvas de transição explosiva rápida (Bomba Atômica) ao abrir a Seleção de Personagens -->
     <canvas id="roster-bomb-canvas" class="roster-bomb-canvas" hidden aria-hidden="true"></canvas>
 
-    <!-- Tela de Seleção de Personagens — Bíblia 3D Extrudada -->
+    <!-- Tela Guiada de Seleção (1. Modo → 2. Nível → 3. Lutador • Timer 30s) — Bíblia 3D Extrudada -->
     <div id="roster-modal" class="roster-modal" hidden role="dialog" aria-modal="true" aria-labelledby="roster-title">
       <div class="roster-card">
         <header class="roster-header">
           <div class="roster-brand">
-            <button id="btn-roster-back" class="roster-back-btn" type="button" title="Voltar para a capa inicial">← CAPA</button>
+            <button id="btn-roster-back" class="roster-back-btn" type="button" title="Voltar etapa anterior ou capa">← CAPA</button>
             <div class="roster-brand-text">
-              <span class="roster-kicker">ELENCO OFICIAL • 8 LUTADORES • 7 CENÁRIOS</span>
-              <h2 id="roster-title">ESCOLHA SEU LUTADOR</h2>
+              <span id="roster-kicker" class="roster-kicker">PASSO 1 DE 3 • ESCOLHA O MODO</span>
+              <h2 id="roster-title">ESCOLHA O MODO</h2>
             </div>
           </div>
           <div class="roster-header-right">
+            <div id="wizard-timer-badge" class="wizard-timer-badge" hidden aria-live="off" title="Tempo restante para escolher">
+              <span class="wtb-label">TEMPO</span>
+              <strong id="wizard-timer-num" class="wtb-num">60</strong>
+            </div>
             <button id="btn-roster-stage" class="roster-stage-pill" type="button" title="Trocar cenário da luta (Tecla C)">
               <span class="stage-tag"><svg class="ui-ico" viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M8 1.5A4.7 4.7 0 003.3 6.2C3.3 9.7 8 14.6 8 14.6s4.7-4.9 4.7-8.4A4.7 4.7 0 008 1.5zm0 6.4a1.7 1.7 0 110-3.4 1.7 1.7 0 010 3.4z"/></svg> CENÁRIO</span>
               <strong id="roster-stage-label">↻ ALEATÓRIO (7)</strong>
@@ -587,37 +616,126 @@
           </div>
         </header>
 
-        <div id="tower-setup-bar" class="tower-setup-bar" hidden>
-          <div class="tsb-group" role="radiogroup" aria-label="Modo da Torre">
-            <span class="tsb-label">MODO:</span>
-            <button id="btn-tmode-conquest" class="tsb-pill active" data-tmode="conquest" type="button">★ CONQUISTA <small>3 ROUNDS • FINAL</small></button>
-            <button id="btn-tmode-quick" class="tsb-pill" data-tmode="quick" type="button">⚡ RÁPIDA <small>1 ROUND</small></button>
-          </div>
-          <div class="tsb-group" role="radiogroup" aria-label="Dificuldade">
-            <span class="tsb-label">NÍVEL:</span>
-            <button class="tsb-pill tsb-diff" data-diff="easy" type="button">MOLEZA</button>
-            <button class="tsb-pill tsb-diff active" data-diff="normal" type="button">NORMAL</button>
-            <button class="tsb-pill tsb-diff" data-diff="hard" type="button">PESADÃO</button>
-          </div>
+        <!-- Indicador de Passos Sequenciais (pode voltar pros passos concluídos, nunca pular adiante!) -->
+        <div id="wizard-stepper" class="wizard-stepper" hidden aria-label="Etapas da seleção">
+          <button type="button" class="wstep is-active" data-wstep="1" disabled>
+            <span class="wstep-num">1</span>
+            <span class="wstep-name">MODO</span>
+          </button>
+          <span class="wstep-arrow" aria-hidden="true">▶</span>
+          <button type="button" class="wstep is-locked" data-wstep="2" disabled>
+            <span class="wstep-num">2</span>
+            <span class="wstep-name">NÍVEL</span>
+          </button>
+          <span class="wstep-arrow" aria-hidden="true">▶</span>
+          <button type="button" class="wstep is-locked" data-wstep="3" disabled>
+            <span class="wstep-num">3</span>
+            <span class="wstep-name">LUTADOR</span>
+          </button>
         </div>
 
-        <div id="roster-grid" class="roster-grid" role="listbox" aria-label="Lutadores disponíveis"></div>
-
-        <footer class="roster-footer">
-          <div class="roster-preview">
-            <div class="roster-preview-top">
-              <span class="p1-comic-tag">P1</span>
-              <strong id="roster-sel-name">GOSTOSO DA PAULISTA</strong>
-              <span id="roster-sel-status" class="roster-status-pill ready" hidden>PRONTO</span>
-            </div>
-            <p class="roster-move-line"><span>SP:</span> <span id="roster-sel-sp"></span></p>
-            <p class="roster-move-line"><span>★:</span> <span id="roster-sel-super"></span></p>
-            <p class="roster-move-line roster-victory-line"><span>VITÓRIA:</span> <span id="roster-sel-victory"></span></p>
+        <!-- PASSO 1: ESCOLHER O MODO -->
+        <section id="wizard-step-mode" class="wizard-panel" hidden aria-label="Passo 1: Escolha o modo de jogo">
+          <p class="wizard-hint">TOQUE EM UM MODO PARA AVANÇAR PARA O NÍVEL</p>
+          <div class="wizard-choice-grid">
+            <button id="btn-wmode-conquest" class="wizard-choice-card tone-red" data-wmode="conquest" type="button">
+              <span class="wcc-badge">★ RECOMENDADO</span>
+              <strong class="wcc-title">TORRE CONQUISTA</strong>
+              <span class="wcc-sub">8 ANDARES • MELHOR DE 3 ROUNDS • FINAL EXCLUSIVO</span>
+              <span class="wcc-cta">ESCOLHER ▶</span>
+            </button>
+            <button id="btn-wmode-quick" class="wizard-choice-card tone-yellow" data-wmode="quick" type="button">
+              <span class="wcc-badge">⚡ ARCADE</span>
+              <strong class="wcc-title">TORRE RÁPIDA</strong>
+              <span class="wcc-sub">8 ANDARES • 1 ROUND DIRETO • RITMO FLIPERAMA</span>
+              <span class="wcc-cta">ESCOLHER ▶</span>
+            </button>
+            <button id="btn-wmode-free" class="wizard-choice-card tone-green" data-wmode="free" type="button">
+              <span class="wcc-badge">★ TREINO 1×1</span>
+              <strong class="wcc-title">LUTA LIVRE</strong>
+              <span class="wcc-sub">1×1 CONTRA O BIRO • ESCOLHA O CENÁRIO E TREINE COMBOS</span>
+              <span class="wcc-cta">ESCOLHER ▶</span>
+            </button>
           </div>
-          <button id="btn-roster-start" class="roster-start-btn" type="button">
-            ▶ LUTAR!
-          </button>
-        </footer>
+        </section>
+
+        <!-- PASSO 2: ESCOLHER O NÍVEL -->
+        <section id="wizard-step-level" class="wizard-panel" hidden aria-label="Passo 2: Escolha o nível de dificuldade">
+          <p class="wizard-hint">MODO: <strong id="wizard-mode-summary">TORRE CONQUISTA</strong> • AGORA ESCOLHA O NÍVEL</p>
+          <div class="wizard-choice-grid">
+            <button id="btn-wdiff-easy" class="wizard-choice-card tone-green" data-wdiff="easy" type="button">
+              <span class="wcc-badge">NÍVEL 1</span>
+              <strong class="wcc-title">MOLEZA</strong>
+              <span class="wcc-sub">CPU CALMA • PERFEITO PRA CURTIR E TREINAR COMBOS</span>
+              <span class="wcc-cta">ESCOLHER ▶</span>
+            </button>
+            <button id="btn-wdiff-normal" class="wizard-choice-card tone-yellow" data-wdiff="normal" type="button">
+              <span class="wcc-badge">NÍVEL 2 • CLÁSSICO</span>
+              <strong class="wcc-title">NORMAL</strong>
+              <span class="wcc-sub">EQUILÍBRIO DE FLIPERAMA • DESAFIO NA MEDIDA CERTA</span>
+              <span class="wcc-cta">ESCOLHER ▶</span>
+            </button>
+            <button id="btn-wdiff-hard" class="wizard-choice-card tone-red" data-wdiff="hard" type="button">
+              <span class="wcc-badge">NÍVEL 3 • RAIZ</span>
+              <strong class="wcc-title">PESADÃO</strong>
+              <span class="wcc-sub">CPU AGRESSIVA E RÁPIDA • SÓ PRA QUEM GUARDA BEM!</span>
+              <span class="wcc-cta">ESCOLHER ▶</span>
+            </button>
+          </div>
+          <div class="wizard-panel-nav">
+            <button id="btn-wstep-back-mode" class="wizard-step-back-btn" type="button">← VOLTAR PARA ESCOLHER O MODO</button>
+          </div>
+        </section>
+
+        <!-- PASSO 3: ESCOLHER O LUTADOR -> LUTAR OU TROCAR -->
+        <div id="wizard-step-fighter" class="wizard-fighter-wrap">
+          <div id="wizard-summary-bar" class="wizard-summary-bar" hidden>
+            <span id="wizard-summary-mode" class="wsb-chip is-mode">★ TORRE CONQUISTA</span>
+            <span id="wizard-summary-level" class="wsb-chip is-level">NÍVEL: NORMAL</span>
+            <span id="wizard-fighter-prompt" class="wsb-tip">TOQUE NO SEU LUTADOR</span>
+          </div>
+
+          <div id="tower-setup-bar" class="tower-setup-bar" hidden>
+            <div class="tsb-group" role="radiogroup" aria-label="Modo da Torre">
+              <span class="tsb-label">MODO:</span>
+              <button id="btn-tmode-conquest" class="tsb-pill active" data-tmode="conquest" type="button">★ CONQUISTA <small>3 ROUNDS • FINAL</small></button>
+              <button id="btn-tmode-quick" class="tsb-pill" data-tmode="quick" type="button">⚡ RÁPIDA <small>1 ROUND</small></button>
+            </div>
+            <div class="tsb-group" role="radiogroup" aria-label="Dificuldade">
+              <span class="tsb-label">NÍVEL:</span>
+              <button class="tsb-pill tsb-diff" data-diff="easy" type="button">MOLEZA</button>
+              <button class="tsb-pill tsb-diff active" data-diff="normal" type="button">NORMAL</button>
+              <button class="tsb-pill tsb-diff" data-diff="hard" type="button">PESADÃO</button>
+            </div>
+          </div>
+
+          <div id="roster-grid" class="roster-grid" role="listbox" aria-label="Lutadores disponíveis"></div>
+
+          <div id="roster-hero-showcase" class="roster-hero-showcase" hidden aria-label="Ficha do lutador escolhido">
+            <canvas id="roster-hero-card-canvas" class="roster-hero-card-canvas" width="840" height="480"></canvas>
+          </div>
+
+          <footer class="roster-footer">
+            <div class="roster-preview">
+              <div class="roster-preview-top">
+                <span class="p1-comic-tag">P1</span>
+                <strong id="roster-sel-name">GOSTOSO DA PAULISTA</strong>
+                <span id="roster-sel-status" class="roster-status-pill ready" hidden>PRONTO</span>
+              </div>
+              <p class="roster-move-line"><span>SP:</span> <span id="roster-sel-sp"></span></p>
+              <p class="roster-move-line"><span>★:</span> <span id="roster-sel-super"></span></p>
+              <p class="roster-move-line roster-victory-line"><span>VITÓRIA:</span> <span id="roster-sel-victory"></span></p>
+            </div>
+            <div class="roster-footer-actions">
+              <button id="btn-roster-swap" class="roster-swap-btn" type="button" hidden>
+                ↻ TROCAR
+              </button>
+              <button id="btn-roster-start" class="roster-start-btn" type="button">
+                ▶ LUTAR!
+              </button>
+            </div>
+          </footer>
+        </div>
       </div>
     </div>
 
@@ -819,8 +937,9 @@
           <button id="btn-round-reset" class="pause-btn tier-match" type="button">↻ REINICIAR LUTA (90s)</button>
           <button id="btn-pause-roster" class="pause-btn tier-match" type="button">★ TROCAR LUTADOR</button>
           <button id="btn-pause-difficulty" class="pause-btn tier-match" type="button">NÍVEL CPU: <strong id="pause-difficulty-label">NORMAL</strong></button>
-          <button id="btn-dummy-mode" class="pause-btn tier-match" type="button">BIRO: <strong id="dummy-mode-label">PARADO</strong></button>
-          <button id="btn-pause-stage" class="pause-btn tier-match is-full" type="button"><svg class="ui-ico" viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M8 1.5A4.7 4.7 0 003.3 6.2C3.3 9.7 8 14.6 8 14.6s4.7-4.9 4.7-8.4A4.7 4.7 0 008 1.5zm0 6.4a1.7 1.7 0 110-3.4 1.7 1.7 0 010 3.4z"/></svg> CENÁRIO: <strong id="pause-stage-label">RUA BRASILEIRA</strong></button>
+          <button id="btn-dummy-mode" class="pause-btn tier-match" type="button">BIRO: <strong id="dummy-mode-label">CPU (LUTA)</strong></button>
+          <button id="btn-infinite-life" class="pause-btn tier-match" type="button" aria-pressed="false">VIDA INFINITA: <strong id="infinite-life-label">OFF</strong></button>
+          <button id="btn-pause-stage" class="pause-btn tier-match" type="button"><svg class="ui-ico" viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M8 1.5A4.7 4.7 0 003.3 6.2C3.3 9.7 8 14.6 8 14.6s4.7-4.9 4.7-8.4A4.7 4.7 0 008 1.5zm0 6.4a1.7 1.7 0 110-3.4 1.7 1.7 0 010 3.4z"/></svg> CENÁRIO: <strong id="pause-stage-label">RUA BRASILEIRA</strong></button>
 
           <!-- NÍVEL 3 (VERDE): O Jogador (ajuda e controles) -->
           <span class="pause-section-label">JOGADOR</span>
@@ -837,7 +956,8 @@
           <button id="btn-pause-splash" class="pause-btn tier-system" type="button"><svg class="ui-ico" viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M8 1.2l1.95 4.2 4.55.55-3.38 3.12.9 4.53L8 11.35 3.98 13.6l.9-4.53L1.5 5.95l4.55-.55L8 1.2z"/></svg> LOGO ANIMADO</button>
           <button id="btn-pause-install" class="pause-btn tier-system is-full" type="button"><svg class="ui-ico" viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M7 2h2v6.6l2.3-2.3 1.4 1.4L8 12.4 3.3 7.7l1.4-1.4L7 8.6V2zm-4 11h10v1.8H3V13z"/></svg> INSTALAR OFFLINE</button>
 
-          <!-- NÍVEL 5 (BRANCO): Saída segura -->
+          <!-- NÍVEL 5 (SAÍDA / DESISTIR DA TORRE) -->
+          <button id="btn-pause-abandon-tower" class="pause-btn tier-danger is-full" type="button" hidden>✕ DESISTIR E SAIR DA TORRE (ZERAR TUDO)</button>
           <button id="btn-pause-title" class="pause-btn tier-exit is-full" type="button">← VOLTAR À CAPA INICIAL</button>
         </div>
       </div>
@@ -902,7 +1022,10 @@
   <div id="tower-modal" class="tower-stage-overlay" hidden role="dialog" aria-modal="true" aria-label="Torre Bora Pra Rua">
     <div class="tower-bg-stripes" aria-hidden="true"></div>
     <div class="tower-bg-glow" aria-hidden="true"></div>
-    <button id="btn-tower-close" class="tower-exit-chip" type="button" title="Voltar ao Menu">✕</button>
+    <div class="tower-top-actions">
+      <button id="btn-tower-abandon" class="tower-abandon-chip" type="button" title="Desistir da Torre e zerar todo o progresso">✕ SAIR E ZERAR TORRE</button>
+      <button id="btn-tower-close" class="tower-exit-chip" type="button" title="Pausar e voltar à Capa (salva o andar)">← CAPA</button>
+    </div>
 
     <div class="tower-cinema-grid">
       <!-- Cartaz 3D gigante do SEU lutador (Esquerda) -->
@@ -932,7 +1055,7 @@
     </div>
   </div>
 
-  <script type="module" src="./src/main.js?v=0.58.9"></script>
+  <script type="module" src="./src/main.js?v=0.58.10"></script>
   <script data-goatcounter="https://boraprarua.goatcounter.com/count"
           async src="https://gc.zgo.at/count.js"></script>
   <noscript>

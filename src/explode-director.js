@@ -5,6 +5,18 @@
 // Zero alocação por frame: paletas, estrelas e prédios pré-calculados.
 import { STAGE } from './constants.js';
 import { EXPLODE_TIMELINES } from './explode-data.js';
+import {
+  preloadHeroCardAssets,
+  warmHeroCardAssets,
+  hasHeroCard,
+  getHeroCardConfig,
+  hasReadyCutinVideo,
+  startCutinVideo,
+  stopCutinVideo,
+  isCutinVideoDone,
+  drawHeroPresentationCard,
+  drawCutinVideoFrame
+} from './explode-card.js';
 
 const CELL = 320;
 // Margem transparente inferior exata (em px de 0..320) medida em cada célula das 7 folhas,
@@ -51,6 +63,49 @@ export function preloadExplodeAssets() {
   if (preloaded) return;
   preloaded = true;
   for (const k in SHEET_FILES) ASSETS[k] = load(SHEET_FILES[k]);
+  preloadHeroCardAssets();
+}
+
+export function initExplodeIntro(ex, { cardOnly = false } = {}) {
+  if (!ex) return;
+  if (!preloaded) preloadExplodeAssets();
+  ex.cardHoldOnly = Boolean(cardOnly);
+  if (cardOnly && hasHeroCard(ex.pid)) {
+    warmHeroCardAssets(ex.pid);
+    const cfg = getHeroCardConfig(ex.pid);
+    ex.introPhase = 'card';
+    ex.introTimer = 0;
+    ex.cardDur = cfg.cardDuration || 132;
+    ex.videoMax = cfg.videoMaxFrames || 215;
+    return;
+  }
+  // No EXPLODE real, a Ficha/Card já foi exibida na seleção do lutador:
+  // aqui entra DIRETO no Mini-Vídeo 3s anime -> emenda no EXPLODE do cenário!
+  if (hasHeroCard(ex.pid)) {
+    warmHeroCardAssets(ex.pid);
+    const cfg = getHeroCardConfig(ex.pid);
+    ex.videoMax = cfg.videoMaxFrames || 215;
+    if (hasReadyCutinVideo(ex.pid) && startCutinVideo(ex.pid)) {
+      ex.introPhase = 'video';
+      ex.introTimer = 0;
+      return;
+    }
+    // Se o MP4 ainda estiver terminando o buffer (ex.: primeiro uso em rede lenta ou ?explode=),
+    // aguarda até 45 frames (~0.75s) antes de desistir e cair no 'main'.
+    ex.introPhase = 'videoWait';
+    ex.introTimer = 0;
+    return;
+  }
+  ex.introPhase = 'main';
+  ex.introTimer = 0;
+}
+
+export function stopExplodeIntro(ex) {
+  if (!ex) return;
+  if (ex.pid) stopCutinVideo(ex.pid);
+  ex.introPhase = 'main';
+  ex.introTimer = 0;
+  ex.cardHoldOnly = false;
 }
 
 function getAsset(name) {
@@ -115,6 +170,13 @@ function cellAtStep(s, t) {
 
 // ---- Flags de mundo (herói/Biro ocultos, escurecimento, tela opaca)
 export function explodeFlags(ex) {
+  if (ex.introPhase === 'card' || ex.introPhase === 'video' || ex.introPhase === 'videoWait') {
+    ex.hideHero = true;
+    ex.hideBiro = true;
+    ex.dim = 0;
+    ex.opaque = true;
+    return;
+  }
   const tl = EXPLODE_TIMELINES[ex.pid];
   ex.hideHero = false;
   ex.hideBiro = false;
@@ -155,6 +217,61 @@ export function explodeFlags(ex) {
 // ---- Eventos (shake/flash/biroDown/heroReveal/heroVictory/hitstop/cam/sfx) disparados no frame exato.
 export function explodeTick(ex, onEvent) {
   ex.flash = (ex.flash || 0) * 0.76;
+
+  // Fase 1 do Pre-Roll: Cartela de Apresentação estilo AFK Journey
+  if (ex.introPhase === 'card') {
+    ex.introTimer = (ex.introTimer || 0) + 1;
+    if (ex.introTimer === 1) onEvent({ ev: 'sfx', id: 'whooshSpecial' });
+    if (ex.introTimer === 12) onEvent({ ev: 'sfx', id: 'uiConfirm' });
+    if (ex.cardHoldOnly) return;
+    if (ex.introTimer >= (ex.cardDur || 102)) {
+      if (hasReadyCutinVideo(ex.pid) && startCutinVideo(ex.pid)) {
+        ex.introPhase = 'video';
+        ex.introTimer = 0;
+        onEvent({ ev: 'cutinSfx', pid: ex.pid });
+        onEvent({ ev: 'shake' });
+      } else {
+        ex.introPhase = 'main';
+        ex.introTimer = 0;
+        ex.flash = 0.85;
+      }
+    }
+    return;
+  }
+
+  // Micro-espera de buffer (<=0.75s) se o MP4 ainda estiver terminando de carregar
+  if (ex.introPhase === 'videoWait') {
+    ex.introTimer = (ex.introTimer || 0) + 1;
+    if (hasReadyCutinVideo(ex.pid) && startCutinVideo(ex.pid)) {
+      ex.introPhase = 'video';
+      ex.introTimer = 0;
+      return;
+    }
+    if (ex.introTimer >= 45) {
+      ex.introPhase = 'main';
+      ex.introTimer = 0;
+    }
+    return;
+  }
+
+  // Fase 2 do Pre-Roll: Mini-Vídeo 3s do Google Flow sincronizado (entra direto no EXPLODE!)
+  if (ex.introPhase === 'video') {
+    ex.introTimer = (ex.introTimer || 0) + 1;
+    if (ex.introTimer === 1) {
+      onEvent({ ev: 'cutinSfx', pid: ex.pid });
+      onEvent({ ev: 'shake' });
+    }
+    const done = (ex.introTimer >= 18 && isCutinVideoDone(ex.pid)) || ex.introTimer >= (ex.videoMax || 215);
+    if (done) {
+      stopCutinVideo(ex.pid);
+      ex.introPhase = 'main';
+      ex.introTimer = 0;
+      ex.flash = 1;
+      onEvent({ ev: 'shake' });
+    }
+    return;
+  }
+
   const tl = EXPLODE_TIMELINES[ex.pid];
   if (!tl) return;
   for (let i = 0; i < tl.events.length; i++) {
@@ -671,8 +788,16 @@ function drawExplodeCaption(ctx, cw, ch, s, t) {
   ctx.restore();
 }
 
-// ---- Camada de TELA (screenSeq, burkaPov, mallipeRoom, letreiros 3D, flash)
+// ---- Camada de TELA (cartela AFK, mini-vídeo 3s, screenSeq, burkaPov, mallipeRoom, letreiros 3D, flash)
 export function drawExplodeScreen(ctx, cw, ch, ex, reduceFlash = false) {
+  if (ex.introPhase === 'card') {
+    drawHeroPresentationCard(ctx, cw, ch, ex.pid, ex.introTimer || 0, ex.cardDur || 102, reduceFlash, Boolean(ex.cardHoldOnly));
+    return;
+  }
+  if (ex.introPhase === 'video' || ex.introPhase === 'videoWait') {
+    drawCutinVideoFrame(ctx, cw, ch, ex.pid, ex.introTimer || 0, ex.videoMax || 215, reduceFlash);
+    return;
+  }
   const tl = EXPLODE_TIMELINES[ex.pid];
   if (!tl) return;
   const t = ex.timer;

@@ -880,6 +880,7 @@ export class GameRenderer {
     this.explosoesMagicasImg = this._loadImage('./assets/vfx/explosoes-magicas-4x4.webp');
     this.meteorosCraterasImg = this._loadImage('./assets/vfx/meteoros-crateras-4x4.webp');
     this.comboAcidRainImg = this._loadImage('./assets/vfx/combo-acid-rain-4x4.webp?v=0.55.10');
+    this.koWordSheetImg = this._loadImage('./assets/vfx/ko-word-4x4.webp');
     this.easterArcadeImg = this._loadImage('./assets/sprites/easter-arcade-tumble-4x4.webp');
     this._acidLoopSeq = [9, 10, 11, 12, 13, 14, 15, 14, 13, 12, 11, 10];
     this.parryImg = this._loadImage('./assets/vfx/parry-4x4.webp');
@@ -909,9 +910,105 @@ export class GameRenderer {
   _loadImage(src) {
     const img = new Image();
     img._ready = false;
-    img.onload = () => { img._ready = true; };
+    img._failed = false;
+    img._url = src;
+    img.decoding = 'async';
+    img._promise = new Promise((resolve) => {
+      const done = (ok) => {
+        if (ok && img.naturalWidth > 0) {
+          img._ready = true;
+          resolve(true);
+        } else {
+          img._failed = true;
+          resolve(false);
+        }
+      };
+      img.onload = () => {
+        if (typeof img.decode === 'function') {
+          img.decode().then(() => done(true)).catch(() => done(true));
+        } else {
+          done(true);
+        }
+      };
+      img.onerror = () => done(false);
+    });
     img.src = src;
     return img;
+  }
+
+  _waitImage(img) {
+    if (!img) return Promise.resolve(true);
+    if (img._ready && img.naturalWidth > 0) return Promise.resolve(true);
+    if (img._failed) return Promise.resolve(false);
+    return img._promise || Promise.resolve(true);
+  }
+
+  _getStageImages(stageId) {
+    const sid = stageId || DEFAULT_STAGE_ID;
+    const list = [];
+    const main = this.stageImgs[sid] || this.stageImg;
+    if (main) list.push(main);
+    if (sid === 'RUA_BRASILEIRA') {
+      list.push(this.crowdLeftImg, this.crowdLeftArmImg, this.crowdRightImg, this.crowdRightArmImg, this.barTableImg);
+    } else if (sid === 'CABANA') {
+      list.push(this.cabanaDiaImg, this.cabanaNoiteImg);
+    } else if (sid === 'QUANTICO_NE') {
+      list.push(this.teslaLightningImg);
+    } else if (sid === 'CASCAIS') {
+      list.push(this.portugalFlagImg);
+    }
+    return list.filter(Boolean);
+  }
+
+  isMatchAssetsReady(heroId, oppId, stageId) {
+    const stImgs = this._getStageImages(stageId);
+    for (let i = 0; i < stImgs.length; i++) {
+      if (!stImgs[i]._ready && !stImgs[i]._failed) return false;
+    }
+    if (this.spriteSheets) {
+      if (heroId && !this.spriteSheets.isCharacterReady(heroId, true)) return false;
+      if (oppId === 'BONUS_WALL') {
+        if (this.bonusWallImg && !this.bonusWallImg._ready && !this.bonusWallImg._failed) return false;
+      } else if (oppId && !this.spriteSheets.isCharacterReady(oppId, true)) {
+        return false;
+      }
+    }
+    return true;
+  }
+
+  ensureMatchAssetsReady(heroId, oppId, stageId, { onProgress = null, timeoutMs = 6500 } = {}) {
+    const stImgs = this._getStageImages(stageId);
+    const totalStages = stImgs.length;
+    const heroSheets = (this.spriteSheets && heroId && this.spriteSheets.sheets[heroId]) ? this.spriteSheets.sheets[heroId].imgs.length : 0;
+    const oppSheets = oppId === 'BONUS_WALL'
+      ? 1
+      : ((this.spriteSheets && oppId && this.spriteSheets.sheets[oppId]) ? this.spriteSheets.sheets[oppId].imgs.length : 0);
+    const total = Math.max(1, totalStages + heroSheets + oppSheets);
+    let done = 0;
+    const bump = () => {
+      done++;
+      if (onProgress) onProgress(Math.min(1, done / total));
+    };
+
+    const jobs = [];
+    for (let i = 0; i < stImgs.length; i++) {
+      jobs.push(this._waitImage(stImgs[i]).then(bump));
+    }
+    if (this.spriteSheets && heroId) {
+      jobs.push(this.spriteSheets.ensureCharacterLoaded(heroId, { includeVariants: true, onStep: bump }));
+    }
+    if (oppId === 'BONUS_WALL') {
+      jobs.push(this._waitImage(this.bonusWallImg).then(bump));
+    } else if (this.spriteSheets && oppId) {
+      jobs.push(this.spriteSheets.ensureCharacterLoaded(oppId, { includeVariants: true, onStep: bump }));
+    }
+
+    const allDone = Promise.all(jobs).then(() => true);
+    if (!timeoutMs || timeoutMs <= 0) return allDone;
+    return Promise.race([
+      allDone,
+      new Promise((resolve) => window.setTimeout(() => resolve(false), timeoutMs))
+    ]);
   }
 
   resize() {
@@ -1348,10 +1445,30 @@ export class GameRenderer {
       drawExplodeAftermathScreen(ctx, cw, ch, exAftermath, state.tick);
     }
 
-    // Abertura "EXPLODE!" em tela cheia ANTES do botão pequeno aparecer (estilo FINISH HIM!)
+    // Abertura "EXPLODE!" em tela cheia ANTES do botão frenético aparecer (estilo FINISH HIM!)
     const finishCalloutRunning = Boolean(
       state.finishWindow && state.finishWindow.active && state.finishWindow.timer < (state.finishWindow.introDur || 54)
     );
+    const finishWaitingMash = Boolean(
+      state.finishWindow && state.finishWindow.active && !finishCalloutRunning
+    );
+    if (finishWaitingMash) {
+      // Escurecimento dramático do cenário + holofote pulsante nos lutadores pra criar tensão imediata!
+      const pulse = 0.5 + 0.5 * Math.sin(state.tick * 0.22);
+      ctx.save();
+      const spot = ctx.createRadialGradient(cw * 0.5, ch * 0.56, ch * 0.14, cw * 0.5, ch * 0.50, cw * 0.68);
+      spot.addColorStop(0, 'rgba(12, 14, 28, 0.34)');
+      spot.addColorStop(0.55, 'rgba(10, 12, 24, 0.70)');
+      spot.addColorStop(1, `rgba(18, 8, 16, ${(0.84 + pulse * 0.08).toFixed(2)})`);
+      ctx.fillStyle = spot;
+      ctx.fillRect(0, 0, cw, ch);
+
+      // Moldura de tensão pulsante vermelho/dourado nas bordas da tela
+      ctx.strokeStyle = `rgba(235, 36, 48, ${(0.35 + pulse * 0.45).toFixed(2)})`;
+      ctx.lineWidth = Math.max(6, Math.round(cw * 0.012));
+      ctx.strokeRect(3, 3, cw - 6, ch - 6);
+      ctx.restore();
+    }
     if (finishCalloutRunning) {
       drawExplodeCalloutOverlay(ctx, cw, ch, state.finishWindow.timer, state.finishWindow.introDur || 54, this._reduceFlash);
     }
@@ -1376,8 +1493,10 @@ export class GameRenderer {
       ctx.fillRect(0, 0, cw, ch);
     }
 
-    // Callouts 3D do Modo Torre (Ajuda do Elenco, Peruca Loira, Fase do Boss Quântico)
-    this._drawTowerScreenOverlays(ctx, cw, ch, state);
+    // Callouts 3D do Modo Torre (oculta durante K.O. / roundBreak pra nunca encavalar letreiros!)
+    if (!(state.roundBreak && state.roundBreak.active)) {
+      this._drawTowerScreenOverlays(ctx, cw, ch, state);
+    }
 
     // Banner intermediário de fim de round (Melhor de 3 no Modo Conquista ou derrota de round!)
     if (state.roundBreak && state.roundBreak.active) {
@@ -1528,17 +1647,19 @@ export class GameRenderer {
   _drawTowerOpponentOverlay(ctx, state) {
     const ai = state.ai;
     const arcade = state.arcade;
-    if (!arcade || !arcade.active || !ai || !ai.active) return;
-    const floor = arcade.floors[arcade.floorIndex];
+    if (!ai || !ai.active) return;
+    const inTower = Boolean(arcade && arcade.active);
+    const floor = inTower ? arcade.floors[arcade.floorIndex] : { kind: 'free' };
     if (!floor || floor.kind === 'bonus') return;
 
     const d = state.dummy;
+    const isFree = floor.kind === 'free';
     const isBoss = floor.kind === 'boss';
     const isSub = floor.kind === 'subboss';
     const downOnFloor = Boolean(d.koLocked || d.state === 'KNOCKDOWN');
 
-    // 1. Novo Pentagrama + Chama Roxa 4×4 RGBA animado NA FRENTE (transformação Nikele ou labareda 5..10) — ancorado no piso STAGE.floorY!
-    if (!downOnFloor && !isBoss && this.cursePentagramImg && this.cursePentagramImg._ready && this.cursePentagramImg.naturalWidth > 0) {
+    // 1. Novo Pentagrama + Chama Roxa 4×4 RGBA animado NA FRENTE (apenas Torre infectados/Nikele!)
+    if (!isFree && !downOnFloor && !isBoss && this.cursePentagramImg && this.cursePentagramImg._ready && this.cursePentagramImg.naturalWidth > 0) {
       if (ai.curseIntroTimer > 0) {
         // Anima suavemente com state.tick mesmo antes do LUTAR! destravar (nunca congela!)
         const p = 1 - ai.curseIntroTimer / Math.max(1, ai.curseIntroMax);
@@ -2075,38 +2196,68 @@ export class GameRenderer {
     const arc = state.arcade;
     const fontStack = '"Barlow Condensed", "Impact", "Arial Narrow", sans-serif';
     const isP1 = rb.winner === 'p1';
+    const bannerStr = String(rb.banner || 'K.O.!!');
+    const isKoBanner = isP1 && bannerStr.toUpperCase().includes('K.O');
+    const useKoSheet = Boolean(
+      isKoBanner &&
+      this.koWordSheetImg &&
+      this.koWordSheetImg._ready &&
+      this.koWordSheetImg.naturalWidth > 0
+    );
     const pop = Math.min(1, rb.timer / 10);
-    const scale = 0.78 + 0.22 * pop;
+    // Overshoot elástico de arcade na entrada (explode grande -> assenta firme!)
+    const scale = useKoSheet
+      ? (rb.timer < 6 ? 0.52 + (rb.timer / 6) * 0.66 : rb.timer < 12 ? 1.18 - ((rb.timer - 6) / 6) * 0.18 : 1.0)
+      : (0.78 + 0.22 * pop);
     const slope = -0.09;
 
     ctx.save();
-    ctx.translate(cw * 0.5, ch * 0.35);
+    ctx.translate(cw * 0.5, useKoSheet ? ch * 0.40 : ch * 0.38);
     ctx.scale(scale, scale);
 
-    // 1. Placa principal 3D ("K.O.!!" / "VOCÊ CAIU!") — texto e placa na MESMA inclinação e centro exato!
-    const bw = Math.min(cw * 0.68, 340);
-    const bh = 68;
-    const bx = -bw * 0.5;
-    const by = -bh * 0.5 - (bw * 0.5) * slope;
-    if (isP1) {
-      this._drawBpr3D(ctx, bx, by, bw, bh, 6, 7, '#008C4A', '#006E3A', '#00552C', slope);
+    let subCenterY = 58;
+    if (useKoSheet) {
+      // Folha 4×4 (16 frames) em loop contínuo infinito com identidade 3D Bora Pra Rua + raios!
+      const frameIdx = Math.floor((rb.timer || 0) / 3) % 16;
+      const col = frameIdx % 4;
+      const row = (frameIdx / 4) | 0;
+      const cellW = this.koWordSheetImg.naturalWidth / 4;
+      const cellH = this.koWordSheetImg.naturalHeight / 4;
+      const drawW = Math.min(cw * 0.34, 264);
+      const drawH = drawW * (cellH / cellW);
+      ctx.drawImage(
+        this.koWordSheetImg,
+        col * cellW, row * cellH, cellW, cellH,
+        -drawW * 0.5, -drawH * 0.5, drawW, drawH
+      );
+      // Folga limpa abaixo dos raios para a placa de rounds nunca encavalar!
+      subCenterY = drawH * 0.50 + 16;
     } else {
-      this._drawBpr3D(ctx, bx, by, bw, bh, 6, 7, '#FD0002', '#D70101', '#990000', slope);
+      // 1. Placa principal 3D ("K.O.!!" fallback / "VOCÊ CAIU!") — texto e placa na MESMA inclinação e centro exato!
+      const bw = Math.min(cw * 0.68, 340);
+      const bh = 68;
+      const bx = -bw * 0.5;
+      const by = -bh * 0.5 - (bw * 0.5) * slope;
+      if (isP1) {
+        this._drawBpr3D(ctx, bx, by, bw, bh, 6, 7, '#008C4A', '#006E3A', '#00552C', slope);
+      } else {
+        this._drawBpr3D(ctx, bx, by, bw, bh, 6, 7, '#FD0002', '#D70101', '#990000', slope);
+      }
+      ctx.save();
+      ctx.transform(1, slope, 0, 1, 0, 0);
+      ctx.font = `900 ${Math.max(32, Math.round(bh * 0.68))}px ${fontStack}`;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillStyle = '#FED501';
+      ctx.fillText(bannerStr, 0, 2, bw - 24);
+      ctx.restore();
+      subCenterY = bh * 0.5 + 24;
     }
-    ctx.save();
-    ctx.transform(1, slope, 0, 1, 0, 0);
-    ctx.font = `900 ${Math.max(32, Math.round(bh * 0.68))}px ${fontStack}`;
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'middle';
-    ctx.fillStyle = '#FED501';
-    ctx.fillText(String(rb.banner || 'K.O.!!'), 0, 2, bw - 24);
-    ctx.restore();
 
     // 2. Sub-placa de placar de Rounds paralela e centralizada logo abaixo (Modo Conquista)
     if (arc && arc.active && arc.mode === 'conquest') {
       const subW = 228;
       const subH = 28;
-      const subCenterY = bh * 0.5 + 24;
       const sx = -subW * 0.5;
       const sy = subCenterY - subH * 0.5 - (subW * 0.5) * slope;
       this._drawBpr3D(ctx, sx, sy, subW, subH, 4, 4, '#0034D0', '#002EB2', '#0A1638', slope);
@@ -5104,10 +5255,11 @@ export class GameRenderer {
 
     // Cronômetro central de 90s — Placa HQ Chanfrada Marvel Tōkon (zero cápsula SaaS!)
     const timer = state.timer || { seconds: ROUND_TIME_SECONDS, timeOver: false, urgentPulse: 0 };
+    const isInfiniteTraining = Boolean(state.infiniteLife && !(state.arcade && state.arcade.active));
     const secs = Math.max(0, Math.min(ROUND_TIME_SECONDS, Math.floor(timer.seconds)));
-    const secStr = secs < 10 ? `0${secs}` : `${secs}`;
-    const isUrgent = secs <= 10 && secs > 0;
-    const isTimeOver = Boolean(timer.timeOver);
+    const secStr = isInfiniteTraining ? '∞' : (secs < 10 ? `0${secs}` : `${secs}`);
+    const isUrgent = !isInfiniteTraining && secs <= 10 && secs > 0;
+    const isTimeOver = !isInfiniteTraining && Boolean(timer.timeOver);
     const isFrozen = state.superFreeze > 0;
     const pulseScale = isUrgent ? 1 + (timer.urgentPulse / 14) * 0.14 : 1;
 
@@ -5376,7 +5528,8 @@ export class GameRenderer {
       (state.crowdRush && state.crowdRush.closeupTimer > 0) ||
       (state.lulySuper && state.lulySuper.closeupTimer > 0) ||
       (state.rosterSuper && state.rosterSuper.closeupTimer > 0);
-    if (!closeupActive && (state.superBannerTimer > 0 || state.hyperFinishTimer > 0)) {
+    const roundBreakBlockingBanner = Boolean(state.roundBreak && state.roundBreak.active);
+    if (!closeupActive && !roundBreakBlockingBanner && (state.superBannerTimer > 0 || state.hyperFinishTimer > 0)) {
       const isFinish = state.hyperFinishTimer > 0;
       const text = state.lulySuper && state.lulySuper.active
         ? (isFinish ? state.lulySuper.finishBanner : state.lulySuper.banner)
@@ -5430,8 +5583,14 @@ export class GameRenderer {
       this._drawRoundIntro(ctx, cw, ch, state);
     }
 
-    // Aviso de Combo Aéreo em bloco 3D azul da Bíblia
-    if (!victoryActive && state.launcherHintTimer > 0) {
+    // Aviso de Combo Aéreo em bloco 3D azul da Bíblia (nunca encavala sobre K.O., EXPLODE ou Vitória!)
+    const hintBlocked = Boolean(
+      victoryActive ||
+      (state.roundBreak && state.roundBreak.active) ||
+      (state.finishWindow && state.finishWindow.active) ||
+      (state.explode && state.explode.active)
+    );
+    if (!hintBlocked && state.launcherHintTimer > 0) {
       const hintText = '▲ APERTE CIMA PARA COMBO AÉREO!';
       const hSize = Math.max(13, Math.round(ch * 0.036));
       ctx.font = `900 ${hSize}px ${fontStack}`;

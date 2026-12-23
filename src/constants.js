@@ -115,6 +115,7 @@ export const DEFAULT_STAGE_ID = 'RUA_BRASILEIRA';
 export const INPUT_BUFFER_FRAMES = 10;
 
 export const DUMMY_MODES = [
+  { id: 'CPU', label: 'CPU (LUTA)' },
   { id: 'PARADO', label: 'PARADO' },
   { id: 'MISTO', label: 'MISTO' },
   { id: 'BLOQUEIA', label: 'BLOQUEIA' },

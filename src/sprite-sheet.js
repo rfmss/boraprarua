@@ -518,14 +518,20 @@ export class SpriteSheetManager {
       ? cfg.sheets
       : [cfg.src, cfg.src2, cfg.src3, cfg.src4].filter(Boolean);
 
+    // Registro sob demanda (lazy): evita disparar 60+ WebPs simultâneos no boot e congestionar
+    // cards de personagens e cenários. Cada imagem é disparada em prioridade via ensureCharacterLoaded()
+    // / warmCharacter() / preloadAllInBackground() ou no primeiro uso.
     const imgs = urls.map((url) => {
       if (typeof Image === 'undefined') {
-        return { _ready: false, naturalWidth: 0, naturalHeight: 0, src: url };
+        return { _ready: false, _started: false, _failed: false, _url: url, _promise: null, naturalWidth: 0, naturalHeight: 0, src: url };
       }
       const img = new Image();
       img._ready = false;
-      img.onload = () => { img._ready = true; };
-      img.src = url;
+      img._started = false;
+      img._failed = false;
+      img._url = url;
+      img._promise = null;
+      img.decoding = 'async';
       return img;
     });
 
@@ -545,6 +551,139 @@ export class SpriteSheetManager {
     };
   }
 
+  _startImg(img) {
+    if (!img || !img._url || typeof Image === 'undefined') return Promise.resolve(false);
+    if (img._ready && img.naturalWidth > 0) return Promise.resolve(true);
+    if (img._promise) return img._promise;
+
+    img._started = true;
+    img._promise = new Promise((resolve) => {
+      const finish = (ok) => {
+        if (ok && img.naturalWidth > 0) {
+          img._ready = true;
+          resolve(true);
+        } else {
+          img._failed = true;
+          resolve(false);
+        }
+      };
+      img.onload = () => {
+        if (typeof img.decode === 'function') {
+          img.decode().then(() => finish(true)).catch(() => finish(true));
+        } else {
+          finish(true);
+        }
+      };
+      img.onerror = () => finish(false);
+      img.src = img._url;
+      if (img.complete && img.naturalWidth > 0) {
+        if (typeof img.decode === 'function') {
+          img.decode().then(() => finish(true)).catch(() => finish(true));
+        } else {
+          finish(true);
+        }
+      }
+    });
+    return img._promise;
+  }
+
+  getRelatedKeys(profileId) {
+    if (!profileId) return [];
+    const id = String(profileId).toUpperCase();
+    const out = [];
+    if (this.sheets[id]) out.push(id);
+    if (this.sheets[`${id}_REVEAL`]) out.push(`${id}_REVEAL`);
+    if (id === 'JANERAL' && this.sheets.JANERAL_FARDA) out.push('JANERAL_FARDA');
+    if (id === 'MILLIPE' && this.sheets.MARY) out.push('MARY');
+    return out;
+  }
+
+  isCharacterReady(profileId, allSheets = true) {
+    if (!this.enabled || !profileId) return true;
+    const id = String(profileId).toUpperCase();
+    const entry = this.sheets[id];
+    if (!entry || !entry.imgs.length) return true;
+    if (!allSheets) return this._isImgReady(entry.imgs[0]);
+    for (let i = 0; i < entry.imgs.length; i++) {
+      if (!this._isImgReady(entry.imgs[i]) && !entry.imgs[i]._failed) return false;
+    }
+    return this._isImgReady(entry.imgs[0]);
+  }
+
+  ensureKeyLoaded(key, { firstOnly = false, onStep = null } = {}) {
+    const entry = this.sheets[key];
+    if (!entry || !entry.imgs.length) return Promise.resolve(true);
+    const list = firstOnly ? [entry.imgs[0]] : entry.imgs;
+    const jobs = list.map((img) => this._startImg(img).then((ok) => {
+      if (onStep) onStep();
+      return ok;
+    }));
+    return Promise.all(jobs).then(() => this._isImgReady(entry.imgs[0]));
+  }
+
+  ensureCharacterLoaded(profileId, { includeVariants = true, onStep = null } = {}) {
+    if (!this.enabled || !profileId) return Promise.resolve(true);
+    const id = String(profileId).toUpperCase();
+    const mainEntry = this.sheets[id];
+    if (!mainEntry) return Promise.resolve(true);
+
+    // Folhas principais do lutador são aguardadas; variantes (Reveal / Mary) são aquecidas em paralelo!
+    const primaryPromise = this.ensureKeyLoaded(id, { firstOnly: false, onStep });
+    if (includeVariants) {
+      const related = this.getRelatedKeys(id);
+      for (let i = 0; i < related.length; i++) {
+        if (related[i] !== id) {
+          this.ensureKeyLoaded(related[i], { firstOnly: false });
+        }
+      }
+    }
+    return primaryPromise;
+  }
+
+  warmCharacter(profileId) {
+    if (!this.enabled || !profileId) return;
+    const related = this.getRelatedKeys(profileId);
+    for (let i = 0; i < related.length; i++) {
+      this.ensureKeyLoaded(related[i], { firstOnly: false });
+    }
+  }
+
+  preloadAllInBackground() {
+    if (this._bgPreloadStarted || !this.enabled) return;
+    this._bgPreloadStarted = true;
+    // Prioridade 1: Folha 1 de todos os personagens base + Biro + Nikele
+    // Prioridade 2: Folhas 2..4 de todos os base + variantes (em fila leve de 2 workers!)
+    const queue = [];
+    const baseKeys = ['GOSTOSO_DA_PAULISTA', 'BIRO', 'LULY', 'JANERAL', 'NAMASTREZE', 'PYX_KARAMELO', 'MALLIPE', 'FATIMA', 'MILLIPE', 'NIKELE', 'MARY'];
+    const allKeys = Object.keys(this.sheets);
+    const orderedKeys = [
+      ...baseKeys.filter((k) => this.sheets[k]),
+      ...allKeys.filter((k) => !baseKeys.includes(k))
+    ];
+    for (let i = 0; i < orderedKeys.length; i++) {
+      const e = this.sheets[orderedKeys[i]];
+      if (e && e.imgs[0] && !e.imgs[0]._started) queue.push(e.imgs[0]);
+    }
+    for (let i = 0; i < orderedKeys.length; i++) {
+      const e = this.sheets[orderedKeys[i]];
+      if (!e) continue;
+      for (let j = 1; j < e.imgs.length; j++) {
+        if (!e.imgs[j]._started) queue.push(e.imgs[j]);
+      }
+    }
+    let cursor = 0;
+    const runWorker = async () => {
+      while (cursor < queue.length) {
+        const img = queue[cursor++];
+        if (!img._ready && !img._failed) {
+          await this._startImg(img);
+        }
+      }
+    };
+    runWorker();
+    runWorker();
+  }
+
   _loadInitialMode() {
     try {
       if (typeof window !== 'undefined' && window.location && window.location.search) {
@@ -552,10 +691,9 @@ export class SpriteSheetManager {
         if (params.get('sprite') === '1') return true;
         if (params.get('sprite') === '0') return false;
       }
-      if (typeof localStorage !== 'undefined') {
-        const saved = localStorage.getItem('bpr_sprite_pilot_v1');
-        if (saved === 'sprite') return true;
-        if (saved === 'vector') return false;
+      // Limpa qualquer flag antiga de debug que pudesse deixar jogadores presos nos bonecos vetoriais!
+      if (typeof localStorage !== 'undefined' && localStorage.getItem('bpr_sprite_pilot_v1') === 'vector') {
+        localStorage.removeItem('bpr_sprite_pilot_v1');
       }
     } catch (_) {}
     return true;
@@ -590,7 +728,12 @@ export class SpriteSheetManager {
     if (!this.enabled || !profileId) return false;
     const key = this._resolveRegistryId(profileId, fighter);
     const entry = this.sheets[key];
-    return Boolean(entry && entry.imgs.length > 0 && this._isImgReady(entry.imgs[0]));
+    if (!entry || !entry.imgs.length) return false;
+    if (!entry.imgs[0]._started) {
+      // Dispara imediatamente se algum fluxo pediu antes do pré-carregamento
+      this.ensureKeyLoaded(key, { firstOnly: false });
+    }
+    return this._isImgReady(entry.imgs[0]);
   }
 
   // =========================================================================

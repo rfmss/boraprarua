@@ -468,7 +468,15 @@ export const VOICE_MANIFEST = {
   announcer_perfect_wwe: './assets/sfx/announcer_perfect_wwe.mp3',
   announcer_victory_wwe: './assets/sfx/announcer_victory_wwe.mp3',
   announcer_game_over_wwe: './assets/sfx/announcer_game_over_wwe.mp3',
-  ta_ferrado: './assets/sfx/ta_ferrado.mp3'
+  ta_ferrado: './assets/sfx/ta_ferrado.mp3',
+  gostoso_explode_cutin: './assets/sfx/gostoso_explode_cutin.mp3',
+  fatima_explode_cutin: './assets/sfx/fatima_explode_cutin.mp3',
+  luly_explode_cutin: './assets/sfx/luly_explode_cutin.mp3',
+  janeral_explode_cutin: './assets/sfx/janeral_explode_cutin.mp3',
+  namastreze_explode_cutin: './assets/sfx/namastreze_explode_cutin.mp3',
+  pyx_explode_cutin: './assets/sfx/pyx_explode_cutin.mp3',
+  mallipe_explode_cutin: './assets/sfx/mallipe_explode_cutin.mp3',
+  millipe_explode_cutin: './assets/sfx/millipe_explode_cutin.mp3'
 };
 
 const AVAILABLE_VOICE_SLOTS = Object.keys(VOICE_MANIFEST);
@@ -860,7 +868,7 @@ export class AudioManager {
       'announcer_round1', 'announcer_luta1', 'announcer_luta2', 'announcer_luta_final',
       'announcer_choose_fighter', 'announcer_ko_wwe', 'announcer_victory_wwe',
       'announcer_perfect_wwe', 'announcer_game_over_wwe', 'announcer_time_over_wwe',
-      'quebra_tudo', 'ta_ferrado'
+      'quebra_tudo', 'ta_ferrado', 'gostoso_explode_cutin'
     ]);
     const queue = [];
     for (let i = 0; i < AVAILABLE_VOICE_SLOTS.length; i++) {
@@ -1726,6 +1734,47 @@ export class AudioManager {
     });
     if (!ok) {
       this._loadBuffer('ta_ferrado', VOICE_MANIFEST.ta_ferrado);
+    }
+    return ok;
+  }
+
+  _resolveCutinSfxKey(pid) {
+    switch (pid) {
+      case 'GOSTOSO_DA_PAULISTA': return 'gostoso_explode_cutin';
+      case 'FATIMA': return 'fatima_explode_cutin';
+      case 'LULY': return 'luly_explode_cutin';
+      case 'JANERAL': return 'janeral_explode_cutin';
+      case 'NAMASTREZE': return 'namastreze_explode_cutin';
+      case 'PYX_KARAMELO': return 'pyx_explode_cutin';
+      case 'MALLIPE': return 'mallipe_explode_cutin';
+      case 'MILLIPE':
+      case 'MILLIPE_ABRACO': return 'millipe_explode_cutin';
+      default: return '';
+    }
+  }
+
+  warmExplodeCutinSfx(pid) {
+    const key = this._resolveCutinSfxKey(pid);
+    if (!key || !VOICE_MANIFEST[key]) return;
+    if (!this.buffers || !this.buffers[key]) {
+      this._loadBuffer(key, VOICE_MANIFEST[key]);
+    }
+  }
+
+  playExplodeCutinSfx(pid) {
+    if (!this.enabled || !this.ctx || !this.masterGain) return false;
+    if (this.ctx.state === 'suspended') {
+      this.ctx.resume().catch(() => {});
+    }
+    const key = this._resolveCutinSfxKey(pid);
+    if (!key || !VOICE_MANIFEST[key]) return false;
+    this.duckBgm(3.2, 0.25);
+    const ok = this._playDirectMasterSample(key, {
+      volume: 1.08,
+      rate: 1.0
+    });
+    if (!ok) {
+      this._loadBuffer(key, VOICE_MANIFEST[key]);
     }
     return ok;
   }

@@ -24,7 +24,8 @@ import { HudEditor } from './hud-editor.js';
 import { initShellSkins } from './shell-skins.js';
 import { Fighter, rectsOverlap } from './fighter.js';
 import { GameRenderer } from './renderer.js';
-import { hasExplode, explodeDuration, explodeTick, getExplodeAftermath, resolveExplodeId, preloadExplodeAssets, drawExplodeNukeOutro } from './explode-director.js';
+import { hasExplode, explodeDuration, explodeTick, getExplodeAftermath, resolveExplodeId, preloadExplodeAssets, drawExplodeNukeOutro, initExplodeIntro, stopExplodeIntro } from './explode-director.js';
+import { warmHeroCardAssets, drawHeroPresentationCard } from './explode-card.js';
 import { createAiState, resetAiForFloor, updateArcadeAi, notifyNikeleHit, notifyVirusPop, triggerVirusCureBurst, getDifficultyProfile, saveDifficulty } from './ai.js';
 import { createAssistState, resetAssistForRound, triggerAntiDefeatAssist, updateAssistState } from './anti-defeat.js';
 import { createArcadeState, buildTowerFloors, POSSESSED_QUOTES, CHARACTER_ENDINGS, saveTowerProgress, loadTowerProgress, clearTowerProgress, recordTowerCrown } from './arcade.js';
@@ -40,6 +41,8 @@ const hudEditorPanel = document.getElementById('hud-editor-panel');
 
 const btnDummyMode = document.getElementById('btn-dummy-mode');
 const dummyModeLabel = document.getElementById('dummy-mode-label');
+const btnInfiniteLife = document.getElementById('btn-infinite-life');
+const infiniteLifeLabel = document.getElementById('infinite-life-label');
 const btnAutoChain = document.getElementById('btn-auto-chain');
 const btnRoundReset = document.getElementById('btn-round-reset');
 const btnRoster = document.getElementById('btn-roster');
@@ -56,6 +59,7 @@ const splashTransitionCanvas = document.getElementById('splash-transition-canvas
 const titleModal = document.getElementById('title-modal');
 const btnTitleRoster = document.getElementById('btn-title-roster');
 const btnTitleTower = document.getElementById('btn-title-tower');
+const btnTitleResetTower = document.getElementById('btn-title-reset-tower');
 const titleTowerLabel = document.getElementById('title-tower-label');
 const titleTowerSub = document.getElementById('title-tower-sub');
 const towerModal = document.getElementById('tower-modal');
@@ -65,10 +69,15 @@ const towerHeroName = document.getElementById('tower-hero-name');
 const towerPips = document.getElementById('tower-pips');
 const towerChargeBar = document.getElementById('tower-charge-bar');
 const btnTowerClose = document.getElementById('btn-tower-close');
+const btnTowerAbandon = document.getElementById('btn-tower-abandon');
 const btnVictoryNextFloor = document.getElementById('btn-victory-next-floor');
 const towerSetupBar = document.getElementById('tower-setup-bar');
 const btnTmodeConquest = document.getElementById('btn-tmode-conquest');
 const btnTmodeQuick = document.getElementById('btn-tmode-quick');
+const matchLoaderEl = document.getElementById('match-loader');
+const matchLoaderTitle = document.getElementById('match-loader-title');
+const matchLoaderFill = document.getElementById('match-loader-fill');
+const matchLoaderSub = document.getElementById('match-loader-sub');
 const btnPauseDifficulty = document.getElementById('btn-pause-difficulty');
 const pauseDifficultyLabel = document.getElementById('pause-difficulty-label');
 const continueModal = document.getElementById('continue-modal');
@@ -103,14 +112,29 @@ const btnTitleFullscreen = document.getElementById('btn-title-fullscreen');
 const titleFullscreenLabel = document.getElementById('title-fullscreen-label');
 const titleFullscreenSub = document.getElementById('title-fullscreen-sub');
 const btnRosterBack = document.getElementById('btn-roster-back');
+const rosterKicker = document.getElementById('roster-kicker');
 const rosterBombCanvas = document.getElementById('roster-bomb-canvas');
 const rosterModal = document.getElementById('roster-modal');
+const wizardTimerBadge = document.getElementById('wizard-timer-badge');
+const wizardTimerNum = document.getElementById('wizard-timer-num');
+const wizardStepper = document.getElementById('wizard-stepper');
+const wizardStepMode = document.getElementById('wizard-step-mode');
+const wizardStepLevel = document.getElementById('wizard-step-level');
+const wizardStepFighter = document.getElementById('wizard-step-fighter');
+const wizardModeSummary = document.getElementById('wizard-mode-summary');
+const wizardSummaryBar = document.getElementById('wizard-summary-bar');
+const wizardSummaryMode = document.getElementById('wizard-summary-mode');
+const wizardSummaryLevel = document.getElementById('wizard-summary-level');
+const wizardFighterPrompt = document.getElementById('wizard-fighter-prompt');
 const rosterGrid = document.getElementById('roster-grid');
+const rosterHeroShowcase = document.getElementById('roster-hero-showcase');
+const rosterHeroCardCanvas = document.getElementById('roster-hero-card-canvas');
 const rosterSelName = document.getElementById('roster-sel-name');
 const rosterSelStatus = document.getElementById('roster-sel-status');
 const rosterSelSp = document.getElementById('roster-sel-sp');
 const rosterSelSuper = document.getElementById('roster-sel-super');
 const rosterSelVictory = document.getElementById('roster-sel-victory');
+const btnRosterSwap = document.getElementById('btn-roster-swap');
 const btnRosterStart = document.getElementById('btn-roster-start');
 
 const victoryActionsBar = document.getElementById('victory-actions-bar');
@@ -142,6 +166,7 @@ const btnPauseResume = document.getElementById('btn-pause-resume');
 const btnPauseRoster = document.getElementById('btn-pause-roster');
 const btnPauseGuide = document.getElementById('btn-pause-guide');
 const btnPauseTitle = document.getElementById('btn-pause-title');
+const btnPauseAbandonTower = document.getElementById('btn-pause-abandon-tower');
 const btnPauseAnnouncer = document.getElementById('btn-pause-announcer');
 const pauseAnnouncerLabel = document.getElementById('pause-announcer-label');
 const btnPauseSplash = document.getElementById('btn-pause-splash');
@@ -204,7 +229,7 @@ for (let i = 0; i < PROJECTILE_POOL_SIZE; i++) {
 // Retângulo reutilizável para colisão de projétil (Zero-GC)
 const projRect = { x: 0, y: 0, w: 0, h: 0 };
 
-const APP_VERSION = 'v0.58.9';
+const APP_VERSION = 'v0.58.10';
 
 // Mantém --app-vh cravado na altura visível real do Chrome/Safari mobile (evita barra inferior comer o jogo!)
 function syncMobileViewportHeight() {
@@ -242,6 +267,7 @@ const state = {
   arcade: createArcadeState(),
   ai: createAiState(),
   assist: createAssistState(),
+  infiniteLife: false,
   // Mecânica Core Global: SAI QUEBRANDO!! (Combo Breaker 2 tempos Soco/Chute + Anti-Mash, Zero-GC!)
   breaker: {
     active: false,
@@ -462,6 +488,28 @@ let continueIsGameOver = false;
 let selectedTowerMode = 'conquest'; // 'conquest' (3 rounds + Final) | 'quick' (1 round)
 let towerSwapHeroPending = false;
 
+const FREE_PLAY_AI_FLOOR = {
+  kind: 'free',
+  opponentId: 'BIRO',
+  aiTier: 3,
+  maxHp: 2400,
+  roundSeconds: ROUND_TIME_SECONDS
+};
+
+function syncInfiniteLifeUI() {
+  const on = Boolean(state.infiniteLife && !(state.arcade && state.arcade.active));
+  if (infiniteLifeLabel) infiniteLifeLabel.textContent = on ? 'ON (∞)' : 'OFF';
+  if (btnInfiniteLife) btnInfiniteLife.setAttribute('aria-pressed', String(on));
+}
+
+function isInfiniteTrainingActive() {
+  return Boolean(state.infiniteLife && !(state.arcade && state.arcade.active));
+}
+
+function isBiroFreeCpuActive() {
+  return Boolean(!(state.arcade && state.arcade.active) && dummy && dummy.dummyMode === 'CPU');
+}
+
 function isBiroGuaranteedWin() {
   if (!state.arcade || !state.arcade.active) return true; // Luta Livre contra o Biro sempre mantém Vitória Garantida
   const fl = state.arcade.floors[state.arcade.floorIndex];
@@ -518,12 +566,7 @@ function triggerTowerGameOver() {
   }
   window.setTimeout(() => {
     closeContinueModal();
-    state.arcade.active = false;
-    state.arcade.floorIndex = 0;
-    state.arcade.p1Rounds = 0;
-    state.arcade.p2Rounds = 0;
-    setTitleOpen(true);
-    syncTowerTitleButton();
+    abandonTowerRun({ goToTitle: true });
   }, 2400);
 }
 
@@ -576,6 +619,9 @@ function triggerRoundBreak(winner, bannerText) {
   state.combo.callout = '';
   state.spCallout.active = false;
   state.spCallout.timer = 0;
+  state.launcherHintTimer = 0;
+  state.superBannerTimer = 0;
+  state.hyperFinishTimer = 0;
   state.delayedProj = null;
   for (let i = 0; i < PROJECTILE_POOL_SIZE; i++) {
     projectiles[i].active = false;
@@ -682,7 +728,10 @@ function setPauseOpen(open) {
       pauseFighterName.textContent = `${heroName} VS ${oppName}`;
     }
     if (btnDummyMode) btnDummyMode.hidden = inTower;
+    if (btnInfiniteLife) btnInfiniteLife.hidden = inTower;
     if (btnPauseStage) btnPauseStage.hidden = inTower;
+    if (btnPauseAbandonTower) btnPauseAbandonTower.hidden = !inTower;
+    syncInfiniteLifeUI();
   }
   if (pauseModal) pauseModal.hidden = !pauseOpen;
   if (btnPause) btnPause.classList.toggle('active', pauseOpen);
@@ -883,10 +932,21 @@ function hideFinishWindow() {
   state.comboAcid.active = false;
   state.comboAcid.frame = 0;
   if (explodePrompt) explodePrompt.hidden = true;
+  const superBtn = document.getElementById('btn-super');
+  if (superBtn) superBtn.classList.remove('is-finish-mash');
+}
+
+if (explodePrompt) {
+  explodePrompt.addEventListener('click', () => {
+    if (!state.finishWindow.active) return;
+    sound.unlock();
+    triggerExplodeFinisher();
+  });
 }
 
 if (btnExplodeNow) {
-  btnExplodeNow.addEventListener('click', () => {
+  btnExplodeNow.addEventListener('click', (e) => {
+    e.stopPropagation();
     if (!state.finishWindow.active) return;
     sound.unlock();
     triggerExplodeFinisher();
@@ -976,6 +1036,11 @@ let millipeExplodeUseAbraco = true;
 
 function triggerExplodeFinisher() {
   hideFinishWindow();
+  // Garante que nenhuma abertura/intro pendente impeça o EXPLODE ou o preview ?card= de rodar!
+  if (state.intro) {
+    state.intro.active = false;
+    state.intro.controlsLocked = false;
+  }
   // Limpa quaisquer projéteis voando ou 2º projétil atrasado do Millipe pra nunca congelarem em cima do EXPLODE!
   state.delayedProj = null;
   for (let i = 0; i < PROJECTILE_POOL_SIZE; i++) {
@@ -1041,6 +1106,8 @@ function triggerExplodeFinisher() {
   state.explode.camZoom = 1;
   state.explode.hitstop = 0;
   state.explode.quote = explodePid === 'MILLIPE_ABRACO' ? 'ABRAÇO BONITÃO!!' : (prof.explodeQuote || 'EXPLODE!!');
+  initExplodeIntro(state.explode);
+  if (typeof sound.warmExplodeCutinSfx === 'function') sound.warmExplodeCutinSfx(explodePid);
   state.shakeFrames = 10;
   state.shakeStrength = 6;
   sound.playExplodeTheme(prof.id, hero.x);
@@ -1188,6 +1255,7 @@ function triggerVictory(bannerText = 'K.O.!!') {
   state.breaker.p2.comboDamage = 0;
   state.breaker.p2.cooldownFrames = 0;
   hideFinishWindow();
+  stopExplodeIntro(state.explode);
   state.explode.active = false;
   state.hyperBgTimer = 0;
   state.superBannerTimer = 0;
@@ -1377,9 +1445,14 @@ function resetRound(playIntro = true) {
     dummy.displayHp = dummy.maxHp;
     dummy.bossScaleMult = 1;
     dummy.nikeleIntroFrame = -1;
+    dummy.autoRegen = Boolean(state.infiniteLife);
     hero.allowPassiveMeterRegen = true;
     hero.superMeter = 100;
-    state.ai.active = false;
+    if (dummy.dummyMode === 'CPU') {
+      resetAiForFloor(state.ai, FREE_PLAY_AI_FLOOR, dummy);
+    } else {
+      state.ai.active = false;
+    }
   }
 
   for (let i = 0; i < PROJECTILE_POOL_SIZE; i++) {
@@ -1472,6 +1545,12 @@ function resetRound(playIntro = true) {
   state.breaker.p2.comboDamage = 0;
   state.breaker.p2.cooldownFrames = 0;
   hideFinishWindow();
+  if (hero && hero.profile && hero.profile.id) {
+    const warmId = hero.profile.id === 'MILLIPE' && millipeExplodeUseAbraco ? 'MILLIPE_ABRACO' : hero.profile.id;
+    warmHeroCardAssets(warmId);
+    if (typeof sound.warmExplodeCutinSfx === 'function') sound.warmExplodeCutinSfx(warmId);
+  }
+  stopExplodeIntro(state.explode);
   state.explode.active = false;
   state.explode.aftermathPid = '';
   state.explode.timer = 0;
@@ -2208,8 +2287,12 @@ function registerHitOnDummy(hitSpec, impactX, impactY, moveTag) {
     }
   }
 
+  // Modo Treino (Vida Infinita): Biro nunca morre e regenera ao fim do combo!
+  if (isInfiniteTrainingActive() && dummy.hp <= 0) {
+    dummy.hp = 1;
+  }
   // Vitória Garantida + Janela EXPLODE: só abre quando todos estiverem no chão (nunca no ar!)
-  if (dummy.hp <= 0 && !state.victory.active && !state.finishWindow.active && !state.explode.active) {
+  if (!isInfiniteTrainingActive() && dummy.hp <= 0 && !state.victory.active && !state.finishWindow.active && !state.explode.active) {
     dummy.koLocked = true;
     queueOrOpenFinishWindow();
   }
@@ -2705,17 +2788,22 @@ function stepSimulation() {
   // Animação de saída da Mary (Tag-Out ou EXPLODE) roda sempre até ela sair 100% pela borda esquerda!
   stepMaryExit();
 
-  // Finalização EXPLODE cinematográfica -> termina mantendo o último frame do Biro derrotado + Vitória SF2!
+  // Finalização EXPLODE cinematográfica -> Cartela AFK + Mini-Vídeo 3s (quando houver) -> último frame do Biro derrotado + Vitória SF2!
   if (state.explode.active) {
     if (state.explode.hitstop > 0) {
       state.explode.hitstop--;
       return;
     }
-    state.explode.timer++;
-    if (hero.state === 'VICTORY') hero.stateFrame++;
+    const inExplodeIntro = state.explode.introPhase === 'card' || state.explode.introPhase === 'video' || state.explode.introPhase === 'videoWait';
+    if (!inExplodeIntro) {
+      state.explode.timer++;
+      if (hero.state === 'VICTORY') hero.stateFrame++;
+    }
     if (hasExplode(state.explode.pid)) {
       explodeTick(state.explode, (e) => {
-        if (e.ev === 'shake') {
+        if (e.ev === 'cutinSfx') {
+          sound.playExplodeCutinSfx(e.pid);
+        } else if (e.ev === 'shake') {
           state.shakeFrames = 14;
           state.shakeStrength = 12;
           triggerTableShake(1.2, 20);
@@ -2769,7 +2857,9 @@ function stepSimulation() {
         }
       });
     }
-    if (state.explode.timer >= state.explode.maxTimer) {
+    const stillInIntro = state.explode.introPhase === 'card' || state.explode.introPhase === 'video' || state.explode.introPhase === 'videoWait';
+    if (!stillInIntro && state.explode.timer >= state.explode.maxTimer) {
+      stopExplodeIntro(state.explode);
       state.explode.active = false;
       state.explode.aftermathPid = hasExplode(state.explode.pid) ? state.explode.pid : '';
       triggerVictory('EXPLODE!!');
@@ -2820,12 +2910,14 @@ function stepSimulation() {
 
   updateEasterArcade();
 
-  // Pausa limpa de fim de round: chamada "EXPLODE!" em tela cheia + grito -> depois botão pequeno esperando ★ ou toque!
+  // Pausa dramática de fim de round: chamada "EXPLODE!" em tela cheia -> cenário escuro + botão ★ frenético!
   if (state.finishWindow.active) {
     state.finishWindow.timer++;
     dummy.displayHp += (0 - dummy.displayHp) * 0.25;
     if (state.finishWindow.timer >= (state.finishWindow.introDur || 66) - 8 && explodePrompt && explodePrompt.hidden) {
       explodePrompt.hidden = false;
+      const superBtn = document.getElementById('btn-super');
+      if (superBtn) superBtn.classList.add('is-finish-mash');
     }
     dummy.state = 'HITSTUN';
     dummy.stunFrames = 20;
@@ -2915,7 +3007,16 @@ function stepSimulation() {
   }
 
   // Rede de segurança: se a barra do Biro zerou por qualquer via, garante abertura da janela EXPLODE!
-  if (
+  if (isInfiniteTrainingActive()) {
+    if (dummy.hp < 1) dummy.hp = 1;
+    if (hero.hp < 1) hero.hp = 1;
+    if (hero.state !== 'HITSTUN' && hero.state !== 'KNOCKDOWN' && hero.hp < hero.maxHp) {
+      hero.hp = Math.min(hero.maxHp, hero.hp + 12);
+    }
+    if (hero.superMeter < 100) {
+      hero.superMeter = Math.min(100, hero.superMeter + 0.35);
+    }
+  } else if (
     dummy.hp <= 0 &&
     !state.victory.active &&
     !state.finishWindow.active &&
@@ -3014,7 +3115,7 @@ function stepSimulation() {
     state.lulySuper.active ||
     state.rosterSuper.active
   );
-  if (state.timer.framesLeft > 0 && !superCinemaBlockingClock) {
+  if (state.timer.framesLeft > 0 && !superCinemaBlockingClock && !isInfiniteTrainingActive()) {
     state.timer.framesLeft--;
     const nextSec = Math.ceil(state.timer.framesLeft / FPS);
     if (nextSec !== state.timer.seconds) {
@@ -3096,8 +3197,11 @@ function stepSimulation() {
   state.simFrame++;
   stepPlayerComboBreakerInput();
   hero.updateHero(input, dummy, state.simFrame, fighterCallbacks);
-  if (state.arcade && state.arcade.active && state.ai && state.ai.active) {
-    const fl = state.arcade.floors[state.arcade.floorIndex];
+  const freeCpuActive = isBiroFreeCpuActive();
+  if (((state.arcade && state.arcade.active) || freeCpuActive) && state.ai && state.ai.active) {
+    const fl = (state.arcade && state.arcade.active)
+      ? state.arcade.floors[state.arcade.floorIndex]
+      : FREE_PLAY_AI_FLOOR;
     updateAssistState(state.assist, hero, assistCallbacks);
     // Animação de transformação da Nikele na intro (Velhinha -> Bruxa Vermelha!)
     if (fl && fl.kind === 'subboss') {
@@ -3121,6 +3225,9 @@ function stepSimulation() {
       dummy.scaleX += (1 - dummy.scaleX) * 0.22;
       dummy.scaleY += (1 - dummy.scaleY) * 0.22;
       dummy.displayHp += (dummy.hp - dummy.displayHp) * 0.12;
+      if (dummy.autoRegen && dummy.hp < dummy.maxHp) {
+        dummy.hp = Math.min(dummy.maxHp, dummy.hp + 18);
+      }
       dummy.updateAfterimages();
       dummy.faceOpponent(hero);
     }
@@ -3874,10 +3981,10 @@ function stepSimulation() {
       );
     }
     if (state.burn.timer > 0 && state.burn.timer % 30 === 0 && dummy.hp > 0 && !state.victory.active && !state.finishWindow.active) {
-      dummy.hp = Math.max(0, dummy.hp - 8);
+      dummy.hp = Math.max(isInfiniteTrainingActive() ? 1 : 0, dummy.hp - 8);
       dummy.hitFlash = Math.max(dummy.hitFlash, 3);
       state.victory.totalDamage += 8;
-      if (dummy.hp <= 0) {
+      if (!isInfiniteTrainingActive() && dummy.hp <= 0) {
         dummy.koLocked = true;
         queueOrOpenFinishWindow();
       }
@@ -4952,15 +5059,45 @@ window.addEventListener('keydown', (e) => {
 // BARRA SUPERIOR, EDITOR DE HUD, ORIENTAÇÃO E PWA
 // =========================================================
 let dummyModeIndex = 0;
-btnDummyMode.addEventListener('click', () => {
-  sound.unlock();
-  dummyModeIndex = (dummyModeIndex + 1) % DUMMY_MODES.length;
-  const mode = DUMMY_MODES[dummyModeIndex];
-  dummy.dummyMode = mode.id;
-  dummy.dummyBlockTimer = mode.id === 'MISTO' ? 60 : 0;
-  dummyModeLabel.textContent = mode.label;
-  sound.playToggle(true);
-});
+if (dummy) dummy.dummyMode = DUMMY_MODES[0].id;
+if (dummyModeLabel) dummyModeLabel.textContent = DUMMY_MODES[0].label;
+
+if (btnDummyMode) {
+  btnDummyMode.addEventListener('click', () => {
+    sound.unlock();
+    dummyModeIndex = (dummyModeIndex + 1) % DUMMY_MODES.length;
+    const mode = DUMMY_MODES[dummyModeIndex];
+    dummy.dummyMode = mode.id;
+    dummy.dummyBlockTimer = mode.id === 'MISTO' ? 60 : 0;
+    if (dummyModeLabel) dummyModeLabel.textContent = mode.label;
+    if (!(state.arcade && state.arcade.active)) {
+      if (mode.id === 'CPU') {
+        resetAiForFloor(state.ai, FREE_PLAY_AI_FLOOR, dummy);
+      } else {
+        state.ai.active = false;
+        if (state.ai && state.ai.enemyProjs) {
+          for (let i = 0; i < state.ai.enemyProjs.length; i++) state.ai.enemyProjs[i].active = false;
+        }
+      }
+    }
+    sound.playToggle(true);
+  });
+}
+
+if (btnInfiniteLife) {
+  btnInfiniteLife.addEventListener('click', () => {
+    sound.unlock();
+    state.infiniteLife = !state.infiniteLife;
+    dummy.autoRegen = Boolean(state.infiniteLife && !(state.arcade && state.arcade.active));
+    if (state.infiniteLife) {
+      if (dummy.hp < dummy.maxHp) dummy.hp = dummy.maxHp;
+      if (hero.hp < hero.maxHp) hero.hp = hero.maxHp;
+    }
+    syncInfiniteLifeUI();
+    sound.playToggle(state.infiniteLife);
+  });
+}
+syncInfiniteLifeUI();
 
 let autoChainOn = false;
 if (btnAutoChain) {
@@ -5050,6 +5187,46 @@ function setGuideOpen(open) {
 // =========================================================
 // TELA DE SELEÇÃO DE PERSONAGENS (7 SLOTS • GRID VERMELHO) & VITÓRIA 13ORA
 // =========================================================
+let rosterShowcaseRaf = 0;
+let rosterShowcaseFrame = 0;
+let rosterShowcasePid = '';
+
+function stopRosterHeroShowcase() {
+  if (rosterShowcaseRaf) {
+    cancelAnimationFrame(rosterShowcaseRaf);
+    rosterShowcaseRaf = 0;
+  }
+  rosterShowcasePid = '';
+  if (rosterHeroShowcase) rosterHeroShowcase.hidden = true;
+}
+
+function startRosterHeroShowcase(pid) {
+  if (!rosterHeroShowcase || !rosterHeroCardCanvas || !pid) return;
+  warmHeroCardAssets(pid);
+  if (rosterShowcasePid === pid && rosterShowcaseRaf) {
+    rosterHeroShowcase.hidden = false;
+    return;
+  }
+  stopRosterHeroShowcase();
+  rosterShowcasePid = pid;
+  rosterShowcaseFrame = 0;
+  rosterHeroShowcase.hidden = false;
+
+  const ctx = rosterHeroCardCanvas.getContext('2d');
+  const tickCard = () => {
+    if (!rosterOpen || !wizardState.fighterLocked || rosterShowcasePid !== pid) {
+      stopRosterHeroShowcase();
+      return;
+    }
+    rosterShowcaseFrame++;
+    const cw = rosterHeroCardCanvas.width || 840;
+    const ch = rosterHeroCardCanvas.height || 480;
+    drawHeroPresentationCard(ctx, cw, ch, pid, rosterShowcaseFrame, 132, Boolean(state.reduceFlash), true);
+    rosterShowcaseRaf = requestAnimationFrame(tickCard);
+  };
+  rosterShowcaseRaf = requestAnimationFrame(tickCard);
+}
+
 function updateRosterPreview(entry) {
   if (!entry) return;
   if (rosterSelName) rosterSelName.textContent = entry.name;
@@ -5060,10 +5237,280 @@ function updateRosterPreview(entry) {
   if (rosterSelSp) rosterSelSp.textContent = entry.rajadao;
   if (rosterSelSuper) rosterSelSuper.textContent = entry.especial;
   if (rosterSelVictory) rosterSelVictory.textContent = entry.vitoria;
-  if (btnRosterStart) {
-    btnRosterStart.disabled = !entry.playable;
-    btnRosterStart.textContent = entry.playable ? '▶ LUTAR!' : `EM BREVE (${entry.eta})`;
+  if (btnRosterSwap) {
+    btnRosterSwap.hidden = !wizardState.fighterLocked;
   }
+  if (btnRosterStart) {
+    if (!entry.playable) {
+      btnRosterStart.disabled = true;
+      btnRosterStart.textContent = `EM BREVE (${entry.eta})`;
+    } else if (!wizardState.fighterLocked) {
+      btnRosterStart.disabled = true;
+      btnRosterStart.textContent = 'ESCOLHA UM LUTADOR';
+    } else {
+      btnRosterStart.disabled = false;
+      btnRosterStart.textContent = '▶ LUTAR!';
+    }
+  }
+  if (wizardStepFighter) {
+    wizardStepFighter.classList.toggle('is-fighter-locked', Boolean(wizardState.fighterLocked));
+  }
+  if (wizardState.fighterLocked && entry.playable && rosterOpen && (!wizardState.guided || wizardState.step === 3)) {
+    startRosterHeroShowcase(entry.id);
+  } else {
+    stopRosterHeroShowcase();
+  }
+  if (wizardFighterPrompt) {
+    wizardFighterPrompt.textContent = wizardState.fighterLocked
+      ? `${entry.shortName} • CONFIRME LUTAR OU TROCAR!`
+      : 'TOQUE NO SEU LUTADOR';
+  }
+}
+
+// =========================================================
+// ASSISTENTE GUIADO DE SELEÇÃO (1. MODO -> 2. NÍVEL -> 3. LUTADOR • 30s)
+// =========================================================
+const WIZARD_MODE_LABELS = {
+  conquest: '★ TORRE CONQUISTA',
+  quick: '⚡ TORRE RÁPIDA',
+  free: '🥊 LUTA LIVRE'
+};
+
+const WIZARD_SECONDS_TOTAL = 60;
+
+const wizardState = {
+  guided: false,
+  step: 3, // 1 = Modo, 2 = Nível, 3 = Lutador
+  mode: 'conquest',
+  preferredMode: 'conquest',
+  levelChosen: false,
+  fighterLocked: false,
+  secondsLeft: WIZARD_SECONDS_TOTAL,
+  timerId: 0
+};
+
+function clearWizardTimer() {
+  if (wizardState.timerId) {
+    window.clearInterval(wizardState.timerId);
+    wizardState.timerId = 0;
+  }
+}
+
+function updateWizardTimerUI() {
+  if (!wizardTimerBadge || !wizardTimerNum) return;
+  wizardTimerBadge.hidden = !wizardState.guided;
+  wizardTimerNum.textContent = String(Math.max(0, wizardState.secondsLeft));
+  wizardTimerBadge.classList.toggle('is-urgent', wizardState.guided && wizardState.secondsLeft <= 10);
+}
+
+function autoFinishWizardOnTimeout() {
+  clearWizardTimer();
+  if (!rosterOpen || rosterLaunchPending) return;
+  // Completa qualquer passo ainda não escolhido automaticamente e inicia a luta!
+  if (wizardState.step === 1) {
+    wizardState.mode = wizardState.preferredMode || 'conquest';
+    if (wizardState.mode === 'free') {
+      towerPickPending = false;
+    } else {
+      selectedTowerMode = wizardState.mode;
+      towerPickPending = true;
+    }
+  }
+  if (wizardState.step <= 2 && !wizardState.levelChosen) {
+    setGameDifficulty((state.ai && state.ai.difficulty) || 'normal');
+    wizardState.levelChosen = true;
+  }
+  if (!wizardState.fighterLocked) {
+    const playableList = ROSTER.filter((r) => r.playable);
+    const chosen = playableList[Math.floor(Math.random() * playableList.length)] || ROSTER[0];
+    if (chosen) selectedRosterId = chosen.id;
+    wizardState.fighterLocked = true;
+  }
+  wizardState.step = 3;
+  renderWizardStep(false);
+  confirmRosterSelection();
+}
+
+function startWizardTimer() {
+  clearWizardTimer();
+  wizardState.secondsLeft = WIZARD_SECONDS_TOTAL;
+  updateWizardTimerUI();
+  if (!wizardState.guided) return;
+  wizardState.timerId = window.setInterval(() => {
+    if (!rosterOpen || !wizardState.guided || rosterLaunchPending) {
+      clearWizardTimer();
+      return;
+    }
+    wizardState.secondsLeft--;
+    updateWizardTimerUI();
+    if (wizardState.secondsLeft <= 0) {
+      autoFinishWizardOnTimeout();
+    } else if (wizardState.secondsLeft <= 10) {
+      sound.playTimerTick();
+    }
+  }, 1000);
+}
+
+function renderWizardStep(moveFocus = true) {
+  const step = wizardState.guided ? wizardState.step : 3;
+  const isFree = wizardState.mode === 'free' && !towerPickPending && !towerSwapHeroPending;
+  const modeLabel = WIZARD_MODE_LABELS[wizardState.mode] || WIZARD_MODE_LABELS.conquest;
+  const diffLabel = getDifficultyProfile(state.ai && state.ai.difficulty).label;
+
+  if (wizardStepper) {
+    wizardStepper.hidden = !wizardState.guided;
+    wizardStepper.querySelectorAll('.wstep').forEach((el) => {
+      const n = Number(el.dataset.wstep || 0);
+      const isDone = n < step;
+      el.classList.toggle('is-active', n === step);
+      el.classList.toggle('is-done', isDone);
+      el.classList.toggle('is-locked', n > step);
+      el.disabled = !isDone;
+      el.title = isDone ? `Voltar para o passo ${n}` : '';
+    });
+  }
+
+  if (wizardStepMode) wizardStepMode.hidden = step !== 1;
+  if (wizardStepLevel) wizardStepLevel.hidden = step !== 2;
+  if (wizardStepFighter) wizardStepFighter.hidden = step !== 3;
+  if (towerSetupBar) towerSetupBar.hidden = true;
+
+  if (wizardModeSummary) wizardModeSummary.textContent = modeLabel;
+  if (wizardSummaryBar) wizardSummaryBar.hidden = !wizardState.guided || step !== 3;
+  if (wizardSummaryMode) wizardSummaryMode.textContent = modeLabel;
+  if (wizardSummaryLevel) wizardSummaryLevel.textContent = `NÍVEL: ${diffLabel}`;
+
+  const rosterTitleEl = document.getElementById('roster-title');
+  if (rosterTitleEl && rosterKicker) {
+    if (wizardState.guided) {
+      if (step === 1) {
+        rosterKicker.textContent = 'PASSO 1 DE 3 • ESCOLHA O MODO DE JOGO';
+        rosterTitleEl.textContent = 'ESCOLHA O MODO';
+      } else if (step === 2) {
+        rosterKicker.textContent = 'PASSO 2 DE 3 • ESCOLHA A DIFICULDADE';
+        rosterTitleEl.textContent = 'ESCOLHA O NÍVEL';
+      } else {
+        rosterKicker.textContent = 'PASSO 3 DE 3 • ESCOLHA E CONFIRME';
+        rosterTitleEl.textContent = 'ESCOLHA SEU LUTADOR';
+      }
+    } else if (towerSwapHeroPending && state.arcade && state.arcade.active) {
+      rosterKicker.textContent = `MODO TORRE • ANDAR ${state.arcade.floorIndex + 1} DE 8`;
+      rosterTitleEl.textContent = `TROCAR LUTADOR • ANDAR ${state.arcade.floorIndex + 1} / 8`;
+    } else {
+      rosterKicker.textContent = 'ELENCO OFICIAL • 8 LUTADORES • 7 CENÁRIOS';
+      rosterTitleEl.textContent = 'ESCOLHA SEU LUTADOR';
+    }
+  }
+
+  if (btnRosterBack) {
+    if (wizardState.guided && step === 2) btnRosterBack.textContent = '← MODO';
+    else if (wizardState.guided && step === 3) btnRosterBack.textContent = '← NÍVEL';
+    else if (hasStartedFirstMatch && !wizardState.guided) btnRosterBack.textContent = '← VOLTAR';
+    else btnRosterBack.textContent = '← CAPA';
+  }
+
+  const vsPill = rosterModal ? rosterModal.querySelector('.roster-vs-pill') : null;
+  if (vsPill) vsPill.hidden = !(step === 3 && isFree);
+  if (btnRosterStage) btnRosterStage.hidden = !(step === 3 && isFree);
+
+  updateWizardTimerUI();
+  if (step === 3) {
+    renderRosterGrid();
+  }
+  if (moveFocus && rosterModal && !rosterModal.hidden) {
+    requestAnimationFrame(() => {
+      if (step === 1) {
+        const prefBtn = rosterModal.querySelector(`[data-wmode="${wizardState.preferredMode || 'conquest'}"]`);
+        if (prefBtn) { try { prefBtn.focus(); return; } catch (_) {} }
+      } else if (step === 2) {
+        const curDiff = (state.ai && state.ai.difficulty) || 'normal';
+        const diffBtn = rosterModal.querySelector(`[data-wdiff="${curDiff}"]`);
+        if (diffBtn) { try { diffBtn.focus(); return; } catch (_) {} }
+      } else if (step === 3 && wizardState.fighterLocked && btnRosterStart && !btnRosterStart.disabled) {
+        try { btnRosterStart.focus(); return; } catch (_) {}
+      }
+      focusPrimaryInModal(rosterModal);
+    });
+  }
+}
+
+function handleWizardModeSelect(mode) {
+  sound.unlock();
+  sound.playUiConfirm();
+  wizardState.mode = mode === 'free' ? 'free' : (mode === 'quick' ? 'quick' : 'conquest');
+  if (wizardState.mode === 'free') {
+    towerPickPending = false;
+  } else {
+    selectedTowerMode = wizardState.mode;
+    towerPickPending = true;
+    syncTowerModeUI();
+  }
+  wizardState.step = 2;
+  renderWizardStep(true);
+}
+
+function handleWizardLevelSelect(diffId) {
+  sound.unlock();
+  sound.playUiConfirm();
+  setGameDifficulty(diffId || 'normal');
+  wizardState.levelChosen = true;
+  wizardState.fighterLocked = false;
+  wizardState.step = 3;
+  if (typeof sound.playWweRosterOpen === 'function') sound.playWweRosterOpen();
+  renderWizardStep(true);
+}
+
+document.querySelectorAll('[data-wmode]').forEach((btn) => {
+  btn.addEventListener('click', () => {
+    handleWizardModeSelect(btn.dataset.wmode || 'conquest');
+  });
+});
+
+document.querySelectorAll('[data-wdiff]').forEach((btn) => {
+  btn.addEventListener('click', () => {
+    handleWizardLevelSelect(btn.dataset.wdiff || 'normal');
+  });
+});
+
+// Clicar num passo concluído do stepper (ex.: 1 MODO ou 2 NÍVEL) volta para aquele passo (nunca pula pra frente!)
+if (wizardStepper) {
+  wizardStepper.querySelectorAll('.wstep').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const targetStep = Number(btn.dataset.wstep || 0);
+      if (!wizardState.guided || targetStep <= 0 || targetStep >= wizardState.step) return;
+      sound.unlock();
+      sound.playUiCursor();
+      wizardState.fighterLocked = false;
+      stopRosterHeroShowcase();
+      wizardState.step = targetStep;
+      renderWizardStep(true);
+    });
+  });
+}
+
+const btnWstepBackMode = document.getElementById('btn-wstep-back-mode');
+if (btnWstepBackMode) {
+  btnWstepBackMode.addEventListener('click', () => {
+    if (!wizardState.guided || wizardState.step !== 2) return;
+    sound.unlock();
+    sound.playUiCursor();
+    wizardState.step = 1;
+    renderWizardStep(true);
+  });
+}
+
+if (btnRosterSwap) {
+  btnRosterSwap.addEventListener('click', () => {
+    sound.unlock();
+    sound.playUiCursor();
+    wizardState.fighterLocked = false;
+    const activeEntry = ROSTER.find((r) => r.id === selectedRosterId) || ROSTER[0];
+    updateRosterPreview(activeEntry);
+    const selSlot = rosterGrid ? rosterGrid.querySelector('.roster-slot.selected') : null;
+    if (selSlot) {
+      try { selSlot.focus(); } catch (_) {}
+    }
+  });
 }
 
 function renderRosterGrid() {
@@ -5083,6 +5530,7 @@ function renderRosterGrid() {
       const img = document.createElement('img');
       img.src = entry.portrait;
       img.alt = entry.name;
+      img.decoding = 'async';
       thumb.appendChild(img);
     } else {
       const em = document.createElement('span');
@@ -5106,7 +5554,11 @@ function renderRosterGrid() {
     btn.appendChild(label);
 
     const selectSlotPreview = () => {
-      if (rosterLaunchPending || !entry.playable) return;
+      if (rosterLaunchPending || !entry.playable || wizardState.fighterLocked) return;
+      if (renderer && renderer.spriteSheets) {
+        renderer.spriteSheets.warmCharacter(entry.id);
+        renderer.spriteSheets.warmCharacter('BIRO');
+      }
       if (selectedRosterId !== entry.id) {
         selectedRosterId = entry.id;
         const slots = rosterGrid.querySelectorAll('.roster-slot');
@@ -5129,8 +5581,16 @@ function renderRosterGrid() {
     btn.addEventListener('click', () => {
       if (rosterLaunchPending) return;
       sound.unlock();
-      const alreadySelected = selectedRosterId === entry.id;
+      if (!entry.playable) {
+        sound.playUiCursor();
+        return;
+      }
       selectedRosterId = entry.id;
+      wizardState.fighterLocked = true;
+      if (renderer && renderer.spriteSheets) {
+        renderer.spriteSheets.warmCharacter(entry.id);
+        renderer.spriteSheets.warmCharacter('BIRO');
+      }
       const slots = rosterGrid.querySelectorAll('.roster-slot');
       for (let k = 0; k < slots.length; k++) {
         const isSel = k === i;
@@ -5138,18 +5598,13 @@ function renderRosterGrid() {
         slots[k].setAttribute('aria-selected', String(isSel));
       }
       updateRosterPreview(entry);
-      if (entry.playable) {
-        if (alreadySelected) {
-          confirmRosterSelection();
-        } else {
-          if (typeof sound.playWweFighterPick === 'function') {
-            sound.playWweFighterPick(entry.id);
-          } else {
-            sound.playUiCursor();
-          }
-        }
+      if (typeof sound.playWweFighterPick === 'function') {
+        sound.playWweFighterPick(entry.id);
       } else {
-        sound.playUiCursor();
+        sound.playUiConfirm();
+      }
+      if (btnRosterStart && !btnRosterStart.disabled) {
+        try { btnRosterStart.focus(); } catch (_) {}
       }
     });
 
@@ -5178,10 +5633,15 @@ function setTitleOpen(open) {
   }
 }
 
-function setRosterOpen(open) {
+function setRosterOpen(open, opts = {}) {
   rosterOpen = Boolean(open);
   if (rosterModal) rosterModal.hidden = !rosterOpen;
-  if (rosterOpen) {
+  if (!rosterOpen) {
+    clearWizardTimer();
+    stopRosterHeroShowcase();
+    wizardState.guided = false;
+    wizardState.fighterLocked = false;
+  } else {
     if (titleOpen) {
       titleOpen = false;
       if (titleModal) titleModal.hidden = true;
@@ -5189,26 +5649,25 @@ function setRosterOpen(open) {
     hideVictoryActions();
     if (guideOpen) setGuideOpen(false);
     if (hudEditor.editing) hudEditor.cancel();
-    if (typeof sound.playWweRosterOpen === 'function') sound.playWweRosterOpen();
-    const isTowerPick = Boolean(towerPickPending || towerSwapHeroPending);
-    if (towerSetupBar) {
-      towerSetupBar.hidden = !isTowerPick;
+
+    const useGuided = Boolean(opts.guided);
+    wizardState.guided = useGuided;
+    wizardState.fighterLocked = false;
+    wizardState.levelChosen = false;
+    if (useGuided) {
+      wizardState.preferredMode = opts.preferredMode || (towerPickPending ? selectedTowerMode : 'free');
+      wizardState.mode = wizardState.preferredMode;
+      wizardState.step = 1;
+      startWizardTimer();
+    } else {
+      clearWizardTimer();
+      wizardState.mode = (towerPickPending || towerSwapHeroPending) ? selectedTowerMode : 'free';
+      wizardState.step = 3;
+      if (typeof sound.playWweRosterOpen === 'function') sound.playWweRosterOpen();
     }
-    const rosterTitleEl = document.getElementById('roster-title');
-    if (rosterTitleEl) {
-      if (towerSwapHeroPending && state.arcade && state.arcade.active) {
-        rosterTitleEl.textContent = `TROCAR LUTADOR • ANDAR ${state.arcade.floorIndex + 1} / 8`;
-      } else {
-        rosterTitleEl.textContent = 'ESCOLHA SEU LUTADOR';
-      }
-    }
-    const vsPill = rosterModal ? rosterModal.querySelector('.roster-vs-pill') : null;
-    if (vsPill) vsPill.hidden = isTowerPick;
-    if (btnRosterStage) btnRosterStage.hidden = isTowerPick;
     syncTowerModeUI();
     syncDifficultyUI();
-    renderRosterGrid();
-    requestAnimationFrame(() => focusPrimaryInModal(rosterModal));
+    renderWizardStep(true);
   }
   syncPausedState();
   if (btnRoster) btnRoster.classList.toggle('active', rosterOpen);
@@ -5350,14 +5809,51 @@ function trackPlayOnce(sessionKey, path, title) {
   sendGoatCounterEvent(path, title);
 }
 
+// Barreira de Pré-Carregamento: NUNCA inicia luta com bonecos em vetor ou cenário vazio!
+let matchLoadToken = 0;
+function prepareAndRunMatch(heroId, oppId, stageId, launchFn) {
+  const token = ++matchLoadToken;
+  if (!renderer || typeof renderer.ensureMatchAssetsReady !== 'function' || renderer.isMatchAssetsReady(heroId, oppId, stageId)) {
+    if (matchLoaderEl) matchLoaderEl.hidden = true;
+    launchFn();
+    return;
+  }
+  if (matchLoaderEl) {
+    if (matchLoaderTitle) matchLoaderTitle.textContent = 'CARREGANDO ARENA...';
+    if (matchLoaderSub) matchLoaderSub.textContent = 'PREPARANDO SPRITES & CENÁRIO';
+    if (matchLoaderFill) matchLoaderFill.style.width = '18%';
+    matchLoaderEl.hidden = false;
+  }
+  state.paused = true;
+  renderer.ensureMatchAssetsReady(heroId, oppId, stageId, {
+    timeoutMs: 6500,
+    onProgress: (ratio) => {
+      if (token !== matchLoadToken) return;
+      if (matchLoaderFill) {
+        matchLoaderFill.style.width = `${Math.max(18, Math.min(100, Math.round(ratio * 100)))}%`;
+      }
+    }
+  }).then(() => {
+    if (token !== matchLoadToken) return;
+    if (matchLoaderEl) matchLoaderEl.hidden = true;
+    syncPausedState();
+    launchFn();
+  });
+}
+
 let rosterLaunchPending = false;
 function confirmRosterSelection() {
   if (rosterLaunchPending) return;
   const entry = ROSTER.find((r) => r.id === selectedRosterId);
   if (!entry || !entry.playable) return;
+  clearWizardTimer();
   sound.unlock();
   const profile = CHARACTERS[entry.id] || CHARACTERS.GOSTOSO_DA_PAULISTA;
   sound.playUiConfirm();
+  if (renderer && renderer.spriteSheets) {
+    renderer.spriteSheets.warmCharacter(profile.id);
+    renderer.spriteSheets.warmCharacter('BIRO');
+  }
 
   // Respeita o áudio do jogador: toca (se ainda não estava tocando) e só inicia a luta quando terminar!
   const remainingMs = typeof sound.playWweFighterPick === 'function'
@@ -5401,7 +5897,9 @@ function confirmRosterSelection() {
     state.arcade.endingActive = false;
     state.arcade.quickCompleteActive = false;
     state.arcade.creditsActive = false;
-    resetRound();
+    prepareAndRunMatch(profile.id, 'BIRO', state.stageId, () => {
+      resetRound();
+    });
   };
 
   if (waitMs > 60) {
@@ -5481,9 +5979,9 @@ function drawBlueLightningTransition(rctx, w, h, p, now, reduceFlash) {
   }
 }
 
-function openRosterWithBomb() {
+function openRosterWithBomb(opts = {}) {
   if (!rosterBombCanvas) {
-    setRosterOpen(true);
+    setRosterOpen(true, opts);
     return;
   }
   preloadExplodeAssets();
@@ -5529,10 +6027,10 @@ function openRosterWithBomb() {
     }
     if (!opened && p >= 0.44) {
       opened = true;
-      setRosterOpen(true);
+      setRosterOpen(true, opts);
     }
     if (p >= 1) {
-      if (!opened) setRosterOpen(true);
+      if (!opened) setRosterOpen(true, opts);
       rctx.clearRect(0, 0, w, h);
       rosterBombCanvas.hidden = true;
       rosterBombRaf = 0;
@@ -5554,8 +6052,9 @@ if (btnTitleRoster) {
   btnTitleRoster.addEventListener('click', () => {
     sound.unlock();
     towerPickPending = false;
+    towerSwapHeroPending = false;
     state.arcade.active = false;
-    openRosterWithBomb();
+    openRosterWithBomb({ guided: true, preferredMode: 'free' });
   });
 }
 
@@ -5601,14 +6100,66 @@ function clearTowerTimers() {
 
 function syncTowerTitleButton() {
   const saved = loadTowerProgress();
+  const hasSaved = Boolean(saved && saved.floorIndex > 0 && saved.floorIndex < 8);
   if (titleTowerLabel && titleTowerSub) {
-    if (saved && saved.floorIndex > 0 && saved.floorIndex < 8) {
+    if (hasSaved) {
       titleTowerLabel.textContent = `CONTINUAR TORRE`;
       titleTowerSub.textContent = `ANDAR ${saved.floorIndex + 1} / 8`;
     } else {
       titleTowerLabel.textContent = 'MODO TORRE';
       titleTowerSub.textContent = 'ESCALADA ARCADE • 8 ANDARES';
     }
+  }
+  if (btnTitleResetTower) {
+    btnTitleResetTower.hidden = !hasSaved;
+  }
+}
+
+// Desiste e sai da Torre completamente, ZERANDO todo o progresso salvo e em memória!
+function abandonTowerRun({ goToTitle = true } = {}) {
+  clearTowerTimers();
+  clearContinueTimer();
+  clearWizardTimer();
+  sound.stopAllCinemaAudio(0.08);
+  clearTowerProgress();
+  hideVictoryActions();
+  hideFinishWindow();
+  stopExplodeIntro(state.explode);
+  state.explode.active = false;
+  state.explode.aftermathPid = '';
+  state.arcade.active = false;
+  state.arcade.floors = [];
+  state.arcade.floorIndex = 0;
+  state.arcade.p1Rounds = 0;
+  state.arcade.p2Rounds = 0;
+  state.arcade.roundNumber = 1;
+  state.arcade.totalScore = 0;
+  state.arcade.maxCombo = 0;
+  state.arcade.cleared = false;
+  state.arcade.endingActive = false;
+  state.arcade.endingSlide = 0;
+  state.arcade.endingTimer = 0;
+  state.arcade.quickCompleteActive = false;
+  state.arcade.quickCompleteTimer = 0;
+  state.arcade.creditsActive = false;
+  state.arcade.creditsScrollY = 0;
+  state.arcade.towerOverlayOpen = false;
+  state.assist.totalCampaignSaves = 0;
+  state.combo.hits = 0;
+  state.combo.maxHits = 0;
+  hero.meter = 0;
+  dummy.meter = 0;
+  towerPickPending = false;
+  towerSwapHeroPending = false;
+  if (towerModal) towerModal.hidden = true;
+  if (pauseOpen) setPauseOpen(false);
+  if (continueOpen) closeContinueModal();
+  if (rosterOpen) setRosterOpen(false);
+  syncTowerTitleButton();
+  if (goToTitle) {
+    setTitleOpen(true);
+  } else {
+    syncPausedState();
   }
 }
 
@@ -5753,6 +6304,9 @@ function renderTowerModal(justClearedIdx = -1) {
 }
 
 function startNewTowerRun(heroId, mode = selectedTowerMode) {
+  clearTowerTimers();
+  clearContinueTimer();
+  clearTowerProgress();
   const hId = String(heroId || 'GOSTOSO_DA_PAULISTA').toUpperCase();
   const cleanMode = mode === 'quick' ? 'quick' : 'conquest';
   state.arcade.active = true;
@@ -5775,7 +6329,17 @@ function startNewTowerRun(heroId, mode = selectedTowerMode) {
   state.arcade.creditsActive = false;
   state.arcade.creditsScrollY = 0;
   state.assist.totalCampaignSaves = 0;
+  state.combo.hits = 0;
+  state.combo.maxHits = 0;
+  hero.meter = 0;
+  dummy.meter = 0;
   saveTowerProgress(state.arcade, 0);
+  syncTowerTitleButton();
+  if (renderer && renderer.spriteSheets) {
+    renderer.spriteSheets.warmCharacter(hId);
+    const firstOpp = state.arcade.floors[0] && state.arcade.floors[0].opponentId;
+    if (firstOpp && firstOpp !== 'BONUS_WALL') renderer.spriteSheets.warmCharacter(firstOpp);
+  }
   setTowerOverlayOpen(true, -1);
 }
 
@@ -5800,7 +6364,9 @@ function launchCurrentTowerFloor() {
     sound.setBgmForStage(state.stageId, true);
     if (bgmTrackLabel) bgmTrackLabel.textContent = sound.getBgmTitle();
   }
-  resetRound();
+  prepareAndRunMatch(heroProf.id, fl.opponentId || 'BIRO', state.stageId, () => {
+    resetRound();
+  });
 }
 
 function advanceTowerAfterVictory() {
@@ -5899,8 +6465,17 @@ if (btnTitleTower) {
       setTowerOverlayOpen(true, -1);
     } else {
       towerPickPending = true;
-      openRosterWithBomb();
+      towerSwapHeroPending = false;
+      openRosterWithBomb({ guided: true, preferredMode: 'conquest' });
     }
+  });
+}
+
+if (btnTitleResetTower) {
+  btnTitleResetTower.addEventListener('click', () => {
+    sound.unlock();
+    sound.playUiConfirm();
+    abandonTowerRun({ goToTitle: true });
   });
 }
 
@@ -5969,11 +6544,21 @@ if (btnContinueQuit) {
 if (towerModal) {
   towerModal.addEventListener('pointerdown', (e) => {
     if (btnTowerClose && (e.target === btnTowerClose || btnTowerClose.contains(e.target))) return;
+    if (btnTowerAbandon && (e.target === btnTowerAbandon || btnTowerAbandon.contains(e.target))) return;
     if (state.arcade && state.arcade.towerOverlayOpen) {
       sound.unlock();
       sound.playUiConfirm();
       launchCurrentTowerFloor();
     }
+  });
+}
+
+if (btnTowerAbandon) {
+  btnTowerAbandon.addEventListener('click', (e) => {
+    e.stopPropagation();
+    sound.unlock();
+    sound.playUiConfirm();
+    abandonTowerRun({ goToTitle: true });
   });
 }
 
@@ -6423,9 +7008,32 @@ if (btnRosterBack) {
   btnRosterBack.addEventListener('click', () => {
     sound.unlock();
     sound.playUiCursor();
+    if (wizardState.step === 3 && wizardState.fighterLocked) {
+      wizardState.fighterLocked = false;
+      stopRosterHeroShowcase();
+      const activeEntry = ROSTER.find((r) => r.id === selectedRosterId) || ROSTER[0];
+      updateRosterPreview(activeEntry);
+      return;
+    }
+    if (wizardState.guided && wizardState.step === 3) {
+      wizardState.fighterLocked = false;
+      stopRosterHeroShowcase();
+      wizardState.step = 2;
+      renderWizardStep(true);
+      return;
+    }
+    if (wizardState.guided && wizardState.step === 2) {
+      wizardState.step = 1;
+      renderWizardStep(true);
+      return;
+    }
     towerPickPending = false;
     towerSwapHeroPending = false;
-    setTitleOpen(true);
+    if (hasStartedFirstMatch && !wizardState.guided) {
+      setRosterOpen(false);
+    } else {
+      setTitleOpen(true);
+    }
   });
 }
 
@@ -6453,7 +7061,8 @@ if (btnRosterStart) {
 
 if (rosterModal) {
   rosterModal.addEventListener('click', (e) => {
-    const clickedBackdrop = e.target === rosterModal || !e.target.closest('.roster-slot, button, a, input, select, .roster-footer, .roster-tower-bar, .roster-header');
+    if (wizardState.guided) return; // No fluxo guiado de 3 passos, use o botão VOLTAR/CAPA pra não perder o passo por toque acidental!
+    const clickedBackdrop = e.target === rosterModal || !e.target.closest('.roster-slot, button, a, input, select, .roster-footer, .roster-tower-bar, .roster-header, .wizard-panel, .wizard-stepper, .wizard-summary-bar');
     if (clickedBackdrop) {
       sound.playUiCursor();
       if (hasStartedFirstMatch && !towerPickPending && !towerSwapHeroPending) {
@@ -6552,7 +7161,21 @@ bindKeyboardMenuNav({
       advanceEndingOrExit();
     } else if (rosterOpen) {
       e.preventDefault();
-      if (hasStartedFirstMatch && !towerPickPending && !towerSwapHeroPending) {
+      if (wizardState.guided && wizardState.step === 3 && wizardState.fighterLocked) {
+        wizardState.fighterLocked = false;
+        const activeEntry = ROSTER.find((r) => r.id === selectedRosterId) || ROSTER[0];
+        updateRosterPreview(activeEntry);
+        sound.playUiCursor();
+        return;
+      }
+      if (wizardState.guided && wizardState.step > 1) {
+        wizardState.fighterLocked = false;
+        wizardState.step--;
+        renderWizardStep(true);
+        sound.playUiCursor();
+        return;
+      }
+      if (hasStartedFirstMatch && !towerPickPending && !towerSwapHeroPending && !wizardState.guided) {
         setRosterOpen(false);
       } else {
         towerPickPending = false;
@@ -6601,12 +7224,20 @@ if (btnPauseGuide) {
     sound.playUiCursor();
   });
 }
+if (btnPauseAbandonTower) {
+  btnPauseAbandonTower.addEventListener('click', () => {
+    sound.unlock();
+    sound.playUiConfirm();
+    abandonTowerRun({ goToTitle: true });
+  });
+}
 if (btnPauseTitle) {
   btnPauseTitle.addEventListener('click', () => {
     sound.unlock();
     sound.stopAllCinemaAudio(0.08);
     setPauseOpen(false);
     setTitleOpen(true);
+    syncTowerTitleButton();
     sound.playUiCursor();
   });
 }
@@ -7227,11 +7858,20 @@ if ('serviceWorker' in navigator && navigator.serviceWorker) {
 applyOrientationAndResize();
 rafId = requestAnimationFrame(loop);
 
-// Modo debug: ?explode=<lutador> (janeral, namastreze, pyx, luly, mallipe, fatima, gostoso, abraco) — pula direto pro EXPLODE.
+// Modo debug: ?explode=<lutador> (ou ?card=<lutador> pra inspecionar a Cartela AFK fixa!) — pula direto pro EXPLODE.
 (function bootExplodeDebug() {
-  const id = resolveExplodeId(new URLSearchParams(location.search).get('explode'));
+  const qs = new URLSearchParams(location.search);
+  const cardParam = qs.get('card');
+  const explodeParam = qs.get('explode');
+  const id = resolveExplodeId(cardParam || explodeParam);
   if (!id) return;
+  preloadExplodeAssets();
+  warmHeroCardAssets(id);
   const charId = id === 'MILLIPE_ABRACO' ? 'MILLIPE' : id;
+  if (renderer && renderer.spriteSheets) {
+    renderer.spriteSheets.warmCharacter(charId);
+    renderer.spriteSheets.warmCharacter('BIRO');
+  }
   if (id === 'MILLIPE_ABRACO') millipeExplodeUseAbraco = true;
   else if (id === 'MILLIPE') millipeExplodeUseAbraco = false;
   hero.profile = CHARACTERS[charId];
@@ -7240,6 +7880,8 @@ rafId = requestAnimationFrame(loop);
   splashOpen = false;
   splashStage = 'done';
   if (splashModal) splashModal.hidden = true;
+  const bootEl = document.getElementById('boot-loader');
+  if (bootEl) bootEl.hidden = true;
   setTitleOpen(false);
   setRosterOpen(false);
   syncPausedState();
@@ -7250,7 +7892,10 @@ rafId = requestAnimationFrame(loop);
     dummy.state = 'HITSTUN';
     dummy.stunFrames = 999;
     triggerExplodeFinisher();
-  }, 1500);
+    if (cardParam) {
+      initExplodeIntro(state.explode, { cardOnly: true });
+    }
+  }, cardParam ? 600 : 1200);
 })();
 
 // Proteção leve de UX: bloqueia menu de contexto acidental no canvas durante combos mobile/desktop
@@ -7272,7 +7917,8 @@ if (canvas) {
     splashRafId = requestAnimationFrame(renderSplashFrame);
   }
 
-  // Apenas o essencial para Splash + Capa + Retratos do Elenco + Setas HUD (<2,5 MB — boot em ~1s!)
+  // Essencial para Splash + Capa + TODOS os Cards de Personagens + TODOS os 7 Cenários + UI (~2,6 MB)!
+  // Evita cards piscando, cenários vazios ou bonecos vetoriais na abertura da luta.
   const criticalUrls = [
     './assets/logo-bora-pra-rua.webp?v=0.55.0',
     './assets/logo-bone.webp',
@@ -7286,12 +7932,23 @@ if (canvas) {
     './assets/mallipe-closeup.webp',
     './assets/fatima-closeup.webp',
     './assets/milipe-closeup.webp',
+    './assets/arma-secreta-vovo.webp',
+    './assets/mary-icon.webp',
+    './assets/sprites/bonus-wall-4x4.webp?v=0.55.10',
+    './assets/stage-barzinho.webp',
+    './assets/stage-paulista.webp',
+    './assets/stage-brasilia.webp',
+    './assets/stage-praia-nordeste.webp',
+    './assets/stage-quantico-ne.webp',
+    './assets/stage-cascais.webp',
+    './assets/stage-cabana-noite.webp',
     './assets/ui/arrow-right.webp',
     './assets/ui/arrow-left.webp',
     './assets/ui/arrow-down.webp',
     './assets/ui/arrow-up.webp',
     './assets/ui/arrow-chain.webp',
     './assets/explode/explode-word-sheet.webp?v=0.55.8',
+    './assets/vfx/ko-word-4x4.webp',
     './assets/vfx/combo-acid-rain-4x4.webp?v=0.55.10'
   ];
 
@@ -7305,7 +7962,7 @@ if (canvas) {
     if (quipEl) {
       quipEl.textContent = totalPct >= 100
         ? 'Tudo pronto — abrindo o fliperama!'
-        : `Preparando o fliperama... (${totalPct}%)`;
+        : `Carregando cenários e lutadores... (${totalPct}%)`;
     }
   };
 
@@ -7322,7 +7979,12 @@ if (canvas) {
         if (loaderEl.parentNode) loaderEl.parentNode.removeChild(loaderEl);
       }, 240);
     }, 100);
-    // Aquece os explodes essenciais em segundo plano sem travar o boot nem estourar RAM!
+    // Aquece suavemente todas as folhas de sprite + explodes em segundo plano (sem entupir o boot!)
+    window.setTimeout(() => {
+      try {
+        if (renderer && renderer.spriteSheets) renderer.spriteSheets.preloadAllInBackground();
+      } catch (_) {}
+    }, 350);
     window.setTimeout(() => {
       try { preloadExplodeAssets(); } catch (_) {}
     }, 1200);
@@ -7331,12 +7993,21 @@ if (canvas) {
   const loadOneImage = (url) => new Promise((resolve) => {
     const img = new Image();
     img.decoding = 'async';
+    let settled = false;
     const done = () => {
+      if (settled) return;
+      settled = true;
       imgDone++;
       updateProgressUI();
       resolve();
     };
-    img.onload = done;
+    img.onload = () => {
+      if (typeof img.decode === 'function') {
+        img.decode().then(done).catch(done);
+      } else {
+        done();
+      }
+    };
     img.onerror = done;
     img.src = url;
   });
@@ -7355,8 +8026,8 @@ if (canvas) {
   updateProgressUI();
   Promise.all(imgWorkers).then(finishBoot);
 
-  // Trava de segurança enxuta para rede lenta/offline (4.5s)
-  window.setTimeout(finishBoot, 4500);
+  // Trava de segurança para rede lenta/offline (8s)
+  window.setTimeout(finishBoot, 8000);
 })();
 
 // =========================================================

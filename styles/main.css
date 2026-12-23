@@ -3284,7 +3284,7 @@ body {
 }
 
 /* =========================================================
-   BOTÃO COMPACTO "★ EXPLODE! ★" (APÓS A CHAMADA TELA CHEIA!)
+   BOTÃO DRAMÁTICO FRENÉTICO "APERTE ★ EXPLODE!" (FIM DE ROUND)
    ========================================================= */
 .explode-prompt-overlay {
   position: absolute;
@@ -3293,15 +3293,22 @@ body {
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: flex-end;
-  padding-bottom: clamp(14px, 4.2vh, 30px);
-  background: transparent;
-  pointer-events: none;
+  justify-content: center;
+  padding-top: clamp(16px, 5vh, 42px);
+  background: radial-gradient(circle at 50% 48%, rgba(16, 18, 34, 0.10) 0%, rgba(12, 14, 28, 0.56) 65%, rgba(10, 12, 24, 0.80) 100%);
+  pointer-events: auto;
+  cursor: pointer;
   font-family: var(--bpr-font);
+  animation: explodeOverlayFadeIn 220ms ease-out both;
 }
 
 .explode-prompt-overlay[hidden] {
   display: none;
+}
+
+@keyframes explodeOverlayFadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
 }
 
 .explode-cta-btn {
@@ -3310,44 +3317,180 @@ body {
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 2px;
-  padding: clamp(7px, 1.2vw, 10px) clamp(16px, 2.4vw, 24px);
-  border-radius: 0;
+  gap: clamp(6px, 1.4vh, 12px);
+  padding: 6px 12px;
   border: none;
-  background: var(--bpr-red);
+  background: transparent;
   color: var(--bpr-white);
   font-family: var(--bpr-font);
-  box-shadow:
-    1px 1px 0 var(--bpr-red-r), 2px 2px 0 var(--bpr-red-r), 3px 3px 0 var(--bpr-red-b), 4px 4px 0 var(--bpr-red-b);
-  transform: skewY(-6deg);
   cursor: pointer;
-  animation: explodeCtaPulse 650ms ease-in-out infinite alternate;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
 }
 
-.explode-cta-btn:active {
-  transform: skewY(-6deg) translate(3px, 3px);
-  box-shadow: 1px 1px 0 var(--bpr-red-b);
+.explode-mash-stage {
+  position: relative;
+  width: clamp(86px, 18vmin, 134px);
+  height: clamp(86px, 18vmin, 134px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.explode-shock-ring {
+  position: absolute;
+  inset: 8%;
+  border-radius: 50%;
+  border: 4px solid #fed501;
+  box-shadow: 0 0 18px rgba(254, 213, 1, 0.72), inset 0 0 10px rgba(235, 36, 48, 0.55);
+  opacity: 0;
+  pointer-events: none;
+  animation: explodeShockPulse 420ms cubic-bezier(0.16, 0.84, 0.44, 1) infinite;
+}
+
+.explode-shock-ring.ring-b {
+  border-color: #ef2b37;
+  animation-delay: 210ms;
+}
+
+@keyframes explodeShockPulse {
+  0% { transform: scale(0.76); opacity: 0.96; }
+  100% { transform: scale(1.62); opacity: 0; }
+}
+
+/* Botão Estrela ★ real do jogo (assets/ui/arcade-btn-faces.webp, linha 6) sendo apertado freneticamente! */
+.explode-arcade-star {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  height: 100%;
+  background-image: url('../assets/ui/arcade-btn-faces.webp');
+  background-size: 300% 600%;
+  background-repeat: no-repeat;
+  background-position: 0% 100%;
+  filter: drop-shadow(0 8px 16px rgba(10, 12, 24, 0.85)) drop-shadow(0 0 18px rgba(254, 213, 1, 0.65));
+  animation: explodeArcadeStarMash 380ms steps(1, end) infinite, explodeArcadeStarSquish 380ms ease-in-out infinite;
+}
+
+@keyframes explodeArcadeStarMash {
+  0% { background-position: 0% 100%; }
+  38% { background-position: 50% 100%; }
+  70% { background-position: 100% 100%; }
+  100% { background-position: 0% 100%; }
+}
+
+@keyframes explodeArcadeStarSquish {
+  0%, 100% { transform: scale(1) translateY(0); }
+  40% { transform: scale(0.88, 0.84) translateY(6px); }
+  72% { transform: scale(1.12, 1.12) translateY(-3px); }
+}
+
+/* Mãozinha/dedo de fliperama batendo freneticamente no botão ★ */
+.explode-tap-hand {
+  position: absolute;
+  right: -12%;
+  bottom: -14%;
+  z-index: 4;
+  width: clamp(42px, 8.5vmin, 62px);
+  height: clamp(42px, 8.5vmin, 62px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transform-origin: 70% 80%;
+  filter: drop-shadow(0 4px 6px rgba(10, 12, 24, 0.88));
+  animation: explodeHandSlam 380ms ease-in-out infinite;
+  pointer-events: none;
+}
+
+.explode-tap-hand svg {
+  width: 100%;
+  height: 100%;
+  transform: rotate(-28deg);
+}
+
+@keyframes explodeHandSlam {
+  0%, 100% { transform: translate(10px, -16px) rotate(12deg) scale(1.06); }
+  38%, 55% { transform: translate(-8px, -2px) rotate(-8deg) scale(0.92); }
+  78% { transform: translate(6px, -12px) rotate(8deg) scale(1.02); }
+}
+
+.explode-tap-sparks {
+  position: absolute;
+  top: -10%;
+  left: -8%;
+  z-index: 3;
+  font-size: clamp(20px, 4.2vmin, 32px);
+  color: #fed501;
+  text-shadow: 0 0 12px #ef2b37, 2px 2px 0 #141828;
+  animation: explodeSparkPop 380ms ease-out infinite;
+  pointer-events: none;
+}
+
+@keyframes explodeSparkPop {
+  0%, 34% { opacity: 0; transform: scale(0.4) rotate(0deg); }
+  42% { opacity: 1; transform: scale(1.35) rotate(22deg); }
+  100% { opacity: 0; transform: scale(1.7) rotate(55deg); }
+}
+
+.explode-cta-pill {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  padding: clamp(7px, 1.3vw, 11px) clamp(16px, 2.8vw, 26px);
+  background: var(--bpr-red);
+  border: 3px solid #fed501;
+  box-shadow:
+    1px 1px 0 var(--bpr-red-r), 2px 2px 0 var(--bpr-red-r),
+    3px 3px 0 #141828, 5px 5px 0 #141828,
+    0 0 24px rgba(235, 36, 48, 0.75);
+  transform: skewY(-4deg);
+  animation: explodeCtaPulse 380ms ease-in-out infinite alternate;
+}
+
+.explode-cta-btn:active .explode-cta-pill {
+  transform: skewY(-4deg) translate(3px, 3px);
+  box-shadow: 1px 1px 0 #141828;
 }
 
 .explode-cta-main {
-  font-size: clamp(15px, 2.2vw, 21px);
+  font-size: clamp(16px, 2.6vw, 24px);
   font-weight: 900;
   font-style: normal;
-  letter-spacing: 0.03em;
-  line-height: 0.96;
-  text-shadow: none;
+  letter-spacing: 0.04em;
+  line-height: 1.0;
+  color: #f7f0de;
+  text-shadow: 2px 2px 0 #141828;
 }
 
 .explode-cta-sub {
-  font-size: clamp(9px, 1.15vw, 11px);
-  font-weight: 700;
+  font-size: clamp(10px, 1.35vw, 13px);
+  font-weight: 900;
   letter-spacing: 0.06em;
-  color: var(--bpr-yellow);
+  color: #fed501;
+  text-shadow: 1px 1px 0 #141828;
 }
 
 @keyframes explodeCtaPulse {
-  from { transform: skewY(-6deg) scale(1); }
-  to { transform: skewY(-6deg) scale(1.05); }
+  from { transform: skewY(-4deg) scale(1); }
+  to { transform: skewY(-4deg) scale(1.07); }
+}
+
+/* Pulso frenético no botão físico ★ da carcaça durante a janela do EXPLODE! */
+.btn-super.is-finish-mash {
+  z-index: 45;
+  animation: superShellMash 380ms ease-in-out infinite alternate !important;
+  filter: drop-shadow(0 0 18px rgba(254, 213, 1, 0.95)) drop-shadow(0 0 32px rgba(235, 36, 48, 0.85));
+}
+
+.btn-super.is-finish-mash .btn-cap {
+  animation: explodeArcadeStarMash 380ms steps(1, end) infinite;
+}
+
+@keyframes superShellMash {
+  from { transform: translate(-50%, -50%) scale(calc(var(--ctrl-scale, 1) * 1.04)); }
+  to { transform: translate(-50%, -50%) scale(calc(var(--ctrl-scale, 1) * 1.22)); }
 }
 
 /* =========================================================
@@ -3722,6 +3865,23 @@ html.has-gamepad .input-hint #ih-pad-status { color: var(--bpr-yellow); }
 }
 .pause-card.is-tower #btn-pause-difficulty {
   grid-column: 1 / -1;
+}
+.pause-card.is-tower .pause-menu {
+  gap: 6px 8px;
+}
+.pause-card.is-tower .pause-btn {
+  padding: 7px 10px;
+  font-size: 13.5px;
+}
+.pause-card.is-tower .pause-btn.tier-cta {
+  padding: 9px 12px;
+  font-size: 18px;
+}
+.pause-card.is-tower .pause-section-label {
+  margin-top: 2px;
+}
+.pause-card.is-tower .pause-header {
+  margin-bottom: 8px;
 }
 
 /* NÍVEL 1 (VERMELHO): Ação principal emergente — único vermelho do menu! */
@@ -4691,24 +4851,50 @@ html.has-gamepad .input-hint #ih-pad-status { color: var(--bpr-yellow); }
   display: none;
 }
 
-.tower-exit-chip {
+.tower-top-actions {
   position: absolute;
-  top: 14px;
-  right: 16px;
-  z-index: 10;
-  width: 42px;
-  height: 42px;
+  top: 12px;
+  right: 14px;
+  z-index: 12;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.tower-abandon-chip {
+  height: 40px;
+  padding: 0 14px;
   border-radius: 0;
-  background: #FD0002;
-  color: #FFFFFF;
-  border: 0;
-  box-shadow: 4px 4px 0 #BE0000, 8px 8px 0 #002497;
-  transform: rotate(-4deg);
+  background: #d91c2b;
+  color: #f6f0e2;
+  border: 2px solid #fed501;
+  box-shadow: 3px 3px 0 #8a0e18, 6px 6px 0 #141828;
+  transform: skewX(-6deg);
+  font-family: var(--bpr-font);
   font-weight: 900;
-  font-size: 18px;
+  font-size: 13px;
+  letter-spacing: 0.04em;
   cursor: pointer;
 }
-.tower-exit-chip:hover { background: #FED501; color: #FD0002; }
+.tower-abandon-chip:hover { background: #fed501; color: #141828; }
+.tower-abandon-chip:active { transform: skewX(-6deg) translate(2px, 2px); box-shadow: 1px 1px 0 #141828; }
+
+.tower-exit-chip {
+  height: 40px;
+  padding: 0 14px;
+  border-radius: 0;
+  background: #002eb2;
+  color: #f6f0e2;
+  border: 0;
+  box-shadow: 3px 3px 0 #001c70, 6px 6px 0 #141828;
+  transform: skewX(-6deg);
+  font-family: var(--bpr-font);
+  font-weight: 900;
+  font-size: 13px;
+  letter-spacing: 0.04em;
+  cursor: pointer;
+}
+.tower-exit-chip:hover { background: #fed501; color: #141828; }
 
 .tower-cinema-grid {
   position: relative;
@@ -5237,12 +5423,16 @@ html.has-gamepad .input-hint #ih-pad-status { color: var(--bpr-yellow); }
 
 /* Mobile paisagem (ex.: 844x390): torre 100% encaixada sem decepar o topo nem cortar a base! */
 @media (max-height: 520px) and (orientation: landscape) {
-  .tower-exit-chip {
-    top: 8px;
+  .tower-top-actions {
+    top: 6px;
     right: 8px;
-    width: 34px;
-    height: 34px;
-    font-size: 15px;
+    gap: 6px;
+  }
+  .tower-abandon-chip,
+  .tower-exit-chip {
+    height: 30px;
+    padding: 0 9px;
+    font-size: 11px;
   }
   .tower-cinema-grid {
     width: min(840px, 94vw);
@@ -5355,6 +5545,9 @@ html.has-gamepad .input-hint #ih-pad-status { color: var(--bpr-yellow); }
 .tsb-pill:focus-visible,
 .continue-btn:focus-visible,
 .roster-start-btn:focus-visible,
+.roster-swap-btn:focus-visible,
+.wizard-choice-card:focus-visible,
+.tower-abandon-chip:focus-visible,
 .roster-back-btn:focus-visible,
 .roster-stage-pill:focus-visible,
 .tower-exit-chip:focus-visible,
@@ -5547,3 +5740,540 @@ html.has-gamepad .input-hint #ih-pad-status { color: var(--bpr-yellow); }
     padding: 7px 12px;
   }
 }
+
+/* =========================================================
+   BARREIRA DE CARREGAMENTO DE LUTA (#match-loader)
+   ========================================================= */
+.match-loader {
+  position: absolute;
+  inset: 0;
+  z-index: 48;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(14, 18, 34, 0.90);
+  font-family: var(--bpr-font);
+  padding: 16px;
+}
+.match-loader[hidden] {
+  display: none !important;
+}
+.match-loader-card {
+  width: min(360px, 88%);
+  padding: 16px 18px;
+  background: #002eb2;
+  border: 3px solid #fed501;
+  box-shadow: 4px 4px 0 #ef2b37, 8px 8px 0 #141828;
+  transform: skewY(-3deg);
+  text-align: center;
+}
+.match-loader-title {
+  font-size: clamp(16px, 2.8vw, 22px);
+  font-weight: 900;
+  letter-spacing: 0.05em;
+  color: #fed501;
+  text-shadow: 2px 2px 0 #141828;
+}
+.match-loader-track {
+  margin: 10px 0 8px;
+  height: 12px;
+  background: #141828;
+  border: 2px solid #f6f0e2;
+  overflow: hidden;
+}
+.match-loader-fill {
+  width: 14%;
+  height: 100%;
+  background: linear-gradient(90deg, #fed501 0%, #ef2b37 100%);
+  transition: width 120ms ease-out;
+}
+.match-loader-sub {
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  color: #f6f0e2;
+}
+
+/* =========================================================
+   BOTÕES DE SAIR & ZERAR TORRE (CAPA + PAUSA)
+   ========================================================= */
+.comic-menu-btn.danger {
+  background: #b81422;
+  color: #f6f0e2;
+  box-shadow: 1px 1px 0 #820c16, 2px 2px 0 #820c16, 3px 3px 0 #141828, 5px 5px 0 #141828;
+}
+.comic-menu-btn.danger .cmb-tag {
+  background: #fed501;
+  color: #141828;
+}
+.comic-menu-btn.danger .cmb-text small {
+  color: #ffe89e;
+}
+.comic-menu-btn.danger[hidden] {
+  display: none !important;
+}
+
+.pause-btn.tier-danger {
+  background: #c81626;
+  color: #f6f0e2;
+  border: 2px solid #fed501;
+  box-shadow: 2px 2px 0 #820c16, 4px 4px 0 #141828;
+}
+.pause-btn.tier-danger:hover {
+  background: #ef2b37;
+}
+.pause-btn.tier-danger[hidden] {
+  display: none !important;
+}
+
+/* =========================================================
+   ASSISTENTE GUIADO DE SELEÇÃO (1. MODO -> 2. NÍVEL -> 3. LUTADOR • 30s)
+   ========================================================= */
+.wizard-timer-badge {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-width: 60px;
+  padding: 4px 10px;
+  background: #fed501;
+  color: #141828;
+  transform: skewY(-4deg);
+  box-shadow: 2px 2px 0 #ef2b37, 4px 4px 0 #141828;
+  flex-shrink: 0;
+}
+.wizard-timer-badge[hidden] {
+  display: none !important;
+}
+.wizard-timer-badge .wtb-label {
+  font-size: 9px;
+  font-weight: 900;
+  letter-spacing: 0.08em;
+  line-height: 1;
+}
+.wizard-timer-badge .wtb-num {
+  font-size: clamp(20px, 3vw, 26px);
+  font-weight: 900;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+.wizard-timer-badge.is-urgent {
+  background: #ef2b37;
+  color: #f6f0e2;
+  box-shadow: 2px 2px 0 #fed501, 4px 4px 0 #141828;
+  animation: wizardTimerPulse 460ms ease-in-out infinite alternate;
+}
+@keyframes wizardTimerPulse {
+  from { transform: skewY(-4deg) scale(1); }
+  to { transform: skewY(-4deg) scale(1.1); }
+}
+
+.wizard-stepper {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 4px 6px;
+  flex-shrink: 0;
+}
+.wizard-stepper[hidden] {
+  display: none !important;
+}
+.wstep {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 12px;
+  border: none;
+  background: #1b2442;
+  color: #9ba8cc;
+  font-family: var(--bpr-font);
+  font-size: 12px;
+  font-weight: 900;
+  letter-spacing: 0.05em;
+  transform: skewX(-8deg);
+  box-shadow: 2px 2px 0 #141828;
+  opacity: 0.6;
+  user-select: none;
+  cursor: default;
+}
+.wstep .wstep-num {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  background: #2c385e;
+  color: #f6f0e2;
+  font-size: 12px;
+  font-weight: 900;
+}
+.wstep.is-active {
+  background: #fed501;
+  color: #141828;
+  opacity: 1;
+  box-shadow: 2px 2px 0 #ef2b37, 4px 4px 0 #141828;
+}
+.wstep.is-active .wstep-num {
+  background: #ef2b37;
+  color: #f6f0e2;
+}
+.wstep.is-done {
+  background: #008c4a;
+  color: #f6f0e2;
+  opacity: 0.96;
+  box-shadow: 2px 2px 0 #141828;
+  cursor: pointer;
+}
+.wstep.is-done:hover {
+  background: #00a859;
+  transform: skewX(-8deg) translateY(-1px);
+}
+.wstep.is-done .wstep-num {
+  background: #fed501;
+  color: #141828;
+}
+.wizard-panel-nav {
+  display: flex;
+  justify-content: center;
+  margin-top: 4px;
+}
+.wizard-step-back-btn {
+  padding: 8px 18px;
+  border: 2px solid #fed501;
+  border-radius: 0;
+  background: #002eb2;
+  color: #f6f0e2;
+  font-family: var(--bpr-font);
+  font-size: 14px;
+  font-weight: 900;
+  letter-spacing: 0.05em;
+  cursor: pointer;
+  transform: skewX(-6deg);
+  box-shadow: 2px 2px 0 #001c70, 4px 4px 0 #141828;
+}
+.wizard-step-back-btn:hover {
+  background: #fed501;
+  color: #141828;
+}
+.wizard-step-back-btn:active {
+  transform: skewX(-6deg) translate(2px, 2px);
+}
+.wstep-arrow {
+  color: #fed501;
+  font-size: 12px;
+  font-weight: 900;
+}
+
+.wizard-panel {
+  flex: 1 1 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 12px;
+  padding: 8px 6px;
+}
+.wizard-panel[hidden] {
+  display: none !important;
+}
+.wizard-hint {
+  margin: 0;
+  text-align: center;
+  font-size: clamp(13px, 2vw, 17px);
+  font-weight: 900;
+  letter-spacing: 0.05em;
+  color: #fed501;
+  text-shadow: 2px 2px 0 #141828;
+}
+.wizard-choice-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  align-items: stretch;
+}
+.wizard-choice-card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: clamp(136px, 28vh, 210px);
+  padding: 14px 14px;
+  border: 3px solid #f6f0e2;
+  border-radius: 0;
+  font-family: var(--bpr-font);
+  text-align: left;
+  cursor: pointer;
+  transform: skewY(-2deg);
+  transition: transform 90ms ease, filter 90ms ease;
+}
+.wizard-choice-card:hover {
+  transform: skewY(-2deg) translateY(-4px);
+  filter: brightness(1.06);
+}
+.wizard-choice-card:active {
+  transform: skewY(-2deg) translate(2px, 2px);
+}
+.wizard-choice-card.tone-red {
+  background: #e52432;
+  color: #f6f0e2;
+  box-shadow: 3px 3px 0 #9b111c, 6px 6px 0 #141828;
+}
+.wizard-choice-card.tone-yellow {
+  background: #fed501;
+  color: #141828;
+  border-color: #141828;
+  box-shadow: 3px 3px 0 #c99d00, 6px 6px 0 #141828;
+}
+.wizard-choice-card.tone-green {
+  background: #008c4a;
+  color: #f6f0e2;
+  box-shadow: 3px 3px 0 #005b30, 6px 6px 0 #141828;
+}
+.wizard-choice-card .wcc-badge {
+  display: inline-block;
+  padding: 2px 8px;
+  background: #141828;
+  color: #fed501;
+  font-size: 11px;
+  font-weight: 900;
+  letter-spacing: 0.06em;
+}
+.wizard-choice-card .wcc-title {
+  font-size: clamp(20px, 3.2vw, 28px);
+  font-weight: 900;
+  line-height: 0.96;
+  letter-spacing: 0.02em;
+}
+.wizard-choice-card .wcc-sub {
+  font-family: var(--ui-font);
+  font-size: clamp(11px, 1.5vw, 13px);
+  font-weight: 800;
+  line-height: 1.25;
+  opacity: 0.95;
+}
+.wizard-choice-card .wcc-cta {
+  align-self: flex-end;
+  padding: 4px 10px;
+  background: #141828;
+  color: #f6f0e2;
+  font-size: 13px;
+  font-weight: 900;
+  letter-spacing: 0.05em;
+}
+
+.wizard-fighter-wrap {
+  flex: 1 1 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.wizard-fighter-wrap[hidden] {
+  display: none !important;
+}
+
+.wizard-summary-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px 10px;
+  padding: 5px 10px;
+  background: #002497;
+  box-shadow: 2px 2px 0 #fed501, 4px 4px 0 #141828;
+  flex-shrink: 0;
+}
+.wizard-summary-bar[hidden] {
+  display: none !important;
+}
+.wsb-chip {
+  padding: 2px 9px;
+  font-size: 12px;
+  font-weight: 900;
+  letter-spacing: 0.04em;
+  transform: skewX(-6deg);
+}
+.wsb-chip.is-mode {
+  background: #ef2b37;
+  color: #f6f0e2;
+}
+.wsb-chip.is-level {
+  background: #fed501;
+  color: #141828;
+}
+.wsb-tip {
+  margin-left: auto;
+  font-size: 12px;
+  font-weight: 900;
+  letter-spacing: 0.04em;
+  color: #f6f0e2;
+}
+
+/* Estado: Lutador selecionado -> exibe a Ficha AFK Journey em tela cheia no Passo 3 + botões LUTAR / TROCAR! */
+.roster-hero-showcase {
+  flex: 1 1 0;
+  min-height: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 4px 2px;
+  overflow: hidden;
+}
+.roster-hero-showcase[hidden] {
+  display: none !important;
+}
+.roster-hero-card-canvas {
+  width: 100%;
+  height: 100%;
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+  display: block;
+  border: 3px solid #fed501;
+  box-shadow: 4px 4px 0 #ef2b37, 8px 8px 0 #141828;
+  background: #121626;
+}
+.wizard-fighter-wrap.is-fighter-locked .roster-grid {
+  display: none !important;
+}
+.wizard-fighter-wrap.is-fighter-locked .roster-footer {
+  justify-content: center;
+  padding: 8px 10px;
+  box-shadow: 0 0 0 3px #fed501, 4px 4px 0 #ef2b37;
+}
+.wizard-fighter-wrap.is-fighter-locked .roster-preview {
+  display: none;
+}
+.wizard-fighter-wrap.is-fighter-locked .roster-footer-actions {
+  width: 100%;
+  max-width: 480px;
+  justify-content: center;
+}
+.wizard-fighter-wrap.is-fighter-locked .roster-footer-actions .roster-swap-btn,
+.wizard-fighter-wrap.is-fighter-locked .roster-footer-actions .roster-start-btn {
+  flex: 1 1 0;
+  min-height: 46px;
+}
+
+.roster-footer-actions {
+  display: flex;
+  align-items: stretch;
+  gap: 8px;
+  flex-shrink: 0;
+}
+.roster-swap-btn {
+  padding: 0 clamp(12px, 2.2vw, 20px);
+  border: none;
+  border-radius: 0;
+  background: #002eb2;
+  color: #f6f0e2;
+  font-family: var(--bpr-font);
+  font-size: clamp(14px, 2vw, 18px);
+  font-weight: 900;
+  letter-spacing: 0.04em;
+  cursor: pointer;
+  transform: skewY(-4deg);
+  box-shadow: 2px 2px 0 #001c70, 4px 4px 0 #141828;
+}
+.roster-swap-btn:hover {
+  background: #fed501;
+  color: #141828;
+}
+.roster-swap-btn:active {
+  transform: skewY(-4deg) translate(2px, 2px);
+}
+.roster-swap-btn[hidden] {
+  display: none !important;
+}
+.roster-start-btn[hidden] {
+  display: none !important;
+}
+
+@media (max-width: 680px) {
+  .roster-header {
+    flex-wrap: wrap;
+    gap: 6px 8px;
+  }
+  .roster-brand {
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+  .roster-header-right {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: nowrap;
+  }
+  .roster-modal .roster-vs-pill {
+    display: none;
+  }
+  .roster-stage-pill {
+    padding: 4px 8px;
+    font-size: 11px;
+  }
+  .wizard-choice-grid {
+    grid-template-columns: 1fr;
+    gap: 8px;
+  }
+  .wizard-choice-card {
+    min-height: 0;
+    padding: 10px 12px;
+    gap: 4px;
+  }
+  .wizard-choice-card .wcc-title {
+    font-size: 20px;
+  }
+  .wizard-choice-card .wcc-cta {
+    display: none;
+  }
+  .wstep {
+    padding: 3px 8px;
+    font-size: 11px;
+  }
+  .roster-footer-actions {
+    width: 100%;
+  }
+  .roster-footer-actions .roster-swap-btn,
+  .roster-footer-actions .roster-start-btn {
+    flex: 1 1 0;
+    padding: 10px 10px;
+  }
+}
+
+@media (max-height: 500px) and (orientation: landscape) {
+  .wizard-stepper {
+    padding: 2px 4px;
+    gap: 5px;
+  }
+  .wstep {
+    padding: 2px 8px;
+    font-size: 10.5px;
+  }
+  .wizard-panel {
+    gap: 6px;
+    padding: 2px 4px;
+  }
+  .wizard-hint {
+    font-size: 12px;
+  }
+  .wizard-choice-card {
+    min-height: 112px;
+    padding: 8px 10px;
+    gap: 4px;
+  }
+  .wizard-choice-card .wcc-title {
+    font-size: 18px;
+  }
+  .wizard-choice-card .wcc-sub {
+    font-size: 10.5px;
+  }
+  .wizard-summary-bar {
+    padding: 3px 8px;
+  }
+  .wsb-chip, .wsb-tip {
+    font-size: 10.5px;
+  }
+}
+
