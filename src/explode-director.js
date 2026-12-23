@@ -32,7 +32,7 @@ const CELL_PAD_BOT = {
 };
 const SHEET_FILES = {
   impacto: './assets/explode/fx-impacto.webp',
-  explodeWord: './assets/explode/explode-word-sheet.webp?v=0.55.8',
+  explodeWord: './assets/explode/explode-word-sheet.webp?v=0.58.15',
   explodeBgBlue: './assets/vfx/raios-fundo-azul.webp',
   explodeNuke: './assets/explode/explode-nuke-sheet.webp',
   luly: './assets/explode/luly-explode-jaula.webp',
@@ -90,8 +90,8 @@ export function initExplodeIntro(ex, { cardOnly = false } = {}) {
       ex.introTimer = 0;
       return;
     }
-    // Se o MP4 ainda estiver terminando o buffer (ex.: primeiro uso em rede lenta ou ?explode=),
-    // aguarda até 45 frames (~0.75s) antes de desistir e cair no 'main'.
+    // Se o Blob do MP4 ainda estiver terminando o fetch (ex.: cold start ou ?explode=),
+    // aguarda até 120 frames (~2.0s) antes de desistir e cair no 'main'.
     ex.introPhase = 'videoWait';
     ex.introTimer = 0;
     return;
@@ -239,7 +239,7 @@ export function explodeTick(ex, onEvent) {
     return;
   }
 
-  // Micro-espera de buffer (<=0.75s) se o MP4 ainda estiver terminando de carregar
+  // Micro-espera de buffer (<=2.0s) se o Blob do MP4 ainda estiver terminando de baixar
   if (ex.introPhase === 'videoWait') {
     ex.introTimer = (ex.introTimer || 0) + 1;
     if (hasReadyCutinVideo(ex.pid) && startCutinVideo(ex.pid)) {
@@ -247,7 +247,7 @@ export function explodeTick(ex, onEvent) {
       ex.introTimer = 0;
       return;
     }
-    if (ex.introTimer >= 45) {
+    if (ex.introTimer >= 120) {
       ex.introPhase = 'main';
       ex.introTimer = 0;
     }
@@ -497,7 +497,7 @@ function drawBurkaPov(ctx, cw, ch, s, t) {
   const ang = phase * Math.PI * 2;
   const night = Math.sin(ang) < 0;
   if (night) {
-    ctx.fillStyle = '#FFFFFF';
+    ctx.fillStyle = '#F6F7F2';
     for (let i = 0; i < STARS.length; i++) {
       ctx.fillRect(wx + STARS[i][0] * winW, wy + STARS[i][1] * winH, 3, 3);
     }
@@ -510,7 +510,7 @@ function drawBurkaPov(ctx, cw, ch, s, t) {
   ctx.arc(bx, by, Math.min(winW, winH) * 0.11, 0, 6.2832);
   ctx.fill();
 
-  ctx.fillStyle = night ? 'rgba(130, 150, 195, 0.25)' : 'rgba(255, 255, 255, 0.58)';
+  ctx.fillStyle = night ? 'rgba(130, 150, 195, 0.25)' : 'rgba(246, 247, 242, 0.58)';
   for (let c = 0; c < 3; c++) {
     const cx = wx + ((phase * 380 + c * 130) % (winW + 90)) - 45;
     const cy = wy + winH * (0.22 + c * 0.14);
@@ -683,10 +683,10 @@ function drawMallipeRoom(ctx, cw, ch, s, t) {
 
 // ---- Bíblia de Identidade Visual 3D Extrudada Chapada (zero borda preta, zero sombra, zero itálico)
 const BPR_PALETTES = {
-  red: ['#FD0002', '#D70101', '#BE0000', '#FFFFFF'],
+  red: ['#FD0002', '#D70101', '#BE0000', '#F6F7F2'],
   yellow: ['#FED501', '#F1B600', '#DF9A00', '#FD0002'],
-  green: ['#01B51E', '#009A1F', '#007F16', '#FFFFFF'],
-  blue: ['#0034D0', '#002EB2', '#002497', '#FFFFFF']
+  green: ['#01B51E', '#009A1F', '#007F16', '#F6F7F2'],
+  blue: ['#0034D0', '#002EB2', '#002497', '#F6F7F2']
 };
 
 function drawBpr3D(ctx, x, y, w, h, dx, dy, frontCol, rightCol, botCol, slope) {
@@ -861,13 +861,9 @@ export function drawExplodeScreen(ctx, cw, ch, ex, reduceFlash = false) {
         const dx = (cw - dw) * 0.5;
         const dy = (ch - dh) * 0.5;
         ctx.save();
-        ctx.fillStyle = 'rgba(10, 14, 24, 0.78)';
+        ctx.fillStyle = 'rgba(10, 20, 46, 0.86)';
         ctx.fillRect(0, 0, cw, ch);
-        ctx.fillStyle = '#18141e';
-        ctx.fillRect(dx - 8, dy - 8, dw + 16, dh + 16);
-        ctx.strokeStyle = '#fff5e0';
-        ctx.lineWidth = 4;
-        ctx.strokeRect(dx - 5, dy - 5, dw + 10, dh + 10);
+        drawBpr3D(ctx, dx - 6, dy - 6, dw + 12, dh + 12, 8, 8, '#0034D0', '#002EB2', '#002497', 0);
         ctx.drawImage(img, col * pw, row * ph, pw, ph, dx, dy, dw, dh);
         ctx.restore();
       }
@@ -879,39 +875,24 @@ export function drawExplodeScreen(ctx, cw, ch, ex, reduceFlash = false) {
   }
   if (ex.flash > 0.03) {
     const maxAlpha = reduceFlash ? 0.22 : 1;
-    ctx.fillStyle = `rgba(255,255,255,${(ex.flash * maxAlpha).toFixed(2)})`;
+    ctx.fillStyle = `rgba(246,247,242,${(ex.flash * maxAlpha).toFixed(2)})`;
     ctx.fillRect(0, 0, cw, ch);
   }
 }
 
-// Abertura "EXPLODE!" em TELA CHEIA antes do botão pequeno (estilo "FINISH HIM!", zero borda quadrada!)
+// Abertura "EXPLODE!" limpa no tema 3D isométrico (100% contida na arena, zero corte nas bordas!)
 export function drawExplodeCalloutOverlay(ctx, cw, ch, timer, introDur = 54, reduceFlash = false) {
   if (timer < 0 || timer >= introDur) return;
   const wordImg = getAsset('explodeWord');
-  const bgBlueImg = getAsset('explodeBgBlue');
   const p = timer / Math.max(1, introDur);
-  const bgAlpha = p < 0.14 ? (p / 0.14) * 0.92 : (p > 0.78 ? ((1 - p) / 0.22) * 0.92 : 0.92);
+  const bgAlpha = p < 0.14 ? (p / 0.14) * 0.78 : (p > 0.78 ? ((1 - p) / 0.22) * 0.78 : 0.78);
   ctx.save();
-  if (bgBlueImg && bgBlueImg._ready && bgBlueImg.naturalWidth > 0) {
-    const bf = Math.floor((timer * 2) / 5) % 16;
-    const bcw = bgBlueImg.naturalWidth / 4;
-    const bch = bgBlueImg.naturalHeight / 4;
-    const padX = bcw * 0.06;
-    const padY = bch * 0.06;
-    ctx.globalAlpha = bgAlpha;
-    ctx.drawImage(
-      bgBlueImg,
-      (bf % 4) * bcw + padX, ((bf / 4) | 0) * bch + padY,
-      bcw - padX * 2, bch - padY * 2,
-      -cw * 0.04, -ch * 0.04, cw * 1.08, ch * 1.08
-    );
-  } else {
-    ctx.fillStyle = `rgba(4, 9, 26, ${(bgAlpha * 0.6).toFixed(3)})`;
-    ctx.fillRect(0, 0, cw, ch);
-  }
+  // Scrim chapado #0A142E sem poluição de raios, mantendo a arena visível sob o bloco 3D "EXPLODE!"
+  ctx.fillStyle = `rgba(10, 20, 46, ${bgAlpha.toFixed(3)})`;
+  ctx.fillRect(0, 0, cw, ch);
 
   if (wordImg && wordImg._ready && wordImg.naturalWidth > 0) {
-    // Mapeia os 16 frames da nova folha elétrica: 0..2 abrindo -> 3..9 "EXPLODE!" segurado -> 10..15 dissipando
+    // Mapeia os 16 frames: 0..2 montando -> 3..9 "EXPLODE!" segurado -> 10..15 estilhaçando em cubos
     let wf;
     if (p < 0.14) {
       wf = Math.min(2, Math.floor((p / 0.14) * 3));
@@ -922,8 +903,8 @@ export function drawExplodeCalloutOverlay(ctx, cw, ch, timer, introDur = 54, red
     }
     const wcw = wordImg.naturalWidth / 4;
     const wch = wordImg.naturalHeight / 4;
-    // Tela cheia com overscan (1.18x): os raios ultrapassam as 4 bordas da arena e nenhum corte externo do retângulo aparece!
-    const fitScale = Math.max(cw / wcw, ch / wch) * 1.18;
+    // Proporção exata no limite da tela (1.00x contain): ocupa a tela toda sem extrapolar nem distorcer!
+    const fitScale = Math.min(cw / wcw, ch / wch);
     const ww = wcw * fitScale;
     const wh = wch * fitScale;
     const alpha = p > 0.86 ? Math.max(0, (1 - p) / 0.14) : 1;
@@ -942,9 +923,9 @@ export function drawExplodeCalloutOverlay(ctx, cw, ch, timer, introDur = 54, red
     );
   }
   if (!reduceFlash && timer >= 8 && timer <= 14) {
-    const fAlpha = (1 - (timer - 8) / 6) * 0.40;
+    const fAlpha = (1 - (timer - 8) / 6) * 0.34;
     ctx.globalCompositeOperation = 'source-over';
-    ctx.fillStyle = `rgba(235, 250, 255, ${fAlpha.toFixed(3)})`;
+    ctx.fillStyle = `rgba(246, 247, 242, ${fAlpha.toFixed(3)})`;
     ctx.fillRect(0, 0, cw, ch);
   }
   ctx.restore();

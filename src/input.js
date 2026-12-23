@@ -566,13 +566,35 @@ export class InputController {
       'Slash', 'Quote', 'F3'
     ]);
 
-    window.addEventListener('keydown', (e) => {
-      const isEditable = e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA' || e.target.isContentEditable);
-      if (isEditable) return;
+    const isEditableTarget = (target) => Boolean(
+      target && (
+        target.tagName === 'INPUT' ||
+        target.tagName === 'TEXTAREA' ||
+        target.tagName === 'SELECT' ||
+        target.isContentEditable
+      )
+    );
 
-      // Bloqueia Ctrl+F e F3 para nunca interromper o fullscreen
-      const isFindShortcut = ((e.ctrlKey || e.metaKey) && String(e.key || '').toLowerCase() === 'f') || e.code === 'F3';
-      if (isFindShortcut) {
+    // Bloqueia o "Localizar ao digitar" (Quick Find) do Firefox/Gecko em QUALQUER tela do jogo
+    window.addEventListener('keypress', (e) => {
+      if (isEditableTarget(e.target)) return;
+      const isPlain = !e.ctrlKey && !e.metaKey && !e.altKey && typeof e.key === 'string' && e.key.length === 1;
+      const isInteractiveFocus = e.target && (e.target.tagName === 'BUTTON' || e.target.tagName === 'A');
+      if (isPlain && !(e.key === ' ' && isInteractiveFocus)) {
+        e.preventDefault();
+      }
+    }, true);
+
+    window.addEventListener('keydown', (e) => {
+      if (isEditableTarget(e.target)) return;
+
+      // Bloqueia Ctrl+F, F3, / e ' e digitação avulsa fora de inputs em TODAS as telas (inclusive menus/pausa/seleção)
+      // para nunca abrir o Quick Find do Firefox nem derrubar o fullscreen no ESC!
+      const keyLower = String(e.key || '').toLowerCase();
+      const isFindShortcut = ((e.ctrlKey || e.metaKey) && (keyLower === 'f' || keyLower === 'g')) || e.code === 'F3';
+      const isPlainTypingKey = !e.ctrlKey && !e.metaKey && !e.altKey && typeof e.key === 'string' && e.key.length === 1;
+      const isInteractiveFocus = e.target && (e.target.tagName === 'BUTTON' || e.target.tagName === 'A');
+      if (isFindShortcut || (isPlainTypingKey && !(e.key === ' ' && isInteractiveFocus))) {
         e.preventDefault();
       }
 
@@ -587,7 +609,6 @@ export class InputController {
         return;
       }
 
-      const isPlainTypingKey = !e.ctrlKey && !e.metaKey && !e.altKey && typeof e.key === 'string' && e.key.length === 1;
       if (isPlainTypingKey || combatNavKeys.has(e.code)) {
         e.preventDefault();
       }

@@ -3,6 +3,46 @@
 
 import { STAGE } from './constants.js';
 
+const BPR_FONT = '"Barlow Condensed", "Impact", "Arial Narrow", system-ui, sans-serif';
+
+function drawBpr3DBlock(ctx, x, y, w, h, dx, dy, frontCol, rightCol, botCol, slope = -0.06) {
+  const tlx = x;
+  const tly = y;
+  const trx = x + w;
+  const try_ = y + w * slope;
+  const brx = trx;
+  const bry = try_ + h;
+  const blx = x;
+  const bly = y + h;
+
+  ctx.fillStyle = botCol;
+  ctx.beginPath();
+  ctx.moveTo(blx, bly);
+  ctx.lineTo(brx, bry);
+  ctx.lineTo(brx + dx, bry + dy);
+  ctx.lineTo(blx + dx, bly + dy);
+  ctx.closePath();
+  ctx.fill();
+
+  ctx.fillStyle = rightCol;
+  ctx.beginPath();
+  ctx.moveTo(trx, try_);
+  ctx.lineTo(trx + dx, try_ + dy);
+  ctx.lineTo(brx + dx, bry + dy);
+  ctx.lineTo(brx, bry);
+  ctx.closePath();
+  ctx.fill();
+
+  ctx.fillStyle = frontCol;
+  ctx.beginPath();
+  ctx.moveTo(tlx, tly);
+  ctx.lineTo(trx, try_);
+  ctx.lineTo(brx, bry);
+  ctx.lineTo(blx, bly);
+  ctx.closePath();
+  ctx.fill();
+}
+
 function drawRoundedRect(ctx, x, y, w, h, r) {
   const rr = Math.min(r, w * 0.5, h * 0.5);
   ctx.beginPath();
@@ -234,7 +274,7 @@ export function drawNamastrezeFighter(ctx, fighter, tick) {
   drawRoundedRect(ctx, -12, -77, 30, 4.5, 2);
   ctx.fill();
   // Olhos luminosos intensos + sobrancelha heroica
-  ctx.fillStyle = '#ffffff';
+  ctx.fillStyle = '#F6F7F2';
   ctx.beginPath();
   ctx.moveTo(3, -71); ctx.lineTo(12, -68.5); ctx.lineTo(10, -65.5); ctx.lineTo(4, -67); ctx.closePath(); ctx.fill();
   ctx.beginPath();
@@ -452,15 +492,21 @@ export function drawNamastrezeFighter(ctx, fighter, tick) {
   ctx.closePath();
   ctx.fill();
 
-  // 5. Na Pose de Vitória: faixa brilhante "LULYSTÊ!!" acima da cabeça!
+  // 5. Na Pose de Vitória: bloco 3D "LULYSTÊ!!" acima da cabeça (sem contorno!)
   if (isVictory) {
+    const bw = 112;
+    const bh = 26;
+    const slope = -0.07;
+    ctx.save();
+    ctx.translate(0, -128);
+    drawBpr3DBlock(ctx, -bw * 0.5, -bh * 0.5 - (bw * 0.5) * slope, bw, bh, 4, 4, '#0034D0', '#002EB2', '#002497', slope);
+    ctx.transform(1, slope, 0, 1, 0, 0);
     ctx.textAlign = 'center';
-    ctx.font = '900 italic 19px system-ui, sans-serif';
-    ctx.lineWidth = 4.5;
-    ctx.strokeStyle = outline;
-    ctx.strokeText('LULYSTÊ!!', 0, -126);
-    ctx.fillStyle = '#75d6ff';
-    ctx.fillText('LULYSTÊ!!', 0, -126);
+    ctx.textBaseline = 'middle';
+    ctx.font = `900 18px ${BPR_FONT}`;
+    ctx.fillStyle = '#FED501';
+    ctx.fillText('LULYSTÊ!!', 0, 1, bw - 12);
+    ctx.restore();
   }
 
   ctx.restore();
@@ -1406,65 +1452,114 @@ function drawFourPointSparkle(ctx, cx, cy, r) {
   ctx.closePath();
 }
 
-// Objetos cel-shaded reais de redes sociais para o Janeral (0: coração ❤️, 1: like 👍, 2: balão 💬, 3: compartilhar ↗, 4: salvar 🔖!)
-function drawSocialAvalancheItem(ctx, kind, seed, outline, customBubbleText = null) {
+// Auxiliar 3D isométrico chapado (sem contorno, 3 faces sólidas no tema do logo Bora Pra Rua)
+function drawIsoBlock3D(ctx, x, y, w, h, dx, dy, frontCol, rightCol, botCol, slope = -0.08) {
+  const trx = x + w;
+  const try_ = y + w * slope;
+  const brx = trx;
+  const bry = try_ + h;
+  const bly = y + h;
+
+  ctx.fillStyle = botCol;
+  ctx.beginPath();
+  ctx.moveTo(x, bly);
+  ctx.lineTo(brx, bry);
+  ctx.lineTo(brx + dx, bry + dy);
+  ctx.lineTo(x + dx, bly + dy);
+  ctx.closePath();
+  ctx.fill();
+
+  ctx.fillStyle = rightCol;
+  ctx.beginPath();
+  ctx.moveTo(trx, try_);
+  ctx.lineTo(trx + dx, try_ + dy);
+  ctx.lineTo(brx + dx, bry + dy);
+  ctx.lineTo(brx, bry);
+  ctx.closePath();
+  ctx.fill();
+
+  ctx.fillStyle = frontCol;
+  ctx.beginPath();
+  ctx.moveTo(x, y);
+  ctx.lineTo(trx, try_);
+  ctx.lineTo(brx, bry);
+  ctx.lineTo(x, bly);
+  ctx.closePath();
+  ctx.fill();
+}
+
+// Ícones 3D isométricos sem contorno no tema do logo para o Janeral (0: coração, 1: like, 2: comentário, 3: compartilhar, 4: salvar)
+function drawSocialAvalancheItem(ctx, kind, seed, _outline, customBubbleText = null) {
+  const slope = -0.08;
+  const offWhite = '#F6F7F2';
+  const ink = '#0A142E';
+
   if (kind === 0) {
-    // Coração vermelho 3D cel-shaded
-    ctx.fillStyle = outline;
-    drawHeartShape(ctx, 0, 0, 22); ctx.fill();
-    ctx.fillStyle = '#e52432';
-    drawHeartShape(ctx, 0, 0, 18.5); ctx.fill();
-    ctx.fillStyle = '#ff6b78';
-    fillEllipse(ctx, -6, -5, 4.5, 2.8, -0.5);
+    // Bloco 3D Vermelho canônico + coração chapado off-white (zero contorno!)
+    const w = 38;
+    const h = 36;
+    drawIsoBlock3D(ctx, -w * 0.5, -h * 0.5 - (-w * 0.5) * slope * 0, w, h, 5, 5, '#FD0002', '#D70101', '#BE0000', slope);
+    ctx.save();
+    ctx.transform(1, slope, 0, 1, 0, 0);
+    ctx.fillStyle = offWhite;
+    drawHeartShape(ctx, 0, -1, 13);
+    ctx.fill();
+    ctx.restore();
     return;
   }
   if (kind === 1) {
-    // Botão azul de Like com polegar 👍 desenhado em vetor limpo!
-    ctx.fillStyle = outline;
-    fillCircle(ctx, 0, 0, 22);
-    ctx.fillStyle = '#1b74e4';
-    fillCircle(ctx, 0, 0, 18.5);
-    ctx.fillStyle = '#4d9bff';
-    fillEllipse(ctx, -5, -8, 8, 4.5, -0.35);
-    // Polegar branco estilizado
-    ctx.fillStyle = '#f5f7fa';
-    drawRoundedRect(ctx, -10, -2, 6, 12, 2); ctx.fill();
-    drawRoundedRect(ctx, -2, -3, 13, 13, 3.5); ctx.fill();
-    drawRoundedRect(ctx, -1, -12, 6, 11, 2.5); ctx.fill();
+    // Bloco 3D Azul canônico + joinha chapado off-white (zero contorno!)
+    const w = 38;
+    const h = 38;
+    drawIsoBlock3D(ctx, -w * 0.5, -h * 0.5, w, h, 5, 5, '#0034D0', '#002EB2', '#002497', slope);
+    ctx.save();
+    ctx.transform(1, slope, 0, 1, 0, 0);
+    ctx.fillStyle = offWhite;
+    ctx.fillRect(-11, -2, 5.5, 12);
+    ctx.fillRect(-3.5, -3, 13.5, 13);
+    ctx.fillRect(-2.5, -11.5, 5.5, 10);
+    ctx.restore();
     return;
   }
   if (kind === 2) {
-    // Balãozinho de fala/comentário com pontinha!
+    // Bloco 3D Off-White canônico de comentário (sem contorno, tipografia reta Barlow Condensed!)
     const hasTxt = Boolean(customBubbleText);
-    const w = hasTxt ? Math.max(76, customBubbleText.length * 8.4 + 20) : 52;
+    const w = hasTxt ? Math.max(76, customBubbleText.length * 8.4 + 22) : 50;
     const h = 28;
-    ctx.fillStyle = outline;
-    drawRoundedRect(ctx, -w * 0.5, -h * 0.5 - 2, w, h, 9); ctx.fill();
-    ctx.beginPath(); ctx.moveTo(-14, 10); ctx.lineTo(-22, 21); ctx.lineTo(-4, 10); ctx.closePath(); ctx.fill();
-    ctx.fillStyle = '#f5f7fa';
-    drawRoundedRect(ctx, -w * 0.5 + 3, -h * 0.5 + 1, w - 6, h - 6, 7); ctx.fill();
-    ctx.beginPath(); ctx.moveTo(-13, 7); ctx.lineTo(-19, 16); ctx.lineTo(-5, 7); ctx.closePath(); ctx.fill();
+    drawIsoBlock3D(ctx, -w * 0.5, -h * 0.5, w, h, 5, 4.5, offWhite, '#E2E5DE', '#C4C9BF', slope);
+    // Pontinha geométrica extrudada sem contorno
+    ctx.fillStyle = '#C4C9BF';
+    ctx.beginPath();
+    ctx.moveTo(-12, h * 0.5);
+    ctx.lineTo(-18, h * 0.5 + 10);
+    ctx.lineTo(-2, h * 0.5);
+    ctx.closePath();
+    ctx.fill();
+    ctx.save();
+    ctx.transform(1, slope, 0, 1, 0, 0);
     if (hasTxt) {
-      ctx.fillStyle = '#1b1420';
-      ctx.font = '900 italic 10.5px system-ui, sans-serif';
+      ctx.fillStyle = ink;
+      ctx.font = '900 11.5px "Barlow Condensed", "Impact", "Arial Narrow", sans-serif';
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
-      ctx.fillText(customBubbleText, 0, -1);
+      ctx.fillText(String(customBubbleText).toUpperCase(), 0, 1, w - 12);
     } else {
-      ctx.fillStyle = '#1b74e4';
-      drawRoundedRect(ctx, -16, -7, 30, 4, 2); ctx.fill();
-      ctx.fillStyle = '#9aa6bd';
-      drawRoundedRect(ctx, -16, 0, 22, 4, 2); ctx.fill();
+      ctx.fillStyle = '#0034D0';
+      ctx.fillRect(-16, -6, 32, 4.5);
+      ctx.fillStyle = '#01B51E';
+      ctx.fillRect(-16, 1.5, 22, 4.5);
     }
+    ctx.restore();
     return;
   }
   if (kind === 3) {
-    // Botão de Compartilhar verde-esmeralda com seta curva!
-    ctx.fillStyle = outline;
-    drawRoundedRect(ctx, -24, -16, 48, 32, 12); ctx.fill();
-    ctx.fillStyle = '#18a84b';
-    drawRoundedRect(ctx, -21, -13, 42, 26, 9); ctx.fill();
-    ctx.fillStyle = '#f5f7fa';
+    // Bloco 3D Verde canônico + seta de compartilhar chapada off-white (zero contorno!)
+    const w = 44;
+    const h = 32;
+    drawIsoBlock3D(ctx, -w * 0.5, -h * 0.5, w, h, 5, 5, '#01B51E', '#009A1F', '#007F16', slope);
+    ctx.save();
+    ctx.transform(1, slope, 0, 1, 0, 0);
+    ctx.fillStyle = offWhite;
     ctx.beginPath();
     ctx.moveTo(12, -1);
     ctx.lineTo(1, -10);
@@ -1474,34 +1569,25 @@ function drawSocialAvalancheItem(ctx, kind, seed, outline, customBubbleText = nu
     ctx.lineTo(1, 8);
     ctx.closePath();
     ctx.fill();
+    ctx.restore();
     return;
   }
-  // kind === 4: Botão de SALVAR (🔖 bandeirinha bookmark dourada/roxa cel-shaded!)
-  ctx.fillStyle = outline;
-  drawRoundedRect(ctx, -21, -21, 42, 42, 11); ctx.fill();
-  ctx.fillStyle = '#f7b928';
-  drawRoundedRect(ctx, -18, -18, 36, 36, 8.5); ctx.fill();
-  ctx.fillStyle = '#ffe27a';
-  fillEllipse(ctx, -5, -10, 8, 4, -0.2);
-  // Bandeirinha bookmark branca recortada no centro
-  ctx.fillStyle = outline;
+  // kind === 4: Bloco 3D Amarelo canônico + bandeirinha de salvar em marinho #0A142E (zero contorno!)
+  const w = 38;
+  const h = 38;
+  drawIsoBlock3D(ctx, -w * 0.5, -h * 0.5, w, h, 5, 5, '#FED501', '#F1B600', '#DF9A00', slope);
+  ctx.save();
+  ctx.transform(1, slope, 0, 1, 0, 0);
+  ctx.fillStyle = ink;
   ctx.beginPath();
-  ctx.moveTo(-10, -12);
-  ctx.lineTo(10, -12);
-  ctx.lineTo(10, 14);
-  ctx.lineTo(0, 6);
-  ctx.lineTo(-10, 14);
+  ctx.moveTo(-8, -11);
+  ctx.lineTo(8, -11);
+  ctx.lineTo(8, 11);
+  ctx.lineTo(0, 4.5);
+  ctx.lineTo(-8, 11);
   ctx.closePath();
   ctx.fill();
-  ctx.fillStyle = '#ffffff';
-  ctx.beginPath();
-  ctx.moveTo(-7.5, -9.5);
-  ctx.lineTo(7.5, -9.5);
-  ctx.lineTo(7.5, 10.5);
-  ctx.lineTo(0, 4);
-  ctx.lineTo(-7.5, 10.5);
-  ctx.closePath();
-  ctx.fill();
+  ctx.restore();
 }
 
 // Espectro etéreo alongado do Namastreze (ZERO fantasminha de Pac-Man!)
@@ -1590,7 +1676,7 @@ function drawFacetedDiscoBall(ctx, cx, cy, r, tick, outline) {
       const w = (r * 2) / cols;
       const hash = (row * 7 + col * 13 + Math.floor(tick / 6)) % 11;
       const isLit = hash === 0 || hash === 4;
-      ctx.fillStyle = isLit ? '#ffffff' : palette[(row * 3 + col + 12) % palette.length];
+      ctx.fillStyle = isLit ? '#F6F7F2' : palette[(row * 3 + col + 12) % palette.length];
       ctx.fillRect(x0 + 1, y0 + 1, w - 1.8, h - 1.8);
     }
   }
@@ -1599,12 +1685,12 @@ function drawFacetedDiscoBall(ctx, cx, cy, r, tick, outline) {
   ctx.beginPath();
   ctx.arc(-r * 0.28, r * 0.25, r * 1.05, 0, Math.PI * 2);
   ctx.fill();
-  ctx.fillStyle = 'rgba(255, 255, 255, 0.48)';
+  ctx.fillStyle = 'rgba(246, 247, 242, 0.48)';
   fillEllipse(ctx, -r * 0.34, -r * 0.36, r * 0.36, r * 0.20, -0.5);
   ctx.restore();
 
   // Estrelinhas de reflexo piscando na borda do globo
-  ctx.fillStyle = '#ffffff';
+  ctx.fillStyle = '#F6F7F2';
   drawFourPointSparkle(ctx, -r * 0.55, -r * 0.45, 9 + Math.sin(tick * 0.4) * 3); ctx.fill();
   ctx.fillStyle = '#ffe878';
   drawFourPointSparkle(ctx, r * 0.62, r * 0.28, 7 + Math.cos(tick * 0.35) * 2.5); ctx.fill();
@@ -1888,15 +1974,21 @@ export function drawRosterSuperArena(ctx, rs, dummy, tick, assets) {
       }
     }
 
-    // Mantra místico pulsante "ABRE O SIGILO..."
+    // Mantra místico pulsante "ABRE O SIGILO..." em bloco 3D sem contorno
     const mY = STAGE.floorY - 196 + Math.sin(tick * 0.22) * 5;
+    const mW = 196;
+    const mH = 34;
+    const mSlope = -0.06;
+    ctx.save();
+    ctx.translate(rs.targetX, mY);
+    drawBpr3DBlock(ctx, -mW * 0.5, -mH * 0.5 - (mW * 0.5) * mSlope, mW, mH, 5, 5, '#0034D0', '#002EB2', '#002497', mSlope);
+    ctx.transform(1, mSlope, 0, 1, 0, 0);
     ctx.textAlign = 'center';
-    ctx.font = '900 italic 24px system-ui, sans-serif';
-    ctx.lineWidth = 6;
-    ctx.strokeStyle = '#090716';
-    ctx.strokeText('ABRE O SIGILO...', rs.targetX, mY);
-    ctx.fillStyle = '#8ad8ff';
-    ctx.fillText('ABRE O SIGILO...', rs.targetX, mY);
+    ctx.textBaseline = 'middle';
+    ctx.font = `900 22px ${BPR_FONT}`;
+    ctx.fillStyle = '#FED501';
+    ctx.fillText('ABRE O SIGILO...', 0, 1, mW - 18);
+    ctx.restore();
     ctx.restore();
     return;
   }
@@ -2186,18 +2278,21 @@ export function drawRosterSuperArena(ctx, rs, dummy, tick, assets) {
         }
       }
 
-      // Letreiro retrô neon pulsante
+      // Letreiro retrô 3D sem contorno "♥ BEIJO NEON!! ♥"
       ctx.save();
       ctx.translate(kissX, STAGE.floorY - 216);
       const sc = 0.85 + k * 0.20 + Math.sin(tick * 0.35) * 0.04;
       ctx.scale(sc, sc);
+      const bW = 218;
+      const bH = 38;
+      const bSlope = -0.06;
+      drawBpr3DBlock(ctx, -bW * 0.5, -bH * 0.5 - (bW * 0.5) * bSlope, bW, bH, 6, 5, '#FD0002', '#D70101', '#BE0000', bSlope);
+      ctx.transform(1, bSlope, 0, 1, 0, 0);
       ctx.textAlign = 'center';
-      ctx.font = '900 italic 28px system-ui, sans-serif';
-      ctx.lineWidth = 6;
-      ctx.strokeStyle = outline;
-      ctx.strokeText('♥ BEIJO NEON!! ♥', 0, 0);
-      ctx.fillStyle = '#ff6ad6';
-      ctx.fillText('♥ BEIJO NEON!! ♥', 0, 0);
+      ctx.textBaseline = 'middle';
+      ctx.font = `900 24px ${BPR_FONT}`;
+      ctx.fillStyle = '#FED501';
+      ctx.fillText('♥ BEIJO NEON!! ♥', 0, 1, bW - 20);
       ctx.restore();
     }
     ctx.restore();
@@ -2326,7 +2421,7 @@ export function drawRosterCloseup(ctx, cw, ch, rs, img) {
 
   ctx.save();
   ctx.globalAlpha = slideOut;
-  ctx.fillStyle = 'rgba(18, 10, 26, 0.58)';
+  ctx.fillStyle = 'rgba(10, 20, 46, 0.72)';
   ctx.fillRect(0, 0, cw, ch);
 
   ctx.save();
@@ -2344,64 +2439,28 @@ export function drawRosterCloseup(ctx, cw, ch, rs, img) {
     const dh = img.height * scale;
     ctx.drawImage(img, (cw - dw) * 0.5 + shiftX, bandY + (bandH - dh) * 0.44, dw, dh);
   } else {
-    ctx.fillStyle = '#1b2b4a';
+    ctx.fillStyle = '#0034D0';
     ctx.fillRect(0, bandY, cw, bandH);
   }
   ctx.restore();
 
-  ctx.strokeStyle = '#151824';
-  ctx.lineWidth = Math.max(7, ch * 0.02);
-  ctx.beginPath();
-  ctx.moveTo(0, bandY + ch * 0.04); ctx.lineTo(cw, bandY - ch * 0.03);
-  ctx.moveTo(0, bandY + bandH + ch * 0.04); ctx.lineTo(cw, bandY + bandH - ch * 0.03);
-  ctx.stroke();
-
-  ctx.strokeStyle = '#f5c138';
-  ctx.lineWidth = Math.max(3.5, ch * 0.01);
-  ctx.beginPath();
-  ctx.moveTo(0, bandY + ch * 0.04); ctx.lineTo(cw, bandY - ch * 0.03);
-  ctx.moveTo(0, bandY + bandH + ch * 0.04); ctx.lineTo(cw, bandY + bandH - ch * 0.03);
-  ctx.stroke();
-
-  // Placa HQ inclinada para o letreiro do Especial no close-up (contraste blindado + maxWidth!)
-  const sz = Math.max(17, Math.round(ch * 0.068));
-  ctx.font = `900 italic ${sz}px system-ui, sans-serif`;
+  // Bloco 3D isométrico chapado sem contorno para o letreiro do Especial no close-up
+  const sz = Math.max(18, Math.round(ch * 0.072));
+  ctx.font = `900 ${sz}px ${BPR_FONT}`;
   const maxW = cw * 0.84;
-  const textW = Math.min(maxW, ctx.measureText(rs.banner).width + 26);
-  const slabH = Math.max(30, Math.round(sz * 1.42));
-  const slabX = (cw - textW) * 0.5;
-  const slabY = bandY + bandH - slabH * 0.65;
-  const sk = 8;
+  const textW = Math.min(maxW, ctx.measureText(rs.banner).width + 36);
+  const slabH = Math.max(34, Math.round(sz * 1.44));
+  const slabSlope = -0.055;
+  const centerY = bandY + bandH - slabH * 0.15;
 
   ctx.save();
-  ctx.beginPath();
-  ctx.moveTo(slabX + sk + 4, slabY + 4);
-  ctx.lineTo(slabX + textW + sk + 4, slabY + 4);
-  ctx.lineTo(slabX + textW + 4, slabY + slabH + 4);
-  ctx.lineTo(slabX + 4, slabY + slabH + 4);
-  ctx.closePath();
-  ctx.fillStyle = '#d62234';
-  ctx.fill();
-
-  ctx.beginPath();
-  ctx.moveTo(slabX + sk, slabY);
-  ctx.lineTo(slabX + textW + sk, slabY);
-  ctx.lineTo(slabX + textW, slabY + slabH);
-  ctx.lineTo(slabX, slabY + slabH);
-  ctx.closePath();
-  ctx.fillStyle = '#151824';
-  ctx.fill();
-  ctx.lineWidth = 3;
-  ctx.strokeStyle = '#f5c138';
-  ctx.stroke();
-
+  ctx.translate(cw * 0.5, centerY);
+  drawBpr3DBlock(ctx, -textW * 0.5, -slabH * 0.5 - (textW * 0.5) * slabSlope, textW, slabH, 7, 6, '#FD0002', '#D70101', '#BE0000', slabSlope);
+  ctx.transform(1, slabSlope, 0, 1, 0, 0);
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
-  ctx.lineJoin = 'round';
-  ctx.fillStyle = '#d62234';
-  ctx.fillText(rs.banner, cw * 0.5 + sk * 0.5 + 2, slabY + slabH * 0.54 + 2, maxW - 14);
-  ctx.fillStyle = '#f5c138';
-  ctx.fillText(rs.banner, cw * 0.5 + sk * 0.5, slabY + slabH * 0.54, maxW - 14);
+  ctx.fillStyle = '#F6F7F2';
+  ctx.fillText(rs.banner, 0, 1, textW - 20);
   ctx.restore();
   ctx.restore();
 }
@@ -2425,13 +2484,8 @@ export function drawMallipeSpecialClosesOverlay(ctx, cw, ch, rs, tick, assets) {
   const dh = img.height * scale;
   ctx.drawImage(img, (cw - dw) * 0.5, (ch - dh) * 0.5, dw, dh);
 
-  // Moldura retrô neon anos 80 + flash curto na troca de cada um dos 3 closes!
-  ctx.strokeStyle = idx % 2 === 0 ? '#ff4ec8' : '#38e4ff';
-  ctx.lineWidth = Math.max(6, ch * 0.018);
-  ctx.strokeRect(0, 0, cw, ch);
-
   if (localFrame < 5) {
-    ctx.fillStyle = `rgba(255, 245, 252, ${(1 - localFrame / 5) * 0.72})`;
+    ctx.fillStyle = `rgba(246, 247, 242, ${(1 - localFrame / 5) * 0.72})`;
     ctx.fillRect(0, 0, cw, ch);
   }
   ctx.restore();
@@ -2563,11 +2617,11 @@ export function drawExplodeFinisher(ctx, cw, ch, ex, tick, assets) {
   // =========================================================================
   if (ex.pid === 'MALLIPE') {
     const phase = t < 135 ? 'bed' : (t < 199 ? 'blackout' : 'kissReveal');
-    ctx.fillStyle = phase === 'blackout' ? '#0d0914' : '#180c14';
+    ctx.fillStyle = '#0A142E';
     ctx.fillRect(0, 0, cw, ch);
 
     if (phase === 'bed') {
-      // 3 quadros sequenciais na paleta vermelho/ciano/preto!
+      // 3 quadros sequenciais
       let img = assets && assets.mallipeExplodeImg;
       if (t < 45 && assets && assets.mallipeExplode1Img && assets.mallipeExplode1Img._ready) {
         img = assets.mallipeExplode1Img;
@@ -2586,58 +2640,73 @@ export function drawExplodeFinisher(ctx, cw, ch, ex, tick, assets) {
       // Piscada da luz do abajur no frame 118+ quando ele puxa a cordinha (*CLICK!*)
       const lampFlicker = t >= 118 && t % 4 < 2;
       if (lampFlicker) {
-        ctx.fillStyle = 'rgba(12, 8, 20, 0.58)';
+        ctx.fillStyle = 'rgba(10, 20, 46, 0.58)';
         ctx.fillRect(0, 0, cw, ch);
       } else if (t < 118) {
-        ctx.fillStyle = `rgba(255, 232, 148, ${0.10 + Math.sin(tick * 0.35) * 0.04})`;
+        ctx.fillStyle = `rgba(254, 213, 1, ${0.10 + Math.sin(tick * 0.35) * 0.04})`;
         fillCircle(ctx, cw * 0.14, ch * 0.34, ch * 0.24);
       }
 
-      // Estalo de quadrinho "*CLICK!*" bem na cordinha do abajur!
+      // Selo 3D sem contorno "*CLICK!*" bem na cordinha do abajur!
       if (t >= 116) {
+        const cW = 104;
+        const cH = 34;
+        const cSlope = -0.07;
         ctx.save();
         ctx.translate(cw * 0.19, ch * 0.46);
-        ctx.rotate(-0.10);
+        drawBpr3DBlock(ctx, -cW * 0.5, -cH * 0.5 - (cW * 0.5) * cSlope, cW, cH, 5, 4, '#FED501', '#F1B600', '#DF9A00', cSlope);
+        ctx.transform(1, cSlope, 0, 1, 0, 0);
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
-        ctx.font = `900 italic ${Math.max(18, Math.round(ch * 0.072))}px system-ui, sans-serif`;
-        ctx.lineWidth = 6;
-        ctx.strokeStyle = '#100e18';
-        ctx.strokeText('*CLICK!*', 0, 0);
-        ctx.fillStyle = '#ffe88a';
-        ctx.fillText('*CLICK!*', 0, 0);
+        ctx.font = `900 ${Math.max(18, Math.round(ch * 0.064))}px ${BPR_FONT}`;
+        ctx.fillStyle = '#FD0002';
+        ctx.fillText('*CLICK!*', 0, 1, cW - 12);
         ctx.restore();
       }
     } else if (phase === 'blackout') {
-      // BLACKOUT TOTAL: letreiro neon anos 80 vibrante "CENSURA NUNCA MAIS" + corações pulsando!
+      // BLACKOUT TOTAL: bloco 3D isométrico "CENSURA NUNCA MAIS"
       const pop = Math.min(1, (t - 135) / 10);
       const pulse = Math.sin(tick * 0.28) * 0.025;
 
       for (let i = 0; i < 6; i++) {
         const hx = cw * (0.16 + i * 0.135);
         const hy = ch * (i % 2 === 0 ? 0.24 : 0.76) + Math.sin(tick * 0.16 + i) * 6;
-        ctx.fillStyle = i % 2 === 0 ? 'rgba(255, 78, 200, 0.38)' : 'rgba(86, 196, 232, 0.38)';
+        ctx.fillStyle = i % 2 === 0 ? 'rgba(253, 0, 2, 0.42)' : 'rgba(254, 213, 1, 0.38)';
         drawHeartShape(ctx, hx, hy, 16); ctx.fill();
       }
 
       ctx.save();
       ctx.translate(cw * 0.5, ch * 0.48);
       ctx.scale(0.86 + pop * 0.14 + pulse, 0.86 + pop * 0.14 + pulse);
+      const sz = Math.max(28, Math.round(ch * 0.10));
+      const bW = Math.min(cw * 0.86, 480);
+      const bH = Math.max(54, Math.round(sz * 1.48));
+      const bSlope = -0.06;
+      drawBpr3DBlock(ctx, -bW * 0.5, -bH * 0.5 - (bW * 0.5) * bSlope, bW, bH, 9, 8, '#FD0002', '#D70101', '#BE0000', bSlope);
+      ctx.save();
+      ctx.transform(1, bSlope, 0, 1, 0, 0);
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
-      const sz = Math.max(26, Math.round(ch * 0.10));
-      ctx.font = `900 italic ${sz}px system-ui, sans-serif`;
-      ctx.lineWidth = 10;
-      ctx.strokeStyle = 'rgba(255, 78, 200, 0.45)';
-      ctx.strokeText('CENSURA NUNCA MAIS', 0, 0);
-      ctx.fillStyle = '#ff4ec8';
-      ctx.fillText('CENSURA NUNCA MAIS', 4, 4);
-      ctx.fillStyle = '#fff5fc';
-      ctx.fillText('CENSURA NUNCA MAIS', 0, 0);
+      ctx.font = `900 ${sz}px ${BPR_FONT}`;
+      ctx.fillStyle = '#0A142E';
+      ctx.fillText('CENSURA NUNCA MAIS', 3, 4, bW - 24);
+      ctx.fillStyle = '#F6F7F2';
+      ctx.fillText('CENSURA NUNCA MAIS', 0, 1, bW - 24);
+      ctx.restore();
 
-      ctx.font = `900 ${Math.max(13, Math.round(ch * 0.044))}px system-ui, sans-serif`;
-      ctx.fillStyle = '#56c4e8';
-      ctx.fillText('★ EXPLODE!! — MALLIPE ★', 0, sz * 0.88);
+      const kW = 240;
+      const kH = 26;
+      const ky = bH * 0.5 + 16;
+      drawBpr3DBlock(ctx, -kW * 0.5, ky - kH * 0.5 - (kW * 0.5) * bSlope, kW, kH, 4, 4, '#0034D0', '#002EB2', '#002497', bSlope);
+      ctx.save();
+      ctx.translate(0, ky);
+      ctx.transform(1, bSlope, 0, 1, 0, 0);
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.font = `900 ${Math.max(13, Math.round(ch * 0.040))}px ${BPR_FONT}`;
+      ctx.fillStyle = '#FED501';
+      ctx.fillText('★ EXPLODE!! — MALLIPE ★', 0, 1, kW - 14);
+      ctx.restore();
       ctx.restore();
     } else {
       // A LUZ ACENDE!! CLOSE DO BEIJÃO EM TELA CHEIA!
@@ -2650,31 +2719,31 @@ export function drawExplodeFinisher(ctx, cw, ch, ex, tick, assets) {
         ctx.drawImage(img, (cw - dw) * 0.5, (ch - dh) * 0.5, dw, dh);
       }
 
-      // Flash da luz acendendo (t === 199..208)
       if (t < 208) {
         const fa = Math.max(0, 1 - (t - 199) / 9);
-        ctx.fillStyle = `rgba(255, 248, 236, ${fa * 0.85})`;
+        ctx.fillStyle = `rgba(246, 247, 242, ${fa * 0.85})`;
         ctx.fillRect(0, 0, cw, ch);
       }
 
-      // Selo discreto no rodapé sem tampar o beijão!
+      // Selo 3D discreto no rodapé sem contorno!
       ctx.save();
-      ctx.translate(cw * 0.5, ch * 0.90);
+      ctx.translate(cw * 0.5, ch * 0.88);
+      const sz = Math.max(18, Math.round(ch * 0.060));
+      const fW = Math.min(cw * 0.72, 340);
+      const fH = Math.max(30, Math.round(sz * 1.42));
+      const fSlope = -0.05;
+      drawBpr3DBlock(ctx, -fW * 0.5, -fH * 0.5 - (fW * 0.5) * fSlope, fW, fH, 5, 5, '#FD0002', '#D70101', '#BE0000', fSlope);
+      ctx.transform(1, fSlope, 0, 1, 0, 0);
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
-      const sz = Math.max(18, Math.round(ch * 0.064));
-      ctx.font = `900 italic ${sz}px system-ui, sans-serif`;
-      ctx.lineWidth = 6;
-      ctx.strokeStyle = '#12081a';
-      ctx.strokeText('CENSURA NUNCA MAIS! ♥', 0, 0);
-      ctx.fillStyle = '#fff3fb';
-      ctx.fillText('CENSURA NUNCA MAIS! ♥', 0, 0);
+      ctx.font = `900 ${sz}px ${BPR_FONT}`;
+      ctx.fillStyle = '#F6F7F2';
+      ctx.fillText('CENSURA NUNCA MAIS! ♥', 0, 1, fW - 20);
       ctx.restore();
     }
 
-    // Flash rapidinho na entrada do blackout (t === 135..138)
     if (t >= 135 && t < 138) {
-      ctx.fillStyle = 'rgba(255, 240, 250, 0.25)';
+      ctx.fillStyle = 'rgba(246, 247, 242, 0.25)';
       ctx.fillRect(0, 0, cw, ch);
     }
 
@@ -2683,10 +2752,9 @@ export function drawExplodeFinisher(ctx, cw, ch, ex, tick, assets) {
   }
 
   // =========================================================================
-  // MINI TEATRINHO PADRÃO EXPLODE: CENA ESTÁTICA DA FIONA + FIRULA (TREMOR, FAÍSCAS, BALÃO ROXO)
-  // SEM ZOOM NO ROSTO!
+  // MINI TEATRINHO PADRÃO EXPLODE: CENA ESTÁTICA DA FIONA + BLOCO 3D SEM CONTORNO!
   // =========================================================================
-  ctx.fillStyle = '#b82630';
+  ctx.fillStyle = '#0A142E';
   ctx.fillRect(0, 0, cw, ch);
 
   const shakeMag = t < 16 ? (1 - t / 16) * 11 : 0;
@@ -2702,55 +2770,53 @@ export function drawExplodeFinisher(ctx, cw, ch, ex, tick, assets) {
     ctx.drawImage(drawTarget, (cw - dw) * 0.5 + shakeX, (ch - dh) * 0.5 + shakeY, dw, dh);
   }
 
-  // Firula sutil de quadrinho: moldura escura nas bordas + estrelinhas cintilando nos cantos!
-  ctx.strokeStyle = '#100e18';
-  ctx.lineWidth = Math.max(8, ch * 0.022);
-  ctx.strokeRect(0, 0, cw, ch);
-
   const spA = Math.sin(tick * 0.35) * 3;
-  ctx.fillStyle = '#fff5cc';
+  ctx.fillStyle = '#FED501';
   drawFourPointSparkle(ctx, cw * 0.09, ch * 0.16, 11 + spA); ctx.fill();
-  ctx.fillStyle = '#56c4e8';
+  ctx.fillStyle = '#01B51E';
   drawFourPointSparkle(ctx, cw * 0.90, ch * 0.80, 12 - spA); ctx.fill();
 
-  // Balão poligonal geométrico roxo-lavanda (marca registrada da referência EstiloModoUltimatepradaroFatality.jpg!)
+  // Bloco 3D isométrico sem contorno no lugar do balão pontiagudo com borda preta!
   const popIn = Math.min(1, t / 8);
-  const popScale = 0.72 + popIn * 0.28;
-  const bx = cw * 0.79;
-  const by = ch * 0.16;
-  const bw = Math.min(cw * 0.36, 236);
-  const bh = Math.min(ch * 0.22, 86);
+  const popScale = 0.78 + popIn * 0.22;
+  const bx = cw * 0.76;
+  const by = ch * 0.17;
+  const bw = Math.min(cw * 0.40, 254);
+  const bh = Math.min(ch * 0.18, 72);
+  const bSlope = -0.06;
   ctx.save();
   ctx.translate(bx, by);
   ctx.scale(popScale, popScale);
-  ctx.fillStyle = '#9282e8';
-  ctx.beginPath();
-  ctx.moveTo(-bw * 0.48, -bh * 0.24);
-  ctx.lineTo(-bw * 0.12, -bh * 0.52);
-  ctx.lineTo(bw * 0.44, -bh * 0.36);
-  ctx.lineTo(bw * 0.50, bh * 0.16);
-  ctx.lineTo(bw * 0.08, bh * 0.50);
-  ctx.lineTo(-bw * 0.36, bh * 0.34);
-  ctx.lineTo(-bw * 0.56, bh * 0.54);
-  ctx.lineTo(-bw * 0.42, bh * 0.14);
-  ctx.closePath();
-  ctx.fill();
-  ctx.lineWidth = 4;
-  ctx.strokeStyle = '#100e18';
-  ctx.stroke();
+  drawBpr3DBlock(ctx, -bw * 0.5, -bh * 0.5 - (bw * 0.5) * bSlope, bw, bh, 7, 6, '#0034D0', '#002EB2', '#002497', bSlope);
 
+  // Kicker amarelo 3D "★ EXPLODE!! ★"
+  const kw = Math.min(bw * 0.68, 134);
+  const kh = 20;
+  const kTopY = -bh * 0.5 - (bw * 0.5) * bSlope - kh + 2;
+  drawBpr3DBlock(ctx, -bw * 0.5 + 10, kTopY + 10 * bSlope, kw, kh, 4, 3.5, '#FED501', '#F1B600', '#DF9A00', bSlope);
+  ctx.save();
+  ctx.translate(-bw * 0.5 + 10, kTopY + 10 * bSlope);
+  ctx.transform(1, bSlope, 0, 1, 0, 0);
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
-  ctx.fillStyle = '#100e18';
-  ctx.font = `900 italic ${Math.max(13, Math.round(ch * 0.048))}px system-ui, sans-serif`;
-  ctx.fillText(ex.quote || 'EXPLODE!!', 0, -6);
-  ctx.font = `900 ${Math.max(10, Math.round(ch * 0.030))}px system-ui, sans-serif`;
-  ctx.fillText('★ EXPLODE!! ★', 0, 20);
+  ctx.fillStyle = '#FD0002';
+  ctx.font = `900 ${Math.max(11, Math.round(ch * 0.028))}px ${BPR_FONT}`;
+  ctx.fillText('★ EXPLODE!! ★', kw * 0.5, kh * 0.54, kw - 12);
+  ctx.restore();
+
+  ctx.save();
+  ctx.transform(1, bSlope, 0, 1, 0, 0);
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillStyle = '#F6F7F2';
+  ctx.font = `900 ${Math.max(16, Math.round(ch * 0.052))}px ${BPR_FONT}`;
+  ctx.fillText(ex.quote || 'EXPLODE!!', 0, 2, bw - 22);
+  ctx.restore();
   ctx.restore();
 
   // Flash inicial de impacto
   if (t < 7) {
-    ctx.fillStyle = `rgba(255, 248, 232, ${(1 - t / 7) * 0.85})`;
+    ctx.fillStyle = `rgba(246, 247, 242, ${(1 - t / 7) * 0.85})`;
     ctx.fillRect(0, 0, cw, ch);
   }
 

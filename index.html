@@ -52,7 +52,7 @@
     "gamePlatform": ["Web Browser", "Mobile Web", "PWA", "Android APK"],
     "operatingSystem": "Any",
     "applicationCategory": "Game",
-    "softwareVersion": "0.58.10",
+    "softwareVersion": "0.58.15",
     "datePublished": "2026-12-20",
     "isAccessibleForFree": true,
     "offers": {
@@ -78,7 +78,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@300;700;900&display=swap" />
-  <link rel="stylesheet" href="./styles/main.css?v=0.58.10" />
+  <link rel="stylesheet" href="./styles/main.css?v=0.58.15" />
   <style>
     /* Pré-carregamento minimalista 3D extrudado — barra e texto no MESMO ângulo diagonal (-6deg)! */
     #boot-loader {
@@ -89,7 +89,7 @@
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      background: rgba(4, 7, 20, 0.30);
+      background: rgba(10, 20, 46, 0.34);
       transition: opacity 240ms ease;
       padding: 24px;
     }
@@ -126,9 +126,9 @@
       font-size: 15px;
       font-weight: 700;
       letter-spacing: 0.04em;
-      color: rgba(255, 250, 236, 0.94);
+      color: rgba(246, 247, 242, 0.94);
       text-align: center;
-      text-shadow: 0 2px 6px rgba(4, 7, 20, 0.72);
+      text-shadow: 0 2px 6px rgba(10, 20, 46, 0.72);
     }
     .boot-credit {
       margin: 0;
@@ -136,9 +136,9 @@
       font-size: 11px;
       font-weight: 600;
       letter-spacing: 0.05em;
-      color: rgba(254, 213, 1, 0.84);
+      color: rgba(254, 213, 1, 0.88);
       text-align: center;
-      text-shadow: 0 1px 4px rgba(4, 7, 20, 0.75);
+      text-shadow: 0 1px 4px rgba(10, 20, 46, 0.75);
     }
   </style>
 </head>
@@ -187,6 +187,9 @@
 
           <div id="arena-viewport" class="arena-viewport" aria-label="Arena Bora Pra Rua">
             <canvas id="game-canvas"></canvas>
+            <div id="explode-cutin-layer" class="explode-cutin-layer" aria-hidden="true">
+              <video id="explode-cutin-video" class="explode-cutin-video" muted playsinline webkit-playsinline preload="auto" disablepictureinpicture disableremoteplayback></video>
+            </div>
             <div id="match-loader" class="match-loader" hidden role="status" aria-live="polite" aria-label="Carregando arena e lutadores">
               <div class="match-loader-card">
                 <div id="match-loader-title" class="match-loader-title">CARREGANDO ARENA...</div>
@@ -722,8 +725,8 @@
                 <strong id="roster-sel-name">GOSTOSO DA PAULISTA</strong>
                 <span id="roster-sel-status" class="roster-status-pill ready" hidden>PRONTO</span>
               </div>
-              <p class="roster-move-line"><span>SP:</span> <span id="roster-sel-sp"></span></p>
-              <p class="roster-move-line"><span>★:</span> <span id="roster-sel-super"></span></p>
+              <p class="roster-move-line roster-sp-line"><span>SP:</span> <span id="roster-sel-sp"></span></p>
+              <p class="roster-move-line roster-super-line"><span>★ ESPECIAL:</span> <span id="roster-sel-super"></span></p>
               <p class="roster-move-line roster-victory-line"><span>VITÓRIA:</span> <span id="roster-sel-victory"></span></p>
             </div>
             <div class="roster-footer-actions">
@@ -896,7 +899,7 @@
               <div class="combo-basics-grid">
                 <div class="basic-chip">
                   <strong>DEFESA</strong>
-                  <span class="basic-chip-row"><img class="guide-ico-sm" src="./assets/ui/ico-left.webp" alt="←" /> Segure trás ou <b>2 dedos</b></span>
+                  <span class="basic-chip-row"><img class="guide-ico-sm" src="./assets/ui/ico-left.webp" alt="←" /> Segure trás ou <b>2 dedos</b> <span class="guide-two-fingers-ico" aria-hidden="true"></span></span>
                 </div>
                 <div class="basic-chip">
                   <strong>CORRIDA / ESQUIVA</strong>
@@ -922,41 +925,57 @@
     <!-- Modal de Pausa Real (II) -->
     <div id="pause-modal" class="pause-modal" hidden role="dialog" aria-modal="true" aria-labelledby="pause-title">
       <div class="pause-card">
-        <header class="pause-header">
-          <div>
-            <span id="pause-fighter-name" class="pause-kicker">GOSTOSO DA PAULISTA VS BIRO</span>
-            <h2 id="pause-title">PAUSA</h2>
-          </div>
-        </header>
-        <div class="pause-menu">
+        <div class="pause-topbar">
+          <header class="pause-header">
+            <div>
+              <span id="pause-fighter-name" class="pause-kicker">GOSTOSO DA PAULISTA VS BIRO</span>
+              <h2 id="pause-title">PAUSA</h2>
+            </div>
+          </header>
           <!-- NÍVEL 1 (VERMELHO): Ação principal emergente -->
           <button id="btn-pause-resume" class="pause-btn tier-cta" type="button">▶ CONTINUAR LUTA</button>
+        </div>
 
+        <div class="pause-menu pause-groups">
           <!-- NÍVEL 2 (AMARELO): A Partida atual -->
-          <span class="pause-section-label">PARTIDA</span>
-          <button id="btn-round-reset" class="pause-btn tier-match" type="button">↻ REINICIAR LUTA (90s)</button>
-          <button id="btn-pause-roster" class="pause-btn tier-match" type="button">★ TROCAR LUTADOR</button>
-          <button id="btn-pause-difficulty" class="pause-btn tier-match" type="button">NÍVEL CPU: <strong id="pause-difficulty-label">NORMAL</strong></button>
-          <button id="btn-dummy-mode" class="pause-btn tier-match" type="button">BIRO: <strong id="dummy-mode-label">CPU (LUTA)</strong></button>
-          <button id="btn-infinite-life" class="pause-btn tier-match" type="button" aria-pressed="false">VIDA INFINITA: <strong id="infinite-life-label">OFF</strong></button>
-          <button id="btn-pause-stage" class="pause-btn tier-match" type="button"><svg class="ui-ico" viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M8 1.5A4.7 4.7 0 003.3 6.2C3.3 9.7 8 14.6 8 14.6s4.7-4.9 4.7-8.4A4.7 4.7 0 008 1.5zm0 6.4a1.7 1.7 0 110-3.4 1.7 1.7 0 010 3.4z"/></svg> CENÁRIO: <strong id="pause-stage-label">RUA BRASILEIRA</strong></button>
+          <section class="pause-group is-match" aria-label="Partida">
+            <span class="pause-section-label">PARTIDA</span>
+            <div class="pause-group-grid">
+              <button id="btn-round-reset" class="pause-btn tier-match" type="button">↻ REINICIAR LUTA (90s)</button>
+              <button id="btn-pause-roster" class="pause-btn tier-match" type="button">★ TROCAR LUTADOR</button>
+              <button id="btn-pause-difficulty" class="pause-btn tier-match" type="button">NÍVEL CPU: <strong id="pause-difficulty-label">NORMAL</strong></button>
+              <button id="btn-dummy-mode" class="pause-btn tier-match" type="button">BIRO: <strong id="dummy-mode-label">CPU (LUTA)</strong></button>
+              <button id="btn-infinite-life" class="pause-btn tier-match" type="button" aria-pressed="false">VIDA INFINITA: <strong id="infinite-life-label">OFF</strong></button>
+              <button id="btn-pause-stage" class="pause-btn tier-match" type="button"><svg class="ui-ico" viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M8 1.5A4.7 4.7 0 003.3 6.2C3.3 9.7 8 14.6 8 14.6s4.7-4.9 4.7-8.4A4.7 4.7 0 008 1.5zm0 6.4a1.7 1.7 0 110-3.4 1.7 1.7 0 010 3.4z"/></svg> CENÁRIO: <strong id="pause-stage-label">RUA BRASILEIRA</strong></button>
+            </div>
+          </section>
 
           <!-- NÍVEL 3 (VERDE): O Jogador (ajuda e controles) -->
-          <span class="pause-section-label">JOGADOR</span>
-          <button id="btn-pause-guide" class="pause-btn tier-player" type="button">? GOLPES &amp; COMBOS</button>
-          <button id="btn-edit-hud" class="pause-btn tier-player" type="button"><svg class="ui-ico" viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M2 3.5h12v1.8H2zm0 3.6h12v1.8H2zm0 3.6h12v1.8H2z"/><rect x="4" y="2.4" width="2.6" height="4" fill="currentColor"/><rect x="9.6" y="6" width="2.6" height="4" fill="currentColor"/><rect x="5.4" y="9.6" width="2.6" height="4" fill="currentColor"/></svg> CONTROLES &amp; OPÇÕES</button>
-          <button id="btn-pause-dpad-led" class="pause-btn tier-player is-full" type="button"><span id="pause-dpad-led-dot" class="pause-led-dot is-rosa" aria-hidden="true"></span> LED DIRECIONAL: <strong id="pause-dpad-led-label">ROSA</strong></button>
+          <section class="pause-group is-player" aria-label="Jogador">
+            <span class="pause-section-label">JOGADOR</span>
+            <div class="pause-group-grid">
+              <button id="btn-pause-guide" class="pause-btn tier-player" type="button">? GOLPES &amp; COMBOS</button>
+              <button id="btn-edit-hud" class="pause-btn tier-player" type="button"><svg class="ui-ico" viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M2 3.5h12v1.8H2zm0 3.6h12v1.8H2zm0 3.6h12v1.8H2z"/><rect x="4" y="2.4" width="2.6" height="4" fill="currentColor"/><rect x="9.6" y="6" width="2.6" height="4" fill="currentColor"/><rect x="5.4" y="9.6" width="2.6" height="4" fill="currentColor"/></svg> CONTROLES &amp; OPÇÕES</button>
+              <button id="btn-pause-dpad-led" class="pause-btn tier-player is-full" type="button"><span id="pause-dpad-led-dot" class="pause-led-dot is-rosa" aria-hidden="true"></span> LED DIRECIONAL: <strong id="pause-dpad-led-label">ROSA</strong></button>
+            </div>
+          </section>
 
           <!-- NÍVEL 4 (AZUL): Sistema, Tema & App -->
-          <span class="pause-section-label">SISTEMA &amp; APP</span>
-          <button id="btn-theme" class="pause-btn tier-system" type="button" aria-pressed="false"><span id="theme-icon" aria-hidden="true">☀</span> TEMA: <strong id="theme-label">DIA</strong></button>
-          <button id="btn-pause-announcer" class="pause-btn tier-system" type="button" aria-pressed="true"><svg class="ui-ico" viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M8 1.5a2.5 2.5 0 00-2.5 2.5v4a2.5 2.5 0 005 0V4A2.5 2.5 0 008 1.5zM3.8 7.6a.75.75 0 011.5 0 2.7 2.7 0 005.4 0 .75.75 0 011.5 0 4.2 4.2 0 01-3.45 4.13V13.5h1.75a.75.75 0 010 1.5h-5a.75.75 0 010-1.5h1.75v-1.77A4.2 4.2 0 013.8 7.6z"/></svg> NARRADOR: <strong id="pause-announcer-label">ON</strong></button>
-          <button id="btn-pause-skin" class="pause-btn tier-system is-full" type="button" aria-pressed="true"><svg class="ui-ico" viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M3 2h10a1 1 0 011 1v10a1 1 0 01-1 1H3a1 1 0 01-1-1V3a1 1 0 011-1zm1.5 2v8h7V4h-7zm1.2 1.4h4.6v2.2H5.7V5.4z"/></svg> CAPINHA: <strong id="pause-skin-label">AUTO</strong></button>
-          <button id="btn-pause-feedback" class="pause-btn tier-system" type="button"><svg class="ui-ico" viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M2 2.5h12a1 1 0 011 1v7.5a1 1 0 01-1 1H6.2L2.8 14.8V12H2a1 1 0 01-1-1V3.5a1 1 0 011-1z"/></svg> FEEDBACK / BUG</button>
-          <button id="btn-pause-splash" class="pause-btn tier-system" type="button"><svg class="ui-ico" viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M8 1.2l1.95 4.2 4.55.55-3.38 3.12.9 4.53L8 11.35 3.98 13.6l.9-4.53L1.5 5.95l4.55-.55L8 1.2z"/></svg> LOGO ANIMADO</button>
-          <button id="btn-pause-install" class="pause-btn tier-system is-full" type="button"><svg class="ui-ico" viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M7 2h2v6.6l2.3-2.3 1.4 1.4L8 12.4 3.3 7.7l1.4-1.4L7 8.6V2zm-4 11h10v1.8H3V13z"/></svg> INSTALAR OFFLINE</button>
+          <section class="pause-group is-system" aria-label="Sistema e App">
+            <span class="pause-section-label">SISTEMA &amp; APP</span>
+            <div class="pause-group-grid">
+              <button id="btn-theme" class="pause-btn tier-system" type="button" aria-pressed="false"><span id="theme-icon" aria-hidden="true">☀</span> TEMA: <strong id="theme-label">DIA</strong></button>
+              <button id="btn-pause-announcer" class="pause-btn tier-system" type="button" aria-pressed="true"><svg class="ui-ico" viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M8 1.5a2.5 2.5 0 00-2.5 2.5v4a2.5 2.5 0 005 0V4A2.5 2.5 0 008 1.5zM3.8 7.6a.75.75 0 011.5 0 2.7 2.7 0 005.4 0 .75.75 0 011.5 0 4.2 4.2 0 01-3.45 4.13V13.5h1.75a.75.75 0 010 1.5h-5a.75.75 0 010-1.5h1.75v-1.77A4.2 4.2 0 013.8 7.6z"/></svg> NARRADOR: <strong id="pause-announcer-label">ON</strong></button>
+              <button id="btn-pause-skin" class="pause-btn tier-system is-full" type="button" aria-pressed="true"><svg class="ui-ico" viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M3 2h10a1 1 0 011 1v10a1 1 0 01-1 1H3a1 1 0 01-1-1V3a1 1 0 011-1zm1.5 2v8h7V4h-7zm1.2 1.4h4.6v2.2H5.7V5.4z"/></svg> CAPINHA: <strong id="pause-skin-label">AUTO</strong></button>
+              <button id="btn-pause-feedback" class="pause-btn tier-system" type="button"><svg class="ui-ico" viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M2 2.5h12a1 1 0 011 1v7.5a1 1 0 01-1 1H6.2L2.8 14.8V12H2a1 1 0 01-1-1V3.5a1 1 0 011-1z"/></svg> FEEDBACK / BUG</button>
+              <button id="btn-pause-splash" class="pause-btn tier-system" type="button"><svg class="ui-ico" viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M8 1.2l1.95 4.2 4.55.55-3.38 3.12.9 4.53L8 11.35 3.98 13.6l.9-4.53L1.5 5.95l4.55-.55L8 1.2z"/></svg> LOGO ANIMADO</button>
+              <button id="btn-pause-install" class="pause-btn tier-system is-full" type="button"><svg class="ui-ico" viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M7 2h2v6.6l2.3-2.3 1.4 1.4L8 12.4 3.3 7.7l1.4-1.4L7 8.6V2zm-4 11h10v1.8H3V13z"/></svg> INSTALAR OFFLINE</button>
+            </div>
+          </section>
+        </div>
 
-          <!-- NÍVEL 5 (SAÍDA / DESISTIR DA TORRE) -->
+        <!-- NÍVEL 5 (SAÍDA / DESISTIR DA TORRE) -->
+        <div class="pause-footer">
           <button id="btn-pause-abandon-tower" class="pause-btn tier-danger is-full" type="button" hidden>✕ DESISTIR E SAIR DA TORRE (ZERAR TUDO)</button>
           <button id="btn-pause-title" class="pause-btn tier-exit is-full" type="button">← VOLTAR À CAPA INICIAL</button>
         </div>
@@ -1055,7 +1074,7 @@
     </div>
   </div>
 
-  <script type="module" src="./src/main.js?v=0.58.10"></script>
+  <script type="module" src="./src/main.js?v=0.58.15"></script>
   <script data-goatcounter="https://boraprarua.goatcounter.com/count"
           async src="https://gc.zgo.at/count.js"></script>
   <noscript>

@@ -1,40 +1,53 @@
-// Cartela de Apresentação estilo AFK Journey × Capcom Arcade + Player de Mini-Vídeo 3s (Google Flow)
+// Cartela de Apresentação 3D Isométrica Extrudada (Bíblia do Logo) + Player de Mini-Vídeo 3s
 // Módulo reutilizável para todo o elenco do Bora Pra Rua (Zero-GC no loop 60fps).
-// Paleta sem #000000 nem #ffffff absolutos (regra do projeto).
+// Paleta canônica sem #000000 nem #ffffff absolutos (regra do projeto).
 
-const FONT_DISPLAY = '"Impact", "Arial Black", "Segoe UI Black", sans-serif';
-const FONT_UI = '"Trebuchet MS", "Segoe UI", system-ui, sans-serif';
+const FONT_DISPLAY = '"Barlow Condensed", "Impact", "Arial Narrow", system-ui, sans-serif';
+const FONT_UI = '"Barlow Condensed", "Impact", "Arial Narrow", system-ui, sans-serif';
 
-// Perfis de Cartela + Mini-Vídeo para TODOS os 8 lutadores do Bora Pra Rua!
+const CANON_PALETTES = {
+  red: { front: '#FD0002', right: '#D70101', bot: '#BE0000' },
+  yellow: { front: '#FED501', right: '#F1B600', bot: '#DF9A00' },
+  green: { front: '#01B51E', right: '#009A1F', bot: '#007F16' },
+  blue: { front: '#0034D0', right: '#002EB2', bot: '#002497' },
+  white: { front: '#F6F7F2', right: '#E2E5DE', bot: '#C4C9BF' },
+  ink: '#0A142E'
+};
+
+const SHARED_CARD_PALETTE = {
+  darkBg: '#0A142E',
+  darkBg2: '#0E1838',
+  lightBg: '#F6F7F2',
+  lightBg2: '#E2E5DE',
+  primary: '#FD0002',
+  secondary: '#01B51E',
+  gold: '#FED501',
+  cream: '#F6F7F2',
+  muted: '#C4C9BF'
+};
+
+// Perfis de Cartela + Mini-Vídeo para TODOS os 9 slots/variações do Bora Pra Rua!
 export const HERO_CARD_CONFIGS = {
   GOSTOSO_DA_PAULISTA: {
     id: 'GOSTOSO_DA_PAULISTA',
-    rosterTag: '★ BORA PRA RUA • LUTADOR 01',
+    heroNum: '01',
+    heroTone: 'red',
+    rosterTag: 'LUTADOR 01',
     tier: 'NÍVEL S',
     stars: 4,
     nameMain: 'GOSTOSO',
     nameSub: 'DA PAULISTA',
     role: 'Muay Thai de Rua',
     traits: [
-      { icon: 'pin', label: 'Avenida Paulista', color: '#1ba350' },
-      { icon: 'star', label: 'Estrela & Granada', color: '#e52432' },
-      { icon: 'bolt', label: 'Especial: FAZ O L!!', color: '#f0b829' }
+      { icon: 'pin', label: 'Avenida Paulista', color: '#01B51E' },
+      { icon: 'star', label: 'Estrela & Granada', color: '#FD0002' },
+      { icon: 'bolt', label: 'Especial: FAZ O L!!', color: '#FED501' }
     ],
     creditLabel: 'EXPLODE:',
     creditValue: 'Palestina Livre!!',
     cardDuration: 132,
     videoMaxFrames: 215,
-    palette: {
-      darkBg: '#121626',
-      darkBg2: '#1b223b',
-      lightBg: '#f5efe1',
-      lightBg2: '#e6dcc5',
-      primary: '#e52432',
-      secondary: '#1ba350',
-      gold: '#f4c63a',
-      cream: '#f6f0e2',
-      muted: '#b8c0d4'
-    },
+    palette: { ...SHARED_CARD_PALETTE, primary: '#FD0002', secondary: '#01B51E' },
     heroArtSrc: './assets/cards/gostoso-card-hero.webp',
     fallbackSheetSrc: './assets/sprites/gostoso-sheet-1.webp',
     fallbackCell: 15,
@@ -43,32 +56,24 @@ export const HERO_CARD_CONFIGS = {
   },
   LULY: {
     id: 'LULY',
-    rosterTag: '★ BORA PRA RUA • LUTADOR 02',
+    heroNum: '02',
+    heroTone: 'red',
+    rosterTag: 'LUTADOR 02',
     tier: 'NÍVEL S',
     stars: 4,
     nameMain: 'LULY',
     nameSub: 'O COMPANHEIRO',
     role: 'Estadista de Rua',
     traits: [
-      { icon: 'pin', label: 'Brasília • A Rampa', color: '#1ba350' },
-      { icon: 'star', label: 'Chapéu Panamá & Vovó', color: '#d91e2b' },
-      { icon: 'bolt', label: 'Especial: LULY 4!!', color: '#f0b829' }
+      { icon: 'pin', label: 'Brasília • A Rampa', color: '#01B51E' },
+      { icon: 'star', label: 'Chapéu Panamá & Vovó', color: '#FD0002' },
+      { icon: 'bolt', label: 'Especial: LULY 4!!', color: '#FED501' }
     ],
     creditLabel: 'EXPLODE:',
     creditValue: 'No Xadrez!!',
     cardDuration: 132,
     videoMaxFrames: 215,
-    palette: {
-      darkBg: '#13172c',
-      darkBg2: '#1d274b',
-      lightBg: '#f6efe0',
-      lightBg2: '#e7ddc6',
-      primary: '#d91e2b',
-      secondary: '#1c5cd6',
-      gold: '#f4c63a',
-      cream: '#f6f0e2',
-      muted: '#b8c0d4'
-    },
+    palette: { ...SHARED_CARD_PALETTE, primary: '#FD0002', secondary: '#0034D0' },
     heroArtSrc: '',
     fallbackSheetSrc: './assets/sprites/luly-reveal-sheet-1.webp',
     fallbackCell: 15,
@@ -77,32 +82,24 @@ export const HERO_CARD_CONFIGS = {
   },
   JANERAL: {
     id: 'JANERAL',
-    rosterTag: '★ BORA PRA RUA • LUTADOR 03',
+    heroNum: '03',
+    heroTone: 'green',
+    rosterTag: 'LUTADOR 03',
     tier: 'NÍVEL S',
     stars: 4,
     nameMain: 'JANERAL',
     nameSub: 'EXÉRCITO DO LULY',
     role: 'Linha de Frente',
     traits: [
-      { icon: 'pin', label: 'Redes & Comício', color: '#189648' },
-      { icon: 'star', label: 'Avalanche de Likes', color: '#e52432' },
-      { icon: 'bolt', label: 'Especial: EXPLODE!!', color: '#f0b829' }
+      { icon: 'pin', label: 'Redes & Comício', color: '#01B51E' },
+      { icon: 'star', label: 'Avalanche de Likes', color: '#FD0002' },
+      { icon: 'bolt', label: 'Especial: EXPLODE!!', color: '#FED501' }
     ],
     creditLabel: 'EXPLODE:',
     creditValue: 'Fake News Destruída!!',
     cardDuration: 132,
     videoMaxFrames: 215,
-    palette: {
-      darkBg: '#111e18',
-      darkBg2: '#1b3428',
-      lightBg: '#f5f0df',
-      lightBg2: '#e4ddc4',
-      primary: '#189648',
-      secondary: '#e52432',
-      gold: '#f4c63a',
-      cream: '#f6f0e2',
-      muted: '#b8c8be'
-    },
+    palette: { ...SHARED_CARD_PALETTE, primary: '#01B51E', secondary: '#FD0002' },
     heroArtSrc: '',
     fallbackSheetSrc: './assets/sprites/janeral-farda-sheet-1.webp',
     fallbackCell: 15,
@@ -111,32 +108,24 @@ export const HERO_CARD_CONFIGS = {
   },
   NAMASTREZE: {
     id: 'NAMASTREZE',
-    rosterTag: '★ BORA PRA RUA • LUTADOR 04',
+    heroNum: '04',
+    heroTone: 'blue',
+    rosterTag: 'LUTADOR 04',
     tier: 'NÍVEL S',
     stars: 4,
     nameMain: 'NAMASTREZE',
     nameSub: 'MONGE DO SIGILO',
     role: 'Místico & Stand Azul',
     traits: [
-      { icon: 'pin', label: 'Plano Astral • BR', color: '#1a68e0' },
-      { icon: 'star', label: 'Incensos & Teleporte', color: '#e03636' },
-      { icon: 'bolt', label: 'Especial: ABRE O SIGILO', color: '#f0b829' }
+      { icon: 'pin', label: 'Plano Astral • BR', color: '#01B51E' },
+      { icon: 'star', label: 'Incensos & Teleporte', color: '#FD0002' },
+      { icon: 'bolt', label: 'Especial: ABRE O SIGILO', color: '#FED501' }
     ],
     creditLabel: 'EXPLODE:',
     creditValue: 'Lulystê!!',
     cardDuration: 132,
     videoMaxFrames: 215,
-    palette: {
-      darkBg: '#0f162e',
-      darkBg2: '#182856',
-      lightBg: '#f4f0e4',
-      lightBg2: '#dfd9ca',
-      primary: '#1a68e0',
-      secondary: '#d92b3a',
-      gold: '#f4c63a',
-      cream: '#f6f0e2',
-      muted: '#b4c2e0'
-    },
+    palette: { ...SHARED_CARD_PALETTE, primary: '#0034D0', secondary: '#FD0002' },
     heroArtSrc: '',
     fallbackSheetSrc: './assets/sprites/namastreze-sheet-1.webp',
     fallbackCell: 15,
@@ -145,32 +134,24 @@ export const HERO_CARD_CONFIGS = {
   },
   PYX_KARAMELO: {
     id: 'PYX_KARAMELO',
-    rosterTag: '★ BORA PRA RUA • LUTADOR 05',
+    heroNum: '05',
+    heroTone: 'green',
+    rosterTag: 'LUTADOR 05',
     tier: 'NÍVEL S',
     stars: 4,
     nameMain: 'PYX &',
     nameSub: 'KARAMELO',
     role: 'Dupla Canina BR',
     traits: [
-      { icon: 'pin', label: 'Rua Brasileira', color: '#1ba350' },
-      { icon: 'star', label: 'Águia & Mega Dog', color: '#1aa6a6' },
-      { icon: 'bolt', label: 'Especial: MEGA RAJADÃO', color: '#f0b829' }
+      { icon: 'pin', label: 'Rua Brasileira', color: '#01B51E' },
+      { icon: 'star', label: 'Águia & Mega Dog', color: '#0034D0' },
+      { icon: 'bolt', label: 'Especial: MEGA RAJADÃO', color: '#FED501' }
     ],
     creditLabel: 'EXPLODE:',
     creditValue: 'PIX na Conta!!',
     cardDuration: 132,
     videoMaxFrames: 215,
-    palette: {
-      darkBg: '#10211c',
-      darkBg2: '#17382e',
-      lightBg: '#f6f1df',
-      lightBg2: '#e6dec4',
-      primary: '#1ea866',
-      secondary: '#22b8a6',
-      gold: '#f4c63a',
-      cream: '#f6f0e2',
-      muted: '#b6d0c6'
-    },
+    palette: { ...SHARED_CARD_PALETTE, primary: '#01B51E', secondary: '#0034D0' },
     heroArtSrc: '',
     fallbackSheetSrc: './assets/sprites/pyx-karamelo-sheet-1.webp',
     fallbackCell: 15,
@@ -179,32 +160,24 @@ export const HERO_CARD_CONFIGS = {
   },
   MALLIPE: {
     id: 'MALLIPE',
-    rosterTag: '★ BORA PRA RUA • LUTADOR 06',
+    heroNum: '06',
+    heroTone: 'red',
+    rosterTag: 'LUTADOR 06',
     tier: 'NÍVEL S',
     stars: 4,
     nameMain: 'MALLIPE',
     nameSub: 'PISTA ANOS 80',
     role: 'Dupla Patins Neon',
     traits: [
-      { icon: 'pin', label: 'Pista Retrô 80s', color: '#e0366c' },
-      { icon: 'star', label: 'Bola Espelhada', color: '#1ea8d6' },
-      { icon: 'bolt', label: 'Especial: BEIJO NEON!!', color: '#f0b829' }
+      { icon: 'pin', label: 'Pista Retrô 80s', color: '#01B51E' },
+      { icon: 'star', label: 'Bola Espelhada', color: '#0034D0' },
+      { icon: 'bolt', label: 'Especial: BEIJO NEON!!', color: '#FED501' }
     ],
     creditLabel: 'EXPLODE:',
     creditValue: 'Censura Nunca Mais!!',
     cardDuration: 132,
     videoMaxFrames: 215,
-    palette: {
-      darkBg: '#1b1128',
-      darkBg2: '#311a47',
-      lightBg: '#f7eef0',
-      lightBg2: '#e8d8df',
-      primary: '#e0366c',
-      secondary: '#22b2d8',
-      gold: '#f4c63a',
-      cream: '#f6f0e2',
-      muted: '#d2b8cc'
-    },
+    palette: { ...SHARED_CARD_PALETTE, primary: '#FD0002', secondary: '#0034D0' },
     heroArtSrc: '',
     fallbackSheetSrc: './assets/sprites/mallipe-80s-sheet-1.webp',
     fallbackCell: 15,
@@ -213,32 +186,24 @@ export const HERO_CARD_CONFIGS = {
   },
   FATIMA: {
     id: 'FATIMA',
-    rosterTag: '★ BORA PRA RUA • LUTADOR 07',
+    heroNum: '07',
+    heroTone: 'blue',
+    rosterTag: 'LUTADOR 07',
     tier: 'NÍVEL S',
     stars: 4,
     nameMain: 'FATIMA',
     nameSub: 'NOT BIBI!!',
     role: 'Voz da Liberdade',
     traits: [
-      { icon: 'pin', label: 'Nova York & Mundo', color: '#2b7de9' },
-      { icon: 'star', label: 'Burca & Reveal Afegão', color: '#d92434' },
-      { icon: 'bolt', label: 'Especial: NÃO NOS CALARÃO', color: '#f0b829' }
+      { icon: 'pin', label: 'Nova York & Mundo', color: '#01B51E' },
+      { icon: 'star', label: 'Burca & Reveal Afegão', color: '#FD0002' },
+      { icon: 'bolt', label: 'Especial: NÃO NOS CALARÃO', color: '#FED501' }
     ],
     creditLabel: 'EXPLODE:',
     creditValue: 'My Name is Fatima!!',
     cardDuration: 132,
     videoMaxFrames: 215,
-    palette: {
-      darkBg: '#111830',
-      darkBg2: '#1b2b57',
-      lightBg: '#f6f0e2',
-      lightBg2: '#e5dcc6',
-      primary: '#2b7de9',
-      secondary: '#d92434',
-      gold: '#f4c63a',
-      cream: '#f6f0e2',
-      muted: '#b8c4de'
-    },
+    palette: { ...SHARED_CARD_PALETTE, primary: '#0034D0', secondary: '#FD0002' },
     heroArtSrc: '',
     fallbackSheetSrc: './assets/sprites/fatima-sheet-1.webp?v=0.51.4',
     fallbackCell: 15,
@@ -247,32 +212,24 @@ export const HERO_CARD_CONFIGS = {
   },
   MILLIPE: {
     id: 'MILLIPE',
-    rosterTag: '★ BORA PRA RUA • LUTADOR 08',
+    heroNum: '08',
+    heroTone: 'red',
+    rosterTag: 'LUTADOR 08',
     tier: 'NÍVEL S',
     stars: 4,
     nameMain: 'MILLIPE',
     nameSub: 'AMICI EM CASCAIS',
     role: 'Violão, Tinta & Mary',
     traits: [
-      { icon: 'pin', label: 'Cascais • Portugal', color: '#1b8ea8' },
-      { icon: 'star', label: 'Tag-In Jogável [Y]', color: '#d62839' },
-      { icon: 'bolt', label: 'Especial: AUTOCARAVANA', color: '#f0b829' }
+      { icon: 'pin', label: 'Cascais • Portugal', color: '#01B51E' },
+      { icon: 'star', label: 'Tag-In Jogável [Y]', color: '#FD0002' },
+      { icon: 'bolt', label: 'Especial: AUTOCARAVANA', color: '#FED501' }
     ],
     creditLabel: 'EXPLODE:',
     creditValue: 'Climão em Cascais!!',
     cardDuration: 132,
     videoMaxFrames: 215,
-    palette: {
-      darkBg: '#14192b',
-      darkBg2: '#1d2d45',
-      lightBg: '#f6efe4',
-      lightBg2: '#e7dbcc',
-      primary: '#d62839',
-      secondary: '#1b8ea8',
-      gold: '#f4c63a',
-      cream: '#f6f0e2',
-      muted: '#b8c8d8'
-    },
+    palette: { ...SHARED_CARD_PALETTE, primary: '#FD0002', secondary: '#01B51E' },
     heroArtSrc: '',
     fallbackSheetSrc: './assets/sprites/milipe-reveal-sheet-1.webp',
     fallbackCell: 15,
@@ -281,32 +238,24 @@ export const HERO_CARD_CONFIGS = {
   },
   MILLIPE_ABRACO: {
     id: 'MILLIPE_ABRACO',
-    rosterTag: '★ BORA PRA RUA • LUTADOR 08',
+    heroNum: '08',
+    heroTone: 'green',
+    rosterTag: 'LUTADOR 08',
     tier: 'NÍVEL S',
     stars: 4,
     nameMain: 'MILLIPE',
     nameSub: 'ABRAÇO BONITÃO',
     role: 'Violão, Tinta & Mary',
     traits: [
-      { icon: 'pin', label: 'Cascais • Portugal', color: '#1b8ea8' },
-      { icon: 'star', label: 'Tag-In Jogável [Y]', color: '#d62839' },
-      { icon: 'bolt', label: 'Especial: AUTOCARAVANA', color: '#f0b829' }
+      { icon: 'pin', label: 'Cascais • Portugal', color: '#01B51E' },
+      { icon: 'star', label: 'Tag-In Jogável [Y]', color: '#FD0002' },
+      { icon: 'bolt', label: 'Especial: AUTOCARAVANA', color: '#FED501' }
     ],
     creditLabel: 'EXPLODE:',
     creditValue: 'Abraço Bonitão!!',
     cardDuration: 132,
     videoMaxFrames: 215,
-    palette: {
-      darkBg: '#14192b',
-      darkBg2: '#1d2d45',
-      lightBg: '#f6efe4',
-      lightBg2: '#e7dbcc',
-      primary: '#d62839',
-      secondary: '#1b8ea8',
-      gold: '#f4c63a',
-      cream: '#f6f0e2',
-      muted: '#b8c8d8'
-    },
+    palette: { ...SHARED_CARD_PALETTE, primary: '#01B51E', secondary: '#FD0002' },
     heroArtSrc: '',
     fallbackSheetSrc: './assets/sprites/milipe-reveal-sheet-1.webp',
     fallbackCell: 15,
@@ -315,28 +264,23 @@ export const HERO_CARD_CONFIGS = {
   }
 };
 
-// Cache de imagens e vídeos (carregados uma única vez)
+// Cache de imagens e vídeos (carregados uma única vez; MP4 via fetch -> Blob URL para 100% Mobile/iOS/Android/Offline!)
 const CARD_IMAGES = {};
-const CUTIN_VIDEOS = {};
+const VIDEO_BLOBS = {};
 let preloadedCards = false;
 
-// Pontos pré-calculados para estrelas/partículas da divisória diagonal (Zero-GC!)
-const ARC_SPARKS = [
-  [0.06, 0.14, 1.0], [0.18, 0.28, 0.7], [0.30, 0.42, 1.15],
-  [0.44, 0.56, 0.8], [0.58, 0.68, 1.05], [0.72, 0.79, 0.75],
-  [0.84, 0.89, 1.2], [0.94, 0.96, 0.85]
-];
-
-const HALFTONE_DOTS = [];
-for (let r = 0; r < 14; r++) {
-  for (let c = 0; c < 14; c++) {
-    HALFTONE_DOTS.push([
-      0.46 + c * 0.042 + (r % 2) * 0.021,
-      0.03 + r * 0.072,
-      1.6 + ((c + r) % 3) * 0.85
-    ]);
-  }
-}
+const activeCutin = {
+  pid: '',
+  src: '',
+  el: null,
+  layer: null,
+  wired: false,
+  playing: false,
+  ended: false,
+  failed: false,
+  hasFrame: false,
+  playToken: 0
+};
 
 function loadImageOnce(src) {
   if (!src) return null;
@@ -369,69 +313,124 @@ function getVideoOverrideFor() {
   return '';
 }
 
-function loadCutinVideo(pid, src) {
-  if (!src || typeof document === 'undefined') return null;
-  const effectiveSrc = getVideoOverrideFor() || src;
-  const existing = CUTIN_VIDEOS[pid];
-  if (existing && existing.src === effectiveSrc) return existing;
+function resolveCutinVideoSrc(pid) {
+  const cfg = HERO_CARD_CONFIGS[pid];
+  if (!cfg || !cfg.videoSrc) return '';
+  return getVideoOverrideFor() || cfg.videoSrc;
+}
 
+function getCutinDom() {
+  if (typeof document === 'undefined') return { el: null, layer: null };
+  if (!activeCutin.el) {
+    activeCutin.layer = document.getElementById('explode-cutin-layer');
+    activeCutin.el = document.getElementById('explode-cutin-video');
+    if (!activeCutin.el) {
+      const v = document.createElement('video');
+      v.id = 'explode-cutin-video';
+      v.className = 'explode-cutin-video';
+      v.style.cssText = 'position:fixed;left:0;top:0;width:2px;height:2px;opacity:0.001;pointer-events:none;z-index:-1;';
+      if (document.body) document.body.appendChild(v);
+      activeCutin.el = v;
+    }
+  }
+  const v = activeCutin.el;
+  if (v && !activeCutin.wired) {
+    activeCutin.wired = true;
+    v.muted = true;
+    v.defaultMuted = true;
+    v.setAttribute('muted', '');
+    v.playsInline = true;
+    v.setAttribute('playsinline', '');
+    v.setAttribute('webkit-playsinline', '');
+    v.preload = 'auto';
+    v.loop = false;
+    v.disablePictureInPicture = true;
+    v.disableRemotePlayback = true;
+    const revealFrame = () => {
+      if (!activeCutin.playing) return;
+      activeCutin.hasFrame = true;
+      v.style.opacity = '1';
+    };
+    v.addEventListener('loadeddata', revealFrame);
+    v.addEventListener('playing', revealFrame);
+    v.addEventListener('timeupdate', () => {
+      if (activeCutin.playing && v.currentTime > 0) revealFrame();
+    });
+    v.addEventListener('ended', () => {
+      if (!activeCutin.playing) return;
+      activeCutin.ended = true;
+      activeCutin.playing = false;
+      if (activeCutin.layer) activeCutin.layer.classList.remove('is-active');
+    });
+    v.addEventListener('error', () => {
+      if (!activeCutin.playing) return;
+      activeCutin.failed = true;
+      activeCutin.ended = true;
+      activeCutin.playing = false;
+      if (activeCutin.layer) activeCutin.layer.classList.remove('is-active');
+    });
+  }
+  return { el: activeCutin.el, layer: activeCutin.layer };
+}
+
+function warmCutinBlob(src) {
+  if (!src) return null;
+  if (VIDEO_BLOBS[src]) return VIDEO_BLOBS[src];
   const entry = {
-    src: effectiveSrc,
-    el: null,
+    src,
+    url: '',
     ready: false,
-    failed: false,
-    playing: false,
-    ended: false
+    fetching: true,
+    failed: false
   };
-  CUTIN_VIDEOS[pid] = entry;
-  mountVideoElement(entry);
+  VIDEO_BLOBS[src] = entry;
+  if (typeof fetch !== 'function' || typeof URL === 'undefined' || typeof URL.createObjectURL !== 'function') {
+    entry.url = src;
+    entry.ready = true;
+    entry.fetching = false;
+    return entry;
+  }
+  fetch(src)
+    .then((resp) => {
+      if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+      return resp.blob();
+    })
+    .then((rawBlob) => {
+      const mp4Blob = rawBlob.type === 'video/mp4' ? rawBlob : new Blob([rawBlob], { type: 'video/mp4' });
+      entry.url = URL.createObjectURL(mp4Blob);
+      entry.ready = true;
+      entry.fetching = false;
+    })
+    .catch(() => {
+      // Fallback direto para a URL original (ex.: ambiente sem fetch ou protocolo local)
+      entry.url = src;
+      entry.ready = true;
+      entry.fetching = false;
+    });
   return entry;
 }
 
-function mountVideoElement(entry) {
-  if (entry.el || entry.failed || typeof document === 'undefined') return;
-  const v = document.createElement('video');
-  v.muted = true;
-  v.defaultMuted = true;
-  v.playsInline = true;
-  v.setAttribute('playsinline', '');
-  v.setAttribute('webkit-playsinline', '');
-  v.preload = 'auto';
-  v.loop = false;
-  v.crossOrigin = 'anonymous';
-  v.addEventListener('canplay', () => {
-    entry.ready = true;
-  });
-  v.addEventListener('ended', () => {
-    entry.ended = true;
-    entry.playing = false;
-  });
-  v.addEventListener('error', () => {
-    entry.failed = true;
-    entry.ready = false;
-  });
-  v.src = entry.src;
-  v.load();
-  entry.el = v;
-}
-
-// Aquece sob demanda os assets (imagens + MP4) do lutador ativo sem entupir a rede no boot!
+// Aquece sob demanda os assets (imagens + MP4 em Blob RAM) do lutador ativo sem entupir a rede no boot!
 export function warmHeroCardAssets(pid) {
   const cfg = HERO_CARD_CONFIGS[pid];
   if (!cfg) return;
   if (cfg.heroArtSrc) loadImageOnce(cfg.heroArtSrc);
   if (cfg.fallbackSheetSrc) loadImageOnce(cfg.fallbackSheetSrc);
   if (cfg.ghostPortraitSrc) loadImageOnce(cfg.ghostPortraitSrc);
-  if (cfg.videoSrc) loadCutinVideo(pid, cfg.videoSrc);
+  const src = resolveCutinVideoSrc(pid);
+  if (src) {
+    warmCutinBlob(src);
+    getCutinDom();
+  }
 }
 
 export function preloadHeroCardAssets() {
   if (preloadedCards) return;
   preloadedCards = true;
-  // Pré-carrega apenas as artes estáticas leves das cartelas; vídeos MP4 carregam sob demanda via warmHeroCardAssets(pid)!
   for (const pid in HERO_CARD_CONFIGS) {
     const cfg = HERO_CARD_CONFIGS[pid];
     if (cfg.heroArtSrc) loadImageOnce(cfg.heroArtSrc);
+    if (cfg.fallbackSheetSrc) loadImageOnce(cfg.fallbackSheetSrc);
     if (cfg.ghostPortraitSrc) loadImageOnce(cfg.ghostPortraitSrc);
   }
 }
@@ -445,51 +444,107 @@ export function getHeroCardConfig(pid) {
 }
 
 export function hasReadyCutinVideo(pid) {
-  const entry = CUTIN_VIDEOS[pid];
-  return Boolean(entry && entry.ready && !entry.failed && entry.el && entry.el.readyState >= 2);
+  const src = resolveCutinVideoSrc(pid);
+  if (!src) return false;
+  const blobEntry = VIDEO_BLOBS[src];
+  return Boolean(blobEntry && blobEntry.ready && blobEntry.url);
 }
 
 export function startCutinVideo(pid) {
-  const entry = CUTIN_VIDEOS[pid];
-  if (!entry || !entry.el || entry.failed || !entry.ready) return false;
-  entry.ended = false;
-  entry.playing = true;
+  const src = resolveCutinVideoSrc(pid);
+  if (!src) return false;
+  const blobEntry = warmCutinBlob(src);
+  const { el: v, layer } = getCutinDom();
+  if (!v) return false;
+
+  const srcToUse = (blobEntry && blobEntry.url) ? blobEntry.url : src;
+  const token = ++activeCutin.playToken;
+  activeCutin.pid = pid;
+  activeCutin.src = srcToUse;
+  activeCutin.ended = false;
+  activeCutin.failed = false;
+  activeCutin.playing = true;
+  activeCutin.hasFrame = false;
+
   try {
-    entry.el.currentTime = 0;
-    const p = entry.el.play();
-    if (p && typeof p.catch === 'function') {
-      p.catch(() => {
-        entry.playing = false;
-        entry.ended = true;
+    v.muted = true;
+    v.defaultMuted = true;
+    v.setAttribute('muted', '');
+    v.playsInline = true;
+    v.setAttribute('playsinline', '');
+    v.setAttribute('webkit-playsinline', '');
+    v.style.opacity = '0';
+
+    if (v.getAttribute('data-bpr-src') !== srcToUse) {
+      v.setAttribute('data-bpr-src', srcToUse);
+      v.src = srcToUse;
+      v.load();
+    } else {
+      try { v.currentTime = 0; } catch {}
+    }
+
+    if (layer) layer.classList.add('is-active');
+
+    const p = v.play();
+    if (p && typeof p.then === 'function') {
+      p.then(() => {
+        if (activeCutin.playToken !== token || !activeCutin.playing) return;
+        if (v.readyState >= 2) {
+          activeCutin.hasFrame = true;
+          v.style.opacity = '1';
+        }
+      }).catch(() => {
+        if (activeCutin.playToken !== token) return;
+        activeCutin.failed = true;
+        activeCutin.playing = false;
+        activeCutin.ended = true;
+        if (layer) layer.classList.remove('is-active');
       });
+    } else if (v.readyState >= 2) {
+      activeCutin.hasFrame = true;
+      v.style.opacity = '1';
     }
     return true;
   } catch {
-    entry.playing = false;
-    entry.ended = true;
+    activeCutin.failed = true;
+    activeCutin.playing = false;
+    activeCutin.ended = true;
+    if (layer) layer.classList.remove('is-active');
     return false;
   }
 }
 
-export function stopCutinVideo(pid) {
-  const entry = CUTIN_VIDEOS[pid];
-  if (!entry || !entry.el) return;
-  entry.playing = false;
+export function stopCutinVideo() {
+  activeCutin.playToken++;
+  activeCutin.playing = false;
+  activeCutin.ended = true;
+  activeCutin.hasFrame = false;
+  if (activeCutin.layer) activeCutin.layer.classList.remove('is-active');
+  const v = activeCutin.el;
+  if (!v) return;
   try {
-    entry.el.pause();
-    entry.el.currentTime = 0;
+    v.pause();
+    v.style.opacity = '0';
+    if (v.readyState >= 1) v.currentTime = 0;
   } catch {
     // ignore
   }
 }
 
 export function isCutinVideoDone(pid) {
-  const entry = CUTIN_VIDEOS[pid];
-  if (!entry || !entry.el || entry.failed) return true;
-  return Boolean(entry.ended || entry.el.ended);
+  if (activeCutin.pid && pid && activeCutin.pid !== pid) return true;
+  if (activeCutin.failed || activeCutin.ended) return true;
+  const v = activeCutin.el;
+  if (!v) return true;
+  return Boolean(v.ended || (v.duration > 0.3 && v.currentTime >= v.duration - 0.04));
 }
 
-// ---- Auxiliares de Easing & Formas Vetoriais (Zero-GC)
+export function isCutinVideoShowingFrame() {
+  const v = activeCutin.el;
+  return Boolean(activeCutin.hasFrame || (v && v.readyState >= 2 && v.currentTime > 0));
+}
+
+// ---- Auxiliares de Easing & Blocos 3D Extrudados (Zero-GC)
 function clamp01(v) {
   return v < 0 ? 0 : (v > 1 ? 1 : v);
 }
@@ -499,515 +554,251 @@ function easeOutCubic(t) {
   return 1 - inv * inv * inv;
 }
 
-function easeOutBack(t) {
-  const x = clamp01(t);
-  const c1 = 1.65;
-  const c3 = c1 + 1;
-  return 1 + c3 * Math.pow(x - 1, 3) + c1 * Math.pow(x - 1, 2);
-}
+function drawBpr3D(ctx, x, y, w, h, dx, dy, frontCol, rightCol, botCol, slope) {
+  const tlx = x;
+  const tly = y;
+  const trx = x + w;
+  const try_ = y + w * slope;
+  const brx = trx;
+  const bry = try_ + h;
+  const blx = x;
+  const bly = y + h;
 
-function drawFourPointStar(ctx, x, y, r, color) {
-  ctx.fillStyle = color;
+  ctx.fillStyle = botCol;
   ctx.beginPath();
-  ctx.moveTo(x, y - r);
-  ctx.lineTo(x + r * 0.28, y - r * 0.28);
-  ctx.lineTo(x + r, y);
-  ctx.lineTo(x + r * 0.28, y + r * 0.28);
-  ctx.lineTo(x, y + r);
-  ctx.lineTo(x - r * 0.28, y + r * 0.28);
-  ctx.lineTo(x - r, y);
-  ctx.lineTo(x - r * 0.28, y - r * 0.28);
+  ctx.moveTo(blx, bly);
+  ctx.lineTo(brx, bry);
+  ctx.lineTo(brx + dx, bry + dy);
+  ctx.lineTo(blx + dx, bly + dy);
+  ctx.closePath();
+  ctx.fill();
+
+  ctx.fillStyle = rightCol;
+  ctx.beginPath();
+  ctx.moveTo(trx, try_);
+  ctx.lineTo(trx + dx, try_ + dy);
+  ctx.lineTo(brx + dx, bry + dy);
+  ctx.lineTo(brx, bry);
+  ctx.closePath();
+  ctx.fill();
+
+  ctx.fillStyle = frontCol;
+  ctx.beginPath();
+  ctx.moveTo(tlx, tly);
+  ctx.lineTo(trx, try_);
+  ctx.lineTo(brx, bry);
+  ctx.lineTo(blx, bly);
   ctx.closePath();
   ctx.fill();
 }
 
-function drawFacetedGem(ctx, cx, cy, w, h, pal, tick) {
-  const hw = w * 0.5;
-  const hh = h * 0.5;
-  const pulse = 0.82 + Math.sin(tick * 0.16) * 0.18;
-
-  ctx.save();
-  // Brilho suave atrás do cristal
-  ctx.fillStyle = pal.gold;
-  ctx.globalAlpha = 0.22 * pulse;
-  ctx.beginPath();
-  ctx.moveTo(cx, cy - hh * 1.18);
-  ctx.lineTo(cx + hw * 1.24, cy);
-  ctx.lineTo(cx, cy + hh * 1.18);
-  ctx.lineTo(cx - hw * 1.24, cy);
-  ctx.closePath();
-  ctx.fill();
-  ctx.globalAlpha = 1;
-
-  // Faceta superior-esquerda (luz quente)
-  ctx.fillStyle = '#ffdf78';
-  ctx.beginPath();
-  ctx.moveTo(cx, cy - hh);
-  ctx.lineTo(cx, cy - hh * 0.08);
-  ctx.lineTo(cx - hw, cy);
-  ctx.closePath();
-  ctx.fill();
-
-  // Faceta superior-direita (dourado vivo)
-  ctx.fillStyle = pal.gold;
-  ctx.beginPath();
-  ctx.moveTo(cx, cy - hh);
-  ctx.lineTo(cx + hw, cy);
-  ctx.lineTo(cx, cy - hh * 0.08);
-  ctx.closePath();
-  ctx.fill();
-
-  // Faceta inferior-esquerda (carmesim)
-  ctx.fillStyle = pal.primary;
-  ctx.beginPath();
-  ctx.moveTo(cx - hw, cy);
-  ctx.lineTo(cx, cy - hh * 0.08);
-  ctx.lineTo(cx, cy + hh);
-  ctx.closePath();
-  ctx.fill();
-
-  // Faceta inferior-direita (rubi escuro)
-  ctx.fillStyle = '#991522';
-  ctx.beginPath();
-  ctx.moveTo(cx + hw, cy);
-  ctx.lineTo(cx, cy + hh);
-  ctx.lineTo(cx, cy - hh * 0.08);
-  ctx.closePath();
-  ctx.fill();
-
-  // Losango interno brilhante
-  ctx.fillStyle = '#fff1be';
-  ctx.globalAlpha = 0.45 * pulse;
-  ctx.beginPath();
-  ctx.moveTo(cx, cy - hh * 0.56);
-  ctx.lineTo(cx + hw * 0.44, cy - hh * 0.04);
-  ctx.lineTo(cx, cy + hh * 0.48);
-  ctx.lineTo(cx - hw * 0.44, cy - hh * 0.04);
-  ctx.closePath();
-  ctx.fill();
-  ctx.globalAlpha = 1;
-
-  // Contorno HQ
-  ctx.strokeStyle = '#121626';
-  ctx.lineWidth = 2.2;
-  ctx.beginPath();
-  ctx.moveTo(cx, cy - hh);
-  ctx.lineTo(cx + hw, cy);
-  ctx.lineTo(cx, cy + hh);
-  ctx.lineTo(cx - hw, cy);
-  ctx.closePath();
-  ctx.stroke();
-  ctx.restore();
-}
-
-function drawTraitIcon(ctx, cx, cy, r, kind, bgColor) {
-  ctx.save();
-  ctx.fillStyle = bgColor;
-  ctx.beginPath();
-  ctx.arc(cx, cy, r, 0, Math.PI * 2);
-  ctx.fill();
-  ctx.strokeStyle = '#f6f0e2';
-  ctx.lineWidth = 1.6;
-  ctx.stroke();
-
-  ctx.fillStyle = '#f6f0e2';
-  if (kind === 'pin') {
-    // Ícone de avenida/localização
-    ctx.beginPath();
-    ctx.arc(cx, cy - r * 0.14, r * 0.36, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.beginPath();
-    ctx.moveTo(cx - r * 0.30, cy + r * 0.04);
-    ctx.lineTo(cx + r * 0.30, cy + r * 0.04);
-    ctx.lineTo(cx, cy + r * 0.58);
-    ctx.closePath();
-    ctx.fill();
-    ctx.fillStyle = bgColor;
-    ctx.beginPath();
-    ctx.arc(cx, cy - r * 0.14, r * 0.15, 0, Math.PI * 2);
-    ctx.fill();
-  } else if (kind === 'star') {
-    // Estrela 5 pontas
-    ctx.beginPath();
-    for (let i = 0; i < 10; i++) {
-      const a = -Math.PI * 0.5 + (i * Math.PI) / 5;
-      const rad = i % 2 === 0 ? r * 0.58 : r * 0.25;
-      const px = cx + Math.cos(a) * rad;
-      const py = cy + Math.sin(a) * rad;
-      if (i === 0) ctx.moveTo(px, py);
-      else ctx.lineTo(px, py);
-    }
-    ctx.closePath();
-    ctx.fill();
-  } else if (kind === 'bolt') {
-    // Raio de Especial
-    ctx.beginPath();
-    ctx.moveTo(cx + r * 0.14, cy - r * 0.58);
-    ctx.lineTo(cx - r * 0.36, cy + r * 0.06);
-    ctx.lineTo(cx + r * 0.02, cy + r * 0.06);
-    ctx.lineTo(cx - r * 0.14, cy + r * 0.58);
-    ctx.lineTo(cx + r * 0.36, cy - r * 0.06);
-    ctx.lineTo(cx - r * 0.02, cy - r * 0.06);
-    ctx.closePath();
-    ctx.fill();
-  } else {
-    // Emblema de classe (escudo/punho estilizado)
-    ctx.beginPath();
-    ctx.moveTo(cx, cy - r * 0.55);
-    ctx.lineTo(cx + r * 0.45, cy - r * 0.18);
-    ctx.lineTo(cx + r * 0.32, cy + r * 0.48);
-    ctx.lineTo(cx, cy + r * 0.62);
-    ctx.lineTo(cx - r * 0.32, cy + r * 0.48);
-    ctx.lineTo(cx - r * 0.45, cy - r * 0.18);
-    ctx.closePath();
-    ctx.fill();
-  }
-  ctx.restore();
-}
-
-// ---- Desenha a Cartela de Apresentação estilo AFK Journey (60fps, 100% responsivo!)
+// ---- Showcase Isométrico 3D Extrudado (60fps, Zero-GC, zero contornos!)
 export function drawHeroPresentationCard(ctx, cw, ch, pid, timer, duration = 102, reduceFlash = false, holdEnd = false) {
   const cfg = HERO_CARD_CONFIGS[pid];
   if (!cfg) return;
   if (!preloadedCards) preloadHeroCardAssets();
 
-  const pal = cfg.palette;
   const dur = Math.max(30, duration || cfg.cardDuration || 102);
   const t = Math.max(0, timer);
-  const p = holdEnd ? Math.min(0.65, t / dur) : clamp01(t / dur);
-
-  // Timings escalonados (entrada elástica rápida -> leitura cristalina -> saída whip!)
-  const bgSlide = easeOutCubic(t / 10);
   const exitP = holdEnd ? 0 : clamp01((t - (dur - 12)) / 12);
-  const heroIn = easeOutBack((t - 3) / 16);
-  const titleIn = easeOutCubic((t - 5) / 11);
-  const roleIn = easeOutCubic((t - 10) / 10);
 
-  // Coordenadas da divisão diagonal curva (igual ao Grezhul!)
-  const splitTopX = cw * (0.55 - (1 - bgSlide) * 0.25);
-  const splitBotX = cw * (0.42 - (1 - bgSlide) * 0.25);
-  const curveCtrlX = cw * (0.43 - (1 - bgSlide) * 0.20);
-  const curveCtrlY = ch * 0.46;
+  const kickerIn = easeOutCubic(t / 10);
+  const nameIn = easeOutCubic((t - 2) / 11);
+  const movesIn = easeOutCubic((t - 5) / 12);
+  const stageIn = easeOutCubic((t - 1) / 12);
+  const heroIn = easeOutCubic((t - 4) / 13);
+
+  const slope = -0.055;
+  const colX = cw * 0.05;
+  const colW = cw * 0.44;
+
+  const grn = CANON_PALETTES.green;
+  const yel = CANON_PALETTES.yellow;
+  const blu = CANON_PALETTES.blue;
+  const red = CANON_PALETTES.red;
+  const heroPal = CANON_PALETTES[cfg.heroTone] || red;
+  const offWhite = CANON_PALETTES.white.front;
 
   ctx.save();
 
-  // 1. FUNDO DIREITO CLARO (Papel Comic Creme + Halftone + Raios sutis)
-  const rightGrad = ctx.createRadialGradient(cw * 0.76, ch * 0.46, ch * 0.08, cw * 0.72, ch * 0.50, cw * 0.62);
-  rightGrad.addColorStop(0, pal.lightBg);
-  rightGrad.addColorStop(1, pal.lightBg2);
-  ctx.fillStyle = rightGrad;
+  // 1. FUNDO SÓLIDO CHAPADO #0A142E (zero gradiente, zero halftone, zero ruído!)
+  ctx.fillStyle = CANON_PALETTES.ink;
   ctx.fillRect(0, 0, cw, ch);
 
-  // Raios de velocidade suaves no painel claro atrás do herói
+  // 2. PALCO DIREITO: BLOCO ISOMÉTRICO AMARELO 3D EXTRUDADO (x = 52%..95%)
+  const stageSlideX = (1 - stageIn) * (cw * 0.30);
+  const stageX = cw * 0.525 + stageSlideX;
+  const stageW = cw * 0.415;
+  const stageH = ch * 0.68;
+  const stageY = ch * 0.195;
+
   ctx.save();
-  ctx.fillStyle = 'rgba(229, 36, 50, 0.055)';
-  const rayCx = cw * 0.74;
-  const rayCy = ch * 0.48;
-  for (let i = 0; i < 12; i++) {
-    const a0 = (i / 12) * Math.PI * 2 + t * 0.0025;
-    const a1 = a0 + 0.11;
-    ctx.beginPath();
-    ctx.moveTo(rayCx, rayCy);
-    ctx.lineTo(rayCx + Math.cos(a0) * cw, rayCy + Math.sin(a0) * cw);
-    ctx.lineTo(rayCx + Math.cos(a1) * cw, rayCy + Math.sin(a1) * cw);
-    ctx.closePath();
-    ctx.fill();
-  }
-  ctx.restore();
+  ctx.globalAlpha = clamp01(stageIn * 1.4);
+  drawBpr3D(ctx, stageX, stageY, stageW, stageH, 10, 9, yel.front, yel.right, yel.bot, slope);
 
-  // Pontinhos comic halftone na metade direita
-  ctx.fillStyle = 'rgba(18, 22, 38, 0.065)';
-  for (let i = 0; i < HALFTONE_DOTS.length; i++) {
-    const d = HALFTONE_DOTS[i];
-    ctx.beginPath();
-    ctx.arc(d[0] * cw, d[1] * ch, d[2], 0, Math.PI * 2);
-    ctx.fill();
-  }
-
-  // 4 losangos decorativos sutis no canto superior direito (assinatura do card AFK Journey!)
-  for (let i = 0; i < 4; i++) {
-    const sx = cw * 0.84 + i * (cw * 0.032);
-    const sy = ch * 0.085;
-    const pulse = 0.65 + 0.35 * Math.sin(t * 0.12 + i * 0.9);
-    drawFourPointStar(ctx, sx, sy, ch * 0.017 * pulse, i === 0 ? pal.primary : '#485269');
-  }
-
-  // 2. PAINEL ESQUERDO ESCURO COM CURVA DINÂMICA + SILHUETA FANTASMA GIGANTE!
-  ctx.save();
+  // Sombra plana de aterramento no piso do bloco amarelo (zero shadowBlur!)
+  const stageFloorX = stageX + stageW * 0.50;
+  const stageFloorY = stageY + stageW * 0.50 * slope + stageH * 0.87;
+  ctx.fillStyle = 'rgba(10, 20, 46, 0.20)';
   ctx.beginPath();
-  ctx.moveTo(0, 0);
-  ctx.lineTo(splitTopX, 0);
-  ctx.quadraticCurveTo(curveCtrlX, curveCtrlY, splitBotX, ch);
-  ctx.lineTo(0, ch);
-  ctx.closePath();
-  ctx.clip();
-
-  const leftGrad = ctx.createLinearGradient(0, 0, cw * 0.58, ch);
-  leftGrad.addColorStop(0, pal.darkBg);
-  leftGrad.addColorStop(0.58, pal.darkBg2);
-  leftGrad.addColorStop(1, '#0e1220');
-  ctx.fillStyle = leftGrad;
-  ctx.fillRect(0, 0, cw, ch);
-
-  // Silhueta fantasma gigante do close-up no fundo escuro (idêntico ao Grezhul!)
-  const ghostImg = CARD_IMAGES[cfg.ghostPortraitSrc];
-  if (ghostImg && ghostImg._ready && ghostImg.naturalWidth > 0) {
-    const gh = ch * 1.18;
-    const gw = gh * (ghostImg.naturalWidth / ghostImg.naturalHeight);
-    ctx.save();
-    ctx.globalAlpha = 0.14 * bgSlide;
-    ctx.drawImage(ghostImg, -gw * 0.16, -ch * 0.06, gw, gh);
-    ctx.restore();
-    // Véu azul-marinho por cima pra manter leitura 100% cristalina do texto
-    ctx.fillStyle = 'rgba(18, 22, 38, 0.56)';
-    ctx.fillRect(0, 0, cw * 0.62, ch);
-  }
-
-  // Faixa de energia curvilínea na base esquerda (como a chama verde na base do Grezhul)
-  ctx.fillStyle = pal.secondary;
-  ctx.globalAlpha = 0.88;
-  ctx.beginPath();
-  ctx.moveTo(-10, ch);
-  ctx.quadraticCurveTo(cw * 0.16, ch * 0.87 + Math.sin(t * 0.14) * 5, cw * 0.36, ch * 0.94);
-  ctx.quadraticCurveTo(cw * 0.44, ch * 0.97, cw * 0.48, ch + 8);
-  ctx.closePath();
+  ctx.ellipse(stageFloorX, stageFloorY, stageW * 0.28, ch * 0.030, 0, 0, Math.PI * 2);
   ctx.fill();
-
-  ctx.fillStyle = pal.primary;
-  ctx.globalAlpha = 0.85;
-  ctx.beginPath();
-  ctx.moveTo(-10, ch);
-  ctx.quadraticCurveTo(cw * 0.11, ch * 0.92 + Math.cos(t * 0.16) * 4, cw * 0.28, ch * 0.97);
-  ctx.lineTo(cw * 0.34, ch + 8);
-  ctx.closePath();
-  ctx.fill();
-  ctx.globalAlpha = 1;
   ctx.restore();
 
-  // 3. FAIA / ARCO DE ENERGIA NA DIVISÓRIA DIAGONAL (Vermelho + Verde + Dourado + Estrelas!)
-  ctx.save();
-  // Arco principal carmesim
-  ctx.strokeStyle = pal.primary;
-  ctx.lineWidth = Math.max(8, cw * 0.015);
-  ctx.lineCap = 'round';
-  ctx.beginPath();
-  ctx.moveTo(splitTopX + 10, -10);
-  ctx.quadraticCurveTo(curveCtrlX + 12, curveCtrlY, splitBotX + 10, ch + 10);
-  ctx.stroke();
-
-  // Contraluz esmeralda vibrante (Paleta Palestina/Brasil!)
-  ctx.strokeStyle = pal.secondary;
-  ctx.lineWidth = Math.max(4, cw * 0.0075);
-  ctx.beginPath();
-  ctx.moveTo(splitTopX + 20, -10);
-  ctx.quadraticCurveTo(curveCtrlX + 22, curveCtrlY, splitBotX + 20, ch + 10);
-  ctx.stroke();
-
-  // Traço preto HQ firme separando o painel escuro
-  ctx.strokeStyle = '#121626';
-  ctx.lineWidth = Math.max(5, cw * 0.009);
-  ctx.beginPath();
-  ctx.moveTo(splitTopX, -10);
-  ctx.quadraticCurveTo(curveCtrlX, curveCtrlY, splitBotX, ch + 10);
-  ctx.stroke();
-
-  // Fio fino dourado brilhante
-  ctx.strokeStyle = pal.gold;
-  ctx.lineWidth = 2.2;
-  ctx.beginPath();
-  ctx.moveTo(splitTopX + 4, -10);
-  ctx.quadraticCurveTo(curveCtrlX + 5, curveCtrlY, splitBotX + 4, ch + 10);
-  ctx.stroke();
-
-  // Estrelinhas correndo ao longo da curva diagonal
-  for (let i = 0; i < ARC_SPARKS.length; i++) {
-    const sp = ARC_SPARKS[i];
-    const u = (sp[0] + t * 0.008) % 1;
-    const inv = 1 - u;
-    const bx = inv * inv * splitTopX + 2 * inv * u * curveCtrlX + u * u * splitBotX + 14;
-    const by = inv * inv * 0 + 2 * inv * u * curveCtrlY + u * u * ch;
-    const sr = Math.max(4, ch * 0.015) * sp[2] * (0.7 + 0.3 * Math.sin(t * 0.22 + i));
-    drawFourPointStar(ctx, bx, by, sr, i % 2 === 0 ? pal.gold : pal.cream);
-  }
-  ctx.restore();
-
-  // 4. ARTE DO HERÓI ESTOURANDO NA METADE DIREITA (sobrepondo a divisória diagonal!)
+  // 3. PERSONAGEM ENQUADRADO NO PALCO DIREITO (shadowBlur = 0, aterrado sobre o bloco amarelo!)
   const heroArt = CARD_IMAGES[cfg.heroArtSrc];
   const fallbackSheet = CARD_IMAGES[cfg.fallbackSheetSrc];
-  const floatY = Math.sin(t * 0.09) * 4.5;
-  const heroSlideX = (1 - heroIn) * (cw * 0.34);
-  const heroScale = 0.88 + 0.12 * Math.min(1.06, heroIn);
+  const floatY = Math.sin(t * 0.08) * 3.0;
+  const heroSlideX = (1 - heroIn) * (cw * 0.26);
+  const heroScale = 0.94 + 0.06 * heroIn;
+  const anchorX = cw * 0.735 + heroSlideX;
+  const anchorBottomY = stageY + stageW * 0.50 * slope + stageH * 0.88 + floatY;
 
   ctx.save();
+  ctx.globalAlpha = clamp01(heroIn * 1.35);
+  ctx.shadowBlur = 0;
   if (heroArt && heroArt._ready && heroArt.naturalWidth > 0) {
-    const targetH = ch * 0.96 * heroScale;
+    const targetH = ch * 0.82 * heroScale;
     const targetW = targetH * (heroArt.naturalWidth / heroArt.naturalHeight);
-    const hx = cw * 0.725 - targetW * 0.5 + heroSlideX;
-    const hy = ch * 0.53 - targetH * 0.5 + floatY;
-
-    // Aura/Rim-light atrás da silhueta
-    ctx.save();
-    ctx.shadowColor = pal.primary;
-    ctx.shadowBlur = 18;
-    ctx.drawImage(heroArt, hx, hy, targetW, targetH);
-    ctx.restore();
-
-    // Desenho principal ultra nítido
-    ctx.drawImage(heroArt, hx, hy, targetW, targetH);
+    const maxStageW = cw * 0.44;
+    const fitScale = targetW > maxStageW ? (maxStageW / targetW) : 1;
+    const dw = targetW * fitScale;
+    const dh = targetH * fitScale;
+    ctx.drawImage(heroArt, anchorX - dw * 0.5, anchorBottomY - dh + ch * 0.03, dw, dh);
   } else if (fallbackSheet && fallbackSheet._ready && fallbackSheet.naturalWidth > 0) {
-    // Fallback imediato usando a pose épica fazendo "L" (célula 15 da Folha 1)
     const cellW = fallbackSheet.naturalWidth / 4;
     const cellH = fallbackSheet.naturalHeight / 4;
     const ci = cfg.fallbackCell || 15;
-    const targetH = ch * 0.92 * heroScale;
+    const targetH = ch * 0.80 * heroScale;
     const targetW = targetH * (cellW / cellH);
-    const hx = cw * 0.72 + heroSlideX;
-    const hy = ch * 0.53 + floatY;
-    ctx.translate(hx, hy);
-    ctx.scale(-1, 1); // Olhando para a esquerda/centro, de frente pro texto do card!
-    ctx.shadowColor = pal.primary;
-    ctx.shadowBlur = 16;
+    const maxStageW = cw * 0.44;
+    const fitScale = targetW > maxStageW ? (maxStageW / targetW) : 1;
+    const dw = targetW * fitScale;
+    const dh = targetH * fitScale;
+    ctx.translate(anchorX, anchorBottomY - dh * 0.5 + ch * 0.02);
+    ctx.scale(-1, 1);
     ctx.drawImage(
       fallbackSheet,
       (ci % 4) * cellW, ((ci / 4) | 0) * cellH, cellW, cellH,
-      -targetW * 0.5, -targetH * 0.5, targetW, targetH
+      -dw * 0.5, -dh * 0.5, dw, dh
     );
   }
   ctx.restore();
 
-  // 5. TIPOGRAFIA E INSÍGNIAS DO PAINEL ESQUERDO (Hierarquia exata do AFK Journey!)
-  const leftX = cw * 0.055;
-  const textX = cw * 0.118;
-  const titleOffsetX = -(1 - titleIn) * 48;
-
+  // 4. COLUNA ESQUERDA (x = 5%..49%): 3 BLOCOS 3D EMPILHADOS SEM CONTORNO!
+  // Bloco 1 — Kicker Verde ("LUTADOR XX • ROLE")
+  const kSlideX = -(1 - kickerIn) * (cw * 0.28);
+  const kX = colX + kSlideX;
+  const kY = ch * 0.135;
+  const kW = colW * 0.90;
+  const kH = Math.max(30, Math.round(ch * 0.088));
   ctx.save();
-  ctx.globalAlpha = clamp01(titleIn * 1.25);
-
-  // Tag discreta "BORA PRA RUA • LUTADOR 0X" no topo esquerdo
-  const tagSize = Math.max(9, Math.round(ch * 0.023));
-  ctx.font = `900 ${tagSize}px ${FONT_UI}`;
-  ctx.fillStyle = pal.gold;
+  ctx.globalAlpha = clamp01(kickerIn * 1.4);
+  drawBpr3D(ctx, kX, kY, kW, kH, 6, 5, grn.front, grn.right, grn.bot, slope);
+  ctx.translate(kX, kY);
+  ctx.transform(1, slope, 0, 1, 0, 0);
+  const kickerLabel = `LUTADOR ${cfg.heroNum || '01'} • ${String(cfg.role || '').toUpperCase()}`;
+  const kFontSz = Math.max(13, Math.round(kH * 0.50));
+  ctx.font = `900 ${kFontSz}px ${FONT_UI}`;
+  ctx.fillStyle = offWhite;
   ctx.textAlign = 'left';
   ctx.textBaseline = 'middle';
-  ctx.fillText(cfg.rosterTag || '★ BORA PRA RUA', leftX + titleOffsetX * 0.4, ch * 0.078);
-
-  // Cristal lapidado à esquerda do nome (igual ao cristal laranja do Grezhul!)
-  const gemX = leftX + cw * 0.024 + titleOffsetX * 0.8;
-  const gemY = ch * 0.255;
-  drawFacetedGem(ctx, gemX, gemY, cw * 0.044, ch * 0.175, pal, t);
-
-  // Linha NÍVEL S + 4 estrelas
-  const tierY = ch * 0.175;
-  drawTraitIcon(ctx, textX + 10 + titleOffsetX, tierY, Math.max(9, ch * 0.022), 'star', pal.primary);
-  const tierSize = Math.max(13, Math.round(ch * 0.036));
-  ctx.font = `italic 900 ${tierSize}px ${FONT_UI}`;
-  ctx.fillStyle = pal.gold;
-  ctx.fillText(cfg.tier, textX + 26 + titleOffsetX, tierY + 1);
-
-  const tierW = ctx.measureText(cfg.tier).width;
-  for (let i = 0; i < (cfg.stars || 4); i++) {
-    const starDelay = clamp01((t - (14 + i * 3)) / 8);
-    const stX = textX + 38 + tierW + i * (ch * 0.032) + titleOffsetX;
-    const sr = Math.max(4.5, ch * 0.014) * starDelay;
-    if (sr > 0.5) drawFourPointStar(ctx, stX, tierY, sr, pal.cream);
-  }
-
-  // NOME PRINCIPAL ("GOSTOSO")
-  const mainNameSize = Math.max(28, Math.round(ch * 0.104));
-  ctx.font = `900 ${mainNameSize}px ${FONT_DISPLAY}`;
-  const nameY = ch * 0.275;
-  const nameGrad = ctx.createLinearGradient(0, nameY - mainNameSize * 0.5, 0, nameY + mainNameSize * 0.5);
-  nameGrad.addColorStop(0, '#faf5e6');
-  nameGrad.addColorStop(0.55, '#f6e1a8');
-  nameGrad.addColorStop(1, '#e8a848');
-
-  ctx.lineJoin = 'round';
-  ctx.lineWidth = Math.max(5, mainNameSize * 0.12);
-  ctx.strokeStyle = '#0f1321';
-  ctx.strokeText(cfg.nameMain, textX + titleOffsetX, nameY, cw * 0.34);
-  ctx.fillStyle = nameGrad;
-  ctx.fillText(cfg.nameMain, textX + titleOffsetX, nameY, cw * 0.34);
-
-  // SUBTÍTULO ("DA PAULISTA")
-  const subNameSize = Math.max(15, Math.round(ch * 0.049));
-  ctx.font = `900 ${subNameSize}px ${FONT_DISPLAY}`;
-  const subY = ch * 0.358;
-  ctx.lineWidth = Math.max(3.5, subNameSize * 0.14);
-  ctx.strokeStyle = '#0f1321';
-  ctx.strokeText(cfg.nameSub, textX + 2 + titleOffsetX, subY, cw * 0.33);
-  ctx.fillStyle = pal.cream;
-  ctx.fillText(cfg.nameSub, textX + 2 + titleOffsetX, subY, cw * 0.33);
+  ctx.fillText(kickerLabel, 14, kH * 0.53, kW - 26);
   ctx.restore();
 
-  // CLASSE + LINHA PONTILHADA + 3 ATRIBUTOS (entrada escalonada!)
-  const roleOffsetX = -(1 - roleIn) * 34;
-  const roleY = ch * 0.475;
+  // Bloco 2 — Placa do Lutador (Cor Canônica do Herói)
+  const nSlideX = -(1 - nameIn) * (cw * 0.32);
+  const nX = colX + nSlideX;
+  const nY = kY + kH + ch * 0.032;
+  const nW = colW;
+  const nH = Math.max(88, Math.round(ch * 0.245));
   ctx.save();
-  ctx.globalAlpha = clamp01(roleIn * 1.2);
-  drawTraitIcon(ctx, leftX + 16 + roleOffsetX, roleY, Math.max(12, ch * 0.032), 'role', pal.primary);
-  const roleSize = Math.max(16, Math.round(ch * 0.044));
-  ctx.font = `800 ${roleSize}px ${FONT_UI}`;
-  ctx.fillStyle = pal.cream;
+  ctx.globalAlpha = clamp01(nameIn * 1.4);
+  drawBpr3D(ctx, nX, nY, nW, nH, 9, 8, heroPal.front, heroPal.right, heroPal.bot, slope);
+  ctx.translate(nX, nY);
+  ctx.transform(1, slope, 0, 1, 0, 0);
   ctx.textAlign = 'left';
   ctx.textBaseline = 'middle';
-  ctx.fillText(cfg.role, leftX + 40 + roleOffsetX, roleY + 1, cw * 0.36);
+  const mainSz = Math.max(30, Math.round(nH * 0.48));
+  ctx.font = `900 ${mainSz}px ${FONT_DISPLAY}`;
+  ctx.fillStyle = offWhite;
+  ctx.fillText(String(cfg.nameMain || '').toUpperCase(), 16, nH * 0.36, nW - 30);
 
-  // Divisória pontilhada elegante (igual ao Grezhul!)
-  const divY = ch * 0.535;
-  ctx.fillStyle = 'rgba(246, 240, 226, 0.38)';
-  const dotCount = 26;
-  const dotSpan = cw * 0.32;
-  for (let i = 0; i < dotCount; i++) {
-    ctx.fillRect(leftX + 6 + (i / dotCount) * dotSpan + roleOffsetX, divY, 2.5, 2);
-  }
+  const subSz = Math.max(16, Math.round(nH * 0.24));
+  ctx.font = `900 ${subSz}px ${FONT_DISPLAY}`;
+  ctx.fillStyle = yel.front;
+  ctx.fillText(String(cfg.nameSub || '').toUpperCase(), 16, nH * 0.74, nW - 30);
   ctx.restore();
 
-  // 3 Linhas de atributos
-  const traitSize = Math.max(13, Math.round(ch * 0.033));
-  for (let i = 0; i < cfg.traits.length; i++) {
-    const tr = cfg.traits[i];
-    const trIn = easeOutCubic((t - (13 + i * 3)) / 8);
-    const trX = leftX + 14 - (1 - trIn) * 28;
-    const trY = ch * (0.60 + i * 0.072);
-    ctx.save();
-    ctx.globalAlpha = clamp01(trIn * 1.25);
-    drawTraitIcon(ctx, trX, trY, Math.max(9, ch * 0.022), tr.icon, tr.color);
-    ctx.font = `700 ${traitSize}px ${FONT_UI}`;
-    ctx.fillStyle = pal.cream;
-    ctx.textAlign = 'left';
-    ctx.textBaseline = 'middle';
-    ctx.fillText(tr.label, trX + Math.max(18, ch * 0.042), trY + 1, cw * 0.34);
-    ctx.restore();
-  }
-
-  // Assinatura final no rodapé esquerdo (mesma posição de "CV: Darrel J. Delfin"!)
-  const credIn = easeOutCubic((t - 20) / 10);
-  const credY = ch * 0.855;
-  const credSize = Math.max(13, Math.round(ch * 0.034));
+  // Bloco 3 — Identidade & Golpes (Azul 3D #0034D0 / #002EB2 / #002497)
+  const mSlideX = -(1 - movesIn) * (cw * 0.34);
+  const mX = colX + mSlideX;
+  const mY = nY + nH + ch * 0.036;
+  const mW = colW * 0.96;
+  const mH = Math.max(120, Math.round(ch * 0.345));
   ctx.save();
-  ctx.globalAlpha = clamp01(credIn * 1.25);
-  ctx.font = `900 ${credSize}px ${FONT_UI}`;
-  ctx.fillStyle = pal.gold;
+  ctx.globalAlpha = clamp01(movesIn * 1.4);
+  drawBpr3D(ctx, mX, mY, mW, mH, 8, 7, blu.front, blu.right, blu.bot, slope);
+  ctx.translate(mX, mY);
+  ctx.transform(1, slope, 0, 1, 0, 0);
+
+  const rowFontSz = Math.max(14, Math.round(mH * 0.148));
+  const pipSize = 6;
+  const textX = 30;
+  const maxRowW = mW - 44;
   ctx.textAlign = 'left';
   ctx.textBaseline = 'middle';
-  ctx.fillText(cfg.creditLabel, leftX + 4 - (1 - credIn) * 20, credY);
-  const clw = ctx.measureText(cfg.creditLabel).width;
-  ctx.font = `800 ${credSize}px ${FONT_UI}`;
-  ctx.fillStyle = pal.cream;
-  ctx.fillText(cfg.creditValue, leftX + 12 + clw - (1 - credIn) * 20, credY, cw * 0.25);
+
+  const row0Text = String((cfg.traits && cfg.traits[0] && cfg.traits[0].label) || cfg.role || '').toUpperCase();
+  const row1Text = String((cfg.traits && cfg.traits[2] && cfg.traits[2].label) || (cfg.traits && cfg.traits[1] && cfg.traits[1].label) || '').toUpperCase();
+  const row2Text = `${String(cfg.creditLabel || 'EXPLODE:').toUpperCase()} ${String(cfg.creditValue || '').toUpperCase()}`;
+
+  // Linha 1: Origem / Cenário
+  const r0Y = mH * 0.23;
+  ctx.fillStyle = grn.front;
+  ctx.fillRect(16, r0Y - pipSize * 0.5, pipSize, pipSize);
+  ctx.font = `900 ${rowFontSz}px ${FONT_UI}`;
+  ctx.fillStyle = offWhite;
+  ctx.fillText(row0Text, textX, r0Y + 1, maxRowW);
+
+  // Linha 2: Especial
+  const r1Y = mH * 0.50;
+  ctx.fillStyle = red.front;
+  ctx.fillRect(16, r1Y - pipSize * 0.5, pipSize, pipSize);
+  ctx.font = `900 ${rowFontSz}px ${FONT_UI}`;
+  ctx.fillStyle = offWhite;
+  ctx.fillText(row1Text, textX, r1Y + 1, maxRowW);
+
+  // Linha 3: EXPLODE destacado em Amarelo Canônico (#FED501)
+  const r2Y = mH * 0.77;
+  ctx.fillStyle = yel.front;
+  ctx.fillRect(16, r2Y - pipSize * 0.5, pipSize, pipSize);
+  ctx.font = `900 ${rowFontSz}px ${FONT_UI}`;
+  ctx.fillStyle = yel.front;
+  ctx.fillText(row2Text, textX, r2Y + 1, maxRowW);
   ctx.restore();
 
-  // 6. FLASH DE IMPACTO NA ENTRADA + WIPE DIAGONAL NA SAÍDA
-  if (!reduceFlash && t < 8) {
-    const fa = (1 - t / 8) * 0.58;
-    ctx.fillStyle = `rgba(246, 240, 226, ${fa.toFixed(3)})`;
+  // 5. FLASH SUAVE NA ENTRADA + WIPE DIAGONAL 3D SEM CONTORNO NA SAÍDA
+  if (!reduceFlash && t < 7) {
+    const fa = (1 - t / 7) * 0.42;
+    ctx.fillStyle = `rgba(246, 247, 242, ${fa.toFixed(3)})`;
     ctx.fillRect(0, 0, cw, ch);
   }
 
   if (exitP > 0.01) {
-    // Corte diagonal energético fechando a cartela pro mini-vídeo / EXPLODE!
     const wX = cw * (1.25 - exitP * 1.55);
-    ctx.fillStyle = pal.darkBg;
+    // Faixa vermelha 3D de corte diagonal (polígono sólido, zero stroke!)
+    ctx.fillStyle = red.front;
+    ctx.beginPath();
+    ctx.moveTo(wX + cw * 0.16, 0);
+    ctx.lineTo(wX + cw * 0.22, 0);
+    ctx.lineTo(wX - cw * 0.12, ch);
+    ctx.lineTo(wX - cw * 0.18, ch);
+    ctx.closePath();
+    ctx.fill();
+
+    // Fechamento azul-marinho #0A142E
+    ctx.fillStyle = CANON_PALETTES.ink;
     ctx.beginPath();
     ctx.moveTo(wX + cw * 0.20, 0);
     ctx.lineTo(cw + 40, 0);
@@ -1016,16 +807,9 @@ export function drawHeroPresentationCard(ctx, cw, ch, pid, timer, duration = 102
     ctx.closePath();
     ctx.fill();
 
-    ctx.strokeStyle = pal.primary;
-    ctx.lineWidth = Math.max(8, cw * 0.016);
-    ctx.beginPath();
-    ctx.moveTo(wX + cw * 0.20, -10);
-    ctx.lineTo(wX - cw * 0.14, ch + 10);
-    ctx.stroke();
-
     if (!reduceFlash && exitP > 0.72) {
-      const fOut = ((exitP - 0.72) / 0.28) * 0.65;
-      ctx.fillStyle = `rgba(246, 240, 226, ${fOut.toFixed(3)})`;
+      const fOut = ((exitP - 0.72) / 0.28) * 0.55;
+      ctx.fillStyle = `rgba(246, 247, 242, ${fOut.toFixed(3)})`;
       ctx.fillRect(0, 0, cw, ch);
     }
   }
@@ -1033,50 +817,33 @@ export function drawHeroPresentationCard(ctx, cw, ch, pid, timer, duration = 102
   ctx.restore();
 }
 
-// ---- Desenha o Mini-Vídeo 3s de Cut-In do Google Flow em tela cheia no Canvas!
+// ---- Desenha o Mini-Vídeo 3s de Cut-In limpo em tela cheia no Canvas (zero barras/linhas!)
 export function drawCutinVideoFrame(ctx, cw, ch, pid, timer, maxFrames = 210, reduceFlash = false) {
-  const cfg = HERO_CARD_CONFIGS[pid];
-  const pal = cfg ? cfg.palette : { darkBg: '#121626', primary: '#e52432', secondary: '#1ba350', gold: '#f4c63a' };
-  const entry = CUTIN_VIDEOS[pid];
+  const v = activeCutin.el;
 
   ctx.save();
-  ctx.fillStyle = pal.darkBg;
+  ctx.fillStyle = CANON_PALETTES.ink;
   ctx.fillRect(0, 0, cw, ch);
 
-  if (entry && entry.el && entry.el.readyState >= 2 && entry.el.videoWidth > 0) {
-    const v = entry.el;
+  if (v && v.readyState >= 2 && v.videoWidth > 0) {
     const vw = v.videoWidth;
     const vh = v.videoHeight;
-    // Cover proporcional (16:9 no canvas 840x480 sem esticar nem cortar ação central)
     const scale = Math.max(cw / vw, ch / vh);
     const dw = vw * scale;
     const dh = vh * scale;
     ctx.drawImage(v, (cw - dw) * 0.5, (ch - dh) * 0.5, dw, dh);
   }
 
-  // Moldura cinematográfica sutil estilo Ultimate de anime (barras finas + brilho temático)
-  const barH = Math.max(10, Math.round(ch * 0.036));
-  ctx.fillStyle = pal.darkBg;
-  ctx.fillRect(0, 0, cw, barH);
-  ctx.fillRect(0, ch - barH, cw, barH);
-
-  ctx.fillStyle = pal.primary;
-  ctx.fillRect(0, barH, cw, 2.5);
-  ctx.fillStyle = pal.secondary;
-  ctx.fillRect(0, ch - barH - 2.5, cw, 2.5);
-
-  // Flash rápido de abertura (0..7f)
   if (!reduceFlash && timer < 7) {
-    const fa = (1 - timer / 7) * 0.62;
-    ctx.fillStyle = `rgba(246, 240, 226, ${fa.toFixed(3)})`;
+    const fa = (1 - timer / 7) * 0.56;
+    ctx.fillStyle = `rgba(246, 247, 242, ${fa.toFixed(3)})`;
     ctx.fillRect(0, 0, cw, ch);
   }
 
-  // Flash de transição no encerramento do vídeo pro impacto no Biro!
   const remaining = maxFrames - timer;
   if (!reduceFlash && remaining <= 6) {
-    const fa = clamp01(1 - remaining / 6) * 0.72;
-    ctx.fillStyle = `rgba(246, 240, 226, ${fa.toFixed(3)})`;
+    const fa = clamp01(1 - remaining / 6) * 0.68;
+    ctx.fillStyle = `rgba(246, 247, 242, ${fa.toFixed(3)})`;
     ctx.fillRect(0, 0, cw, ch);
   }
 

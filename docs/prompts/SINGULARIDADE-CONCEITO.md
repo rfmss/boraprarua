@@ -1,7 +1,20 @@
 # SINGULARIDADE — Documento de Conceito, Direção de Arte & Arquitetura (Protótipo de Ponta)
 
-> **Status:** Conceito aprovado em deliberação (22/12/2026) — pronto para fechar as 3 decisões abertas e iniciar o protótipo na próxima sessão.
+> **Status:** Conceito aprovado em deliberação (22/12/2026) + **Bíblia Mestre anexada** ([`docs/BIBLIA-MESTRE-PERSONAGENS-ANIMACAO-v1.pdf`](../BIBLIA-MESTRE-PERSONAGENS-ANIMACAO-v1.pdf), 10 páginas com referências visuais, anatomia *action figure*, 6 pilares de animação e protocolo *Dimensional Break*).
 > **Papel no Projeto:** Personagem-laboratório (*vanguard fighter*) do **Bora Pra Rua**. Sempre que o jogo receber uma evolução de motor, animação ou mecânica, o **Singularidade** será o primeiro a receber e demonstrar a novidade.
+
+## 0. Documento Fundacional & 5 Folhas `4×4` Já Arquivadas (Prontas para Integrar!)
+
+- **Bíblia Mestre Oficial:** [`docs/BIBLIA-MESTRE-PERSONAGENS-ANIMACAO-v1.pdf`](../BIBLIA-MESTRE-PERSONAGENS-ANIMACAO-v1.pdf)
+- **Visual Definido (Materializado nas 5 folhas RGBA):** entidade cósmica escultórica em obsidiana/metal líquido com **núcleo de buraco negro no peito** (anel de acreção lilás/dourado), veios luminosos ciano/violeta/laranja e silhueta *action figure* (mãos/pés enfatizados, zero contorno preto grosso dominante).
+- **5 Folhas `4×4` RGBA Brutas Arquivadas em `docs/prompts/singularidade-raw/`:**
+  1. [`01-base-idle-dash-punches-4x4.webp`](singularidade-raw/01-base-idle-dash-punches-4x4.webp) (`1448×1086`, RGBA) — Idle respiração cósmica, guarda, caminhada/dash com rastro roxo e socos diretos.
+  2. [`02-kicks-sweep-jumpkick-4x4.webp`](singularidade-raw/02-kicks-sweep-jumpkick-4x4.webp) (`1448×1086`, RGBA) — Chute médio, chute alto, rasteira agachada e chute aéreo com *smear* lilás.
+  3. [`03-hurt-knockdown-getup-4x4.webp`](singularidade-raw/03-hurt-knockdown-getup-4x4.webp) (`1536×1024`, RGBA) — Hitstun, voo pra trás, queda no chão, agachado e levantamento completo.
+  4. [`04-special-blackhole-blast-4x4.webp`](singularidade-raw/04-special-blackhole-blast-4x4.webp) (`1448×1086`, RGBA) — Especial/SP de Buraco Negro (concentração de esfera gravitacional → disparo de portal/onda roxa → dissipação).
+  5. [`05-backflip-dimension-break-4x4.webp`](singularidade-raw/05-backflip-dimension-break-4x4.webp) (`1448×1088`, RGBA) — **BACKFLIP / DIMENSION BREAK STRIKE** completo com giro 360° e **sola do pé em *foreshortening* extremo invadindo a câmera (quadros 11–12)** quebrando o plano 2D!
+- **Hierarquia de Contexto:** 1) Bíblia Mestre (renderização 3D tátil, rosto escultórico, mãos +5–10% / pés +5–8%, antecipação → aceleração → breakdowns → smear → impacto → recuperação) → 2) Ficha Individual do Singularidade → 3) Especificação da grade (`4×4` / `6×4` / `8×4`, RGBA real).
+- **Nota Técnica para Integração (Amanhã):** auditar e normalizar `footRatio` / `--ref-h` nas 5 folhas (lembrando que os pixels `alpha=0` vêm com RGB residual invisível — zerar RGB onde `alpha=0` ao salvar os WebPs finais e auditar no `#123c42`!), acoplar o clipe `BACKFLIP_3D` em `src/sprite-sheet.js` e adicionar o Slot 09 no elenco.
 
 ---
 

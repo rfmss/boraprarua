@@ -1,4 +1,4 @@
-const CACHE_NAME = 'bora-pra-rua-v0.58.10';
+const CACHE_NAME = 'bora-pra-rua-v0.58.15';
 const CORE_ASSETS = [
   './',
   './index.html',
@@ -17,8 +17,8 @@ const CORE_ASSETS = [
   './assets/ui/dpad-states.webp?v=0.57.6',
   './assets/ui/arcade-btn-faces.webp',
   './assets/ui/ta-ferrado-pop.webp?v=0.58.1',
-  './styles/main.css?v=0.58.10',
-  './src/main.js?v=0.58.10',
+  './styles/main.css?v=0.58.15',
+  './src/main.js?v=0.58.15',
   './src/shell-skins.js',
   './src/constants.js',
   './src/menu-nav.js',
@@ -733,6 +733,7 @@ const MEDIA_ASSETS = [
   './assets/ui/dpad-states-verde.webp',
   './assets/ui/dpad-states-vermelho.webp',
   './assets/ui/guide-icons-sheet.webp',
+  './assets/ui/guide-two-fingers-2x1.webp',
   './assets/ui/ico-btn-super.webp',
   './assets/ui/ico-dash-back.webp',
   './assets/ui/ico-dash-fwd.webp',
@@ -799,6 +800,8 @@ self.addEventListener('activate', (event) => {
 
 self.addEventListener('fetch', (event) => {
   if (event.request.method !== 'GET') return;
+  // Requisições com header Range (ex.: streaming <video> em Safari/Android) passam direto para a rede
+  if (event.request.headers.has('range')) return;
   const reqUrl = new URL(event.request.url);
   if (reqUrl.origin !== self.location.origin) return;
 

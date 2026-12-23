@@ -229,7 +229,7 @@ for (let i = 0; i < PROJECTILE_POOL_SIZE; i++) {
 // Retângulo reutilizável para colisão de projétil (Zero-GC)
 const projRect = { x: 0, y: 0, w: 0, h: 0 };
 
-const APP_VERSION = 'v0.58.10';
+const APP_VERSION = 'v0.58.15';
 
 // Mantém --app-vh cravado na altura visível real do Chrome/Safari mobile (evita barra inferior comer o jogo!)
 function syncMobileViewportHeight() {
@@ -4339,7 +4339,7 @@ const SPLASH_VFX_INTRO_SEQ = [
 const SPLASH_VFX_LOOP_SEQ = [4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15];
 
 // Pools Zero-GC de estrelas warp, bolinhas P&B, meteoros e raios estilo Thor
-const SPLASH_STAR_COLORS = ['#ffffff', '#7ce8ff', '#ffe89e', '#b9d6ff'];
+const SPLASH_STAR_COLORS = ['#F6F7F2', '#7ce8ff', '#ffe89e', '#b9d6ff'];
 const splashStars = Array.from({ length: 72 }, (_, i) => ({
   angle: ((i * 2.399963) % (Math.PI * 2)),
   dist: 0.05 + ((i * 17) % 100) / 100,
@@ -4448,7 +4448,7 @@ function drawThorBolt(ctx, cx, cy, b) {
   ctx.stroke();
 
   ctx.globalAlpha = alpha;
-  ctx.strokeStyle = '#ffffff';
+  ctx.strokeStyle = '#F6F7F2';
   ctx.lineWidth = 2.4;
   tracePath(1);
   ctx.stroke();
@@ -5255,6 +5255,9 @@ function updateRosterPreview(entry) {
   if (wizardStepFighter) {
     wizardStepFighter.classList.toggle('is-fighter-locked', Boolean(wizardState.fighterLocked));
   }
+  if (wizardSummaryBar && wizardState.guided && wizardState.step === 3) {
+    wizardSummaryBar.hidden = true;
+  }
   if (wizardState.fighterLocked && entry.playable && rosterOpen && (!wizardState.guided || wizardState.step === 3)) {
     startRosterHeroShowcase(entry.id);
   } else {
@@ -5272,8 +5275,8 @@ function updateRosterPreview(entry) {
 // =========================================================
 const WIZARD_MODE_LABELS = {
   conquest: '★ TORRE CONQUISTA',
-  quick: '⚡ TORRE RÁPIDA',
-  free: '🥊 LUTA LIVRE'
+  quick: '▸ TORRE RÁPIDA',
+  free: '★ LUTA LIVRE'
 };
 
 const WIZARD_SECONDS_TOTAL = 60;
@@ -5376,7 +5379,7 @@ function renderWizardStep(moveFocus = true) {
   if (towerSetupBar) towerSetupBar.hidden = true;
 
   if (wizardModeSummary) wizardModeSummary.textContent = modeLabel;
-  if (wizardSummaryBar) wizardSummaryBar.hidden = !wizardState.guided || step !== 3;
+  if (wizardSummaryBar) wizardSummaryBar.hidden = true;
   if (wizardSummaryMode) wizardSummaryMode.textContent = modeLabel;
   if (wizardSummaryLevel) wizardSummaryLevel.textContent = `NÍVEL: ${diffLabel}`;
 
@@ -5390,7 +5393,8 @@ function renderWizardStep(moveFocus = true) {
         rosterKicker.textContent = 'PASSO 2 DE 3 • ESCOLHA A DIFICULDADE';
         rosterTitleEl.textContent = 'ESCOLHA O NÍVEL';
       } else {
-        rosterKicker.textContent = 'PASSO 3 DE 3 • ESCOLHA E CONFIRME';
+        const modeShort = wizardState.mode === 'free' ? 'LUTA LIVRE' : (wizardState.mode === 'quick' ? 'TORRE RÁPIDA' : 'TORRE CONQUISTA');
+        rosterKicker.textContent = `PASSO 3 DE 3 • ${modeShort} • ${diffLabel}`;
         rosterTitleEl.textContent = 'ESCOLHA SEU LUTADOR';
       }
     } else if (towerSwapHeroPending && state.arcade && state.arcade.active) {
@@ -5410,7 +5414,7 @@ function renderWizardStep(moveFocus = true) {
   }
 
   const vsPill = rosterModal ? rosterModal.querySelector('.roster-vs-pill') : null;
-  if (vsPill) vsPill.hidden = !(step === 3 && isFree);
+  if (vsPill) vsPill.hidden = wizardState.guided || !(step === 3 && isFree);
   if (btnRosterStage) btnRosterStage.hidden = !(step === 3 && isFree);
 
   updateWizardTimerUI();
@@ -5657,7 +5661,7 @@ function setRosterOpen(open, opts = {}) {
     if (useGuided) {
       wizardState.preferredMode = opts.preferredMode || (towerPickPending ? selectedTowerMode : 'free');
       wizardState.mode = wizardState.preferredMode;
-      wizardState.step = 1;
+      wizardState.step = opts.startStep || 1;
       startWizardTimer();
     } else {
       clearWizardTimer();
@@ -6054,7 +6058,7 @@ if (btnTitleRoster) {
     towerPickPending = false;
     towerSwapHeroPending = false;
     state.arcade.active = false;
-    openRosterWithBomb({ guided: true, preferredMode: 'free' });
+    openRosterWithBomb({ guided: true, preferredMode: 'free', startStep: 2 });
   });
 }
 
@@ -7947,8 +7951,9 @@ if (canvas) {
     './assets/ui/arrow-down.webp',
     './assets/ui/arrow-up.webp',
     './assets/ui/arrow-chain.webp',
-    './assets/explode/explode-word-sheet.webp?v=0.55.8',
-    './assets/vfx/ko-word-4x4.webp',
+    './assets/explode/explode-word-sheet.webp?v=0.58.15',
+    './assets/vfx/ko-word-4x4.webp?v=0.58.12',
+    './assets/vfx/quebra-tudo-4x3.webp?v=0.58.14',
     './assets/vfx/combo-acid-rain-4x4.webp?v=0.55.10'
   ];
 
