@@ -2,6 +2,7 @@
 // Compartilhada por todos os modais e menus sem precisar encostar no mouse!
 
 const MODAL_PRIORITY_IDS = [
+  'controls-modal',
   'continue-modal',
   'suggest-modal',
   'guide-modal',
@@ -14,6 +15,7 @@ const MODAL_PRIORITY_IDS = [
 ];
 
 const PRIMARY_SELECTOR_BY_MODAL = {
+  'controls-modal': '#btn-controls-close',
   'continue-modal': '#btn-continue-yes',
   'suggest-modal': '#suggest-input, #btn-suggest-submit',
   'guide-modal': '#btn-guide-close',
@@ -21,7 +23,7 @@ const PRIMARY_SELECTOR_BY_MODAL = {
   'tower-modal': '#btn-tower-start, #btn-tower-next, button.primary',
   'roster-modal': '#wizard-step-mode:not([hidden]) .wizard-choice-card, #wizard-step-level:not([hidden]) .wizard-choice-card.is-recommended, #wizard-step-level:not([hidden]) .wizard-choice-card, #btn-roster-start:not([hidden]):not(:disabled), .roster-slot.selected, .roster-slot',
   'splash-modal': '#btn-splash-gate, #btn-splash-start',
-  'title-modal': '#btn-title-tower, #btn-title-roster',
+  'title-modal': '#btn-title-tower, #btn-title-versus, #btn-title-roster',
   'victory-actions-bar': '#btn-victory-rematch, #btn-victory-next-floor'
 };
 
@@ -131,6 +133,7 @@ export function moveFocus2D(modal, dx, dy, sound = null) {
 export function bindKeyboardMenuNav({ sound, onEscape, onToggleStage, isHudEditing, isSplashOpen }) {
   window.addEventListener('keydown', (e) => {
     const isEditable = e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA' || e.target.isContentEditable);
+    if (document.documentElement.dataset.rebinding === '1') return;
 
     if (e.key === 'Escape') {
       if (onEscape) onEscape(e);

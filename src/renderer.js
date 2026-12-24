@@ -834,11 +834,36 @@ export class GameRenderer {
     this.mallipeCloseupImg = this._loadImage('./assets/mallipe-closeup.webp');
     this.fatimaCloseupImg = this._loadImage('./assets/fatima-closeup.webp');
     this.milipeCloseupImg = this._loadImage('./assets/milipe-closeup.webp');
+    this.singularidadeCloseupImg = this._loadImage('./assets/singularidade-closeup.webp?v=0.58.16');
+    this.singularidadeVfxImg = this._loadImage('./assets/vfx/singularidade-vfx-4x4.webp?v=0.58.16');
+    this.singularidadeSuperFxImg = this._loadImage('./assets/vfx/singularidade-super-fx-4x4.webp?v=0.58.16');
+    // Buffers Zero-GC do Singularidade: distorção "asfalto quente" + bolinhas/prótons/elétrons/meteoros em perspectiva 3D!
+    this._singWarpCanvas = typeof document !== 'undefined' ? document.createElement('canvas') : null;
+    if (this._singWarpCanvas) {
+      this._singWarpCanvas.width = 220;
+      this._singWarpCanvas.height = 240;
+      this._singWarpCtx = this._singWarpCanvas.getContext('2d');
+    } else {
+      this._singWarpCtx = null;
+    }
+    this._singLastTick = -1;
+    this._singOrbs = Array.from({ length: 30 }, (_, i) => ({
+      angle: ((i * 2.399963 + 0.52) % (Math.PI * 2)),
+      dist: 0.08 + ((i * 19) % 100) / 105,
+      speed: 0.52 + (i % 6) * 0.14,
+      kind: i % 5, // 0=bolinha clara, 1=bolinha escura c/ aro ciano, 2=elétron ciano, 3=próton violeta/ouro, 4=micro-meteoro 3D
+      sizeMul: i % 5 === 0 ? 1.55 : (i % 3 === 0 ? 1.15 : 0.78),
+      orbitSpeed: (i % 2 === 0 ? 1 : -1) * (0.045 + (i % 4) * 0.018),
+      rot: i * 0.7,
+      spin: (i % 2 === 0 ? 1 : -1) * (0.06 + (i % 3) * 0.03),
+      warm: i % 3 === 0
+    }));
     this.maryIconImg = this._loadImage('./assets/mary-icon.webp');
     this.maryExitImg = this._loadImage('./assets/sprites/mary-exit-sheet.webp');
     this.cursePentagramImg = this._loadImage('./assets/vfx/curse-pentagram-4x4.webp');
     this.virusSheetImg = this._loadImage('./assets/vfx/birolismo-virus-8x2.webp');
     this.quebraTudoSheetImg = this._loadImage('./assets/vfx/quebra-tudo-4x3.webp?v=0.58.14');
+    this.singQuebraTudoSheetImg = this._loadImage('./assets/vfx/singularidade-quebra-tudo-4x4.webp?v=0.58.16');
     this.assistItemsImg = this._loadImage('./assets/vfx/assist-items-4x2.webp');
     this.nikeleWigImg = this._loadImage('./assets/sprites/nikele-wig.webp');
     this.bonusWallImg = this._loadImage('./assets/sprites/bonus-wall-4x4.webp?v=0.55.10');
@@ -1212,36 +1237,51 @@ export class GameRenderer {
     }
 
     // Sombras de contato no chão
+    const isVersusRender = Boolean(state.versus && state.versus.active);
+    const crOwnerP2 = Boolean(isVersusRender && state.crowdRush && state.crowdRush.active && state.crowdRush.owner === 'p2');
+    const lsOwnerP2 = Boolean(isVersusRender && state.lulySuper && state.lulySuper.active && state.lulySuper.owner === 'p2');
+    const rsOwnerP2 = Boolean(isVersusRender && state.rosterSuper && state.rosterSuper.active && state.rosterSuper.owner === 'p2');
     const hideBiro = Boolean((exDir && state.explode.hideBiro) || (exAftermath && exAftermath.hideBiro));
     const hideHeroVan = Boolean(state.rosterSuper && state.rosterSuper.active && state.rosterSuper.pid === 'MILLIPE' && state.rosterSuper.vanMounted);
-    if (!hideBiro) this._drawShadow(ctx, state.dummy);
-    if ((!state.crowdRush || !state.crowdRush.active) && (!exDir || !state.explode.hideHero) && !hideHeroVan) {
+    const hideHeroPortal = Boolean(state.hero && state.hero.singPortalPhase === 'forming');
+    if (!hideBiro && !crOwnerP2 && !(rsOwnerP2 && hideHeroVan)) this._drawShadow(ctx, state.dummy);
+    if ((!state.crowdRush || !state.crowdRush.active || crOwnerP2) && (!exDir || !state.explode.hideHero) && !(hideHeroVan && !rsOwnerP2) && !hideHeroPortal) {
       this._drawShadow(ctx, state.hero);
     }
 
-    // Rastros fantasmas (Super Jump, Dash, Roll)
+    // Rastros fantasmas (Super Jump, Dash, Roll — pros dois lados no Versus!)
     this._drawAfterimages(ctx, state.hero);
+    if (isVersusRender) this._drawAfterimages(ctx, state.dummy);
 
-    // Lutadores (durante o FAZ O L, o Gostoso da Paulista posa atrás da camada frontal do ponto de ônibus!)
+    // Lutadores (durante o FAZ O L, o atacante posa atrás da camada frontal do ponto de ônibus!)
     if (state.crowdRush && state.crowdRush.active) {
-      this._drawFighter(ctx, state.hero, state.tick, state.combo.hits);
+      const crAtk = crOwnerP2 ? state.dummy : state.hero;
+      const crDef = crOwnerP2 ? state.hero : state.dummy;
+      const crCombo = crOwnerP2 ? (state.comboP2 ? state.comboP2.hits : 0) : state.combo.hits;
+      this._drawFighter(ctx, crAtk, state.tick, crCombo);
       this._drawBusStop(ctx, state.crowdRush, state.tick);
-      this._drawFighter(ctx, state.dummy, state.tick, 0);
+      this._drawFighter(ctx, crDef, state.tick, 0);
       if (state.crowdRush.phase === 'rush') {
         this._drawCrowdRush(ctx, state.crowdRush, state.tick);
       }
     } else if (state.lulySuper && state.lulySuper.active) {
-      this._drawFighter(ctx, state.dummy, state.tick, 0);
-      this._drawFighter(ctx, state.hero, state.tick, state.combo.hits);
+      const lsAtk = lsOwnerP2 ? state.dummy : state.hero;
+      const lsDef = lsOwnerP2 ? state.hero : state.dummy;
+      const lsCombo = lsOwnerP2 ? (state.comboP2 ? state.comboP2.hits : 0) : state.combo.hits;
+      this._drawFighter(ctx, lsDef, state.tick, 0);
+      this._drawFighter(ctx, lsAtk, state.tick, lsCombo);
       this._drawLulySuperArena(ctx, state.lulySuper, state.tick);
     } else if (state.rosterSuper && state.rosterSuper.active) {
-      drawRosterSuperBackdrop(ctx, state.rosterSuper, state.dummy, state.hero, state.tick);
-      this._drawFighter(ctx, state.dummy, state.tick, 0);
+      const rsAtk = rsOwnerP2 ? state.dummy : state.hero;
+      const rsDef = rsOwnerP2 ? state.hero : state.dummy;
+      const rsCombo = rsOwnerP2 ? (state.comboP2 ? state.comboP2.hits : 0) : state.combo.hits;
+      drawRosterSuperBackdrop(ctx, state.rosterSuper, rsDef, rsAtk, state.tick);
+      this._drawFighter(ctx, rsDef, state.tick, 0);
       if (state.rosterSuper.pid === 'MALLIPE' && state.rosterSuper.frame >= 46) {
         // Clímax do BEIJO NEON NA PISTA: tira 1×3 (Início -> Intermediário -> Tango-Dip Clímax) sobre os patins!
         ctx.save();
-        ctx.translate(state.hero.x, state.hero.y);
-        ctx.scale(state.hero.facing, 1);
+        ctx.translate(rsAtk.x, rsAtk.y);
+        ctx.scale(rsAtk.facing, 1);
         if (this.mallipeKissStripImg && this.mallipeKissStripImg._ready && this.mallipeKissStripImg.naturalWidth > 0) {
           const rf = state.rosterSuper.frame;
           const kIdx = rf < 62 ? 0 : (rf < 78 ? 1 : 2);
@@ -1253,14 +1293,14 @@ export class GameRenderer {
           ctx.drawImage(this.mallipeKissStripImg, kIdx * sw, 0, sw, sh, -dw * 0.5, dy, dw, dh);
         } else {
           const p = this._duoProxy;
-          p.profile = state.hero.profile;
-          p.outfit = state.hero.outfit;
+          p.profile = rsAtk.profile;
+          p.outfit = rsAtk.outfit;
           p.state = 'VICTORY';
           p.stateFrame = state.tick;
           p.currentMove = null;
           p.vx = 0;
           p.vy = 0;
-          p.facing = state.hero.facing;
+          p.facing = rsAtk.facing;
           p.grounded = true;
           p.hitFlash = 0;
           if (this.spriteSheets && this.spriteSheets.hasReadySheet('MALLIPE', p)) {
@@ -1275,13 +1315,13 @@ export class GameRenderer {
         if (jumpLift > 0) {
           ctx.save();
           ctx.translate(0, -jumpLift);
-          this._drawFighter(ctx, state.hero, state.tick, state.combo.hits);
+          this._drawFighter(ctx, rsAtk, state.tick, rsCombo);
           ctx.restore();
         } else {
-          this._drawFighter(ctx, state.hero, state.tick, state.combo.hits);
+          this._drawFighter(ctx, rsAtk, state.tick, rsCombo);
         }
       }
-      drawRosterSuperArena(ctx, state.rosterSuper, state.dummy, state.tick, this);
+      drawRosterSuperArena(ctx, state.rosterSuper, rsDef, state.tick, this);
     } else if (exDir) {
       drawExplodeWorldBack(ctx, state.explode, state.hero, state.dummy);
       if (!state.explode.hideBiro) this._drawFighter(ctx, state.dummy, state.tick, 0);
@@ -1311,6 +1351,36 @@ export class GameRenderer {
         this._drawHeroAssistShield(ctx, state.hero, state.tick, state.assist.shieldFrames);
       }
       this._drawFighter(ctx, state.hero, state.tick, state.combo.hits);
+
+      // Etiquetas flutuantes P1 (Azul) e P2 (Vermelho) no início de cada round Versus (especialmente útil em luta espelho!)
+      if (state.versus && state.versus.active && !state.victory.active && !state.roundBreak.active && state.simFrame < 140) {
+        const alpha = state.simFrame > 110 ? Math.max(0, 1 - (state.simFrame - 110) / 30) : 1;
+        const bob = Math.sin(state.tick * 0.2) * 3;
+        const fontStack = '"Barlow Condensed", "Impact", "Arial Narrow", sans-serif';
+        const drawTag = (f, label, pal) => {
+          const tx = f.x - 16;
+          const ty = f.y - 216 + bob;
+          ctx.save();
+          ctx.globalAlpha = alpha;
+          this._drawBpr3D(ctx, tx, ty, 32, 20, 3, 3, pal[0], pal[1], pal[2], 0);
+          ctx.font = `900 14px ${fontStack}`;
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillStyle = '#F6F7F2';
+          ctx.fillText(label, tx + 16, ty + 11);
+          // Seta triangular apontando pro lutador
+          ctx.fillStyle = pal[0];
+          ctx.beginPath();
+          ctx.moveTo(tx + 11, ty + 20);
+          ctx.lineTo(tx + 21, ty + 20);
+          ctx.lineTo(tx + 16, ty + 27);
+          ctx.closePath();
+          ctx.fill();
+          ctx.restore();
+        };
+        drawTag(state.hero, 'P1', ['#0034D0', '#002EB2', '#002497']);
+        drawTag(state.dummy, 'P2', ['#FD0002', '#D70101', '#BE0000']);
+      }
     }
 
     // Animação 16 frames da MARY saindo correndo/pulando pra esquerda (Tag-Out ou entrada do EXPLODE!)
@@ -1420,7 +1490,8 @@ export class GameRenderer {
         PYX_KARAMELO: this.pyxKarameloCloseupImg,
         MALLIPE: this.mallipeCloseupImg,
         FATIMA: this.fatimaCloseupImg,
-        MILLIPE: this.milipeCloseupImg
+        MILLIPE: this.milipeCloseupImg,
+        SINGULARIDADE: this.singularidadeCloseupImg
       };
       drawRosterCloseup(ctx, cw, ch, state.rosterSuper, imgMap[state.rosterSuper.pid]);
     } else if (state.rosterSuper && state.rosterSuper.active && state.rosterSuper.pid === 'JANERAL') {
@@ -1465,7 +1536,8 @@ export class GameRenderer {
       ctx.restore();
     }
     if (finishCalloutRunning) {
-      drawExplodeCalloutOverlay(ctx, cw, ch, state.finishWindow.timer, state.finishWindow.introDur || 54, this._reduceFlash);
+      const heroPid = state.hero && state.hero.profile ? state.hero.profile.id : '';
+      drawExplodeCalloutOverlay(ctx, cw, ch, state.finishWindow.timer, state.finishWindow.introDur || 54, this._reduceFlash, heroPid);
     }
 
     // HUD limpa 100% chapada (oculta em overlays de tela cheia como Luly Selfie, Janeral Selfie e chamada EXPLODE!)
@@ -1920,6 +1992,7 @@ export class GameRenderer {
       case 'MALLIPE': return this.mallipeCloseupImg;
       case 'FATIMA': return this.fatimaCloseupImg;
       case 'MILLIPE': return (fighter && fighter.maryActive) ? this.maryIconImg : this.milipeCloseupImg;
+      case 'SINGULARIDADE': return this.singularidadeCloseupImg;
       case 'MARY': return this.maryIconImg;
       case 'BONUS_WALL': return this.bonusWallImg;
       default: return null;
@@ -2082,34 +2155,56 @@ export class GameRenderer {
       ctx.translate(cw * 0.5, cy);
       ctx.scale(popScale, popScale);
 
-      if (this.quebraTudoSheetImg && this.quebraTudoSheetImg._ready && this.quebraTudoSheetImg.naturalWidth > 0) {
-        // Spritesheet animado 4×3 (12 quadros): frames 0..4 rachando/tremendo + 5..11 explodindo em mil cacos!
+      const breakerFighter = (b.who === 'p2' && state.versus && state.versus.active) ? state.dummy : state.hero;
+      const isSingBreaker = Boolean(
+        breakerFighter &&
+        breakerFighter.profile &&
+        breakerFighter.profile.id === 'SINGULARIDADE' &&
+        this.singQuebraTudoSheetImg &&
+        this.singQuebraTudoSheetImg._ready &&
+        this.singQuebraTudoSheetImg.naturalWidth > 0
+      );
+      const qtImg = isSingBreaker ? this.singQuebraTudoSheetImg : this.quebraTudoSheetImg;
+
+      if (qtImg && qtImg._ready && qtImg.naturalWidth > 0) {
         const p = el / Math.max(1, b.maxTimer);
         let frameIdx;
-        if (p < 0.46) {
-          // Primeiros ~0.5s: segura legível nos frames 0..4 com micro-tremor de impacto!
-          frameIdx = Math.min(4, Math.floor((p / 0.46) * 5));
+        let rows;
+        if (isSingBreaker) {
+          // Singularidade 4×4 (16 quadros): frames 0..5 "QUEBRA TUDO!!" cósmico pulsando + 6..15 estilhaçando em cristais!
+          rows = 4;
+          if (p < 0.44) {
+            frameIdx = Math.min(5, Math.floor((p / 0.44) * 6));
+          } else {
+            frameIdx = 6 + Math.min(9, Math.floor(((p - 0.44) / 0.56) * 10));
+          }
         } else {
-          // Restante: explode e estilhaça dos frames 5..11!
-          frameIdx = 5 + Math.min(6, Math.floor(((p - 0.46) / 0.54) * 7));
+          // Padrão 4×3 (12 quadros): frames 0..4 rachando/tremendo + 5..11 explodindo em mil cacos!
+          rows = 3;
+          if (p < 0.46) {
+            frameIdx = Math.min(4, Math.floor((p / 0.46) * 5));
+          } else {
+            frameIdx = 5 + Math.min(6, Math.floor(((p - 0.46) / 0.54) * 7));
+          }
         }
-        const cwCell = this.quebraTudoSheetImg.naturalWidth / 4;
-        const chCell = this.quebraTudoSheetImg.naturalHeight / 3;
+        const cwCell = qtImg.naturalWidth / 4;
+        const chCell = qtImg.naturalHeight / rows;
         const col = frameIdx % 4;
         const row = Math.floor(frameIdx / 4);
-        const dw = Math.min(cw * 0.67, 468);
+        const dw = Math.min(cw * (isSingBreaker ? 0.62 : 0.67), isSingBreaker ? 440 : 468);
         const dh = dw * (chCell / cwCell);
-        const jx = frameIdx <= 4 ? Math.sin(state.tick * 2.8) * 3 : 0;
-        const jy = frameIdx <= 4 ? Math.cos(state.tick * 3.1) * 2 : 0;
+        const jx = frameIdx <= (isSingBreaker ? 5 : 4) ? Math.sin(state.tick * 2.8) * 3 : 0;
+        const jy = frameIdx <= (isSingBreaker ? 5 : 4) ? Math.cos(state.tick * 3.1) * 2 : 0;
         ctx.drawImage(
-          this.quebraTudoSheetImg,
+          qtImg,
           col * cwCell, row * chCell, cwCell, chCell,
           -dw * 0.5 + jx, -dh * 0.5 + jy, dw, dh
         );
         // Selo discreto da vida recuperada enquanto o texto está visível (frames 0..6)
         if (b.healAmount > 0 && frameIdx <= 6) {
+          const isVsBrk = Boolean(state.versus && state.versus.active);
           const slope = -0.06;
-          const hw = 148;
+          const hw = isVsBrk ? 176 : 148;
           const hh = 22;
           const hCenterY = dh * 0.36 + hh * 0.5;
           this._drawBpr3D(ctx, -hw * 0.5, hCenterY - hh * 0.5 - (hw * 0.5) * slope, hw, hh, 4, 4, '#01B51E', '#009A1F', '#007F16', slope);
@@ -2120,7 +2215,10 @@ export class GameRenderer {
           ctx.font = `900 13px ${fontStack}`;
           ctx.textAlign = 'center';
           ctx.textBaseline = 'middle';
-          ctx.fillText(b.who === 'p1' ? `+${b.healAmount} VIDA • +15 ★` : `+${b.healAmount} VIDA`, 0, 1);
+          const healText = isVsBrk
+            ? `${b.who === 'p2' ? 'P2' : 'P1'} • +${b.healAmount} VIDA • +15 ★`
+            : (b.who === 'p1' ? `+${b.healAmount} VIDA • +15 ★` : `+${b.healAmount} VIDA`);
+          ctx.fillText(healText, 0, 1);
           ctx.restore();
         }
       } else {
@@ -3677,19 +3775,323 @@ export class GameRenderer {
     ctx.restore();
   }
 
+  // Efeito "Asfalto Quente" (lente gravitacional distorcendo o cenário atrás do Singularidade — Zero-GC!)
+  _drawSingularityHeatHaze(ctx, fighter, tick) {
+    const wCanvas = this._singWarpCanvas;
+    const wCtx = this._singWarpCtx;
+    if (!wCanvas || !wCtx || !ctx.canvas || typeof ctx.getTransform !== 'function') return;
+
+    const moving = Math.abs(fighter.vx || 0) > 0.25 || !fighter.grounded;
+    const attacking = fighter.state === 'ATTACK' || fighter.state === 'DASH';
+    const amp = attacking ? 8.2 : (moving ? 5.8 : 3.1);
+
+    const boxW = 212;
+    const boxH = 228;
+    const x0 = fighter.x - boxW * 0.5;
+    const y0 = fighter.y - 202;
+
+    const m = ctx.getTransform();
+    const scaleX = m.a;
+    const scaleY = m.d;
+    if (!(scaleX > 0.05 && scaleY > 0.05 && Math.abs(m.b) < 0.02 && Math.abs(m.c) < 0.02)) return;
+
+    const cw = ctx.canvas.width;
+    const ch = ctx.canvas.height;
+    let sx = Math.floor(scaleX * x0 + m.e);
+    let sy = Math.floor(scaleY * y0 + m.f);
+    let sw = Math.ceil(scaleX * boxW);
+    let sh = Math.ceil(scaleY * boxH);
+
+    // Recorta nos limites do backing-store do canvas
+    let dstOffX = 0;
+    let dstOffY = 0;
+    if (sx < 0) { dstOffX = -sx / scaleX; sw += sx; sx = 0; }
+    if (sy < 0) { dstOffY = -sy / scaleY; sh += sy; sy = 0; }
+    if (sx + sw > cw) sw = cw - sx;
+    if (sy + sh > ch) sh = ch - sy;
+    if (sw < 16 || sh < 16) return;
+
+    const drawStageW = sw / scaleX;
+    const drawStageH = sh / scaleY;
+    const bufW = Math.min(wCanvas.width, Math.max(16, Math.round(drawStageW)));
+    const bufH = Math.min(wCanvas.height, Math.max(16, Math.round(drawStageH)));
+
+    wCtx.clearRect(0, 0, bufW, bufH);
+    wCtx.drawImage(ctx.canvas, sx, sy, sw, sh, 0, 0, bufW, bufH);
+
+    const coreX = fighter.x + fighter.facing * 4;
+    const coreY = fighter.y - 114;
+    const rx = attacking ? 94 : (moving ? 84 : 72);
+    const ry = attacking ? 106 : (moving ? 98 : 90);
+
+    ctx.save();
+    // Clip suave em oval gravitacional ao redor da silhueta
+    ctx.beginPath();
+    ctx.ellipse(coreX, coreY + 4, rx, ry, 0, 0, Math.PI * 2);
+    ctx.clip();
+
+    const sliceH = 4;
+    const stageLeft = x0 + dstOffX;
+    const stageTop = y0 + dstOffY;
+    const bufScaleY = bufH / drawStageH;
+
+    for (let y = 0; y < drawStageH; y += sliceH) {
+      const shCur = Math.min(sliceH, drawStageH - y);
+      const wy = stageTop + y;
+      const dyNorm = (wy - coreY) / ry;
+      const falloff = Math.max(0, 1 - dyNorm * dyNorm);
+      // Ondulação contínua estilo ar quente sobre asfalto + leve puxão gravitacional pro núcleo do peito!
+      const wave = Math.sin(y * 0.165 + tick * 0.27) * amp + Math.sin(y * 0.072 - tick * 0.19) * (amp * 0.48);
+      const pinch = Math.sin(dyNorm * Math.PI) * (attacking ? 4.2 : 2.2);
+      const dx = (wave + pinch) * falloff;
+      const srcY = y * bufScaleY;
+      const srcH = Math.max(1, shCur * bufScaleY);
+      ctx.drawImage(wCanvas, 0, srcY, bufW, srcH, stageLeft + dx, wy, drawStageW, shCur + 0.6);
+    }
+
+    // Brilho refrativo sutil de calor/gravidade (sem borda dura!)
+    const grad = ctx.createRadialGradient(coreX, coreY, 12, coreX, coreY, rx);
+    grad.addColorStop(0, 'rgba(34, 230, 255, 0.13)');
+    grad.addColorStop(0.55, 'rgba(157, 78, 221, 0.09)');
+    grad.addColorStop(1, 'rgba(13, 7, 28, 0)');
+    ctx.fillStyle = grad;
+    ctx.fillRect(coreX - rx, coreY - ry, rx * 2, ry * 2);
+    ctx.restore();
+  }
+
+  // Prótons, elétrons, bolinhas P&B e micro-meteoros em perspectiva profunda 3D (inspirado na abertura do logo!)
+  _drawSingularityCosmosParticles(ctx, fighter, tick, layer) {
+    const orbs = this._singOrbs;
+    if (!orbs) return;
+
+    const erupting = fighter.singPortalPhase === 'forming'
+      ? false
+      : (fighter.singPortalPhase === 'emerging' || fighter.state === 'ATTACK' || fighter.state === 'DASH' || fighter.state === 'VICTORY' || (!fighter.grounded && fighter.vy < -1.5));
+    const moving = Math.abs(fighter.vx || 0) > 0.25 || !fighter.grounded;
+    const coreX = fighter.x + fighter.facing * 5;
+    const coreY = fighter.y - (fighter.crouching ? 74 : 118);
+    const maxR = erupting ? 168 : (moving ? 136 : 118);
+
+    // Atualiza física 1 vez por tick (no passe 'back', Zero-GC!)
+    if (layer === 'back' && this._singLastTick !== tick) {
+      this._singLastTick = tick;
+      const flowSpeed = erupting ? 1.55 : (moving ? 1.15 : 0.82);
+      for (let i = 0; i < orbs.length; i++) {
+        const o = orbs[i];
+        o.rot += o.spin;
+        if (erupting) {
+          // Modo erupção (como os meteoros/bolinhas saindo do logo!): dispara em perspectiva profunda!
+          o.dist += (0.014 + o.dist * 0.052) * o.speed * flowSpeed;
+          o.angle += o.orbitSpeed * 0.35;
+          if (o.dist > 1.16) {
+            o.dist = 0.04 + ((i * 7 + tick) % 10) * 0.008;
+            o.angle = ((o.angle + 2.399963) % (Math.PI * 2));
+          }
+        } else {
+          // Modo atração gravitacional: puxa prótons, elétrons e bolinhas em espiral pro buraco negro do peito!
+          const pull = (0.008 + (1.05 - Math.min(1, o.dist)) * 0.026) * o.speed * flowSpeed;
+          o.dist -= pull;
+          o.angle += o.orbitSpeed * (0.85 + 0.55 / (0.25 + Math.max(0.05, o.dist)));
+          if (o.dist < 0.05) {
+            o.dist = 0.94 + ((i * 11 + tick) % 12) * 0.015;
+            o.angle = ((o.angle + 1.618033) % (Math.PI * 2));
+          }
+        }
+      }
+    }
+
+    ctx.save();
+    for (let i = 0; i < orbs.length; i++) {
+      const o = orbs[i];
+      const sinA = Math.sin(o.angle);
+      // Separa profundidade 3D: metade passa atrás do corpo, metade passa na frente!
+      const isFront = sinA >= 0;
+      if ((layer === 'front') !== isFront) continue;
+
+      const d = Math.max(0.02, o.dist);
+      const rDist = d * maxR;
+      const cosA = Math.cos(o.angle);
+      const px = coreX + cosA * rDist;
+      const py = coreY + sinA * rDist * (o.kind === 4 ? 0.84 : 0.72);
+      // Perspectiva profunda (dist^2) igual às bolinhas & meteoros da abertura!
+      const depthScale = 0.25 + d * d * 1.45;
+      const alpha = Math.min(0.94, erupting
+        ? (0.25 + d * 0.72) * (d > 0.92 ? Math.max(0, (1.16 - d) / 0.24) : 1)
+        : (0.18 + Math.sin(Math.min(1, d) * Math.PI) * 0.82));
+      if (alpha <= 0.03) continue;
+
+      ctx.globalAlpha = alpha;
+
+      if (o.kind === 4) {
+        // Micro-meteoro em perspectiva profunda com cauda de plasma apontando pro buraco negro!
+        const sz = (1.9 + d * d * 7.8) * (erupting ? 1.28 : 0.86);
+        const tail = sz * (2.4 + d * 2.2);
+        const dirSign = erupting ? -1 : 1;
+        const tx = px + cosA * tail * dirSign;
+        const ty = py + sinA * 0.84 * tail * dirSign;
+        ctx.fillStyle = o.warm ? '#fed501' : '#22e6ff';
+        ctx.beginPath();
+        ctx.moveTo(px - sinA * sz * 0.55, py + cosA * sz * 0.55);
+        ctx.lineTo(tx, ty);
+        ctx.lineTo(px + sinA * sz * 0.55, py - cosA * sz * 0.55);
+        ctx.closePath();
+        ctx.fill();
+
+        ctx.save();
+        ctx.translate(px, py);
+        ctx.rotate(o.rot);
+        ctx.fillStyle = '#2b2042';
+        ctx.beginPath();
+        for (let v = 0; v < 6; v++) {
+          const va = (v * Math.PI) / 3;
+          const vr = sz * (v % 2 === 0 ? 1.05 : 0.72);
+          if (v === 0) ctx.moveTo(Math.cos(va) * vr, Math.sin(va) * vr);
+          else ctx.lineTo(Math.cos(va) * vr, Math.sin(va) * vr);
+        }
+        ctx.closePath();
+        ctx.fill();
+        ctx.fillStyle = o.warm ? '#ffe184' : '#9ceeff';
+        ctx.beginPath();
+        ctx.arc(-sz * 0.2, -sz * 0.2, sz * 0.4, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      } else if (o.kind === 0) {
+        // Bolinha clara de luz em perspectiva profunda (estilo abertura do logo!)
+        const rad = (1.3 + depthScale * 3.1) * o.sizeMul;
+        ctx.fillStyle = '#f5f9ff';
+        ctx.beginPath();
+        ctx.arc(px, py, rad, 0, Math.PI * 2);
+        ctx.fill();
+      } else if (o.kind === 1) {
+        // Bolinha escura de antimatéria com aro ciano (estilo abertura do logo!)
+        const rad = (1.5 + depthScale * 3.5) * o.sizeMul;
+        ctx.fillStyle = '#0d0718';
+        ctx.beginPath();
+        ctx.arc(px, py, rad, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = 'rgba(124, 232, 255, 0.72)';
+        ctx.lineWidth = 1.1;
+        ctx.stroke();
+      } else if (o.kind === 2) {
+        // Elétron ciano acelerando com rastro fino em espiral
+        const rad = (1.2 + depthScale * 2.1) * o.sizeMul;
+        const prevAngle = o.angle - o.orbitSpeed * 2.2;
+        const prevD = erupting ? Math.max(0.02, d - 0.08) : Math.min(1.08, d + 0.07);
+        ctx.strokeStyle = 'rgba(34, 230, 255, 0.58)';
+        ctx.lineWidth = Math.max(1, rad * 0.65);
+        ctx.beginPath();
+        ctx.moveTo(px, py);
+        ctx.lineTo(coreX + Math.cos(prevAngle) * prevD * maxR, coreY + Math.sin(prevAngle) * prevD * maxR * 0.72);
+        ctx.stroke();
+        ctx.fillStyle = '#7ce8ff';
+        ctx.beginPath();
+        ctx.arc(px, py, rad, 0, Math.PI * 2);
+        ctx.fill();
+      } else {
+        // Próton violeta/dourado com halo quente
+        const rad = (1.4 + depthScale * 2.5) * o.sizeMul;
+        ctx.fillStyle = o.warm ? 'rgba(254, 213, 1, 0.36)' : 'rgba(199, 125, 255, 0.38)';
+        ctx.beginPath();
+        ctx.arc(px, py, rad * 2.0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = o.warm ? '#fed501' : '#e0aaff';
+        ctx.beginPath();
+        ctx.arc(px, py, rad, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+    ctx.restore();
+  }
+
+  // Entrada cinematográfica do Singularidade no 1º round: formação do Buraco Negro -> emergência!
+  _drawSingularityPortalIntro(ctx, fighter, tick, pass) {
+    const phase = fighter.singPortalPhase;
+    if (!phase) return;
+    const p = Math.max(0, Math.min(1, fighter.singPortalProgress || 0));
+    const sfx = this.singularidadeSuperFxImg;
+    const vfx = this.singularidadeVfxImg;
+    const cx = fighter.x;
+    const cy = STAGE.floorY - 108;
+
+    ctx.save();
+    if (phase === 'forming') {
+      if (pass !== 'back') { ctx.restore(); return; }
+      // Buraco Negro crescendo e acelerando do vácuo (Row 2 de singularidade-super-fx-4x4.webp: 4 -> 5 -> 6 -> 7)
+      const ease = 1 - Math.pow(1 - p, 2.2);
+      const sz = 24 + ease * 218;
+      const cell = p < 0.25 ? 4 : (p < 0.55 ? 5 : (p < 0.84 ? 6 : 7));
+      if (sfx && sfx._ready && sfx.naturalWidth > 0) {
+        const cw = sfx.naturalWidth / 4;
+        const ch = sfx.naturalHeight / 4;
+        ctx.translate(cx, cy);
+        ctx.rotate(tick * (0.08 + p * 0.16));
+        ctx.globalAlpha = Math.min(1, 0.25 + p * 1.25);
+        ctx.drawImage(sfx, (cell % 4) * cw, ((cell / 4) | 0) * ch, cw, ch, -sz * 0.5, -sz * 0.5, sz, sz);
+      }
+    } else if (phase === 'emerging') {
+      if (pass === 'back' && vfx && vfx._ready && vfx.naturalWidth > 0) {
+        // Portal Dimensional atrás dele se dissipando enquanto ele emerge (Row 3: 10 -> 11)
+        const fade = Math.max(0, 1 - p * 1.15);
+        if (fade > 0.02) {
+          const cw = vfx.naturalWidth / 4;
+          const ch = vfx.naturalHeight / 4;
+          const cell = p < 0.45 ? 10 : 11;
+          const sz = 250 * (1 - p * 0.32);
+          ctx.globalAlpha = fade * 0.92;
+          ctx.drawImage(vfx, (cell % 4) * cw, ((cell / 4) | 0) * ch, cw, ch, cx - sz * 0.5, cy - sz * 0.5, sz, sz);
+        }
+      } else if (pass === 'front' && sfx && sfx._ready && sfx.naturalWidth > 0 && p < 0.65) {
+        // Clarão de ruptura & cristais explodindo na frente ao sair do portal (Row 3: 8 -> 9 -> 10)
+        const sp = p / 0.65;
+        const cell = sp < 0.28 ? 8 : (sp < 0.62 ? 9 : 10);
+        const cw = sfx.naturalWidth / 4;
+        const ch = sfx.naturalHeight / 4;
+        const sz = 160 + sp * 170;
+        ctx.globalAlpha = Math.max(0, (1 - sp) * 0.95);
+        ctx.drawImage(sfx, (cell % 4) * cw, ((cell / 4) | 0) * ch, cw, ch, cx - sz * 0.5, cy - sz * 0.5, sz, sz);
+      }
+    }
+    ctx.restore();
+  }
+
   _drawFighter(ctx, fighter, tick, comboHits = 0) {
     // Muralha da Fase Bônus sempre desenhada com sua folha dedicada (inclusive durante TODOS os Especiais ★!)
     if (fighter && fighter.profile && fighter.profile.id === 'BONUS_WALL') {
       this._drawBonusFakeNewsWall(ctx, fighter, tick);
       return;
     }
+    const pid = fighter.profile ? fighter.profile.id : (fighter.isDummy ? 'BIRO' : '');
+    const isSingularidade = pid === 'SINGULARIDADE';
+    const singPortalPhase = isSingularidade ? (fighter.singPortalPhase || '') : '';
+    if (isSingularidade) {
+      // 1) Distorção "asfalto quente" dobrando o cenário atrás do Singularidade!
+      this._drawSingularityHeatHaze(ctx, fighter, tick);
+      // 2) Camada traseira de prótons, elétrons, bolinhas e micro-meteoros 3D!
+      this._drawSingularityCosmosParticles(ctx, fighter, tick, 'back');
+      if (singPortalPhase) {
+        this._drawSingularityPortalIntro(ctx, fighter, tick, 'back');
+      }
+    }
+
+    if (singPortalPhase === 'forming') {
+      // Durante a formação do Buraco Negro no 1º round, só o vórtice e as partículas aparecem!
+      this._drawSingularityCosmosParticles(ctx, fighter, tick, 'front');
+      return;
+    }
+
     ctx.save();
     ctx.translate(fighter.x, fighter.y);
-    // Zero squash/stretch artificial no corpo — mantém proporções 100% naturais!
-    ctx.scale(fighter.facing, 1);
+    // Zero squash/stretch artificial no corpo — exceção apenas na materialização saindo do Buraco Negro!
+    if (singPortalPhase === 'emerging') {
+      const ep = Math.max(0, Math.min(1, fighter.singPortalProgress || 0));
+      const matScale = 0.42 + Math.min(1, ep * 1.9) * 0.58;
+      ctx.globalAlpha = Math.min(1, ep * 2.4);
+      ctx.scale(fighter.facing * matScale, matScale);
+    } else {
+      ctx.scale(fighter.facing, 1);
+    }
 
     // Motor Oficial de Sprite Sheets 4×4 (32, 48 ou 16 poses): vale para heróis, duplas, Stand E oponente (Biro), com fallback automático para o rig vetorial!
-    const pid = fighter.profile ? fighter.profile.id : (fighter.isDummy ? 'BIRO' : '');
     if (pid && this.spriteSheets && this.spriteSheets.hasReadySheet(pid, fighter)) {
       this.spriteSheets.draw(ctx, fighter, tick);
     } else if (!fighter.isDummy && pid === 'NAMASTREZE' && this.spriteSheets && this.spriteSheets.hasReadySheet('NAMASTREZE_BODY')) {
@@ -3714,6 +4116,14 @@ export class GameRenderer {
     }
 
     ctx.restore();
+
+    if (isSingularidade) {
+      if (singPortalPhase) {
+        this._drawSingularityPortalIntro(ctx, fighter, tick, 'front');
+      }
+      // 3) Camada frontal de elétrons, bolinhas P&B e micro-meteoros em perspectiva profunda!
+      this._drawSingularityCosmosParticles(ctx, fighter, tick, 'front');
+    }
   }
 
   // Explosão da Granada (↓ + SP) — Tema Estrela Branca de 5 Pontas + Fundo Vermelho (estrela cresce e some!)
@@ -4517,6 +4927,49 @@ export class GameRenderer {
    */
   _drawProjectile(ctx, proj, tick) {
     if (drawSpecialProjectile(ctx, proj, tick)) return;
+    if (proj.kind === 'blackHole') {
+      const r = proj.radius || 26;
+      const pulse = 1 + Math.sin(tick * 0.42) * 0.08;
+      ctx.save();
+      ctx.translate(proj.x, proj.y);
+      ctx.scale(proj.facing, 1);
+
+      const vfx = this.singularidadeVfxImg;
+      if (vfx && vfx._ready && vfx.naturalWidth > 0) {
+        // Esfera de Buraco Negro raster pintada (Row 1: células 0..3 da singularidade-vfx-4x4.webp!)
+        const cw = vfx.naturalWidth / 4;
+        const ch = vfx.naturalHeight / 4;
+        const frame = Math.floor(tick / 3) % 4;
+        const drawSz = r * 4.2 * pulse;
+        ctx.save();
+        ctx.rotate(tick * 0.14);
+        ctx.drawImage(vfx, frame * cw, 0, cw, ch, -drawSz * 0.5, -drawSz * 0.5, drawSz, drawSz);
+        ctx.restore();
+
+        // Bolinhas/prótons orbitando em perspectiva ao redor da esfera!
+        for (let k = 0; k < 5; k++) {
+          const a = tick * 0.24 + k * 1.256;
+          const ox = Math.cos(a) * r * 1.45;
+          const oy = Math.sin(a) * r * 0.85;
+          ctx.fillStyle = k % 2 === 0 ? '#f5f9ff' : '#22e6ff';
+          ctx.beginPath();
+          ctx.arc(ox, oy, k % 2 === 0 ? 2.8 : 2.1, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      } else {
+        // Fallback leve caso a folha raster ainda esteja carregando
+        ctx.fillStyle = 'rgba(157, 78, 221, 0.58)';
+        ctx.beginPath();
+        ctx.arc(0, 0, r * 1.05 * pulse, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#0d0718';
+        ctx.beginPath();
+        ctx.arc(0, 0, r * 0.65, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.restore();
+      return;
+    }
     if (
       proj.kind === 'millipeGuitar' ||
       proj.kind === 'millipeBrush' ||
@@ -5180,8 +5633,11 @@ export class GameRenderer {
         ctx.restore();
       }
     } else if (img && img._ready && img.naturalWidth > 0) {
-      const iw = img.naturalWidth;
-      const ih = img.naturalHeight;
+      const drawPortraitImg = (fighter.isMirrorP2 && this.spriteSheets && typeof this.spriteSheets._getSurgicalMirrorSheet === 'function')
+        ? this.spriteSheets._getSurgicalMirrorSheet(img, pid)
+        : img;
+      const iw = drawPortraitImg.naturalWidth || drawPortraitImg.width;
+      const ih = drawPortraitImg.naturalHeight || drawPortraitImg.height;
       const s = Math.max(size / iw, size / ih);
       const dw = iw * s;
       const dh = ih * s;
@@ -5189,9 +5645,9 @@ export class GameRenderer {
       if (fighter.isDummy) {
         ctx.translate(x + size * 0.5, y + size * 0.5);
         ctx.scale(-1, 1);
-        ctx.drawImage(img, 0, 0, iw, ih, -dw * 0.5, -dh * 0.35, dw, dh);
+        ctx.drawImage(drawPortraitImg, 0, 0, iw, ih, -dw * 0.5, -dh * 0.35, dw, dh);
       } else {
-        ctx.drawImage(img, 0, 0, iw, ih, x + (size - dw) * 0.5, y + (size - dh) * 0.25, dw, dh);
+        ctx.drawImage(drawPortraitImg, 0, 0, iw, ih, x + (size - dw) * 0.5, y + (size - dh) * 0.25, dw, dh);
       }
       ctx.restore();
     } else {
@@ -5232,8 +5688,8 @@ export class GameRenderer {
 
   _drawHUD(ctx, cw, ch, state) {
     const padX = Math.max(12, cw * 0.026);
-    const topY = Math.max(18, ch * 0.056);
     const barH = Math.max(15, Math.round(ch * 0.040));
+    const topY = Math.max(26, Math.round(barH * 1.45), ch * 0.068);
     const portraitSize = Math.max(36, Math.round(barH * 2.25));
     const portGap = 6;
     const timerW = Math.max(52, Math.round(barH * 3.1));
@@ -5246,8 +5702,9 @@ export class GameRenderer {
 
     this._drawHudPortrait(ctx, padX, topY - 4, portraitSize, state.hero, false, state.tick);
     this._drawHudPortrait(ctx, cw - padX - portraitSize, topY - 4, portraitSize, state.dummy, true, state.tick);
-    this._drawHealthBar(ctx, leftBarX, topY, barW, barH, state.hero, false);
-    this._drawHealthBar(ctx, rightBarX, topY, barW, barH, state.dummy, true);
+    const isVersusHud = Boolean(state.versus && state.versus.active);
+    this._drawHealthBar(ctx, leftBarX, topY, barW, barH, state.hero, false, isVersusHud);
+    this._drawHealthBar(ctx, rightBarX, topY, barW, barH, state.dummy, true, isVersusHud);
 
     // Cronômetro central de 90s — Placa HQ Chanfrada Marvel Tōkon (zero cápsula SaaS!)
     const timer = state.timer || { seconds: ROUND_TIME_SECONDS, timeOver: false, urgentPulse: 0 };
@@ -5288,25 +5745,29 @@ export class GameRenderer {
     ctx.fillText(secStr, 0, 1);
     ctx.restore();
 
-    // Placar de Rounds 3D no Modo Conquista (Melhor de 3) — reto e com folga limpa da barra de Rajadão!
+    // Placar de Rounds 3D no Modo Conquista OU Modo Versus 2P (Melhor de 3)!
     const arc = state.arcade;
+    const vs = state.versus;
     const isConquestFight = Boolean(
       arc && arc.active && arc.mode === 'conquest' &&
       arc.floors && arc.floors[arc.floorIndex] && arc.floors[arc.floorIndex].kind !== 'bonus'
     );
-    const roundNeeded = (arc && arc.roundsToWin) || 2;
+    const showRoundPips = isConquestFight || isVersusHud;
+    const roundNeeded = isVersusHud ? ((vs && vs.roundsToWin) || 2) : ((arc && arc.roundsToWin) || 2);
+    const p1RoundsWon = isVersusHud ? ((vs && vs.p1Rounds) || 0) : ((arc && arc.p1Rounds) || 0);
+    const p2RoundsWon = isVersusHud ? ((vs && vs.p2Rounds) || 0) : ((arc && arc.p2Rounds) || 0);
     const pipSize = Math.max(11, Math.round(barH * 0.62));
     const pipGap = 5;
-    if (isConquestFight) {
+    if (showRoundPips) {
       const pipY = topY + barH + 7;
       for (let i = 0; i < roundNeeded; i++) {
         // P1 rounds (esquerda, perto do relógio, com respiro)
         const lx = leftBarX + barW - (i + 1) * (pipSize + pipGap) + pipGap - 2;
-        const p1Won = i < (arc.p1Rounds || 0);
+        const p1Won = i < p1RoundsWon;
         this._drawBpr3D(ctx, lx, pipY, pipSize, pipSize, 2, 2, p1Won ? '#FED501' : '#0E1838', p1Won ? '#DF9A00' : '#0A142E', '#0A142E', 0);
         // P2 rounds (direita, perto do relógio, com respiro)
         const rx = rightBarX + i * (pipSize + pipGap) + 2;
-        const p2Won = i < (arc.p2Rounds || 0);
+        const p2Won = i < p2RoundsWon;
         this._drawBpr3D(ctx, rx, pipY, pipSize, pipSize, 2, 2, p2Won ? '#FD0002' : '#0E1838', p2Won ? '#BE0000' : '#0A142E', '#0A142E', 0);
       }
     }
@@ -5315,7 +5776,22 @@ export class GameRenderer {
     const isVictoryShowing = Boolean(state.victory && state.victory.active);
     const narrowHud = cw < 480;
     let centerBadgeLeft = tx - timerW * 0.5;
-    if (!isVictoryShowing && arc && arc.active) {
+    let centerBadgeRight = tx + timerW * 0.5;
+    if (!isVictoryShowing && isVersusHud) {
+      const badgeY = topY + timerH + 7;
+      const hasWins = (vs.p1WinsTotal || 0) > 0 || (vs.p2WinsTotal || 0) > 0;
+      const badgeText = hasWins ? `P1 ${vs.p1WinsTotal} × ${vs.p2WinsTotal} P2` : `VERSUS • R${vs.roundNumber || 1}`;
+      ctx.font = `900 ${narrowHud ? 9.5 : 11}px ${fontStack}`;
+      const bw = Math.max(narrowHud ? 68 : 84, ctx.measureText(badgeText).width + 14);
+      const bh = narrowHud ? 16 : 17;
+      centerBadgeLeft = tx - bw * 0.5;
+      centerBadgeRight = tx + bw * 0.5;
+      this._drawBpr3D(ctx, centerBadgeLeft, badgeY, bw, bh, 2, 2, '#FD0002', '#D70101', '#BE0000', 0);
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillStyle = '#FED501';
+      ctx.fillText(badgeText, tx, badgeY + bh * 0.54, bw - 8);
+    } else if (!isVictoryShowing && arc && arc.active) {
       const diff = getDifficultyProfile(state.ai && state.ai.difficulty);
       const badgeY = topY + timerH + 7;
       const badgeText = arc.mode === 'quick' ? `RÁPIDA • ${diff.label}` : `CONQUISTA • ${diff.label}`;
@@ -5346,8 +5822,8 @@ export class GameRenderer {
       ctx.fillText(winsText, tx, pipY + 8);
     }
 
-    // Contador compacto de combo da CPU (lado direito, quando a CPU acerta 2+ hits seguidos!)
-    if (state.breaker && state.breaker.p1 && state.breaker.p1.comboHits >= 2 && (state.simFrame - state.breaker.p1.lastHitFrame) < 55) {
+    // Contador compacto de combo da CPU (lado direito, só fora do Versus — no Versus usa o combo oficial do P2!)
+    if (!isVersusHud && state.breaker && state.breaker.p1 && state.breaker.p1.comboHits >= 2 && (state.simFrame - state.breaker.p1.lastHitFrame) < 55) {
       const hits = state.breaker.p1.comboHits;
       const cwBox = 98;
       const chBox = 30;
@@ -5380,8 +5856,8 @@ export class GameRenderer {
     if (!victoryActive) {
       const superY = topY + barH + 8;
       const superH = Math.max(8, Math.round(barH * 0.50));
-      const pipsReserve = isConquestFight ? (roundNeeded * (pipSize + pipGap) + 10) : 0;
-      const superW = isConquestFight ? Math.max(44, barW - pipsReserve) : barW * 0.88;
+      const pipsReserve = showRoundPips ? (roundNeeded * (pipSize + pipGap) + 10) : 0;
+      const superW = showRoundPips ? Math.max(44, barW - pipsReserve) : barW * 0.88;
       const superPct = Math.max(0, Math.min(1, state.hero.superMeter / 100));
       const isFull = superPct >= 1;
 
@@ -5527,6 +6003,112 @@ export class GameRenderer {
 
         ctx.restore();
       }
+
+      // === BARRA DE RAJADÃO & COMBO DO P2 (LADO DIREITO NO MODO VERSUS!) ===
+      if (isVersusHud && state.dummy) {
+        const p2SuperX = rightBarX + (barW - superW);
+        const p2Pct = Math.max(0, Math.min(1, (state.dummy.superMeter || 0) / 100));
+        const p2Full = p2Pct >= 1;
+        this._drawBpr3D(ctx, p2SuperX, superY, superW, superH, 3, 3, '#0A142E', '#002EB2', '#002497', 0);
+        if (p2Pct > 0.01) {
+          const fw = Math.max(4, superW * p2Pct);
+          const fx = p2SuperX + (superW - fw);
+          const fPal = p2Full
+            ? (state.tick % 14 < 7 ? ['#FED501', '#F1B600', '#DF9A00'] : ['#FD0002', '#D70101', '#BE0000'])
+            : ['#01B51E', '#009A1F', '#007F16'];
+          this._drawBpr3D(ctx, fx, superY, fw, superH, 2.5, 2.5, fPal[0], fPal[1], fPal[2], 0);
+        }
+
+        const p2Prof = state.dummy.profile || { rageReady: '★ RAJADÃO PRONTO!' };
+        const p2Label = p2Full ? p2Prof.rageReady : `RAJADÃO ${Math.floor(state.dummy.superMeter || 0)}%`;
+        ctx.font = `900 ${tagFont}px ${fontStack}`;
+        const maxTagSpaceR = Math.max(46, Math.min(barW, (rightBarX + barW) - centerBadgeRight - 8));
+        const tagWR = Math.min(maxTagSpaceR, ctx.measureText(p2Label).width + tagPad);
+        const tagXR = rightBarX + barW - tagWR;
+        const sPalR = p2Full
+          ? (state.tick % 16 < 8 ? ['#FED501', '#F1B600', '#DF9A00', '#FD0002'] : ['#FD0002', '#D70101', '#BE0000', '#F6F7F2'])
+          : ['#FD0002', '#D70101', '#BE0000', '#F6F7F2'];
+        this._drawBpr3D(ctx, tagXR, tagY, tagWR, tagH, 3, 3, sPalR[0], sPalR[1], sPalR[2], 0);
+        ctx.textAlign = 'right';
+        ctx.textBaseline = 'middle';
+        ctx.fillStyle = sPalR[3];
+        ctx.fillText(p2Label, tagXR + tagWR - Math.round(tagPad * 0.45), tagY + tagH * 0.54, tagWR - Math.round(tagPad * 0.8));
+
+        // Contador de Combo do P2 (espelhado à direita!)
+        const c2 = state.comboP2;
+        const shownHits2 = c2 && (c2.hits > 0 ? c2.hits : (c2.displayHits || 0));
+        const shownDmg2 = c2 && (c2.hits > 0 ? c2.damage : (c2.displayDamage || 0));
+        if (c2 && c2.displayTimer > 0 && shownHits2 > 0) {
+          const pop2 = Math.min(1, c2.popScale || 0);
+          const slope2 = -0.07;
+          const numSize = Math.max(26, Math.round(ch * 0.082));
+          const labelSize = Math.max(12, Math.round(ch * 0.032));
+          const numStr = `${shownHits2}`;
+          const unitStr = shownHits2 === 1 ? 'HIT' : 'HITS';
+          ctx.font = `900 ${numSize}px ${fontStack}`;
+          const numW = ctx.measureText(numStr).width;
+          ctx.font = `900 ${labelSize}px ${fontStack}`;
+          const unitW = ctx.measureText(unitStr).width;
+          const boxW = numW + unitW + 20;
+          const boxH = Math.round(numSize * 1.02);
+          const comboX2 = rightBarX + barW - boxW - 2;
+          const comboY2 = tagY + tagH + 12;
+
+          ctx.save();
+          ctx.translate(comboX2, comboY2);
+          ctx.scale(1 + pop2 * 0.12, 1 + pop2 * 0.12);
+          const cPal2 = shownHits2 >= 10
+            ? ['#FD0002', '#D70101', '#BE0000', '#F6F7F2', '#FED501']
+            : ['#FED501', '#F1B600', '#DF9A00', '#FD0002', '#0034D0'];
+          this._drawBpr3D(ctx, 0, 0, boxW, boxH, 4.5, 4, cPal2[0], cPal2[1], cPal2[2], slope2);
+          ctx.save();
+          ctx.transform(1, slope2, 0, 1, 0, 0);
+          ctx.textAlign = 'left';
+          ctx.textBaseline = 'middle';
+          ctx.font = `900 ${numSize}px ${fontStack}`;
+          ctx.fillStyle = cPal2[3];
+          ctx.fillText(numStr, 8, boxH * 0.52);
+          ctx.font = `900 ${labelSize}px ${fontStack}`;
+          ctx.fillStyle = cPal2[4];
+          ctx.fillText(unitStr, numW + 12, boxH * 0.58);
+          ctx.restore();
+
+          let nextY2 = boxH + 7;
+          if (c2.callout) {
+            const subSize = Math.max(12, Math.round(ch * 0.033));
+            ctx.font = `900 ${subSize}px ${fontStack}`;
+            const callW = Math.min(cw * 0.40, ctx.measureText(c2.callout).width + 16);
+            const callH = Math.max(18, Math.round(subSize * 1.34));
+            const callX = boxW - callW;
+            this._drawBpr3D(ctx, callX, nextY2, callW, callH, 3.5, 3, '#FD0002', '#D70101', '#BE0000', slope2);
+            ctx.save();
+            ctx.translate(callX + 7, nextY2 + 7 * slope2 + callH * 0.5);
+            ctx.transform(1, slope2, 0, 1, 0, 0);
+            ctx.textAlign = 'left';
+            ctx.textBaseline = 'middle';
+            ctx.fillStyle = '#F6F7F2';
+            ctx.fillText(c2.callout, 0, 0.5, callW - 12);
+            ctx.restore();
+            nextY2 += callH + 6;
+          }
+          const dmgSize = Math.max(10.5, Math.round(ch * 0.027));
+          const dmgText = `${shownDmg2} DANO`;
+          ctx.font = `900 ${dmgSize}px ${fontStack}`;
+          const dmgW = ctx.measureText(dmgText).width + 14;
+          const dmgH = Math.max(15, Math.round(dmgSize * 1.34));
+          const dmgX = boxW - dmgW;
+          this._drawBpr3D(ctx, dmgX, nextY2, dmgW, dmgH, 3, 2.5, '#0034D0', '#002EB2', '#002497', slope2);
+          ctx.save();
+          ctx.translate(dmgX + 7, nextY2 + 7 * slope2 + dmgH * 0.5);
+          ctx.transform(1, slope2, 0, 1, 0, 0);
+          ctx.textAlign = 'left';
+          ctx.textBaseline = 'middle';
+          ctx.fillStyle = '#F6F7F2';
+          ctx.fillText(dmgText, 0, 0.5);
+          ctx.restore();
+          ctx.restore();
+        }
+      }
     }
 
     // Banner de Especial / Finalização compacto à direita — nunca colide com HITS à esquerda!
@@ -5537,20 +6119,23 @@ export class GameRenderer {
     const roundBreakBlockingBanner = Boolean(state.roundBreak && state.roundBreak.active);
     if (!closeupActive && !roundBreakBlockingBanner && (state.superBannerTimer > 0 || state.hyperFinishTimer > 0)) {
       const isFinish = state.hyperFinishTimer > 0;
-      const text = state.lulySuper && state.lulySuper.active
-        ? (isFinish ? state.lulySuper.finishBanner : state.lulySuper.banner)
-        : state.rosterSuper && state.rosterSuper.active
-          ? (isFinish ? state.rosterSuper.finishBanner : state.rosterSuper.banner)
-          : (isFinish ? prof.rageFinish : prof.rageBanner);
+      const text = isVersusHud && vs.superBanner
+        ? vs.superBanner
+        : state.lulySuper && state.lulySuper.active
+          ? (isFinish ? state.lulySuper.finishBanner : state.lulySuper.banner)
+          : state.rosterSuper && state.rosterSuper.active
+            ? (isFinish ? state.rosterSuper.finishBanner : state.rosterSuper.banner)
+            : (isFinish ? prof.rageFinish : prof.rageBanner);
+      const vsKicker = isVersusHud ? `★ ${vs.superOwner === 'p2' ? 'P2' : 'P1'} RAJADÃO ★` : (isFinish ? '★ CLÍMAX ★' : '★ RAJADÃO ★');
       this._drawComicBanner(ctx, cw, ch, state.tick, {
-        xRatio: 0.67,
+        xRatio: isVersusHud ? (vs.superOwner === 'p2' ? 0.33 : 0.67) : 0.67,
         yRatio: 0.24,
         compact: true,
-        kicker: isFinish ? '★ CLÍMAX ★' : '★ RAJADÃO ★',
+        kicker: vsKicker,
         title: text,
-        bandBg: isFinish ? '#FD0002' : '#0034D0',
-        bandRight: isFinish ? '#D70101' : '#002EB2',
-        bandBot: isFinish ? '#BE0000' : '#002497',
+        bandBg: (isFinish || (isVersusHud && vs.superOwner === 'p2')) ? '#FD0002' : '#0034D0',
+        bandRight: (isFinish || (isVersusHud && vs.superOwner === 'p2')) ? '#D70101' : '#002EB2',
+        bandBot: (isFinish || (isVersusHud && vs.superOwner === 'p2')) ? '#BE0000' : '#002497',
         titleColor: '#F6F7F2',
         timer: isFinish ? state.hyperFinishTimer : state.superBannerTimer,
         maxTimer: isFinish ? (state.hyperFinishMax || 96) : (state.superBannerMax || 110)
@@ -5638,7 +6223,12 @@ export class GameRenderer {
     const v = state.victory;
     if (!v || !v.active) return;
 
-    const winnerLabel = `${(prof.shortName || prof.name || 'VITÓRIA').toUpperCase()} GANHOU`;
+    const isVersusWin = Boolean(state.versus && state.versus.active);
+    const vsWinProf = isVersusWin && state.versus.winner === 'p2' && state.dummy && state.dummy.profile
+      ? state.dummy.profile
+      : prof;
+    const vsPrefix = isVersusWin ? (state.versus.winner === 'p2' ? 'P2 • ' : 'P1 • ') : '';
+    const winnerLabel = `${vsPrefix}${(vsWinProf.shortName || vsWinProf.name || 'VITÓRIA').toUpperCase()} GANHOU`;
     const pop = Math.min(1, v.timer / 10);
     const scalePop = 1 + (1 - pop) * 0.14;
     const fontStack = '"Barlow Condensed", "Impact", "Arial Narrow", system-ui, sans-serif';
@@ -5655,7 +6245,7 @@ export class GameRenderer {
       ctx.fillText(text, x, y);
     };
 
-    // 1. Título "FÁTIMA GANHOU" flutuando limpo no alto (tipografia reta da Bíblia, zero strokeText!)
+    // 1. Título "P1 • LULY GANHOU" / "FÁTIMA GANHOU" flutuando limpo no alto (tipografia reta da Bíblia, zero strokeText!)
     const titleSize = Math.max(22, Math.round(ch * 0.076));
     const titleY = ch * 0.212;
     ctx.save();
@@ -5664,18 +6254,32 @@ export class GameRenderer {
     drawArcadeText(winnerLabel, 0, 0, titleSize, '#FED501', 'center', '#BE0000');
     ctx.restore();
 
-    // Selo "ARRASOU!" super limpo se fechou com 100% de vida
+    if (isVersusWin && v.timer >= 10) {
+      const scoreSize = Math.max(13, Math.round(ch * 0.036));
+      drawArcadeText(
+        `PLACAR: P1 ${state.versus.p1WinsTotal || 0} × ${state.versus.p2WinsTotal || 0} P2`,
+        cw * 0.5,
+        titleY + titleSize * 0.62,
+        scoreSize,
+        '#F6F7F2',
+        'center',
+        '#0A142E'
+      );
+    }
+
+    // Selo "ARRASOU!" super limpo se fechou com 100% de vida (com folga abaixo do placar no Versus!)
     if (v.perfect && v.timer >= 14) {
       const perfSize = Math.max(14, Math.round(ch * 0.040));
       const perfColor = state.tick % 14 < 7 ? '#F6F7F2' : '#FD0002';
-      drawArcadeText('ARRASOU!', cw * 0.5, titleY + titleSize * 0.68, perfSize, perfColor, 'center', '#0A142E');
+      const perfY = isVersusWin ? (titleY + titleSize * 1.12) : (titleY + titleSize * 0.68);
+      drawArcadeText('ARRASOU!', cw * 0.5, perfY, perfSize, perfColor, 'center', '#0A142E');
     }
 
     // 2. Contagem clássica SF2 (TEMPO / VIDA / BÔNUS) sem nenhum fundo nem caixa!
     if (v.phase !== 'pose') {
       const rowSize = Math.max(15, Math.round(ch * 0.046));
       const rowGap = Math.max(20, Math.round(rowSize * 1.26));
-      const startY = v.perfect ? ch * 0.325 : ch * 0.305;
+      const startY = isVersusWin ? (v.perfect ? ch * 0.365 : ch * 0.340) : (v.perfect ? ch * 0.325 : ch * 0.305);
       const colHalfW = Math.min(cw * 0.22, 138);
       const leftX = cw * 0.5 - colHalfW;
       const rightX = cw * 0.5 + colHalfW;
@@ -5710,23 +6314,23 @@ export class GameRenderer {
     ctx.restore();
   }
 
-  _drawHealthBar(ctx, x, y, w, h, fighter, flipRight) {
+  _drawHealthBar(ctx, x, y, w, h, fighter, flipRight, isVersus = false) {
     const pct = Math.max(0, Math.min(1, fighter.hp / fighter.maxHp));
     const trailPct = Math.max(pct, Math.min(1, fighter.displayHp / fighter.maxHp));
     const fontStack = '"Barlow Condensed", "Impact", "Arial Narrow", system-ui, sans-serif';
 
-    // 1. Etiqueta de Nome 3D acima da barra (Verde P1 / Azul Biro, zero contorno preto!)
+    // 1. Etiqueta de Nome 3D acima da barra (Verde P1 / Vermelho P2 no Versus ou Azul Biro)
     const nameSize = Math.max(11, Math.round(h * 0.78));
     const tagH = Math.max(15, Math.round(nameSize * 1.25));
     const tagY = y - tagH - 3;
-    const labelText = flipRight ? `${fighter.name}` : `P1 • ${fighter.name}`;
+    const labelText = flipRight ? (isVersus ? `P2 • ${fighter.name}` : `${fighter.name}`) : `P1 • ${fighter.name}`;
     ctx.font = `900 ${nameSize}px ${fontStack}`;
     const tagW = Math.min(w * 0.92, ctx.measureText(labelText).width + 16);
     const tagX = flipRight ? (x + w - tagW) : x;
 
     const tagPal = flipRight
-      ? ['#0034D0', '#002EB2', '#002497']
-      : ['#01B51E', '#009A1F', '#007F16'];
+      ? (isVersus ? ['#FD0002', '#D70101', '#BE0000'] : ['#0034D0', '#002EB2', '#002497'])
+      : (isVersus ? ['#0034D0', '#002EB2', '#002497'] : ['#01B51E', '#009A1F', '#007F16']);
     this._drawBpr3D(ctx, tagX, tagY, tagW, tagH, 3, 2.5, tagPal[0], tagPal[1], tagPal[2], 0);
 
     ctx.textBaseline = 'middle';

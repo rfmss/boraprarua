@@ -28,11 +28,13 @@ const CELL_PAD_BOT = {
   fatima: [46, 41, 27, 26, 25, 26, 28, 30, 30, 31, 32, 32, 30, 35, 36, 46],
   dogs: [77, 49, 30, 65, 19, 10, 21, 42, 28, 40, 48, 48, 50, 50, 50, 50],
   mallipe: [6, 6, 0, 0, 4, 1, 0, 0, 2, 10, 0, 16, 5, 2, 5, 2],
-  namastreze: [20, 21, 21, 20, 21, 20, 13, 17, 18, 16, 15, 25, 34, 34, 33, 40]
+  namastreze: [20, 21, 21, 20, 21, 20, 13, 17, 18, 16, 15, 25, 34, 34, 33, 40],
+  singularidadeVfx: [75, 73, 58, 44, 12, 12, 12, 12, 12, 12, 12, 12, 88, 80, 79, 96]
 };
 const SHEET_FILES = {
   impacto: './assets/explode/fx-impacto.webp',
   explodeWord: './assets/explode/explode-word-sheet.webp?v=0.58.15',
+  explodeWordSingularidade: './assets/explode/singularidade-explode-word-4x4.webp?v=0.58.16',
   explodeBgBlue: './assets/vfx/raios-fundo-azul.webp',
   explodeNuke: './assets/explode/explode-nuke-sheet.webp',
   luly: './assets/explode/luly-explode-jaula.webp',
@@ -43,7 +45,10 @@ const SHEET_FILES = {
   mallipe: './assets/explode/mallipe-explode-cama.webp',
   namastreze: './assets/explode/namastreze-explode-cinzas.webp',
   millipe: './assets/explode/milipe-explode-sheet.webp',
-  millipeAbraco: './assets/sprites/milipe-abraco-bonitao.webp?v=0.58.3'
+  millipeAbraco: './assets/sprites/milipe-abraco-bonitao.webp?v=0.58.3',
+  singularidade4: './assets/sprites/singularidade-sheet-4.webp?v=0.58.16',
+  singularidade5: './assets/sprites/singularidade-sheet-5.webp?v=0.58.16',
+  singularidadeVfx: './assets/vfx/singularidade-vfx-4x4.webp?v=0.58.16'
 };
 
 const ASSETS = {};
@@ -84,6 +89,11 @@ export function initExplodeIntro(ex, { cardOnly = false } = {}) {
   if (hasHeroCard(ex.pid)) {
     warmHeroCardAssets(ex.pid);
     const cfg = getHeroCardConfig(ex.pid);
+    if (!cfg || !cfg.videoSrc) {
+      ex.introPhase = 'main';
+      ex.introTimer = 0;
+      return;
+    }
     ex.videoMax = cfg.videoMaxFrames || 215;
     if (hasReadyCutinVideo(ex.pid) && startCutinVideo(ex.pid)) {
       ex.introPhase = 'video';
@@ -123,7 +133,9 @@ const ALIASES = {
   MARY: 'MILLIPE',
   ABRACO: 'MILLIPE_ABRACO',
   ABRAÇO: 'MILLIPE_ABRACO',
-  MILLIPE_ABRACO: 'MILLIPE_ABRACO'
+  MILLIPE_ABRACO: 'MILLIPE_ABRACO',
+  SING: 'SINGULARIDADE',
+  SINGULARITY: 'SINGULARIDADE'
 };
 export function resolveExplodeId(raw) {
   const id = String(raw || '').toUpperCase();
@@ -881,30 +893,47 @@ export function drawExplodeScreen(ctx, cw, ch, ex, reduceFlash = false) {
 }
 
 // Abertura "EXPLODE!" limpa no tema 3D isométrico (100% contida na arena, zero corte nas bordas!)
-export function drawExplodeCalloutOverlay(ctx, cw, ch, timer, introDur = 54, reduceFlash = false) {
+// Quando o lutador ativo é o SINGULARIDADE, usa a folha cósmica exclusiva singularidade-explode-word-4x4.webp!
+export function drawExplodeCalloutOverlay(ctx, cw, ch, timer, introDur = 54, reduceFlash = false, pid = '') {
   if (timer < 0 || timer >= introDur) return;
-  const wordImg = getAsset('explodeWord');
+  const isSing = pid === 'SINGULARIDADE';
+  const singImg = isSing ? getAsset('explodeWordSingularidade') : null;
+  const useSing = Boolean(singImg && singImg._ready && singImg.naturalWidth > 0);
+  const wordImg = useSing ? singImg : getAsset('explodeWord');
   const p = timer / Math.max(1, introDur);
   const bgAlpha = p < 0.14 ? (p / 0.14) * 0.78 : (p > 0.78 ? ((1 - p) / 0.22) * 0.78 : 0.78);
   ctx.save();
-  // Scrim chapado #0A142E sem poluição de raios, mantendo a arena visível sob o bloco 3D "EXPLODE!"
-  ctx.fillStyle = `rgba(10, 20, 46, ${bgAlpha.toFixed(3)})`;
+  // Scrim chapado #0A142E (ou vácuo cósmico #0D071C pro Singularidade!) mantendo a arena visível
+  ctx.fillStyle = useSing
+    ? `rgba(13, 7, 28, ${bgAlpha.toFixed(3)})`
+    : `rgba(10, 20, 46, ${bgAlpha.toFixed(3)})`;
   ctx.fillRect(0, 0, cw, ch);
 
   if (wordImg && wordImg._ready && wordImg.naturalWidth > 0) {
-    // Mapeia os 16 frames: 0..2 montando -> 3..9 "EXPLODE!" segurado -> 10..15 estilhaçando em cubos
     let wf;
-    if (p < 0.14) {
-      wf = Math.min(2, Math.floor((p / 0.14) * 3));
-    } else if (p < 0.76) {
-      wf = 3 + Math.min(6, Math.floor(((p - 0.14) / 0.62) * 7));
+    if (useSing) {
+      // Singularidade 4×4 (16 frames): 0 buraco negro -> 1..5 "EXPLODE!" brilhando -> 6..15 estilhaçando em cristais cósmicos!
+      if (p < 0.12) {
+        wf = p < 0.06 ? 0 : 1;
+      } else if (p < 0.64) {
+        wf = 2 + Math.min(3, Math.floor(((p - 0.12) / 0.52) * 4));
+      } else {
+        wf = 6 + Math.min(9, Math.floor(((p - 0.64) / 0.36) * 10));
+      }
     } else {
-      wf = 10 + Math.min(5, Math.floor(((p - 0.76) / 0.24) * 6));
+      // Padrão 4×4 (16 frames): 0..2 montando -> 3..9 "EXPLODE!" segurado -> 10..15 estilhaçando em cubos
+      if (p < 0.14) {
+        wf = Math.min(2, Math.floor((p / 0.14) * 3));
+      } else if (p < 0.76) {
+        wf = 3 + Math.min(6, Math.floor(((p - 0.14) / 0.62) * 7));
+      } else {
+        wf = 10 + Math.min(5, Math.floor(((p - 0.76) / 0.24) * 6));
+      }
     }
     const wcw = wordImg.naturalWidth / 4;
     const wch = wordImg.naturalHeight / 4;
-    // Proporção exata no limite da tela (1.00x contain): ocupa a tela toda sem extrapolar nem distorcer!
-    const fitScale = Math.min(cw / wcw, ch / wch);
+    // Proporção exata no limite da tela (1.00x contain; 1.18x pro Singularidade 1:1 pra preencher bem a tela 16:9 sem cortar!)
+    const fitScale = Math.min(cw / wcw, ch / wch) * (useSing ? 1.16 : 1.0);
     const ww = wcw * fitScale;
     const wh = wch * fitScale;
     const alpha = p > 0.86 ? Math.max(0, (1 - p) / 0.14) : 1;

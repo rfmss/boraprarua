@@ -52,7 +52,7 @@
     "gamePlatform": ["Web Browser", "Mobile Web", "PWA", "Android APK"],
     "operatingSystem": "Any",
     "applicationCategory": "Game",
-    "softwareVersion": "0.58.15",
+    "softwareVersion": "0.58.20",
     "datePublished": "2026-12-20",
     "isAccessibleForFree": true,
     "offers": {
@@ -78,7 +78,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@300;700;900&display=swap" />
-  <link rel="stylesheet" href="./styles/main.css?v=0.58.15" />
+  <link rel="stylesheet" href="./styles/main.css?v=0.58.20" />
   <style>
     /* Pré-carregamento minimalista 3D extrudado — barra e texto no MESMO ângulo diagonal (-6deg)! */
     #boot-loader {
@@ -222,6 +222,7 @@
               <button id="btn-victory-next-floor" class="victory-arcade-btn primary" type="button" hidden>▶ PRÓXIMO ANDAR</button>
               <button id="btn-victory-rematch" class="victory-arcade-btn primary" type="button">↻ REVANCHE</button>
               <button id="btn-victory-roster" class="victory-arcade-btn secondary" type="button">★ ELENCO</button>
+              <button id="btn-victory-title" class="victory-arcade-btn secondary" type="button" hidden>← MENU</button>
             </div>
             <div id="mary-call-dock" class="mary-call-dock" hidden aria-label="Ligação da Mary">
               <button id="btn-mary-decline" class="mary-call-action is-decline" type="button" title="Desligar ligação da Mary (some nesta luta)" aria-label="Desligar ligação da Mary">
@@ -262,6 +263,15 @@
         </button>
         <button id="btn-secret-skin" class="util-btn skin-btn" type="button" hidden title="Alternar capinha / adesivo sazonal do console">
           <span id="secret-skin-label">CAPA</span>
+        </button>
+        <button id="btn-secret-singularidade" class="util-btn singularidade-btn" type="button" hidden title="Invadir a luta como SINGULARIDADE (definitivo — 1× por partida!)">
+          <span class="secret-face-ring">
+            <img src="./assets/singularidade-closeup.webp?v=0.58.16" alt="SINGULARIDADE" class="secret-face-ico" />
+          </span>
+          <span class="secret-btn-text">
+            <em class="secret-btn-kicker">★ SECRETO</em>
+            <strong>SINGULARIDADE</strong>
+          </span>
         </button>
       </div>
       <div class="utility-group utility-right">
@@ -454,77 +464,87 @@
             </div>
 
             <p class="title-tagline">
-              <strong>8 LUTADORES • 7 CENÁRIOS • MODO TORRE (CONQUISTA &amp; RÁPIDA)</strong> • grátis no navegador • @xrafamass
+              <strong>8 LUTADORES • 7 CENÁRIOS • TORRE 1P &amp; VERSUS 2P</strong> • grátis no navegador • @xrafamass
             </p>
           </div>
 
           <nav class="title-menu-col" aria-label="Menu Principal">
             <button id="btn-title-tower" class="comic-menu-btn primary tower-cta" type="button">
-              <span class="cmb-tag">★</span>
-              <span class="cmb-text"><strong id="title-tower-label">MODO TORRE</strong><small id="title-tower-sub">8 FASES • BÔNUS • NIKELE • BOSS QUÂNTICO</small></span>
+              <span class="cmb-tag">1P</span>
+              <span class="cmb-text"><strong id="title-tower-label">MODO TORRE</strong><small id="title-tower-sub">VS MÁQUINA • 8 ANDARES • BOSS QUÂNTICO</small></span>
               <span class="cmb-arrow">▶</span>
             </button>
             <button id="btn-title-reset-tower" class="comic-menu-btn danger tower-reset-cta" type="button" hidden>
               <span class="cmb-tag">✕</span>
-              <span class="cmb-text"><strong>SAIR E ZERAR TORRE</strong><small>APAGAR PROGRESSO E COMEÇAR TUDO DO ZERO</small></span>
+              <span class="cmb-text"><strong>SAIR E ZERAR TORRE</strong><small>APAGAR PROGRESSO E COMEÇAR DO ZERO</small></span>
               <span class="cmb-arrow">↻</span>
             </button>
-            <button id="btn-title-roster" class="comic-menu-btn secondary" type="button">
-              <span class="cmb-tag">01</span>
-              <span class="cmb-text"><strong>LUTA LIVRE / TREINO</strong><small>8 LUTADORES • 7 CENÁRIOS</small></span>
+            <button id="btn-title-versus" class="comic-menu-btn secondary versus-cta" type="button">
+              <span class="cmb-tag">2P</span>
+              <span class="cmb-text"><strong>MODO VERSUS</strong><small>2 JOGADORES NO MESMO PC • MELHOR DE 3</small></span>
               <span class="cmb-arrow">▶</span>
             </button>
-            <button id="btn-title-guide" class="comic-menu-btn neutral" type="button">
-              <span class="cmb-tag">02</span>
-              <span class="cmb-text"><strong>GOLPES &amp; COMBOS</strong><small>MANUAL DO JOGADOR</small></span>
-              <span class="cmb-arrow">?</span>
+            <button id="btn-title-roster" class="comic-menu-btn neutral" type="button">
+              <span class="cmb-tag">TR</span>
+              <span class="cmb-text"><strong>TREINO / LUTA LIVRE</strong><small>1×1 CONTRA O BIRO • TREINE COMBOS</small></span>
+              <span class="cmb-arrow">▶</span>
             </button>
-            <button id="btn-title-fullscreen" class="comic-menu-btn accent" type="button" aria-pressed="false">
-              <span class="cmb-tag">03</span>
-              <span class="cmb-text"><strong id="title-fullscreen-label">TELA CHEIA</strong><small id="title-fullscreen-sub">MODO ARCADE SEM BORDAS</small></span>
-              <span class="cmb-arrow"><svg class="ui-ico" viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M1 1h5.5v2.8H3.8v2.7H1V1zm8.5 0H15v5.5h-2.8V3.8H9.5V1zM1 9.5h2.8v2.7h2.7V15H1V9.5zm11.2 2.7V9.5H15V15H9.5v-2.8h2.7z"/></svg></span>
+            <button id="btn-title-controls" class="comic-menu-btn accent" type="button">
+              <span class="cmb-tag"><svg class="ui-ico" viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M3 4.5h10a2.5 2.5 0 012.5 2.5v3.2a2.3 2.3 0 01-3.9 1.6L10.3 10.5H5.7l-1.3 1.3A2.3 2.3 0 01.5 10.2V7A2.5 2.5 0 013 4.5zm2 2v1H4v1h1v1h1v-1h1v-1H6v-1H5zm6.5.5a.9.9 0 100 1.8.9.9 0 000-1.8zm-1.8 1.4a.9.9 0 100 1.8.9.9 0 000-1.8z"/></svg></span>
+              <span class="cmb-text"><strong>CONTROLES &amp; GAMEPAD</strong><small id="title-controls-sub">VER BOTÕES P1/P2 • CONFIGURAR CONTROLES</small></span>
+              <span class="cmb-arrow">⚙</span>
             </button>
-            <button id="btn-title-suggest" class="comic-menu-btn accent" type="button">
-              <span class="cmb-tag">04</span>
-              <span class="cmb-text"><strong>OFICINA DO BETA</strong><small>IDEIAS, LUTADORES &amp; BUGS</small></span>
-              <span class="cmb-arrow">★</span>
+            <button id="btn-title-guide" class="comic-menu-btn accent" type="button">
+              <span class="cmb-tag">?</span>
+              <span class="cmb-text"><strong>GOLPES &amp; COMBOS</strong><small>ESPECIAIS E RECEITAS DE COMBO</small></span>
+              <span class="cmb-arrow">▶</span>
             </button>
-            <button id="btn-title-install" class="comic-menu-btn install-btn" type="button" title="Instalar como aplicativo para jogar sem internet">
-              <span class="cmb-tag">APP</span>
-              <span class="cmb-text"><strong>INSTALAR OFFLINE</strong><small id="title-install-sub">BAIXAR APP NO CELULAR / PC</small></span>
-              <span class="cmb-arrow"><svg class="ui-ico" viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M7 2h2v6.6l2.3-2.3 1.4 1.4L8 12.4 3.3 7.7l1.4-1.4L7 8.6V2zm-4 11h10v1.8H3V13z"/></svg></span>
-            </button>
+            <div class="title-util-row" aria-label="Atalhos extras">
+              <button id="btn-title-fullscreen" class="title-util-btn" type="button" aria-pressed="false">
+                <svg class="ui-ico" viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M1 1h5.5v2.8H3.8v2.7H1V1zm8.5 0H15v5.5h-2.8V3.8H9.5V1zM1 9.5h2.8v2.7h2.7V15H1V9.5zm11.2 2.7V9.5H15V15H9.5v-2.8h2.7z"/></svg>
+                <span id="title-fullscreen-label">TELA CHEIA</span>
+                <small id="title-fullscreen-sub" hidden>MODO ARCADE SEM BORDAS</small>
+              </button>
+              <button id="btn-title-suggest" class="title-util-btn" type="button">
+                <span>★ OFICINA</span>
+              </button>
+              <button id="btn-title-install" class="title-util-btn is-install" type="button" title="Instalar como aplicativo para jogar sem internet">
+                <svg class="ui-ico" viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M7 2h2v6.6l2.3-2.3 1.4 1.4L8 12.4 3.3 7.7l1.4-1.4L7 8.6V2zm-4 11h10v1.8H3V13z"/></svg>
+                <span>APP OFFLINE</span>
+                <small id="title-install-sub" hidden>BAIXAR APP NO CELULAR / PC</small>
+              </button>
+            </div>
           </nav>
           <aside id="input-hint" class="input-hint" aria-label="Como jogar">
             <div class="ih-desktop">
               <div class="ih-col">
-                <strong><svg class="ui-ico" viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M6.5 2h3v4.5H14v3H9.5V14h-3V9.5H2v-3h4.5V2z"/></svg> MENUS &amp; MOVER</strong>
-                <span>Setas/<kbd>WASD</kbd> movem · <kbd>Enter</kbd> ok · <kbd>Esc</kbd> volta/pausa</span>
-                <span><kbd>W</kbd>/<img class="dir-arrow inline-arrow" src="./assets/ui/arrow-up.webp" alt="↑" /> pular · <kbd>S</kbd>/<img class="dir-arrow inline-arrow" src="./assets/ui/arrow-down.webp" alt="↓" /> agachar · <kbd>T</kbd> Mary</span>
+                <strong>P1 • TECLADO ESQ (OU CONTROLE 1)</strong>
+                <span><kbd>WASD</kbd> mover · <kbd>U</kbd><kbd>I</kbd><kbd>O</kbd> soco/forte/rajada</span>
+                <span><kbd>J</kbd><kbd>K</kbd><kbd>L</kbd> chute/subir/★ · <kbd>Espaço</kbd> defesa · <kbd>Shift</kbd> rolar</span>
               </div>
               <div class="ih-col">
-                <strong><svg class="ui-ico" viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M8 1l2.1 4.4L15 6l-3.6 3.3.9 4.7L8 11.7 3.7 14l.9-4.7L1 6l4.9-.6L8 1z"/></svg> GOLPES</strong>
-                <span><kbd>U</kbd> SB (soco) · <kbd>I</kbd> SA (forte) · <kbd>O</kbd> SM (rajada)</span>
-                <span><kbd>J</kbd> CB (chute) · <kbd>K</kbd> CA (subir) · <kbd>L</kbd> ★ Especial</span>
+                <strong>P2 • VERSUS NO MESMO PC (OU CONTROLE 2)</strong>
+                <span><kbd>Setas</kbd> mover · <kbd>Num4</kbd><kbd>5</kbd><kbd>6</kbd> ou <kbd>N</kbd><kbd>M</kbd><kbd>,</kbd> socos/rajada</span>
+                <span><kbd>Num1</kbd><kbd>2</kbd><kbd>3</kbd> ou <kbd>H</kbd><kbd>B</kbd><kbd>.</kbd> chutes/★ · <kbd>Num0</kbd>/<kbd>/</kbd> defesa</span>
               </div>
               <div class="ih-col">
-                <strong>★ DEFESA &amp; PAUSA</strong>
-                <span><kbd>Espaço</kbd> defesa · <kbd>Shift</kbd> rolar</span>
-                <span><kbd>Esc</kbd>/<kbd>Enter</kbd>/<kbd>P</kbd> pausa · <kbd>F8</kbd> print · <kbd>F9</kbd> rec</span>
+                <strong><svg class="ui-ico" viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M3 4.5h10a2.5 2.5 0 012.5 2.5v3.2a2.3 2.3 0 01-3.9 1.6L10.3 10.5H5.7l-1.3 1.3A2.3 2.3 0 01.5 10.2V7A2.5 2.5 0 013 4.5zm2 2v1H4v1h1v1h1v-1h1v-1H6v-1H5zm6.5.5a.9.9 0 100 1.8.9.9 0 000-1.8zm-1.8 1.4a.9.9 0 100 1.8.9.9 0 000-1.8z"/></svg> GAMEPADS &amp; PAUSA</strong>
+                <span id="ih-pad-status">Plugue 1 ou 2 controles USB/Bluetooth e aperte qualquer botão.</span>
+                <span><kbd>Enter</kbd>/<kbd>Esc</kbd>/<kbd>P</kbd> pausa · <kbd>Y</kbd> Mary · <strong>Configurável em Controles</strong></span>
               </div>
             </div>
             <div class="ih-pad">
               <div class="ih-col">
-                <strong><svg class="ui-ico" viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M3 4.5h10a2.5 2.5 0 012.5 2.5v3.2a2.3 2.3 0 01-3.9 1.6L10.3 10.5H5.7l-1.3 1.3A2.3 2.3 0 01.5 10.2V7A2.5 2.5 0 013 4.5zm2 2v1H4v1h1v1h1v-1h1v-1H6v-1H5zm6.5.5a.9.9 0 100 1.8.9.9 0 000-1.8zm-1.8 1.4a.9.9 0 100 1.8.9.9 0 000-1.8z"/></svg> CONTROLE BLUETOOTH</strong>
-                <span id="ih-pad-status">Pareie o controle e aperte qualquer botão.</span>
+                <strong><svg class="ui-ico" viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M3 4.5h10a2.5 2.5 0 012.5 2.5v3.2a2.3 2.3 0 01-3.9 1.6L10.3 10.5H5.7l-1.3 1.3A2.3 2.3 0 01.5 10.2V7A2.5 2.5 0 013 4.5zm2 2v1H4v1h1v1h1v-1h1v-1H6v-1H5zm6.5.5a.9.9 0 100 1.8.9.9 0 000-1.8zm-1.8 1.4a.9.9 0 100 1.8.9.9 0 000-1.8z"/></svg> CONTROLES PLUGADOS</strong>
+                <span id="ih-pad-status-live">Controle pronto! Plugue 2 para jogar Versus.</span>
               </div>
               <div class="ih-col">
                 <strong>MENUS</strong>
                 <span>D-Pad move · <kbd>A</kbd> ok · <kbd>B</kbd> volta · <kbd>Start</kbd> jogar</span>
               </div>
               <div class="ih-col">
-                <strong>COMBATE</strong>
-                <span><kbd>X</kbd><kbd>Y</kbd> socos · <kbd>A</kbd><kbd>B</kbd> chutes · <kbd>RB</kbd> SP · <kbd>RT</kbd> ★ · <kbd>LB</kbd> defesa</span>
+                <strong>COMBATE (REMAPEÁVEL)</strong>
+                <span><kbd>X</kbd><kbd>Y</kbd> socos · <kbd>A</kbd><kbd>B</kbd> chutes · <kbd>RB</kbd> SM · <kbd>RT</kbd> ★ · <kbd>LB</kbd> defesa</span>
               </div>
             </div>
           </aside>
@@ -605,6 +625,10 @@
               <span class="wtb-label">TEMPO</span>
               <strong id="wizard-timer-num" class="wtb-num">60</strong>
             </div>
+            <button id="btn-roster-controls" class="roster-stage-pill roster-controls-pill" type="button" hidden title="Ver e configurar botões de P1, P2 e Gamepads">
+              <span class="stage-tag">2P</span>
+              <strong>CONTROLES</strong>
+            </button>
             <button id="btn-roster-stage" class="roster-stage-pill" type="button" title="Trocar cenário da luta (Tecla C)">
               <span class="stage-tag"><svg class="ui-ico" viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M8 1.5A4.7 4.7 0 003.3 6.2C3.3 9.7 8 14.6 8 14.6s4.7-4.9 4.7-8.4A4.7 4.7 0 008 1.5zm0 6.4a1.7 1.7 0 110-3.4 1.7 1.7 0 010 3.4z"/></svg> CENÁRIO</span>
               <strong id="roster-stage-label">↻ ALEATÓRIO (7)</strong>
@@ -618,6 +642,32 @@
             </div>
           </div>
         </header>
+
+        <!-- Barra de Dupla 2P (só no Modo Versus — P1 Azul vs P2 Vermelho, ZERO Biro!) -->
+        <div id="versus-pick-bar" class="versus-pick-bar" hidden aria-label="Escolha de lutadores P1 e P2">
+          <div id="versus-p1-card" class="vpb-side is-p1 is-picking">
+            <span class="vpb-badge">P1</span>
+            <img id="versus-p1-img" class="vpb-img" src="./assets/fazol-closeup.webp" alt="" />
+            <div class="vpb-info">
+              <strong id="versus-p1-name">ESCOLHA P1</strong>
+              <small id="versus-p1-ctrl">WASD + U/I/O/J/K/L</small>
+            </div>
+            <button id="btn-versus-repick-p1" class="vpb-repick" type="button" hidden title="Trocar lutador do P1">↻</button>
+          </div>
+          <div class="vpb-center">
+            <span class="vpb-vs">VS</span>
+            <span id="versus-mirror-tag" class="vpb-mirror" hidden>COR P2!</span>
+          </div>
+          <div id="versus-p2-card" class="vpb-side is-p2">
+            <button id="btn-versus-repick-p2" class="vpb-repick" type="button" hidden title="Trocar lutador do P2">↻</button>
+            <div class="vpb-info">
+              <strong id="versus-p2-name">AGUARDANDO P1...</strong>
+              <small id="versus-p2-ctrl">SETAS + NUM / CONTROLE</small>
+            </div>
+            <img id="versus-p2-img" class="vpb-img" src="./assets/luly-closeup.webp" alt="" />
+            <span class="vpb-badge">P2</span>
+          </div>
+        </div>
 
         <!-- Indicador de Passos Sequenciais (pode voltar pros passos concluídos, nunca pular adiante!) -->
         <div id="wizard-stepper" class="wizard-stepper" hidden aria-label="Etapas da seleção">
@@ -955,8 +1005,9 @@
             <span class="pause-section-label">JOGADOR</span>
             <div class="pause-group-grid">
               <button id="btn-pause-guide" class="pause-btn tier-player" type="button">? GOLPES &amp; COMBOS</button>
-              <button id="btn-edit-hud" class="pause-btn tier-player" type="button"><svg class="ui-ico" viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M2 3.5h12v1.8H2zm0 3.6h12v1.8H2zm0 3.6h12v1.8H2z"/><rect x="4" y="2.4" width="2.6" height="4" fill="currentColor"/><rect x="9.6" y="6" width="2.6" height="4" fill="currentColor"/><rect x="5.4" y="9.6" width="2.6" height="4" fill="currentColor"/></svg> CONTROLES &amp; OPÇÕES</button>
-              <button id="btn-pause-dpad-led" class="pause-btn tier-player is-full" type="button"><span id="pause-dpad-led-dot" class="pause-led-dot is-rosa" aria-hidden="true"></span> LED DIRECIONAL: <strong id="pause-dpad-led-label">ROSA</strong></button>
+              <button id="btn-pause-controls" class="pause-btn tier-player" type="button"><svg class="ui-ico" viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M3 4.5h10a2.5 2.5 0 012.5 2.5v3.2a2.3 2.3 0 01-3.9 1.6L10.3 10.5H5.7l-1.3 1.3A2.3 2.3 0 01.5 10.2V7A2.5 2.5 0 013 4.5zm2 2v1H4v1h1v1h1v-1h1v-1H6v-1H5zm6.5.5a.9.9 0 100 1.8.9.9 0 000-1.8zm-1.8 1.4a.9.9 0 100 1.8.9.9 0 000-1.8z"/></svg> GAMEPAD &amp; 2P</button>
+              <button id="btn-edit-hud" class="pause-btn tier-player" type="button"><svg class="ui-ico" viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M2 3.5h12v1.8H2zm0 3.6h12v1.8H2zm0 3.6h12v1.8H2z"/><rect x="4" y="2.4" width="2.6" height="4" fill="currentColor"/><rect x="9.6" y="6" width="2.6" height="4" fill="currentColor"/><rect x="5.4" y="9.6" width="2.6" height="4" fill="currentColor"/></svg> EDITOR TÁTIL</button>
+              <button id="btn-pause-dpad-led" class="pause-btn tier-player" type="button"><span id="pause-dpad-led-dot" class="pause-led-dot is-rosa" aria-hidden="true"></span> LED: <strong id="pause-dpad-led-label">ROSA</strong></button>
             </div>
           </section>
 
@@ -978,6 +1029,78 @@
         <div class="pause-footer">
           <button id="btn-pause-abandon-tower" class="pause-btn tier-danger is-full" type="button" hidden>✕ DESISTIR E SAIR DA TORRE (ZERAR TUDO)</button>
           <button id="btn-pause-title" class="pause-btn tier-exit is-full" type="button">← VOLTAR À CAPA INICIAL</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Modal Controles, Gamepad & Mesmo PC (2 Jogadores) — Bíblia 3D Extrudada -->
+    <div id="controls-modal" class="controls-modal" hidden role="dialog" aria-modal="true" aria-labelledby="controls-title">
+      <div class="controls-card">
+        <header class="controls-header">
+          <div>
+            <span class="controls-kicker">MESMO PC • 1 OU 2 CONTROLES USB / BLUETOOTH</span>
+            <h2 id="controls-title">CONTROLES &amp; GAMEPAD</h2>
+          </div>
+          <div class="controls-header-actions">
+            <button id="btn-controls-reset" class="controls-hdr-btn is-yellow" type="button" title="Restaurar botões originais">↻ PADRÃO</button>
+            <button id="btn-controls-close" class="controls-hdr-btn is-green" type="button">✓ PRONTO</button>
+          </div>
+        </header>
+
+        <!-- Bloco 1: Quem controla quem + Status vivo dos Gamepads -->
+        <div class="controls-assign-bar">
+          <div class="controls-slot-box is-p1">
+            <div class="csb-head">
+              <span class="csb-badge">JOGADOR 1 (P1)</span>
+              <strong id="ctrl-p1-device-label">AUTO • TECLADO ESQ</strong>
+            </div>
+            <button id="btn-ctrl-p1-source" class="csb-cycle-btn" type="button">FONTE: <strong id="ctrl-p1-source-val">AUTO</strong> ↻</button>
+          </div>
+
+          <button id="btn-ctrl-swap" class="controls-swap-btn" type="button" title="Inverter controles entre P1 e P2">⇄ TROCAR<br />P1 ↔ P2</button>
+
+          <div class="controls-slot-box is-p2">
+            <div class="csb-head">
+              <span class="csb-badge">JOGADOR 2 (P2)</span>
+              <strong id="ctrl-p2-device-label">AUTO • TECLADO DIR</strong>
+            </div>
+            <button id="btn-ctrl-p2-source" class="csb-cycle-btn" type="button">FONTE: <strong id="ctrl-p2-source-val">AUTO</strong> ↻</button>
+          </div>
+        </div>
+
+        <!-- Faixa de detecção & teste ao vivo -->
+        <div class="controls-live-bar">
+          <span id="ctrl-pads-summary" class="clb-pads">0 CONTROLES PLUGADOS • APERTE UM BOTÃO NO GAMEPAD PRA ATIVAR</span>
+          <span id="ctrl-live-test" class="clb-test">TESTE AO VIVO: APERTE QUALQUER BOTÃO</span>
+        </div>
+
+        <!-- Abas de configuração (P1 vs P2 · Gamepad vs Teclado) -->
+        <div class="controls-tabs-row">
+          <div class="controls-tab-group" role="tablist" aria-label="Escolher jogador">
+            <button id="tab-ctrl-p1" class="controls-tab is-p1 is-active" data-ctrl-player="p1" type="button" role="tab" aria-selected="true">CONFIGURAR P1</button>
+            <button id="tab-ctrl-p2" class="controls-tab is-p2" data-ctrl-player="p2" type="button" role="tab" aria-selected="false">CONFIGURAR P2</button>
+          </div>
+          <div class="controls-tab-group" role="tablist" aria-label="Escolher dispositivo">
+            <button id="tab-ctrl-gp" class="controls-tab is-dev is-active" data-ctrl-dev="gamepad" type="button" role="tab" aria-selected="true">GAMEPAD</button>
+            <button id="tab-ctrl-kb" class="controls-tab is-dev" data-ctrl-dev="keyboard" type="button" role="tab" aria-selected="false">TECLADO</button>
+          </div>
+        </div>
+
+        <!-- Dica de movimento + Grade de 8 botões remapeáveis -->
+        <div class="controls-body">
+          <div id="ctrl-move-summary" class="controls-move-strip">
+            <strong>MOVER:</strong> <span>D-PAD ou ANALÓGICO ESQUERDO (← → ↑ ↓) · 2× →/← CORRIDA</span>
+          </div>
+
+          <div id="ctrl-rebind-status" class="controls-rebind-banner" hidden role="status" aria-live="assertive">
+            AGUARDANDO... APERTE O NOVO BOTÃO (ESC CANCELA)
+          </div>
+
+          <div id="ctrl-bindings-grid" class="controls-bindings-grid" aria-label="Mapeamento de botões"></div>
+
+          <p class="controls-tip-line">
+            <strong>DICA PRA JOGAR JUNTO NO MESMO PC:</strong> Plugou <strong>2 gamepads</strong>? Já cai Controle 1 no P1 e Controle 2 no P2! Plugou <strong>1 gamepad</strong>? P1 joga no Teclado (<kbd>WASD + UIOJKL</kbd>) e P2 joga no Controle! <strong>Sem controle</strong>? P1 usa <kbd>WASD + UIOJKL</kbd> e P2 usa <kbd>Setas + Num456/123</kbd> (ou <kbd>N M , / H B .</kbd> em notebook)!
+          </p>
         </div>
       </div>
     </div>
@@ -1074,7 +1197,7 @@
     </div>
   </div>
 
-  <script type="module" src="./src/main.js?v=0.58.15"></script>
+  <script type="module" src="./src/main.js?v=0.58.20"></script>
   <script data-goatcounter="https://boraprarua.goatcounter.com/count"
           async src="https://gc.zgo.at/count.js"></script>
   <noscript>

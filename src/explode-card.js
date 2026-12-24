@@ -48,7 +48,7 @@ export const HERO_CARD_CONFIGS = {
     cardDuration: 132,
     videoMaxFrames: 215,
     palette: { ...SHARED_CARD_PALETTE, primary: '#FD0002', secondary: '#01B51E' },
-    heroArtSrc: './assets/cards/gostoso-card-hero.webp',
+    heroArtSrc: '',
     fallbackSheetSrc: './assets/sprites/gostoso-sheet-1.webp',
     fallbackCell: 15,
     ghostPortraitSrc: './assets/fazol-closeup.webp',
@@ -261,6 +261,32 @@ export const HERO_CARD_CONFIGS = {
     fallbackCell: 15,
     ghostPortraitSrc: './assets/milipe-closeup.webp',
     videoSrc: './assets/explode/videos/millipe-explode-cutin.mp4'
+  },
+  SINGULARIDADE: {
+    id: 'SINGULARIDADE',
+    heroNum: '09',
+    heroTone: 'blue',
+    rosterTag: 'SECRETO ??',
+    tier: 'NÍVEL Ω',
+    stars: 5,
+    nameMain: 'SINGULARIDADE',
+    nameSub: 'ALÉM DO PLANO 2D',
+    role: 'Entidade Cósmica 3D',
+    traits: [
+      { icon: 'pin', label: 'Horizonte de Eventos', color: '#22e6ff' },
+      { icon: 'star', label: 'Buraco Negro & Backflip 3D', color: '#9d4edd' },
+      { icon: 'bolt', label: 'Especial: COLAPSO DIMENSIONAL', color: '#FED501' }
+    ],
+    creditLabel: 'EXPLODE:',
+    creditValue: 'Dimensão Quebrada!!',
+    cardDuration: 132,
+    videoMaxFrames: 215,
+    palette: { ...SHARED_CARD_PALETTE, primary: '#9d4edd', secondary: '#22e6ff' },
+    heroArtSrc: '',
+    fallbackSheetSrc: './assets/sprites/singularidade-sheet-4.webp?v=0.58.16',
+    fallbackCell: 15,
+    ghostPortraitSrc: './assets/singularidade-closeup.webp?v=0.58.16',
+    videoSrc: './assets/explode/videos/singularidade-explode-cutin.mp4'
   }
 };
 

@@ -732,5 +732,89 @@ export const EXPLODE_TIMELINES = {
       { t: 158, ev: 'sfx', id: 'whooshSpecial' },
       { t: 162, ev: 'cam', focus: 'mid', zoom: 1.06 }
     ]
+  },
+
+  // 9. SINGULARIDADE (SECRETO) — Fenda Dimensional no oponente -> Backflip 3D Sola Gigante na tela -> Cratera Dimensional (ZERO clone!)
+  SINGULARIDADE: {
+    total: 186,
+    aftermath: {
+      type: 'world',
+      sheet: 'singularidadeVfx',
+      cell: 15,
+      size: 268,
+      groundDy: 14,
+      shadow: false,
+      hideBiro: true
+    },
+    steps: [
+      { t0: 0, t1: 14, act: 'dim', a0: 0, a1: 0.62 },
+      {
+        t0: 4,
+        t1: 68,
+        act: 'worldSeq',
+        sheet: 'singularidadeVfx',
+        cells: [8, 9, 10, 11, 10, 11],
+        durs: [10, 10, 11, 11, 11, 11],
+        size: 272,
+        groundDy: 4,
+        shadow: false,
+        hideBiro: false
+      },
+      { t0: 68, t1: 126, act: 'dim', a0: 0.62, a1: 0.72 },
+      {
+        t0: 68,
+        t1: 126,
+        act: 'screenSeq',
+        sheet: 'singularidade5',
+        cells: [4, 5, 7, 8, 9, 10, 10, 11],
+        durs: [6, 6, 6, 6, 8, 12, 8, 6],
+        fill: 'contain',
+        hideBiro: true,
+        hideHero: true
+      },
+      { t0: 100, t1: 124, act: 'impactFx', cells: [12, 13, 14, 15], size: 320, dy: 0 },
+      {
+        t0: 124,
+        t1: 186,
+        act: 'worldSeq',
+        sheet: 'singularidadeVfx',
+        cells: [12, 13, 14, 15],
+        durs: [12, 14, 16, 20],
+        size: 268,
+        groundDy: 14,
+        shadow: false,
+        hideBiro: true
+      },
+      { t0: 126, t1: 186, act: 'dim', a0: 0.48, a1: 0.08 },
+      {
+        t0: 112,
+        t1: 180,
+        act: 'caption',
+        text: 'DIMENSÃO QUEBRADA!!',
+        kicker: '★ EXPLODE • SINGULARIDADE ★',
+        palette: 'blue',
+        yRatio: 0.16,
+        compact: true
+      }
+    ],
+    events: [
+      { t: 4, ev: 'cam', focus: 'mid', zoom: 1.18 },
+      { t: 4, ev: 'sfx', id: 'whooshSpecial' },
+      { t: 28, ev: 'shake' },
+      { t: 28, ev: 'sfx', id: 'teslaZap' },
+      { t: 52, ev: 'flash' },
+      { t: 52, ev: 'shake' },
+      { t: 52, ev: 'sfx', id: 'hitHeavy' },
+      { t: 68, ev: 'sfx', id: 'whooshHeavy' },
+      { t: 100, ev: 'hitstop', frames: 7 },
+      { t: 100, ev: 'flash' },
+      { t: 100, ev: 'shake' },
+      { t: 100, ev: 'biroDown' },
+      { t: 100, ev: 'sfx', id: 'bomb' },
+      { t: 101, ev: 'sfx', id: 'guardCrush' },
+      { t: 102, ev: 'sfx', id: 'voiceKo' },
+      { t: 126, ev: 'heroVictory' },
+      { t: 140, ev: 'cam', focus: 'mid', zoom: 1.04 }
+    ]
   }
 };

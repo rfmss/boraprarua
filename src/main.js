@@ -19,7 +19,7 @@ import {
   STEP
 } from './constants.js';
 import { SoundFX } from './audio.js';
-import { InputController } from './input.js';
+import { InputController, BINDABLE_ACTIONS, formatGamepadButtonLabel, formatKeyLabel } from './input.js';
 import { HudEditor } from './hud-editor.js';
 import { initShellSkins } from './shell-skins.js';
 import { Fighter, rectsOverlap } from './fighter.js';
@@ -59,6 +59,9 @@ const splashTransitionCanvas = document.getElementById('splash-transition-canvas
 const titleModal = document.getElementById('title-modal');
 const btnTitleRoster = document.getElementById('btn-title-roster');
 const btnTitleTower = document.getElementById('btn-title-tower');
+const btnTitleVersus = document.getElementById('btn-title-versus');
+const btnTitleControls = document.getElementById('btn-title-controls');
+const titleControlsSub = document.getElementById('title-controls-sub');
 const btnTitleResetTower = document.getElementById('btn-title-reset-tower');
 const titleTowerLabel = document.getElementById('title-tower-label');
 const titleTowerSub = document.getElementById('title-tower-sub');
@@ -102,7 +105,20 @@ const btnSuggestCancel = document.getElementById('btn-suggest-cancel');
 const btnSuggestSend = document.getElementById('btn-suggest-send');
 const btnCopyPix = document.getElementById('btn-copy-pix');
 const btnRosterStage = document.getElementById('btn-roster-stage');
+const btnRosterControls = document.getElementById('btn-roster-controls');
 const rosterStageLabel = document.getElementById('roster-stage-label');
+const versusPickBar = document.getElementById('versus-pick-bar');
+const versusP1Card = document.getElementById('versus-p1-card');
+const versusP2Card = document.getElementById('versus-p2-card');
+const versusP1Img = document.getElementById('versus-p1-img');
+const versusP2Img = document.getElementById('versus-p2-img');
+const versusP1Name = document.getElementById('versus-p1-name');
+const versusP2Name = document.getElementById('versus-p2-name');
+const versusP1Ctrl = document.getElementById('versus-p1-ctrl');
+const versusP2Ctrl = document.getElementById('versus-p2-ctrl');
+const versusMirrorTag = document.getElementById('versus-mirror-tag');
+const btnVersusRepickP1 = document.getElementById('btn-versus-repick-p1');
+const btnVersusRepickP2 = document.getElementById('btn-versus-repick-p2');
 const btnPauseStage = document.getElementById('btn-pause-stage');
 const pauseStageLabel = document.getElementById('pause-stage-label');
 const btnPauseFeedback = document.getElementById('btn-pause-feedback');
@@ -140,6 +156,7 @@ const btnRosterStart = document.getElementById('btn-roster-start');
 const victoryActionsBar = document.getElementById('victory-actions-bar');
 const btnVictoryRematch = document.getElementById('btn-victory-rematch');
 const btnVictoryRoster = document.getElementById('btn-victory-roster');
+const btnVictoryTitle = document.getElementById('btn-victory-title');
 const explodePrompt = document.getElementById('explode-prompt');
 const btnExplodeNow = document.getElementById('btn-explode-now');
 const btnSuperSub = document.querySelector('#btn-super .btn-sub');
@@ -165,7 +182,23 @@ const pauseFighterName = document.getElementById('pause-fighter-name');
 const btnPauseResume = document.getElementById('btn-pause-resume');
 const btnPauseRoster = document.getElementById('btn-pause-roster');
 const btnPauseGuide = document.getElementById('btn-pause-guide');
+const btnPauseControls = document.getElementById('btn-pause-controls');
 const btnPauseTitle = document.getElementById('btn-pause-title');
+const controlsModal = document.getElementById('controls-modal');
+const btnControlsClose = document.getElementById('btn-controls-close');
+const btnControlsReset = document.getElementById('btn-controls-reset');
+const btnCtrlP1Source = document.getElementById('btn-ctrl-p1-source');
+const btnCtrlP2Source = document.getElementById('btn-ctrl-p2-source');
+const ctrlP1SourceVal = document.getElementById('ctrl-p1-source-val');
+const ctrlP2SourceVal = document.getElementById('ctrl-p2-source-val');
+const ctrlP1DeviceLabel = document.getElementById('ctrl-p1-device-label');
+const ctrlP2DeviceLabel = document.getElementById('ctrl-p2-device-label');
+const btnCtrlSwap = document.getElementById('btn-ctrl-swap');
+const ctrlPadsSummary = document.getElementById('ctrl-pads-summary');
+const ctrlLiveTest = document.getElementById('ctrl-live-test');
+const ctrlMoveSummary = document.getElementById('ctrl-move-summary');
+const ctrlRebindStatus = document.getElementById('ctrl-rebind-status');
+const ctrlBindingsGrid = document.getElementById('ctrl-bindings-grid');
 const btnPauseAbandonTower = document.getElementById('btn-pause-abandon-tower');
 const btnPauseAnnouncer = document.getElementById('btn-pause-announcer');
 const pauseAnnouncerLabel = document.getElementById('pause-announcer-label');
@@ -229,7 +262,7 @@ for (let i = 0; i < PROJECTILE_POOL_SIZE; i++) {
 // Retângulo reutilizável para colisão de projétil (Zero-GC)
 const projRect = { x: 0, y: 0, w: 0, h: 0 };
 
-const APP_VERSION = 'v0.58.15';
+const APP_VERSION = 'v0.58.20';
 
 // Mantém --app-vh cravado na altura visível real do Chrome/Safari mobile (evita barra inferior comer o jogo!)
 function syncMobileViewportHeight() {
@@ -292,7 +325,13 @@ const state = {
       cooldownFrames: 0
     },
     p2: {
+      comboHits: 0,
       comboDamage: 0,
+      lastFamily: '',
+      lastHitFrame: -999,
+      hitConsumed: false,
+      stage: 0,
+      lockoutFrames: 0,
       cooldownFrames: 0
     }
   },
@@ -438,6 +477,30 @@ const state = {
     displayTimer: 0,
     popScale: 0
   },
+  comboP2: {
+    hits: 0,
+    damage: 0,
+    displayHits: 0,
+    displayDamage: 0,
+    callout: '',
+    displayTimer: 0,
+    popScale: 0
+  },
+  versus: {
+    active: false,
+    p1Id: 'GOSTOSO_DA_PAULISTA',
+    p2Id: 'LULY',
+    mirrorMatch: false,
+    p1Rounds: 0,
+    p2Rounds: 0,
+    roundsToWin: 2,
+    roundNumber: 1,
+    winner: '',
+    p1WinsTotal: 0,
+    p2WinsTotal: 0,
+    superOwner: 'p1',
+    superBanner: ''
+  },
   timer: {
     seconds: ROUND_TIME_SECONDS,
     framesLeft: ROUND_TIME_FRAMES,
@@ -480,6 +543,7 @@ let hasStartedFirstMatch = false;
 let selectedRosterId = 'GOSTOSO_DA_PAULISTA';
 let guideOpen = false;
 let pauseOpen = false;
+let controlsOpen = false;
 let suggestOpen = false;
 let continueOpen = false;
 let continueTimerId = 0;
@@ -497,20 +561,21 @@ const FREE_PLAY_AI_FLOOR = {
 };
 
 function syncInfiniteLifeUI() {
-  const on = Boolean(state.infiniteLife && !(state.arcade && state.arcade.active));
+  const on = Boolean(state.infiniteLife && !(state.arcade && state.arcade.active) && !(state.versus && state.versus.active));
   if (infiniteLifeLabel) infiniteLifeLabel.textContent = on ? 'ON (∞)' : 'OFF';
   if (btnInfiniteLife) btnInfiniteLife.setAttribute('aria-pressed', String(on));
 }
 
 function isInfiniteTrainingActive() {
-  return Boolean(state.infiniteLife && !(state.arcade && state.arcade.active));
+  return Boolean(state.infiniteLife && !(state.arcade && state.arcade.active) && !(state.versus && state.versus.active));
 }
 
 function isBiroFreeCpuActive() {
-  return Boolean(!(state.arcade && state.arcade.active) && dummy && dummy.dummyMode === 'CPU');
+  return Boolean(!(state.arcade && state.arcade.active) && !(state.versus && state.versus.active) && dummy && dummy.dummyMode === 'CPU');
 }
 
 function isBiroGuaranteedWin() {
+  if (state.versus && state.versus.active) return false; // No Modo Versus nunca existe Vitória Garantida!
   if (!state.arcade || !state.arcade.active) return true; // Luta Livre contra o Biro sempre mantém Vitória Garantida
   const fl = state.arcade.floors[state.arcade.floorIndex];
   return Boolean(fl && fl.kind === 'boss'); // Na Torre, SOMENTE contra o Chefão Final Biro!
@@ -635,8 +700,15 @@ function triggerRoundBreak(winner, bannerText) {
   state.roundBreak.active = true;
   state.roundBreak.winner = winner;
   state.roundBreak.timer = 0;
-  state.roundBreak.banner = bannerText || (winner === 'p1' ? 'K.O.!!' : 'VOCÊ CAIU!');
-  if (state.arcade && state.arcade.active) {
+  state.roundBreak.banner = bannerText || (winner === 'p1' ? 'K.O.!!' : (state.versus && state.versus.active ? 'P2 K.O.!!' : 'VOCÊ CAIU!'));
+  if (state.versus && state.versus.active) {
+    if (winner === 'p1') state.versus.p1Rounds++;
+    else if (winner === 'p2') state.versus.p2Rounds++;
+    else if (winner === 'draw') {
+      if (state.versus.p1Rounds + 1 < state.versus.roundsToWin) state.versus.p1Rounds++;
+      if (state.versus.p2Rounds + 1 < state.versus.roundsToWin) state.versus.p2Rounds++;
+    }
+  } else if (state.arcade && state.arcade.active) {
     if (winner === 'p1') state.arcade.p1Rounds++;
     else state.arcade.p2Rounds++;
   }
@@ -664,24 +736,38 @@ function triggerRoundBreak(winner, bannerText) {
     if (typeof sound.playWweCall === 'function') {
       sound.playWweCall('announcer_ko_wwe', { volume: 1.0, priority: true, delay: 0.04, duckRatio: 0.56 });
     }
+  } else if (winner === 'draw') {
+    hero.koLocked = true;
+    hero.state = 'KNOCKDOWN';
+    dummy.koLocked = true;
+    dummy.state = 'KNOCKDOWN';
+    if (typeof sound.playKoImpact === 'function') {
+      sound.playKoImpact(STAGE.width * 0.5, { keepRhythm: true, withCrowd: true });
+    }
   } else {
     hero.koLocked = true;
     hero.state = 'KNOCKDOWN';
     hero.vx = dummy.facing * 4.5;
-    // Para o vencedor da CPU em pose limpa (sem continuar andando em cima do cadáver!)
-    dummy.state = 'IDLE';
-    dummy.currentMove = null;
-    dummy.moveFrame = 0;
-    dummy.vx = 0;
-    dummy.vy = 0;
+    if (state.versus && state.versus.active && dummy.y >= STAGE.floorY - 1) {
+      dummy.startVictory();
+    } else {
+      dummy.state = 'IDLE';
+      dummy.currentMove = null;
+      dummy.moveFrame = 0;
+      dummy.vx = 0;
+      dummy.vy = 0;
+    }
     if (typeof sound.playKoImpact === 'function') {
-      sound.playKoImpact(hero.x, { keepRhythm: true, withCrowd: false });
+      sound.playKoImpact(hero.x, { keepRhythm: true, withCrowd: Boolean(state.versus && state.versus.active) });
     }
     if (input && typeof input.triggerImpactRumble === 'function') {
       input.triggerImpactRumble([80, 40, 140], 1.0, 0.80, 300);
     }
     sound.playVoice('voice_ko', hero.x, hero.profile ? hero.profile.id : '');
     sound.playKnockdown(hero.x);
+    if (state.versus && state.versus.active && typeof sound.playWweCall === 'function') {
+      sound.playWweCall('announcer_ko_wwe', { volume: 1.0, priority: true, delay: 0.04, duckRatio: 0.56 });
+    }
   }
   state.shakeFrames = Math.max(state.shakeFrames, 14);
   state.shakeStrength = Math.max(state.shakeStrength, 9);
@@ -709,7 +795,7 @@ function syncBgmContext(forceReselect = false) {
 }
 
 function syncPausedState() {
-  state.paused = Boolean(splashOpen || titleOpen || rosterOpen || guideOpen || pauseOpen || suggestOpen || continueOpen || (state.arcade && state.arcade.towerOverlayOpen) || (hudEditor && hudEditor.editing));
+  state.paused = Boolean(splashOpen || titleOpen || rosterOpen || guideOpen || pauseOpen || controlsOpen || suggestOpen || continueOpen || (state.arcade && state.arcade.towerOverlayOpen) || (hudEditor && hudEditor.editing));
   syncBgmContext(false);
 }
 
@@ -718,17 +804,23 @@ function setPauseOpen(open) {
   if (pauseOpen) {
     if (hudEditor && hudEditor.editing) hudEditor.cancel();
     const inTower = Boolean(state.arcade && state.arcade.active);
+    const inVersus = Boolean(state.versus && state.versus.active);
     const pauseCardEl = pauseModal ? pauseModal.querySelector('.pause-card') : null;
     if (pauseCardEl) pauseCardEl.classList.toggle('is-tower', inTower);
     if (pauseFighterName) {
-      const heroName = hero.profile ? hero.profile.name : 'GOSTOSO DA PAULISTA';
-      const oppName = inTower
-        ? (dummy && dummy.name ? dummy.name : 'TORRE')
-        : 'BIRO';
-      pauseFighterName.textContent = `${heroName} VS ${oppName}`;
+      const heroName = hero.profile ? hero.profile.shortName : 'GOSTOSO';
+      const oppName = inVersus
+        ? (dummy && dummy.profile ? dummy.profile.shortName : 'P2')
+        : inTower
+          ? (dummy && dummy.name ? dummy.name : 'TORRE')
+          : 'BIRO';
+      pauseFighterName.textContent = inVersus
+        ? `VERSUS 2P • P1 ${heroName} (${state.versus.p1Rounds}) × (${state.versus.p2Rounds}) P2 ${oppName}`
+        : `${heroName} VS ${oppName}`;
     }
-    if (btnDummyMode) btnDummyMode.hidden = inTower;
-    if (btnInfiniteLife) btnInfiniteLife.hidden = inTower;
+    if (btnDummyMode) btnDummyMode.hidden = inTower || inVersus;
+    if (btnInfiniteLife) btnInfiniteLife.hidden = inTower || inVersus;
+    if (btnPauseDifficulty) btnPauseDifficulty.hidden = inVersus;
     if (btnPauseStage) btnPauseStage.hidden = inTower;
     if (btnPauseAbandonTower) btnPauseAbandonTower.hidden = !inTower;
     syncInfiniteLifeUI();
@@ -766,7 +858,7 @@ input = new InputController({
   isEditing: () => hudEditor.editing,
   isUiBlocked: () => state.paused,
   onPauseToggle: () => {
-    if (!titleOpen && !rosterOpen && !guideOpen && !suggestOpen && !hudEditor.editing) {
+    if (!titleOpen && !rosterOpen && !guideOpen && !controlsOpen && !suggestOpen && !hudEditor.editing) {
       setPauseOpen(!pauseOpen);
       sound.playUiCursor();
     }
@@ -794,6 +886,8 @@ input.onAction = (action) => {
       sound.playUiConfirm();
       if (state.arcade && state.arcade.active) {
         advanceTowerAfterVictory();
+      } else if (state.versus && state.versus.active) {
+        startVersusMatch(state.versus.p1Id, state.versus.p2Id, false);
       } else {
         resetRound();
       }
@@ -803,6 +897,10 @@ input.onAction = (action) => {
   if (state.timer.timeOver || state.victory.active || state.explode.active || rosterOpen) return;
   // Permite pular a abertura "BORA pra RUA" após 0.6s apertando qualquer golpe (fluidez de arcade!)
   if (state.intro.phase !== 'done' && state.intro.controlsLocked) {
+    if (hero) {
+      hero.singPortalPhase = '';
+      hero.singPortalProgress = 0;
+    }
     if (state.intro.phase === 'title' && state.intro.frame >= 18) {
       sound.clearPendingRoundIntro();
       // Garante que qualquer lutador aterrissa limpo no chão ao pular a intro!
@@ -832,6 +930,41 @@ input.onAction = (action) => {
     return;
   }
   input.enqueueAction(action, state.simFrame);
+};
+
+// Entrada do Jogador 2 no Modo Versus (mesma fluidez arcade do P1!)
+input.p2.onAction = (action) => {
+  if (!state.versus || !state.versus.active) return;
+  if (state.roundBreak && state.roundBreak.active) return;
+  if (state.victory.active && !rosterOpen) {
+    const v = state.victory;
+    if (v.phase === 'time' || v.phase === 'timePause' || v.phase === 'vital') {
+      v.timeShown = v.timeTarget;
+      v.vitalShown = v.vitalTarget;
+      v.totalShown = v.timeTarget + v.vitalTarget;
+      v.phase = 'done';
+      v.phaseFrame = 0;
+      sound.playScoreChime(true);
+    } else if (v.phase === 'done' && v.phaseFrame >= 24) {
+      sound.playUiConfirm();
+      startVersusMatch(state.versus.p1Id, state.versus.p2Id, false);
+    }
+    return;
+  }
+  if (state.timer.timeOver || state.victory.active || state.explode.active || rosterOpen) return;
+  if (state.intro.phase !== 'done' && state.intro.controlsLocked) {
+    if (state.intro.phase === 'title' && state.intro.frame >= 18) {
+      sound.clearPendingRoundIntro();
+      hero.x = 280; hero.y = STAGE.floorY; hero.vx = 0; hero.vy = 0; hero.state = 'IDLE'; hero.facing = 1;
+      dummy.x = 560; dummy.y = STAGE.floorY; dummy.vx = 0; dummy.vy = 0; dummy.state = 'IDLE'; dummy.facing = -1;
+      state.intro.phase = 'fight';
+      state.intro.frame = INTRO_FIGHT_LOCK_FRAMES;
+      state.intro.controlsLocked = false;
+      sound.playFightCall();
+    }
+    return;
+  }
+  input.p2.enqueueAction(action, state.simFrame);
 };
 
 function everyoneGrounded() {
@@ -911,6 +1044,9 @@ function openFinishWindow() {
   hero.currentMove = null;
   hero.state = 'IDLE';
   hero.stateFrame = 0;
+  hero.singPortalPhase = 'emerging';
+  hero.singPortalProgress = 0.05;
+  hero.singInvadePortalFrames = 26;
   dummy.koLocked = false;
   dummy.state = 'HITSTUN';
   dummy.stunFrames = 999;
@@ -976,6 +1112,10 @@ function showVictoryActions() {
   }
   if (victoryActionsBar) victoryActionsBar.hidden = false;
   if (btnVictoryNextFloor) btnVictoryNextFloor.hidden = true;
+  if (btnVictoryTitle) btnVictoryTitle.hidden = !(state.versus && state.versus.active);
+  if (btnVictoryRoster) {
+    btnVictoryRoster.textContent = (state.versus && state.versus.active) ? '★ TROCAR LUTADORES' : '★ ELENCO';
+  }
   requestAnimationFrame(() => focusPrimaryInModal(victoryActionsBar));
 }
 
@@ -1003,6 +1143,8 @@ function syncSuperButtonLabel() {
     btnSuperSub.textContent = 'LIBERDADE';
   } else if (pid === 'MILLIPE') {
     btnSuperSub.textContent = 'CARAVANA';
+  } else if (pid === 'SINGULARIDADE') {
+    btnSuperSub.textContent = 'COLAPSO';
   } else {
     btnSuperSub.textContent = 'RAJADÃO';
   }
@@ -1063,6 +1205,9 @@ function triggerExplodeFinisher() {
   hero.currentMove = null;
   hero.state = 'IDLE';
   hero.stateFrame = 0;
+  hero.singPortalPhase = 'emerging';
+  hero.singPortalProgress = 0.05;
+  hero.singInvadePortalFrames = 26;
   dummy.y = STAGE.floorY;
   dummy.vy = 0;
   dummy.vx = 0;
@@ -1112,6 +1257,89 @@ function triggerExplodeFinisher() {
   state.shakeStrength = 6;
   sound.playExplodeTheme(prof.id, hero.x);
   syncSuperButtonLabel();
+}
+
+function triggerVersusVictory(winner, bannerText = 'K.O.!!') {
+  if (state.victory.active) return;
+  state.delayedProj = null;
+  for (let i = 0; i < PROJECTILE_POOL_SIZE; i++) {
+    projectiles[i].active = false;
+  }
+  const winFighter = winner === 'p2' ? dummy : hero;
+  const loseFighter = winner === 'p2' ? hero : dummy;
+  state.versus.winner = winner;
+  if (winner === 'p1') state.versus.p1WinsTotal++;
+  else if (winner === 'p2') state.versus.p2WinsTotal++;
+
+  state.victory.active = true;
+  state.victory.timer = 0;
+  state.victory.phase = 'pose';
+  state.victory.phaseFrame = 0;
+  state.victory.actionsShown = false;
+  state.victory.banner = bannerText;
+  state.victory.timeTarget = Math.max(0, state.timer.seconds) * 100;
+  state.victory.timeShown = 0;
+  state.victory.vitalTarget = Math.max(0, Math.round((winFighter.hp / Math.max(1, winFighter.maxHp)) * 100)) * 100;
+  state.victory.vitalShown = 0;
+  state.victory.totalShown = 0;
+  state.victory.perfect = Boolean(winFighter.hp >= winFighter.maxHp * 0.99);
+  state.victory.pendingKo = false;
+  hideVictoryActions();
+
+  if (typeof sound.playKoImpact === 'function') {
+    sound.playKoImpact(loseFighter.x);
+  }
+  if (typeof sound.playWweVictory === 'function') {
+    sound.playWweVictory({
+      timeOver: String(bannerText || '').toUpperCase().includes('TEMPO'),
+      perfect: state.victory.perfect,
+      isBoss: false
+    });
+  }
+  if (typeof sound.playStageOutro === 'function' && sound.playStageOutro(state.stageId)) {
+    // Outro do cenário tocando!
+  } else if (typeof sound.playVictoryCrowd === 'function') {
+    sound.playVictoryCrowd();
+  }
+
+  state.roundBreak.active = false;
+  state.roundBreak.timer = 0;
+  state.combo.hits = 0;
+  state.combo.displayHits = 0;
+  state.combo.displayTimer = 0;
+  state.combo.callout = '';
+  state.comboP2.hits = 0;
+  state.comboP2.displayHits = 0;
+  state.comboP2.displayTimer = 0;
+  state.comboP2.callout = '';
+  clearRoundCombatOverlays();
+
+  loseFighter.hp = 0;
+  loseFighter.koLocked = true;
+  loseFighter.state = 'KNOCKDOWN';
+  loseFighter.guardActive = false;
+  loseFighter.guardCrouching = false;
+
+  if (winFighter.state !== 'VICTORY') {
+    winFighter.startVictory();
+  }
+  winFighter.facing = winner === 'p2' ? -1 : 1;
+  winFighter.vx = 0;
+  winFighter.vy = 0;
+  winFighter.y = STAGE.floorY;
+
+  state.hyperBgTimer = 0;
+  state.superBannerTimer = 0;
+  state.hyperFinishTimer = 0;
+  state.launcherHintTimer = 0;
+  state.spCallout.active = false;
+  state.spCallout.timer = 0;
+  if (input && input.buffer) input.buffer.length = 0;
+  if (input && input.p2 && input.p2.buffer) input.p2.buffer.length = 0;
+  state.shakeFrames = Math.max(state.shakeFrames, 12);
+  state.shakeStrength = Math.max(state.shakeStrength, 8);
+  sound.stopSpecialAudio(0.10, false);
+  sound.playHyperFinish(winFighter.x);
 }
 
 function triggerVictory(bannerText = 'K.O.!!') {
@@ -1252,8 +1480,13 @@ function triggerVictory(bannerText = 'K.O.!!') {
   state.breaker.p1.cooldownFrames = 0;
   state.breaker.p1.hitConsumed = false;
   state.breaker.p1.lastFamily = '';
+  state.breaker.p2.stage = 0;
+  state.breaker.p2.comboHits = 0;
   state.breaker.p2.comboDamage = 0;
+  state.breaker.p2.lockoutFrames = 0;
   state.breaker.p2.cooldownFrames = 0;
+  state.breaker.p2.hitConsumed = false;
+  state.breaker.p2.lastFamily = '';
   hideFinishWindow();
   stopExplodeIntro(state.explode);
   state.explode.active = false;
@@ -1416,10 +1649,68 @@ function resetRound(playIntro = true) {
   taFerradoRoundCount = 0;
   state.delayedProj = null;
   sound.stopAllCinemaAudio(0.08);
+  syncSecretSingularidadeBtn();
+  const prevP1Meter = hero.superMeter;
+  const prevP2Meter = dummy.superMeter;
   hero.resetForRound(280, 1);
   dummy.resetForRound(560, -1);
   resetAssistForRound(state.assist);
-  if (state.arcade && state.arcade.active && state.arcade.floors[state.arcade.floorIndex]) {
+  const inVersus = Boolean(state.versus && state.versus.active);
+  if (input && typeof input.setVersusMode === 'function') {
+    input.setVersusMode(inVersus);
+  }
+  if (inVersus) {
+    const p1Prof = CHARACTERS[state.versus.p1Id] || CHARACTERS.GOSTOSO_DA_PAULISTA;
+    const p2Prof = CHARACTERS[state.versus.p2Id] || CHARACTERS.LULY;
+    const isMirror = p1Prof.id === p2Prof.id;
+    const MIRROR_ALT_OUTFIT = {
+      LULY: 'reveal',
+      JANERAL: 'farda',
+      FATIMA: 'reveal',
+      MALLIPE: 'reveal',
+      MILLIPE: 'reveal'
+    };
+    const p2AltOutfit = isMirror ? (MIRROR_ALT_OUTFIT[p2Prof.id] || '') : '';
+    state.versus.mirrorMatch = isMirror;
+    hero.profile = p1Prof;
+    hero.name = p1Prof.name;
+    hero.outfit = 'base';
+    hero.maxHp = 1000;
+    hero.hp = 1000;
+    hero.displayHp = 1000;
+    hero.superLocked = false;
+    hero.isMirrorP2 = false;
+    hero.allowPassiveMeterRegen = false;
+    // Tradição arcade (SF / KOF / KI): Round 1 começa em 0% e a barra construída carrega pro Round 2/Final!
+    hero.superMeter = state.versus.roundNumber > 1 ? prevP1Meter : 0;
+
+    dummy.profile = p2Prof;
+    dummy.name = p2Prof.name;
+    dummy.outfit = p2AltOutfit || 'base';
+    dummy.infectedVisual = false;
+    dummy.maxHp = 1000;
+    dummy.hp = 1000;
+    dummy.displayHp = 1000;
+    dummy.bossScaleMult = 1;
+    dummy.nikeleIntroFrame = -1;
+    dummy.autoRegen = false;
+    dummy.superLocked = false;
+    // Se o lutador tem Roupa 2 oficial (Luly Terno, Janeral Farda, Fatima Livre, Mallipe 80s, Millipe Ato 2),
+    // usa os 64 sprites originais da Roupa 2! Nos outros 4, usa o Palette Swap Cirúrgico HSL (pele 100% intacta)!
+    dummy.isMirrorP2 = Boolean(isMirror && !p2AltOutfit);
+    dummy.allowPassiveMeterRegen = false;
+    dummy.superMeter = state.versus.roundNumber > 1 ? prevP2Meter : 0;
+    if (p2AltOutfit && renderer && renderer.spriteSheets) {
+      renderer.spriteSheets.warmCharacter(p2Prof.id);
+    }
+    state.ai.active = false;
+    state.timer.framesLeft = ROUND_TIME_FRAMES;
+    state.timer.seconds = ROUND_TIME_SECONDS;
+  } else if (state.arcade && state.arcade.active && state.arcade.floors[state.arcade.floorIndex]) {
+    hero.superLocked = false;
+    hero.isMirrorP2 = false;
+    dummy.superLocked = false;
+    dummy.isMirrorP2 = false;
     const fl = state.arcade.floors[state.arcade.floorIndex];
     const oppProfile = CHARACTERS[fl.opponentId] || CHARACTERS.BIRO;
     dummy.profile = oppProfile;
@@ -1437,6 +1728,10 @@ function resetRound(playIntro = true) {
     state.timer.framesLeft = (fl.roundSeconds || ROUND_TIME_SECONDS) * FPS;
     state.timer.seconds = fl.roundSeconds || ROUND_TIME_SECONDS;
   } else {
+    hero.superLocked = false;
+    hero.isMirrorP2 = false;
+    dummy.superLocked = false;
+    dummy.isMirrorP2 = false;
     dummy.profile = CHARACTERS.BIRO;
     dummy.name = CHARACTERS.BIRO.name;
     dummy.infectedVisual = false;
@@ -1542,8 +1837,13 @@ function resetRound(playIntro = true) {
   state.breaker.p1.cooldownFrames = 0;
   state.breaker.p1.hitConsumed = false;
   state.breaker.p1.lastFamily = '';
+  state.breaker.p2.stage = 0;
+  state.breaker.p2.comboHits = 0;
   state.breaker.p2.comboDamage = 0;
+  state.breaker.p2.lockoutFrames = 0;
   state.breaker.p2.cooldownFrames = 0;
+  state.breaker.p2.hitConsumed = false;
+  state.breaker.p2.lastFamily = '';
   hideFinishWindow();
   if (hero && hero.profile && hero.profile.id) {
     const warmId = hero.profile.id === 'MILLIPE' && millipeExplodeUseAbraco ? 'MILLIPE_ABRACO' : hero.profile.id;
@@ -1564,6 +1864,13 @@ function resetRound(playIntro = true) {
   state.combo.callout = '';
   state.combo.displayTimer = 0;
   state.combo.popScale = 0;
+  state.comboP2.hits = 0;
+  state.comboP2.damage = 0;
+  state.comboP2.displayHits = 0;
+  state.comboP2.displayDamage = 0;
+  state.comboP2.callout = '';
+  state.comboP2.displayTimer = 0;
+  state.comboP2.popScale = 0;
 
   const activeFloorSec = (state.arcade && state.arcade.active && state.arcade.floors[state.arcade.floorIndex] && state.arcade.floors[state.arcade.floorIndex].roundSeconds)
     ? state.arcade.floors[state.arcade.floorIndex].roundSeconds
@@ -1597,7 +1904,10 @@ function resetRound(playIntro = true) {
     // - Modo Conquista (Melhor de 3): Round 1 -> Primeira Luta | Round 2 -> Segunda Luta | Round 3 -> Luta Final!
     // - Torre Rápida (1 round): Fases comuns -> Primeira Luta | Sub-Chefe -> Segunda Luta | Boss -> Luta Final!
     let lutaKind = 1;
-    if (state.arcade && state.arcade.active && state.arcade.floors && state.arcade.floors[state.arcade.floorIndex]) {
+    if (state.versus && state.versus.active) {
+      const rn = state.versus.roundNumber || 1;
+      lutaKind = (rn >= 3 || (state.versus.p1Rounds >= 1 && state.versus.p2Rounds >= 1)) ? 'final' : (rn === 2 ? 2 : 1);
+    } else if (state.arcade && state.arcade.active && state.arcade.floors && state.arcade.floors[state.arcade.floorIndex]) {
       const fl = state.arcade.floors[state.arcade.floorIndex];
       if (state.arcade.mode === 'conquest' && fl.kind !== 'bonus') {
         const rn = state.arcade.roundNumber || 1;
@@ -1667,7 +1977,8 @@ const HITSPARK_THEMES = {
   PYX_KARAMELO:        { ring: '#4cc94c', core: '#f5b83d', star: '#fff8d6', alt: '#6fe067' },
   MALLIPE:             { ring: '#ff48b0', core: '#38e4ff', star: '#ffffff', alt: '#ff7be2' },
   FATIMA:              { ring: '#4784e0', core: '#f7c33c', star: '#fff8d6', alt: '#7bb2ff' },
-  MILLIPE:             { ring: '#d62839', core: '#ffd166', star: '#fff8d6', alt: '#ff4d6d' }
+  MILLIPE:             { ring: '#d62839', core: '#ffd166', star: '#fff8d6', alt: '#ff4d6d' },
+  SINGULARIDADE:       { ring: '#9d4edd', core: '#22e6ff', star: '#f6f7f2', alt: '#fed501' }
 };
 
 function spawnImpact(x, y, blocked, heavy) {
@@ -1845,7 +2156,12 @@ function clearRoundCombatOverlays() {
   state.breaker.p1.comboHits = 0;
   state.breaker.p1.comboDamage = 0;
   state.breaker.p1.lockoutFrames = 0;
+  state.breaker.p2.stage = 0;
+  state.breaker.p2.comboHits = 0;
   state.breaker.p2.comboDamage = 0;
+  state.breaker.p2.lockoutFrames = 0;
+  state.breaker.p2.hitConsumed = false;
+  state.breaker.p2.lastFamily = '';
   if (state.ai) {
     state.ai.bossBannerTimer = 0;
     if (state.ai.wig) state.ai.wig.bannerTimer = 0;
@@ -1876,14 +2192,15 @@ function getActionFamily(action) {
 
 function triggerSaiQuebrando(defender, attacker, who, comboDamageTaken) {
   const b = state.breaker;
+  const isVersus = Boolean(state.versus && state.versus.active);
   b.active = true;
   b.timer = b.maxTimer;
   b.who = who;
   b.x = defender.x;
   b.y = defender.y - 96;
 
-  // Recuperação de vida: 50% pro jogador, 30% pro bot (equilibrado e emocionante!)
-  const healRatio = who === 'p1' ? 0.50 : 0.30;
+  // Recuperação de vida: 50% para ambos os jogadores humanos no Versus (e P1 no 1P); 30% pro bot no 1P!
+  const healRatio = (who === 'p1' || isVersus) ? 0.50 : 0.30;
   const heal = Math.max(0, Math.round(comboDamageTaken * healRatio));
   b.healAmount = heal;
   if (heal > 0 && !defender.koLocked) {
@@ -1896,20 +2213,33 @@ function triggerSaiQuebrando(defender, attacker, who, comboDamageTaken) {
     b.p1.comboDamage = 0;
     b.p1.lockoutFrames = 0;
     b.p1.cooldownFrames = 180;
+    if (isVersus) {
+      state.comboP2.hits = 0;
+      state.comboP2.damage = 0;
+      state.comboP2.displayTimer = Math.min(state.comboP2.displayTimer, 40);
+    }
   } else {
+    if (isVersus) {
+      defender.superMeter = Math.min(100, defender.superMeter + 15);
+    }
+    b.p2.stage = 0;
+    b.p2.comboHits = 0;
     b.p2.comboDamage = 0;
-    b.p2.cooldownFrames = 420; // ~7s de cooldown pro bot
+    b.p2.lockoutFrames = 0;
+    b.p2.cooldownFrames = isVersus ? 180 : 420; // 3s simétrico no Versus; ~7s pro bot no 1P
     state.combo.hits = 0;
     state.combo.damage = 0;
     state.combo.displayTimer = Math.min(state.combo.displayTimer, 40);
   }
 
-  // Liberta o defensor imediatamente!
-  defender.state = 'IDLE';
+  // Liberta o defensor imediatamente (no chão ou no ar)!
+  defender.state = defender.grounded ? 'IDLE' : 'JUMP';
   defender.stunFrames = 0;
+  defender.airSuspendFrames = 0;
   defender.currentMove = null;
   defender.moveFrame = 0;
   defender.vx = 0;
+  defender.vy = defender.grounded ? 0 : -4.5;
   defender.hitFlash = 0;
   defender.triggerSquash(1.22, 0.84);
 
@@ -1924,7 +2254,7 @@ function triggerSaiQuebrando(defender, attacker, who, comboDamageTaken) {
   attacker.vx = pushDir * 10.5;
   attacker.vy = -7.2;
   attacker.hitFlash = 10;
-  if (who === 'p1' && state.ai) {
+  if (who === 'p1' && !isVersus && state.ai) {
     state.ai.comboIndex = 0;
     state.ai.comboLen = 0;
     state.ai.attackCooldown = 48;
@@ -1948,13 +2278,11 @@ function triggerSaiQuebrando(defender, attacker, who, comboDamageTaken) {
   }
 }
 
-function stepPlayerComboBreakerInput() {
-  const bp = state.breaker.p1;
+function stepComboBreakerFor(defender, attacker, bp, playerInput, who) {
   if (bp.lockoutFrames > 0) bp.lockoutFrames--;
   if (bp.cooldownFrames > 0) bp.cooldownFrames--;
-  if (state.breaker.lockFxTimer > 0) state.breaker.lockFxTimer--;
 
-  if (hero.state !== 'HITSTUN' && state.simFrame - bp.lastHitFrame > 38) {
+  if (defender.state !== 'HITSTUN' && state.simFrame - bp.lastHitFrame > 38) {
     bp.comboHits = 0;
     bp.comboDamage = 0;
     bp.stage = 0;
@@ -1962,14 +2290,23 @@ function stepPlayerComboBreakerInput() {
     return;
   }
 
-  const inComboWindow = hero.state === 'HITSTUN';
+  // Nunca quebra durante Especial cinematográfico (igual Killer Instinct!)
+  const inSuperCinema = Boolean(
+    state.crowdRush.active ||
+    state.lulySuper.active ||
+    state.rosterSuper.active ||
+    state.opticBeam.active
+  );
+  if (inSuperCinema) return;
+
+  const inComboWindow = defender.state === 'HITSTUN';
   if (!inComboWindow || bp.comboHits <= 0 || bp.cooldownFrames > 0 || bp.lockoutFrames > 0) return;
-  if (!input || !input.buffer || input.buffer.length === 0) return;
+  if (!playerInput || !playerInput.buffer || playerInput.buffer.length === 0) return;
 
   let matchedIdx = -1;
   let pressedFam = '';
-  for (let i = input.buffer.length - 1; i >= 0; i--) {
-    const ev = input.buffer[i];
+  for (let i = playerInput.buffer.length - 1; i >= 0; i--) {
+    const ev = playerInput.buffer[i];
     if (state.simFrame - ev.frame <= 10) {
       const fam = getActionFamily(ev.action);
       if (fam) {
@@ -1980,16 +2317,16 @@ function stepPlayerComboBreakerInput() {
     }
   }
   if (matchedIdx < 0) return;
-  input.buffer.splice(matchedIdx, 1);
+  playerInput.buffer.splice(matchedIdx, 1);
 
   if (bp.hitConsumed) {
     bp.lockoutFrames = 28;
     bp.stage = 0;
     state.breaker.lockFxTimer = 18;
     state.breaker.lockFxOk = false;
-    state.breaker.lockFxX = hero.x;
-    state.breaker.lockFxY = hero.y - 102;
-    sound.playBreakerLock(false, hero.x);
+    state.breaker.lockFxX = defender.x;
+    state.breaker.lockFxY = defender.y - 102;
+    sound.playBreakerLock(false, defender.x);
     return;
   }
 
@@ -1998,23 +2335,31 @@ function stepPlayerComboBreakerInput() {
     bp.stage++;
     // 1 acerto limpo a partir do 2º hit do combo inimigo (ou 2 acertos em sequência) já dispara QUEBRA TUDO!!
     if (bp.stage >= 2 || bp.comboHits >= 2) {
-      triggerSaiQuebrando(hero, dummy, 'p1', bp.comboDamage);
+      triggerSaiQuebrando(defender, attacker, who, bp.comboDamage);
     } else {
       state.breaker.lockFxTimer = 22;
       state.breaker.lockFxOk = true;
-      state.breaker.lockFxX = hero.x;
-      state.breaker.lockFxY = hero.y - 102;
-      sound.playBreakerLock(true, hero.x);
-      spawnParticle('ring', hero.x, hero.y - 94, 0, 0, 42, 0, '#FED501', 12);
+      state.breaker.lockFxX = defender.x;
+      state.breaker.lockFxY = defender.y - 102;
+      sound.playBreakerLock(true, defender.x);
+      spawnParticle('ring', defender.x, defender.y - 94, 0, 0, 42, 0, '#FED501', 12);
     }
   } else {
     bp.lockoutFrames = 28;
     bp.stage = 0;
     state.breaker.lockFxTimer = 18;
     state.breaker.lockFxOk = false;
-    state.breaker.lockFxX = hero.x;
-    state.breaker.lockFxY = hero.y - 102;
-    sound.playBreakerLock(false, hero.x);
+    state.breaker.lockFxX = defender.x;
+    state.breaker.lockFxY = defender.y - 102;
+    sound.playBreakerLock(false, defender.x);
+  }
+}
+
+function stepPlayerComboBreakerInput() {
+  if (state.breaker.lockFxTimer > 0) state.breaker.lockFxTimer--;
+  stepComboBreakerFor(hero, dummy, state.breaker.p1, input, 'p1');
+  if (state.versus && state.versus.active) {
+    stepComboBreakerFor(dummy, hero, state.breaker.p2, input.p2, 'p2');
   }
 }
 
@@ -2299,6 +2644,133 @@ function registerHitOnDummy(hitSpec, impactX, impactY, moveTag) {
   return result;
 }
 
+function resolveVersusHit(attacker, defender, hitSpec, impactX, impactY, moveTag) {
+  const isP1Attacker = attacker === hero;
+  const comboObj = isP1Attacker ? state.combo : state.comboP2;
+  const defenderWasAttacking = defender.state === 'ATTACK';
+  const comboHitsNow = comboObj.hits;
+
+  let effectiveSpec = hitSpec;
+  if (hitSpec && typeof hitSpec.damage === 'number' && hitSpec.damage > 0) {
+    let dmg = hitSpec.damage;
+    if (hitSpec.isSuper) {
+      // Balanceamento Versus (1000 HP): especiais reais tiram ~32-36% da vida (nunca 1-hit kill!)
+      dmg = Math.max(4, Math.round(dmg * 0.50));
+      const superCap = 360;
+      if (comboObj.damage >= superCap) {
+        dmg = hitSpec.isHyperFinish ? Math.min(18, dmg) : 3;
+      } else if (comboObj.damage + dmg > superCap) {
+        dmg = Math.max(4, superCap - comboObj.damage);
+      }
+    } else if (comboHitsNow >= 3) {
+      const scale = Math.max(0.42, 1 - (comboHitsNow - 2) * 0.065);
+      dmg = Math.max(6, Math.round(dmg * scale));
+    }
+    effectiveSpec = Object.assign({}, hitSpec, { damage: dmg });
+  }
+
+  // Rolamento KOF tem invulnerabilidade limpa pros 2 jogadores no Versus!
+  if (defender.state === 'ROLL') {
+    return { blocked: false, damage: 0, whiffed: true };
+  }
+
+  const result = defender.receiveHit(effectiveSpec, attacker.facing);
+  const heavy = (hitSpec.damage || 0) >= 80 || Boolean(hitSpec.isSuper) || Boolean(hitSpec.isLauncher);
+  const medium = (hitSpec.damage || 0) >= 48;
+
+  if (hitSpec.hitstop !== 0) {
+    state.hitstop = Math.max(state.hitstop, hitSpec.hitstop || 4);
+  }
+  state.shakeFrames = Math.max(state.shakeFrames, heavy ? 9 : 4);
+  state.shakeStrength = Math.max(state.shakeStrength, result.blocked ? 3.2 : heavy ? 8.5 : 4.4);
+  if (heavy || hitSpec.isHyperFinish) {
+    triggerTableShake(hitSpec.isHyperFinish ? 1.3 : 0.9, hitSpec.isHyperFinish ? 22 : 14);
+  }
+
+  spawnImpact(impactX, impactY, result.blocked, heavy);
+
+  if (result.blocked) {
+    const bTier = (heavy || Boolean(hitSpec.isProjectile)) ? 'heavy' : medium ? 'medium' : 'light';
+    sound.playBlock(bTier, impactX);
+    attacker.superMeter = Math.min(100, attacker.superMeter + (hitSpec.isSuper ? 0 : (hitSpec.meterGain ?? 6) * 0.45));
+    defender.superMeter = Math.min(100, defender.superMeter + 4);
+  } else {
+    const nextCombo = comboObj.hits + 1;
+    const mid = String(hitSpec.id || '');
+    const limb = (mid.includes('K') || hitSpec.pose === 'sweep' || mid === 'SP_TATSUMAKI') ? 'kick' : 'punch';
+    const airborne = Boolean(!attacker.grounded || mid.startsWith('AIR_'));
+    const isSlam = Boolean(hitSpec.slamY && airborne);
+    const defVoiceId = defender.profile ? defender.profile.id : 'BIRO';
+    const isTrueCounter = Boolean(heavy && defenderWasAttacking);
+
+    if (hitSpec.isLauncher) {
+      spawnCombatTag('ARREMESSO!', impactX, impactY - 48, '#151824', '#f5c138');
+      sound.playLauncher(impactX, limb);
+      sound.playVoice('voice_hurt_heavy', impactX, defVoiceId);
+      attacker.canSuperJumpCancel = true;
+      attacker.canSuperJumpCancelTimer = 34;
+    } else if (hitSpec.isHyperFinish) {
+      sound.playHyperFinish(impactX);
+      sound.playVoice('voice_hurt_heavy', impactX, defVoiceId);
+    } else if (hitSpec.isProjectile && !hitSpec.isSuper) {
+      sound.playSpImpact(hitSpec.projKind || 'star', impactX, nextCombo);
+      sound.playVoice('voice_hurt_heavy', impactX, defVoiceId);
+    } else if (hitSpec.id === 'CROUCH_HK' || hitSpec.pose === 'sweep') {
+      sound.playHit('sweep', impactX, nextCombo, { limb: 'kick', airborne });
+      sound.playVoice('voice_hurt_heavy', impactX, defVoiceId);
+    } else {
+      const dmg = hitSpec.damage || 0;
+      const tier = heavy ? 'heavy' : dmg >= 48 ? 'medium' : 'light';
+      if (isTrueCounter) {
+        spawnCombatTag('TÁTICO!', impactX, impactY - 48, '#f5c138', '#d62234');
+      }
+      sound.playHit(isTrueCounter ? 'counter' : tier, impactX, nextCombo, {
+        limb,
+        airborne,
+        isSlam,
+        fighterId: attacker.profile ? attacker.profile.id : ''
+      });
+      sound.playVoice(tier === 'heavy' ? 'voice_hurt_heavy' : 'voice_hurt_light', impactX, defVoiceId);
+    }
+
+    if (hitSpec.heroFloat && !attacker.grounded && !defender.grounded && attacker.airFloatCount < 7) {
+      const decay = 1 - Math.max(0, attacker.airFloatCount - 2) * 0.08;
+      attacker.vy = Math.min(attacker.vy, hitSpec.heroFloat * decay);
+      attacker.airFloatCount++;
+    }
+
+    attacker.superMeter = Math.min(100, attacker.superMeter + (hitSpec.isSuper ? 0 : (hitSpec.meterGain ?? 9)));
+    defender.superMeter = Math.min(100, defender.superMeter + (hitSpec.isSuper ? 4 : 6));
+    comboObj.hits += 1;
+    comboObj.damage += result.damage;
+    comboObj.displayHits = comboObj.hits;
+    comboObj.displayDamage = comboObj.damage;
+    comboObj.callout = getComboTitle(comboObj.hits, moveTag);
+    if (typeof sound.playWweComboCall === 'function') {
+      sound.playWweComboCall(comboObj.hits);
+    }
+    comboObj.displayTimer = 140;
+    comboObj.popScale = 1;
+
+    // Registra golpe recebido pro sistema QUEBRA TUDO!! (Combo Breaker simétrico pros 2 jogadores!)
+    if (!hitSpec.isSuper && !hitSpec.isHyperFinish) {
+      const defBp = isP1Attacker ? state.breaker.p2 : state.breaker.p1;
+      if (state.simFrame - defBp.lastHitFrame > 42) {
+        defBp.comboHits = 0;
+        defBp.comboDamage = 0;
+        defBp.stage = 0;
+      }
+      defBp.comboHits++;
+      defBp.comboDamage += result.damage;
+      defBp.lastFamily = getMoveFamily(hitSpec);
+      defBp.lastHitFrame = state.simFrame;
+      defBp.hitConsumed = false;
+    }
+  }
+
+  return result;
+}
+
 const fighterCallbacks = {
   onStep: (fighter) => sound.playStep(fighter.x),
   onDash: (fighter, forward) => {
@@ -2348,42 +2820,53 @@ const fighterCallbacks = {
     }
   },
   onSuperStart: (fighter, move) => {
+    const isVersusNow = Boolean(state.versus && state.versus.active);
+    const superAtk = fighter || hero;
+    const superDef = (isVersusNow && superAtk === dummy) ? hero : dummy;
+    const ownerTag = (isVersusNow && superAtk === dummy) ? 'p2' : 'p1';
+    const atkCombo = ownerTag === 'p2' ? state.comboP2 : state.combo;
+
     state.superFreeze = move.superFreeze || 26;
     state.hyperBgTimer = move.hyperBgDuration || 174;
     state.superBannerTimer = 110;
     state.superBannerMax = 110;
     state.shakeFrames = 18;
     state.shakeStrength = 9;
+    if (isVersusNow) {
+      state.versus.superOwner = ownerTag;
+      state.versus.superBanner = (move && move.banner) || (superAtk.profile && superAtk.profile.rageBanner) || 'RAJADÃO!!';
+    }
     // REGRA DE OURO: se o Especial for acionado no meio de um combo, congela/segura o oponente
     // em Hitstun (sem guarda e sem levantar!) até o especial conectar e somar TODOS os hits!
     const inCombo =
-      state.combo.hits > 0 ||
-      dummy.state === 'HITSTUN' ||
-      dummy.state === 'KNOCKDOWN' ||
-      !dummy.grounded;
+      atkCombo.hits > 0 ||
+      superDef.state === 'HITSTUN' ||
+      superDef.state === 'KNOCKDOWN' ||
+      !superDef.grounded;
     if (inCombo) {
-      dummy.state = 'HITSTUN';
-      dummy.guardActive = false;
-      dummy.guardCrouching = false;
-      dummy.pendingGroundBounce = false;
-      dummy.stunFrames = Math.max(dummy.stunFrames, 120);
-      dummy.vx *= 0.15;
-      if (!dummy.grounded) {
-        dummy.airSuspendFrames = (move.startup || 24) + 32;
-        dummy.vy = 0;
+      superDef.state = 'HITSTUN';
+      superDef.guardActive = false;
+      superDef.guardCrouching = false;
+      superDef.pendingGroundBounce = false;
+      superDef.stunFrames = Math.max(superDef.stunFrames, 120);
+      superDef.vx *= 0.15;
+      if (!superDef.grounded) {
+        superDef.airSuspendFrames = (move.startup || 24) + 32;
+        superDef.vy = 0;
       }
-      state.combo.displayTimer = Math.max(state.combo.displayTimer, 220);
+      atkCombo.displayTimer = Math.max(atkCombo.displayTimer, 220);
     }
     triggerTableShake(1.15, 24);
     syncSuperButtonLabel();
     if (move && move.lulySpecial) {
       const ls = state.lulySuper;
       ls.active = true;
+      ls.owner = ownerTag;
       ls.kind = move.lulySpecial;
       ls.frame = 0;
       ls.totalFrames = (move.startup || 16) + (move.active || 72) + (move.recovery || 20);
-      ls.targetX = Math.max(STAGE.leftWall + 64, Math.min(STAGE.rightWall - 64, dummy.x));
-      ls.facing = fighter ? fighter.facing : 1;
+      ls.targetX = Math.max(STAGE.leftWall + 64, Math.min(STAGE.rightWall - 64, superDef.x));
+      ls.facing = superAtk ? superAtk.facing : 1;
       ls.urnaY = -220;
       ls.urnaBounce = 0;
       ls.boothY = -260;
@@ -2404,16 +2887,17 @@ const fighterCallbacks = {
       ls.hitsDealt = 0;
       ls.hitCooldown = 0;
       ls.comboLinked = inCombo;
-      sound.playLulySpecial(ls.kind, fighter ? fighter.x : STAGE.width * 0.5);
+      sound.playLulySpecial(ls.kind, superAtk ? superAtk.x : STAGE.width * 0.5);
     } else if (move && move.rosterSuper) {
       const rs = state.rosterSuper;
       rs.active = true;
+      rs.owner = ownerTag;
       rs.pid = move.rosterSuper;
       rs.frame = 0;
       rs.totalFrames = (move.startup || 14) + (move.active || 100) + (move.recovery || 20);
-      rs.targetX = Math.max(STAGE.leftWall + 64, Math.min(STAGE.rightWall - 64, dummy.x));
-      rs.heroX = fighter ? fighter.x : 260;
-      rs.facing = fighter ? fighter.facing : 1;
+      rs.targetX = Math.max(STAGE.leftWall + 64, Math.min(STAGE.rightWall - 64, superDef.x));
+      rs.heroX = superAtk ? superAtk.x : 260;
+      rs.facing = superAtk ? superAtk.facing : 1;
       rs.waveX = rs.facing === 1 ? -540 : STAGE.width + 540;
       rs.shutterFlash = 0;
       rs.outfitSwapped = false;
@@ -2424,23 +2908,24 @@ const fighterCallbacks = {
       rs.hitsDealt = 0;
       rs.hitCooldown = 0;
       rs.comboLinked = inCombo;
-      sound.playRosterSpecial(rs.pid, fighter ? fighter.x : STAGE.width * 0.5);
+      sound.playRosterSpecial(rs.pid, superAtk ? superAtk.x : STAGE.width * 0.5);
     } else if (move && move.crowdRush) {
       state.crowdRush.active = true;
+      state.crowdRush.owner = ownerTag;
       state.crowdRush.phase = 'ascend';
       state.crowdRush.progress = 0;
       state.crowdRush.busRise = 0.08;
-      state.crowdRush.busX = fighter ? fighter.x : STAGE.width * 0.35;
+      state.crowdRush.busX = superAtk ? superAtk.x : STAGE.width * 0.35;
       state.crowdRush.roofOffsetY = move.crowdRush.roofOffsetY || -180;
       state.crowdRush.stripWidth = move.crowdRush.stripWidth || 520;
-      state.crowdRush.facing = fighter ? fighter.facing : 1;
+      state.crowdRush.facing = superAtk ? superAtk.facing : 1;
       state.crowdRush.crowdX = state.crowdRush.facing === 1 ? -640 : STAGE.width + 640;
       state.crowdRush.closeupMax = move.superFreeze || 34;
       state.crowdRush.closeupTimer = state.crowdRush.closeupMax;
       state.crowdRush.comboLinked = inCombo;
-      sound.playFazOLStart(fighter ? fighter.x : STAGE.width * 0.5);
+      sound.playFazOLStart(superAtk ? superAtk.x : STAGE.width * 0.5);
     } else {
-      sound.playHyperDrama(fighter ? fighter.x : STAGE.width * 0.5);
+      sound.playHyperDrama(superAtk ? superAtk.x : STAGE.width * 0.5);
     }
   },
   onCrowdRushFire: (fighter) => {
@@ -2509,7 +2994,7 @@ const fighterCallbacks = {
 };
 
 function resolvePushboxes() {
-  if (hero.state === 'ROLL') return; // Rolamento KOF atravessa sem travar!
+  if (hero.state === 'ROLL' || dummy.state === 'ROLL') return; // Rolamento KOF atravessa sem travar pros 2 lados!
   const a = hero.pushbox;
   const b = dummy.pushbox;
   if (!rectsOverlap(a, b)) return;
@@ -2687,8 +3172,10 @@ function stepSimulation() {
     if (state.spCallout.timer <= 0) state.spCallout.active = false;
   }
   if (state.combo.displayTimer > 0) state.combo.displayTimer--;
+  if (state.comboP2.displayTimer > 0) state.comboP2.displayTimer--;
   if (state.timer.urgentPulse > 0) state.timer.urgentPulse--;
   state.combo.popScale *= 0.82;
+  state.comboP2.popScale *= 0.82;
 
   for (let i = 0; i < PARTICLE_POOL_SIZE; i++) {
     const pt = particles[i];
@@ -2703,6 +3190,13 @@ function stepSimulation() {
 
   // Abertura estilo Street Fighter Alpha 3:
   // 1) <3s: letreiro "BORA / pra / RUA" (controles travados, relógio em 90s)
+  // Timer curto de portal ao invadir no meio do round com o Singularidade
+  if (hero && hero.singInvadePortalFrames > 0) {
+    hero.singInvadePortalFrames--;
+    hero.singPortalPhase = hero.singInvadePortalFrames > 0 ? 'emerging' : '';
+    hero.singPortalProgress = hero.singInvadePortalFrames > 0 ? (1 - hero.singInvadePortalFrames / 26) : 0;
+  }
+
   // 2) 2s: call to action "LUTAR!" -> libera a tela pro jogo começar!
   if (state.intro.phase !== 'done') {
     state.intro.frame++;
@@ -2710,10 +3204,52 @@ function stepSimulation() {
       if (state.intro.frame === 2) {
         sound.playIntroSlash();
       }
-      // TODOS os personagens entram pulando na arena (Mallipe completa com beijo + corações!)
+      // TODOS os personagens entram pulando na arena (Mallipe completa com beijo + corações;
+      // SINGULARIDADE entra no 1º round se materializando de uma formação de Buraco Negro!)
       const f = state.intro.frame;
       const isMallipe = Boolean(hero.profile && hero.profile.id === 'MALLIPE');
-      if (f <= 34) {
+      const isSing = Boolean(hero.profile && hero.profile.id === 'SINGULARIDADE');
+      if (isSing) {
+        hero.x = 280;
+        hero.vx = 0;
+        hero.vy = 0;
+        hero.facing = 1;
+        if (f <= 30) {
+          // Fase 1: Formação do Buraco Negro no ar puxando luz, prótons e asfalto quente!
+          if (f === 4) {
+            sound.playTeslaZap(hero.x, 0.65);
+          }
+          hero.y = STAGE.floorY;
+          hero.state = 'IDLE';
+          hero.stateFrame = 0;
+          hero.singPortalPhase = 'forming';
+          hero.singPortalProgress = f / 30;
+        } else if (f <= 50) {
+          // Fase 2: Ruptura cósmica -> Singularidade emerge de dentro do Buraco Negro e aterrissa!
+          if (f === 31) {
+            sound.playRevealChime('SINGULARIDADE', hero.x);
+            state.shakeFrames = Math.max(state.shakeFrames, 11);
+            state.shakeStrength = Math.max(state.shakeStrength, 7);
+            spawnParticle('vfxCosmic', hero.x, STAGE.floorY - 104, 0, 0, 220, 0, '#9d4edd', 24);
+          }
+          const ep = (f - 30) / 20; // 0 -> 1
+          if (f === 41) {
+            sound.playLand(hero.x);
+            spawnParticle('vfxDashDust', hero.x, STAGE.floorY - 14, 0, 0, 128, 0, '#22e6ff', 16);
+          }
+          hero.y = f < 41 ? STAGE.floorY - Math.pow(1 - (f - 30) / 11, 2) * 28 : STAGE.floorY;
+          hero.state = f < 44 ? 'CROUCH' : 'IDLE';
+          hero.stateFrame = f - 30;
+          hero.singPortalPhase = 'emerging';
+          hero.singPortalProgress = ep;
+        } else {
+          hero.y = STAGE.floorY;
+          hero.state = 'IDLE';
+          hero.stateFrame = f - 50;
+          hero.singPortalPhase = '';
+          hero.singPortalProgress = 0;
+        }
+      } else if (f <= 34) {
         const p = f / 34;
         hero.x = 64 + (280 - 64) * p;
         hero.y = STAGE.floorY - Math.sin(p * Math.PI) * 148;
@@ -2757,6 +3293,8 @@ function stepSimulation() {
         hero.facing = 1;
       }
       if (state.intro.frame >= INTRO_TITLE_FRAMES) {
+        hero.singPortalPhase = '';
+        hero.singPortalProgress = 0;
         sound.clearPendingRoundIntro();
         state.intro.phase = 'fight';
         state.intro.frame = 0;
@@ -2867,7 +3405,7 @@ function stepSimulation() {
     return;
   }
 
-  // Transição entre rounds (Melhor de 3 no Modo Conquista ou derrota de round -> Continue!)
+  // Transição entre rounds (Melhor de 3 no Modo Conquista, Modo Versus 2P ou derrota -> Continue!)
   if (state.roundBreak && state.roundBreak.active) {
     state.roundBreak.timer++;
     if (state.roundBreak.winner === 'p1') {
@@ -2884,13 +3422,40 @@ function stepSimulation() {
           hero.startVictory();
         }
       }
+    } else if (state.roundBreak.winner === 'draw') {
+      hero.updateDummy(dummy, fighterCallbacks);
+      dummy.updateDummy(hero, fighterCallbacks);
     } else {
       hero.updateDummy(dummy, fighterCallbacks);
+      if (state.versus && state.versus.active && (dummy.y < STAGE.floorY || dummy.vy < 0)) {
+        dummy.vy += STAGE.gravity;
+        dummy.y += dummy.vy;
+        dummy.x = Math.max(STAGE.leftWall, Math.min(STAGE.rightWall, dummy.x + dummy.vx * 0.45));
+        dummy.vx *= 0.88;
+        if (dummy.y >= STAGE.floorY) {
+          dummy.y = STAGE.floorY;
+          dummy.vy = 0;
+          dummy.vx = 0;
+          dummy.startVictory();
+        }
+      }
     }
-    if (state.roundBreak.timer >= 115) {
+    if (state.roundBreak.timer >= 110) {
       const winner = state.roundBreak.winner;
       state.roundBreak.active = false;
       state.roundBreak.timer = 0;
+      if (state.versus && state.versus.active) {
+        const needed = state.versus.roundsToWin || 2;
+        if (state.versus.p1Rounds >= needed) {
+          triggerVersusVictory('p1', 'P1 VENCEU!!');
+        } else if (state.versus.p2Rounds >= needed) {
+          triggerVersusVictory('p2', 'P2 VENCEU!!');
+        } else {
+          state.versus.roundNumber = (state.versus.roundNumber || 1) + 1;
+          resetRound(true);
+        }
+        return;
+      }
       const arc = state.arcade;
       const needed = (arc && arc.active && arc.mode === 'conquest') ? (arc.roundsToWin || 2) : 1;
       if (winner === 'p2' && arc && arc.active && arc.p2Rounds >= needed) {
@@ -2945,16 +3510,26 @@ function stepSimulation() {
         }
       }
     }
-    hero.updateHero(input, dummy, state.tick, fighterCallbacks);
-    const exAftermath = getExplodeAftermath(state.explode.aftermathPid);
-    if (exAftermath && exAftermath.keepBiroStanding) {
-      dummy.state = 'HITSTUN';
-      dummy.stunFrames = 20;
-      dummy.vx = 0;
-      dummy.vy = 0;
-      dummy.y = STAGE.floorY;
+    if (state.versus && state.versus.active) {
+      if (state.versus.winner === 'p2') {
+        dummy.updateHero(input.p2, hero, state.tick, fighterCallbacks);
+        hero.updateDummy(dummy, fighterCallbacks);
+      } else {
+        hero.updateHero(input, dummy, state.tick, fighterCallbacks);
+        dummy.updateDummy(hero, fighterCallbacks);
+      }
     } else {
-      dummy.updateDummy(hero, fighterCallbacks);
+      hero.updateHero(input, dummy, state.tick, fighterCallbacks);
+      const exAftermath = getExplodeAftermath(state.explode.aftermathPid);
+      if (exAftermath && exAftermath.keepBiroStanding) {
+        dummy.state = 'HITSTUN';
+        dummy.stunFrames = 20;
+        dummy.vx = 0;
+        dummy.vy = 0;
+        dummy.y = STAGE.floorY;
+      } else {
+        dummy.updateDummy(hero, fighterCallbacks);
+      }
     }
 
     if (v.phase === 'pose') {
@@ -3007,7 +3582,9 @@ function stepSimulation() {
   }
 
   // Rede de segurança: se a barra do Biro zerou por qualquer via, garante abertura da janela EXPLODE!
-  if (isInfiniteTrainingActive()) {
+  if (state.versus && state.versus.active) {
+    // Versus trata K.O. / Double K.O. diretamente no loop simétrico abaixo!
+  } else if (isInfiniteTrainingActive()) {
     if (dummy.hp < 1) dummy.hp = 1;
     if (hero.hp < 1) hero.hp = 1;
     if (hero.state !== 'HITSTUN' && hero.state !== 'KNOCKDOWN' && hero.hp < hero.maxHp) {
@@ -3071,10 +3648,23 @@ function stepSimulation() {
     return;
   }
 
-  // Fim de tempo (TIME OVER!): no Biro/Luta Livre é Vitória Garantida; nos andares 1-7 da Torre vence quem tem mais vida!
+  // Fim de tempo (TIME OVER!): no Versus vence quem tem mais vida (ou empate); no Biro/Luta Livre é Vitória Garantida!
   if (state.timer.timeOver) {
     state.timer.timeOverTimer--;
     if (state.timer.timeOverTimer <= 0) {
+      if (state.versus && state.versus.active) {
+        state.timer.timeOver = false;
+        const p1Pct = hero.hp / Math.max(1, hero.maxHp);
+        const p2Pct = dummy.hp / Math.max(1, dummy.maxHp);
+        if (Math.abs(p1Pct - p2Pct) < 0.005) {
+          triggerRoundBreak('draw', 'EMPATE!!');
+        } else if (p1Pct > p2Pct) {
+          triggerRoundBreak('p1', 'P1 LEVOU NO TEMPO!');
+        } else {
+          triggerRoundBreak('p2', 'P2 LEVOU NO TEMPO!');
+        }
+        return;
+      }
       const fl = (state.arcade && state.arcade.active) ? state.arcade.floors[state.arcade.floorIndex] : null;
       const heroPct = hero.hp / Math.max(1, hero.maxHp);
       const dummyPct = dummy.hp / Math.max(1, dummy.maxHp);
@@ -3127,6 +3717,21 @@ function stepSimulation() {
         sound.playTimerTick();
       }
       if (nextSec <= 0) {
+        if (state.versus && state.versus.active) {
+          const p1Pct = hero.hp / Math.max(1, hero.maxHp);
+          const p2Pct = dummy.hp / Math.max(1, dummy.maxHp);
+          state.timer.timeOver = true;
+          state.timer.timeOverTimer = 42;
+          state.timer.winnerText = Math.abs(p1Pct - p2Pct) < 0.005
+            ? 'EMPATE NO TEMPO!'
+            : (p1Pct > p2Pct ? `P1 • ${hero.profile.shortName} LEVOU!` : `P2 • ${dummy.profile.shortName} LEVOU!`);
+          for (let i = 0; i < PROJECTILE_POOL_SIZE; i++) projectiles[i].active = false;
+          sound.stopSpecialAudio(0.10, false);
+          state.shakeFrames = Math.max(state.shakeFrames, 8);
+          state.shakeStrength = Math.max(state.shakeStrength, 5);
+          sound.playTimeOver();
+          return;
+        }
         // Vitória Garantida + Recontagem dos Votos EXCLUSIVA contra o Chefão Biro (ou Luta Livre)!
         const guaranteed = isBiroGuaranteedWin();
         const fl = (state.arcade && state.arcade.active) ? state.arcade.floors[state.arcade.floorIndex] : null;
@@ -3166,7 +3771,9 @@ function stepSimulation() {
     state.breaker.timer--;
     if (state.breaker.timer <= 0) state.breaker.active = false;
   }
-  if (state.breaker.p2.cooldownFrames > 0) state.breaker.p2.cooldownFrames--;
+  if (!(state.versus && state.versus.active) && state.breaker.p2.cooldownFrames > 0) {
+    state.breaker.p2.cooldownFrames--;
+  }
 
   if (state.hitstop > 0) {
     state.hitstop--;
@@ -3195,85 +3802,137 @@ function stepSimulation() {
   }
 
   state.simFrame++;
-  stepPlayerComboBreakerInput();
-  hero.updateHero(input, dummy, state.simFrame, fighterCallbacks);
-  const freeCpuActive = isBiroFreeCpuActive();
-  if (((state.arcade && state.arcade.active) || freeCpuActive) && state.ai && state.ai.active) {
-    const fl = (state.arcade && state.arcade.active)
-      ? state.arcade.floors[state.arcade.floorIndex]
-      : FREE_PLAY_AI_FLOOR;
-    updateAssistState(state.assist, hero, assistCallbacks);
-    // Animação de transformação da Nikele na intro (Velhinha -> Bruxa Vermelha!)
-    if (fl && fl.kind === 'subboss') {
-      if (state.ai.curseIntroTimer > 0) {
-        if (!state._nikeleTransformSounded) {
-          state._nikeleTransformSounded = true;
-          if (typeof sound.playNikeleTransform === 'function') sound.playNikeleTransform(dummy.x);
-        }
-        const p = 1 - state.ai.curseIntroTimer / Math.max(1, state.ai.curseIntroMax);
-        dummy.nikeleIntroFrame = Math.min(7, Math.floor(p * 8));
-      } else {
-        dummy.nikeleIntroFrame = -1;
-      }
+  const isVersusFight = Boolean(state.versus && state.versus.active);
+  if (isVersusFight) {
+    stepPlayerComboBreakerInput();
+    const p1WasStun = hero.state === 'HITSTUN' || hero.state === 'KNOCKDOWN';
+    const p2WasStun = dummy.state === 'HITSTUN' || dummy.state === 'KNOCKDOWN';
+    hero.updateHero(input, dummy, state.simFrame, fighterCallbacks);
+    dummy.updateHero(input.p2, hero, state.simFrame, fighterCallbacks);
+    resolvePushboxes();
+    input.updateSuperReadyUI(hero.superMeter >= 100);
+
+    // Limpa combo quando o defensor sai do stun (igual arcade!)
+    if (p2WasStun && dummy.state !== 'HITSTUN' && dummy.state !== 'KNOCKDOWN') {
+      state.combo.hits = 0;
+      state.combo.damage = 0;
+      state.combo.displayTimer = Math.min(state.combo.displayTimer, 72);
     }
-    if (dummy.koLocked || dummy.state === 'HITSTUN' || dummy.state === 'BLOCKSTUN' || dummy.state === 'KNOCKDOWN') {
-      dummy.updateDummy(hero, fighterCallbacks);
-    } else {
-      dummy.stateFrame++;
-      dummy.hitFlash = Math.max(0, dummy.hitFlash - 1);
-      if (dummy.teleportFlash > 0) dummy.teleportFlash--;
-      dummy.scaleX += (1 - dummy.scaleX) * 0.22;
-      dummy.scaleY += (1 - dummy.scaleY) * 0.22;
-      dummy.displayHp += (dummy.hp - dummy.displayHp) * 0.12;
-      if (dummy.autoRegen && dummy.hp < dummy.maxHp) {
-        dummy.hp = Math.min(dummy.maxHp, dummy.hp + 18);
-      }
-      dummy.updateAfterimages();
-      dummy.faceOpponent(hero);
+    if (p1WasStun && hero.state !== 'HITSTUN' && hero.state !== 'KNOCKDOWN') {
+      state.comboP2.hits = 0;
+      state.comboP2.damage = 0;
+      state.comboP2.displayTimer = Math.min(state.comboP2.displayTimer, 72);
     }
-    updateArcadeAi(state.ai, dummy, hero, fl, arcadeAiCallbacks);
-    if (fl && fl.kind !== 'bonus' && state.ai.curseIntroTimer <= 0) {
-      const enemyHitbox = dummy.getActiveHitbox();
-      if (enemyHitbox && !dummy.moveHasHit && rectsOverlap(enemyHitbox, hero.hurtbox)) {
-        dummy.moveHasHit = true;
-        const dmg = Math.round((dummy.currentMove && dummy.currentMove.damage ? dummy.currentMove.damage : 55) * 0.85);
-        const fam = getMoveFamily(dummy.currentMove);
-        const connected = applyDamageToHero(dmg, fam);
-        // Dar Parry ou Escudo interrompe o combo encadeado da IA!
-        dummy.moveHitConnected = Boolean(connected);
-      }
+
+    // Colisão corpo-a-corpo SIMÉTRICA (suporta Trade simultâneo!)
+    const hb1 = hero.getActiveHitbox();
+    const hb2 = dummy.getActiveHitbox();
+    const p1HitsP2 = Boolean(hb1 && rectsOverlap(hb1, dummy.hurtbox));
+    const p2HitsP1 = Boolean(hb2 && rectsOverlap(hb2, hero.hurtbox));
+
+    if (p1HitsP2) {
+      hero.moveHasHit = true;
+      hero.moveHitConnected = true;
+      const ix = (Math.max(hb1.x, dummy.hurtbox.x) + Math.min(hb1.x + hb1.w, dummy.hurtbox.x + dummy.hurtbox.w)) * 0.5;
+      const iy = (Math.max(hb1.y, dummy.hurtbox.y) + Math.min(hb1.y + hb1.h, dummy.hurtbox.y + dummy.hurtbox.h)) * 0.5;
+      const m = hero.currentMove;
+      const hitSpec = (m.isTatsumaki && hero.moveFrame >= m.startup + m.active - m.multiHitInterval)
+        ? { ...m, pushback: m.finalPushback, launchY: m.finalLaunchY, knockdown: true, hitstop: 8 }
+        : m;
+      resolveVersusHit(hero, dummy, hitSpec, ix, iy, m.tag);
+    }
+    if (p2HitsP1) {
+      dummy.moveHasHit = true;
+      dummy.moveHitConnected = true;
+      const ix = (Math.max(hb2.x, hero.hurtbox.x) + Math.min(hb2.x + hb2.w, hero.hurtbox.x + hero.hurtbox.w)) * 0.5;
+      const iy = (Math.max(hb2.y, hero.hurtbox.y) + Math.min(hb2.y + hb2.h, hero.hurtbox.y + hero.hurtbox.h)) * 0.5;
+      const m = dummy.currentMove;
+      const hitSpec = (m.isTatsumaki && dummy.moveFrame >= m.startup + m.active - m.multiHitInterval)
+        ? { ...m, pushback: m.finalPushback, launchY: m.finalLaunchY, knockdown: true, hitstop: 8 }
+        : m;
+      resolveVersusHit(dummy, hero, hitSpec, ix, iy, m.tag);
     }
   } else {
-    dummy.updateDummy(hero, fighterCallbacks);
-  }
-  resolvePushboxes();
-
-  input.updateSuperReadyUI(hero.superMeter >= 100);
-
-  // Colisão corpo-a-corpo
-  const activeHitbox = hero.getActiveHitbox();
-  if (activeHitbox && rectsOverlap(activeHitbox, dummy.hurtbox)) {
-    hero.moveHasHit = true;
-    hero.moveHitConnected = true;
-    const impactX = (Math.max(activeHitbox.x, dummy.hurtbox.x) + Math.min(activeHitbox.x + activeHitbox.w, dummy.hurtbox.x + dummy.hurtbox.w)) * 0.5;
-    const impactY = (Math.max(activeHitbox.y, dummy.hurtbox.y) + Math.min(activeHitbox.y + activeHitbox.h, dummy.hurtbox.y + dummy.hurtbox.h)) * 0.5;
-    const m = hero.currentMove;
-    if (m.isTatsumaki && hero.moveFrame >= m.startup + m.active - m.multiHitInterval) {
-      // Último chute do Tatsumaki joga o Biro longe com Knockdown!
-      registerHitOnDummy(
-        {
-          ...m,
-          pushback: m.finalPushback,
-          launchY: m.finalLaunchY,
-          knockdown: true,
-          hitstop: 8
-        },
-        impactX,
-        impactY,
-        m.tag
-      );
+    stepPlayerComboBreakerInput();
+    hero.updateHero(input, dummy, state.simFrame, fighterCallbacks);
+    const freeCpuActive = isBiroFreeCpuActive();
+    if (((state.arcade && state.arcade.active) || freeCpuActive) && state.ai && state.ai.active) {
+      const fl = (state.arcade && state.arcade.active)
+        ? state.arcade.floors[state.arcade.floorIndex]
+        : FREE_PLAY_AI_FLOOR;
+      updateAssistState(state.assist, hero, assistCallbacks);
+      // Animação de transformação da Nikele na intro (Velhinha -> Bruxa Vermelha!)
+      if (fl && fl.kind === 'subboss') {
+        if (state.ai.curseIntroTimer > 0) {
+          if (!state._nikeleTransformSounded) {
+            state._nikeleTransformSounded = true;
+            if (typeof sound.playNikeleTransform === 'function') sound.playNikeleTransform(dummy.x);
+          }
+          const p = 1 - state.ai.curseIntroTimer / Math.max(1, state.ai.curseIntroMax);
+          dummy.nikeleIntroFrame = Math.min(7, Math.floor(p * 8));
+        } else {
+          dummy.nikeleIntroFrame = -1;
+        }
+      }
+      if (dummy.koLocked || dummy.state === 'HITSTUN' || dummy.state === 'BLOCKSTUN' || dummy.state === 'KNOCKDOWN') {
+        dummy.updateDummy(hero, fighterCallbacks);
+      } else {
+        dummy.stateFrame++;
+        dummy.hitFlash = Math.max(0, dummy.hitFlash - 1);
+        if (dummy.teleportFlash > 0) dummy.teleportFlash--;
+        dummy.scaleX += (1 - dummy.scaleX) * 0.22;
+        dummy.scaleY += (1 - dummy.scaleY) * 0.22;
+        dummy.displayHp += (dummy.hp - dummy.displayHp) * 0.12;
+        if (dummy.autoRegen && dummy.hp < dummy.maxHp) {
+          dummy.hp = Math.min(dummy.maxHp, dummy.hp + 18);
+        }
+        dummy.updateAfterimages();
+        dummy.faceOpponent(hero);
+      }
+      updateArcadeAi(state.ai, dummy, hero, fl, arcadeAiCallbacks);
+      if (fl && fl.kind !== 'bonus' && state.ai.curseIntroTimer <= 0) {
+        const enemyHitbox = dummy.getActiveHitbox();
+        if (enemyHitbox && !dummy.moveHasHit && rectsOverlap(enemyHitbox, hero.hurtbox)) {
+          dummy.moveHasHit = true;
+          const dmg = Math.round((dummy.currentMove && dummy.currentMove.damage ? dummy.currentMove.damage : 55) * 0.85);
+          const fam = getMoveFamily(dummy.currentMove);
+          const connected = applyDamageToHero(dmg, fam);
+          // Dar Parry ou Escudo interrompe o combo encadeado da IA!
+          dummy.moveHitConnected = Boolean(connected);
+        }
+      }
     } else {
-      registerHitOnDummy(m, impactX, impactY, m.tag);
+      dummy.updateDummy(hero, fighterCallbacks);
+    }
+    resolvePushboxes();
+
+    input.updateSuperReadyUI(hero.superMeter >= 100);
+
+    // Colisão corpo-a-corpo
+    const activeHitbox = hero.getActiveHitbox();
+    if (activeHitbox && rectsOverlap(activeHitbox, dummy.hurtbox)) {
+      hero.moveHasHit = true;
+      hero.moveHitConnected = true;
+      const impactX = (Math.max(activeHitbox.x, dummy.hurtbox.x) + Math.min(activeHitbox.x + activeHitbox.w, dummy.hurtbox.x + dummy.hurtbox.w)) * 0.5;
+      const impactY = (Math.max(activeHitbox.y, dummy.hurtbox.y) + Math.min(activeHitbox.y + activeHitbox.h, dummy.hurtbox.y + dummy.hurtbox.h)) * 0.5;
+      const m = hero.currentMove;
+      if (m.isTatsumaki && hero.moveFrame >= m.startup + m.active - m.multiHitInterval) {
+        // Último chute do Tatsumaki joga o Biro longe com Knockdown!
+        registerHitOnDummy(
+          {
+            ...m,
+            pushback: m.finalPushback,
+            launchY: m.finalLaunchY,
+            knockdown: true,
+            hitstop: 8
+          },
+          impactX,
+          impactY,
+          m.tag
+        );
+      } else {
+        registerHitOnDummy(m, impactX, impactY, m.tag);
+      }
     }
   }
 
@@ -3391,50 +4050,55 @@ function stepSimulation() {
     beamState.phase = 'off';
   }
 
-  // ESPECIAL FAZ O L (Ponto de Ônibus da Paulista + Multidão estilo Tron Bonne MvC2!)
+  // ESPECIAL FAZ O L (Ponto de Ônibus da Paulista + Multidão — funciona pra P1 e P2 no Versus!)
   const crState = state.crowdRush;
-  if (hero.state === 'ATTACK' && hero.currentMove && hero.currentMove.crowdRush) {
-    const m = hero.currentMove;
+  const crAtk = (isVersusFight && dummy.state === 'ATTACK' && dummy.currentMove && dummy.currentMove.crowdRush)
+    ? dummy
+    : ((hero.state === 'ATTACK' && hero.currentMove && hero.currentMove.crowdRush) ? hero : null);
+  if (crAtk) {
+    const crDef = crAtk === hero ? dummy : hero;
+    const crCombo = crAtk === hero ? state.combo : state.comboP2;
+    const m = crAtk.currentMove;
     const c = m.crowdRush;
     crState.active = true;
+    crState.owner = crAtk === dummy ? 'p2' : 'p1';
     crState.roofOffsetY = c.roofOffsetY;
     crState.stripWidth = c.stripWidth;
-    crState.facing = hero.facing;
-    crState.busX = hero.x;
+    crState.facing = crAtk.facing;
+    crState.busX = crAtk.x;
 
-    if (hero.moveFrame < m.startup) {
+    if (crAtk.moveFrame < m.startup) {
       crState.phase = 'ascend';
-      crState.progress = hero.moveFrame / Math.max(1, m.startup);
+      crState.progress = crAtk.moveFrame / Math.max(1, m.startup);
       crState.busRise = Math.min(1, crState.progress * 1.35);
       crState.crowdX = crState.facing === 1 ? -c.stripWidth - 140 : STAGE.width + c.stripWidth + 140;
       if (crState.comboLinked) {
-        dummy.state = 'HITSTUN';
-        dummy.guardActive = false;
-        dummy.guardCrouching = false;
-        dummy.stunFrames = Math.max(dummy.stunFrames, 42);
-        dummy.vx *= 0.78;
-        if (!dummy.grounded) {
-          dummy.airSuspendFrames = Math.max(dummy.airSuspendFrames, 6);
-          dummy.vy = 0;
+        crDef.state = 'HITSTUN';
+        crDef.guardActive = false;
+        crDef.guardCrouching = false;
+        crDef.stunFrames = Math.max(crDef.stunFrames, 42);
+        crDef.vx *= 0.78;
+        if (!crDef.grounded) {
+          crDef.airSuspendFrames = Math.max(crDef.airSuspendFrames, 6);
+          crDef.vy = 0;
         }
-        state.combo.displayTimer = Math.max(state.combo.displayTimer, 160);
+        crCombo.displayTimer = Math.max(crCombo.displayTimer, 160);
       }
-    } else if (hero.moveFrame < m.startup + m.active) {
+    } else if (crAtk.moveFrame < m.startup + m.active) {
       crState.phase = 'rush';
-      crState.progress = (hero.moveFrame - m.startup) / Math.max(1, m.active);
+      crState.progress = (crAtk.moveFrame - m.startup) / Math.max(1, m.active);
       crState.busRise = 1;
-      if (crState.comboLinked && hero.beamHitsDealt === 0) {
-        // Segura o Biro congelado em hitstun até a passeata alcançar e somar os hits no combo!
-        dummy.state = 'HITSTUN';
-        dummy.guardActive = false;
-        dummy.guardCrouching = false;
-        dummy.stunFrames = Math.max(dummy.stunFrames, 36);
-        dummy.vx *= 0.8;
-        if (!dummy.grounded) {
-          dummy.airSuspendFrames = Math.max(dummy.airSuspendFrames, 4);
-          dummy.vy = 0;
+      if (crState.comboLinked && crAtk.beamHitsDealt === 0) {
+        crDef.state = 'HITSTUN';
+        crDef.guardActive = false;
+        crDef.guardCrouching = false;
+        crDef.stunFrames = Math.max(crDef.stunFrames, 36);
+        crDef.vx *= 0.8;
+        if (!crDef.grounded) {
+          crDef.airSuspendFrames = Math.max(crDef.airSuspendFrames, 4);
+          crDef.vy = 0;
         }
-        state.combo.displayTimer = Math.max(state.combo.displayTimer, 160);
+        crCombo.displayTimer = Math.max(crCombo.displayTimer, 160);
       }
 
       const startX = crState.facing === 1 ? -c.stripWidth - 60 : STAGE.width + 60;
@@ -3445,54 +4109,52 @@ function stepSimulation() {
       state.shakeStrength = Math.max(state.shakeStrength, 4.2);
       triggerTableShake(0.85, 8);
 
-      if (crState.comboLinked && hero.beamHitsDealt === 0 && dummy.y < STAGE.floorY - 72) {
-        // Se o Biro estava no alto do Air Rave, traz suavemente pra dentro da faixa da passeata!
-        dummy.y += (STAGE.floorY - 64 - dummy.y) * 0.16;
+      if (crState.comboLinked && crAtk.beamHitsDealt === 0 && crDef.y < STAGE.floorY - 72) {
+        crDef.y += (STAGE.floorY - 64 - crDef.y) * 0.16;
       }
 
-      if (hero.beamHitCooldown > 0) hero.beamHitCooldown--;
-      if (hero.beamHitsDealt < c.totalHits && hero.beamHitCooldown <= 0) {
-        const dBox = dummy.hurtbox;
+      if (crAtk.beamHitCooldown > 0) crAtk.beamHitCooldown--;
+      if (crAtk.beamHitsDealt < c.totalHits && crAtk.beamHitCooldown <= 0) {
+        const dBox = crDef.hurtbox;
         projRect.x = crState.crowdX - 18;
         projRect.y = STAGE.floorY - 220;
         projRect.w = c.stripWidth + 36;
         projRect.h = 224;
 
         if (rectsOverlap(projRect, dBox)) {
-          hero.moveHitConnected = true;
-          hero.beamHitsDealt++;
-          hero.beamHitCooldown = c.hitInterval;
+          crAtk.moveHitConnected = true;
+          crAtk.beamHitsDealt++;
+          crAtk.beamHitCooldown = c.hitInterval;
 
-          // Último hit quando atinge totalHits OU quando a cauda da multidão está terminando de passar pelo Biro
           const tailLeavingDummy =
             crState.facing === 1
-              ? crState.crowdX > dummy.x - 52
-              : crState.crowdX + c.stripWidth < dummy.x + 52;
-          const isFinalHit = hero.beamHitsDealt >= c.totalHits || tailLeavingDummy || crState.progress > 0.84;
-          if (isFinalHit) hero.beamHitsDealt = c.totalHits;
+              ? crState.crowdX > crDef.x - 52
+              : crState.crowdX + c.stripWidth < crDef.x + 52;
+          const isFinalHit = crAtk.beamHitsDealt >= c.totalHits || tailLeavingDummy || crState.progress > 0.84;
+          if (isFinalHit) crAtk.beamHitsDealt = c.totalHits;
 
-          registerHitOnDummy(
-            {
-              damage: isFinalHit ? c.finalDamage : c.damage,
-              chip: c.chip,
-              hitstun: c.hitstun,
-              blockstun: c.blockstun,
-              hitstop: isFinalHit ? 14 : 0,
-              pushback: isFinalHit ? c.finalPushback : c.pushback,
-              pullToY: isFinalHit ? undefined : STAGE.floorY,
-              launchY: isFinalHit ? c.launchY : 0,
-              knockdown: isFinalHit,
-              meterGain: 0,
-              hitHeight: 'mid',
-              isSuper: true,
-              superCrowdPid: !isFinalHit ? 'GOSTOSO_DA_PAULISTA' : '',
-              isHyperFinish: isFinalHit,
-              quietAudio: !isFinalHit && (hero.beamHitsDealt % 2 === 0)
-            },
-            dummy.x + (Math.random() - 0.5) * 26,
-            STAGE.floorY - 38 - Math.random() * 68,
-            isFinalHit ? hero.profile.rageFinish : hero.profile.rageBanner
-          );
+          const hitSpec = {
+            damage: isFinalHit ? c.finalDamage : c.damage,
+            chip: c.chip,
+            hitstun: c.hitstun,
+            blockstun: c.blockstun,
+            hitstop: isFinalHit ? 14 : 0,
+            pushback: isFinalHit ? c.finalPushback : c.pushback,
+            pullToY: isFinalHit ? undefined : STAGE.floorY,
+            launchY: isFinalHit ? c.launchY : 0,
+            knockdown: isFinalHit,
+            meterGain: 0,
+            hitHeight: 'mid',
+            isSuper: true,
+            superCrowdPid: !isFinalHit ? 'GOSTOSO_DA_PAULISTA' : '',
+            isHyperFinish: isFinalHit,
+            quietAudio: !isFinalHit && (crAtk.beamHitsDealt % 2 === 0)
+          };
+          const hx = crDef.x + (Math.random() - 0.5) * 26;
+          const hy = STAGE.floorY - 38 - Math.random() * 68;
+          const hTag = isFinalHit ? crAtk.profile.rageFinish : crAtk.profile.rageBanner;
+          if (isVersusFight) resolveVersusHit(crAtk, crDef, hitSpec, hx, hy, hTag);
+          else registerHitOnDummy(hitSpec, hx, hy, hTag);
 
           if (isFinalHit) {
             state.hyperFinishTimer = 96;
@@ -3503,7 +4165,7 @@ function stepSimulation() {
       }
     } else {
       crState.phase = 'descend';
-      crState.progress = Math.min(1, (hero.moveFrame - m.startup - m.active) / Math.max(1, m.recovery));
+      crState.progress = Math.min(1, (crAtk.moveFrame - m.startup - m.active) / Math.max(1, m.recovery));
       crState.busRise = Math.max(0, 1 - crState.progress * 1.15);
     }
   } else {
@@ -3512,36 +4174,48 @@ function stepSimulation() {
     crState.busRise = 0;
   }
 
-  // OS 3 ESPECIAIS DO LULY (1: Luly 4 Urna -> Terno | 2: Arma Secreta Vovó + Cabine -> Chapéu | 3: Lula nas Redes Selfie + Jovens -> Óculos Estrela)
+  // OS 3 ESPECIAIS DO LULY (no Versus: 100% os especiais reais, SEM trocar de roupa pra manter o marcador P1/P2!)
   const ls = state.lulySuper;
-  if (hero.state === 'ATTACK' && hero.currentMove && hero.currentMove.lulySpecial) {
-    const m = hero.currentMove;
+  const lsAtk = (isVersusFight && dummy.state === 'ATTACK' && dummy.currentMove && dummy.currentMove.lulySpecial)
+    ? dummy
+    : ((hero.state === 'ATTACK' && hero.currentMove && hero.currentMove.lulySpecial) ? hero : null);
+  if (lsAtk) {
+    const lsDef = lsAtk === hero ? dummy : hero;
+    const m = lsAtk.currentMove;
     ls.active = true;
-    ls.frame = hero.moveFrame;
+    ls.owner = lsAtk === dummy ? 'p2' : 'p1';
+    ls.frame = lsAtk.moveFrame;
     if (ls.pililimTimer > 0) ls.pililimTimer--;
     if (ls.shutterFlash > 0) ls.shutterFlash--;
 
     const swapOutfitNow = () => {
       if (ls.outfitSwapped) return;
       ls.outfitSwapped = true;
-      hero.outfit = ls.nextOutfit;
-      sound.playRevealChime('LULY', hero.x);
+      // No Modo Versus NÃO troca de roupa — a roupa é o marcador de lado P1/P2!
+      if (!isVersusFight) {
+        lsAtk.outfit = ls.nextOutfit;
+      }
+      sound.playRevealChime('LULY', lsAtk.x);
       for (let i = 0; i < 12; i++) {
         const a = (Math.PI * 2 * i) / 12;
-        spawnParticle('star5', hero.x, hero.y - 78, Math.cos(a) * 5.2, Math.sin(a) * 5.2 - 1.2, 11, a, i % 2 === 0 ? '#f7c33c' : '#ffffff', 20);
+        spawnParticle('star5', lsAtk.x, lsAtk.y - 78, Math.cos(a) * 5.2, Math.sin(a) * 5.2 - 1.2, 11, a, i % 2 === 0 ? '#f7c33c' : '#ffffff', 20);
       }
     };
 
+    const applyLsHit = (spec, hx, hy, tag) => {
+      if (isVersusFight) resolveVersusHit(lsAtk, lsDef, spec, hx, hy, tag);
+      else registerHitOnDummy(spec, hx, hy, tag);
+    };
+
     const holdDummyAtTarget = () => {
-      dummy.x += (ls.targetX - dummy.x) * 0.24;
-      dummy.y += (STAGE.floorY - dummy.y) * 0.25;
-      dummy.vy = 0;
-      dummy.guardActive = false;
-      dummy.guardCrouching = false;
+      lsDef.x += (ls.targetX - lsDef.x) * 0.24;
+      lsDef.y += (STAGE.floorY - lsDef.y) * 0.25;
+      lsDef.vy = 0;
+      lsDef.guardActive = false;
+      lsDef.guardCrouching = false;
     };
 
     if (ls.kind === 1) {
-      // ESPECIAL 1: LULY 4 — URNA ELETRÔNICA GIGANTE DESPENCA NO BIRO -> TROCA PARA TERNO!
       const dropEnd = m.startup + 12;
       if (ls.frame < dropEnd) {
         const p = Math.min(1, ls.frame / Math.max(1, dropEnd));
@@ -3555,8 +4229,8 @@ function stepSimulation() {
         const hitIdx = hitFrames.indexOf(sinceImpact);
         if (hitIdx !== -1) {
           const isFinal = hitIdx === hitFrames.length - 1;
-          hero.moveHitConnected = true;
-          registerHitOnDummy(
+          lsAtk.moveHitConnected = true;
+          applyLsHit(
             {
               damage: isFinal ? 95 : 46,
               chip: 8,
@@ -3594,7 +4268,6 @@ function stepSimulation() {
         }
       }
     } else if (ls.kind === 2) {
-      // ESPECIAL 2: ARMA SECRETA — CABINE CAI NO BIRO + SENHORINHA DE ANDADOR ENTRA + PILILIM -> CHAPÉU!
       const dropEnd = m.startup + 10;
       const walkEnd = dropEnd + 46;
       const rumbleEnd = walkEnd + 44;
@@ -3606,7 +4279,7 @@ function stepSimulation() {
         if (ls.frame === dropEnd - 1) {
           sound.playGroundSlam(ls.targetX);
           triggerTableShake(1.2, 18);
-          registerHitOnDummy(
+          applyLsHit(
             { damage: 40, chip: 6, hitstun: 52, blockstun: 16, hitstop: 4, pushback: 0, pullToX: ls.targetX, pullToY: STAGE.floorY, meterGain: 0, hitHeight: 'mid', isSuper: true },
             ls.targetX, STAGE.floorY - 72, ls.banner
           );
@@ -3618,8 +4291,8 @@ function stepSimulation() {
         ls.vovoX = startX + (ls.targetX - startX) * p;
         ls.vovoInside = p > 0.88;
         holdDummyAtTarget();
-        dummy.state = 'HITSTUN';
-        dummy.stunFrames = Math.max(dummy.stunFrames, 30);
+        lsDef.state = 'HITSTUN';
+        lsDef.stunFrames = Math.max(lsDef.stunFrames, 30);
       } else if (ls.frame < rumbleEnd) {
         ls.boothY = STAGE.floorY;
         ls.vovoInside = true;
@@ -3627,8 +4300,8 @@ function stepSimulation() {
         holdDummyAtTarget();
         const rFrame = ls.frame - walkEnd;
         if (rFrame % 6 === 2 && rFrame < 38) {
-          hero.moveHitConnected = true;
-          registerHitOnDummy(
+          lsAtk.moveHitConnected = true;
+          applyLsHit(
             { damage: 34, chip: 5, hitstun: 36, blockstun: 14, hitstop: 0, pushback: 0, pullToX: ls.targetX, pullToY: STAGE.floorY, meterGain: 0, hitHeight: 'mid', isSuper: true },
             ls.targetX + (Math.random() - 0.5) * 44,
             STAGE.floorY - 56 - Math.random() * 54,
@@ -3645,8 +4318,8 @@ function stepSimulation() {
         ls.boothShake = 0;
         ls.boothExplode = Math.min(1, eFrame / 18);
         if (eFrame === 0) {
-          hero.moveHitConnected = true;
-          registerHitOnDummy(
+          lsAtk.moveHitConnected = true;
+          applyLsHit(
             {
               damage: 98,
               chip: 12,
@@ -3672,7 +4345,6 @@ function stepSimulation() {
         }
       }
     } else if (ls.kind === 3) {
-      // ESPECIAL 3: LULA NAS REDES — SELFIE TELA CHEIA + JOVENS ATROPELAM O BIRO ATRÁS -> ÓCULOS ESTRELA + CAMISA BRANCA!
       const rushStart = m.startup;
       const rushEnd = m.startup + m.active;
       if (ls.frame < rushStart) {
@@ -3689,7 +4361,7 @@ function stepSimulation() {
 
         if (ls.hitCooldown > 0) ls.hitCooldown--;
         if (ls.hitsDealt < 18 && ls.hitCooldown <= 0) {
-          const dBox = dummy.hurtbox;
+          const dBox = lsDef.hurtbox;
           projRect.x = ls.crowdX - 18;
           projRect.y = STAGE.floorY - 220;
           projRect.w = 556;
@@ -3698,12 +4370,12 @@ function stepSimulation() {
             (ls.facing === 1 && projRect.x + projRect.w >= dBox.x + dBox.w) ||
             (ls.facing === -1 && projRect.x <= dBox.x);
           if (rectsOverlap(projRect, dBox) || (ls.hitsDealt > 0 && tailLeavingDummy)) {
-            hero.moveHitConnected = true;
+            lsAtk.moveHitConnected = true;
             ls.hitsDealt++;
             ls.hitCooldown = 2;
             const isFinal = ls.hitsDealt >= 18 || p > 0.84 || tailLeavingDummy;
             if (isFinal) ls.hitsDealt = 18;
-            registerHitOnDummy(
+            applyLsHit(
               {
                 damage: isFinal ? 76 : 16,
                 chip: 2,
@@ -3721,13 +4393,13 @@ function stepSimulation() {
                 isHyperFinish: isFinal,
                 quietAudio: !isFinal && (ls.hitsDealt % 2 === 0)
               },
-              dummy.x + (Math.random() - 0.5) * 26,
+              lsDef.x + (Math.random() - 0.5) * 26,
               STAGE.floorY - 42 - Math.random() * 64,
               isFinal ? ls.finishBanner : ls.banner
             );
             if (isFinal) {
               ls.shutterFlash = 16;
-              sound.playCameraShutter(hero.x);
+              sound.playCameraShutter(lsAtk.x);
               swapOutfitNow();
               state.hyperFinishTimer = 96;
               state.hyperFinishMax = 96;
@@ -3738,7 +4410,7 @@ function stepSimulation() {
       } else {
         if (!ls.outfitSwapped) {
           ls.shutterFlash = 14;
-          sound.playCameraShutter(hero.x);
+          sound.playCameraShutter(lsAtk.x);
           swapOutfitNow();
         }
       }
@@ -3748,40 +4420,44 @@ function stepSimulation() {
     ls.kind = 0;
   }
 
-  // === ESPECIAIS DOS 5 NOVOS LUTADORES (JANERAL, NAMASTREZE, PYX & KARAMELO, MALLIPE, FATIMA!) ===
+  // === ESPECIAIS DO ELENCO (JANERAL, NAMASTREZE, PYX & KARAMELO, MALLIPE, FATIMA, MILLIPE, SINGULARIDADE!) ===
+  // No Modo Versus: funcionam 100% pros dois lados, SEM trocar de roupa (mantendo o marcador P1/P2)!
   const rs = state.rosterSuper;
-  if (hero.state === 'ATTACK' && hero.currentMove && hero.currentMove.rosterSuper) {
-    const m = hero.currentMove;
+  const rsAtk = (isVersusFight && dummy.state === 'ATTACK' && dummy.currentMove && dummy.currentMove.rosterSuper)
+    ? dummy
+    : ((hero.state === 'ATTACK' && hero.currentMove && hero.currentMove.rosterSuper) ? hero : null);
+  if (rsAtk) {
+    const rsDef = rsAtk === hero ? dummy : hero;
+    const m = rsAtk.currentMove;
     rs.active = true;
-    rs.frame = hero.moveFrame;
+    rs.owner = rsAtk === dummy ? 'p2' : 'p1';
+    rs.frame = rsAtk.moveFrame;
     if (rs.shutterFlash > 0) rs.shutterFlash--;
 
     const dealSuperTick = (dmg, isFinal, hitX, hitY) => {
-      hero.moveHitConnected = true;
+      rsAtk.moveHitConnected = true;
       rs.hitsDealt++;
-      registerHitOnDummy(
-        {
-          damage: dmg,
-          chip: 4,
-          hitstun: 34,
-          blockstun: 15,
-          hitstop: isFinal ? 12 : 0,
-          pushback: isFinal ? 14.5 : 0.6,
-          pullToX: isFinal ? undefined : rs.targetX,
-          pullToY: isFinal ? undefined : STAGE.floorY,
-          launchY: isFinal ? -16.0 : 0,
-          knockdown: isFinal,
-          meterGain: 0,
-          hitHeight: 'mid',
-          isSuper: true,
-          superCrowdPid: !isFinal ? rs.pid : '',
-          isHyperFinish: isFinal,
-          quietAudio: !isFinal && rs.pid !== 'MALLIPE' && (rs.hitsDealt % 2 === 0)
-        },
-        hitX,
-        hitY,
-        isFinal ? rs.finishBanner : rs.banner
-      );
+      const spec = {
+        damage: dmg,
+        chip: 4,
+        hitstun: 34,
+        blockstun: 15,
+        hitstop: isFinal ? 12 : 0,
+        pushback: isFinal ? 14.5 : 0.6,
+        pullToX: isFinal ? undefined : rs.targetX,
+        pullToY: isFinal ? undefined : STAGE.floorY,
+        launchY: isFinal ? -16.0 : 0,
+        knockdown: isFinal,
+        meterGain: 0,
+        hitHeight: 'mid',
+        isSuper: true,
+        superCrowdPid: !isFinal ? rs.pid : '',
+        isHyperFinish: isFinal,
+        quietAudio: !isFinal && rs.pid !== 'MALLIPE' && (rs.hitsDealt % 2 === 0)
+      };
+      const tag = isFinal ? rs.finishBanner : rs.banner;
+      if (isVersusFight) resolveVersusHit(rsAtk, rsDef, spec, hitX, hitY, tag);
+      else registerHitOnDummy(spec, hitX, hitY, tag);
       if (isFinal) {
         state.hyperFinishTimer = 96;
         state.hyperFinishMax = 96;
@@ -3794,18 +4470,17 @@ function stepSimulation() {
         dealSuperTick(22, false, rs.targetX + (Math.random() - 0.5) * 44, STAGE.floorY - 56);
       } else if (rs.frame === 314) {
         dealSuperTick(100, true, rs.targetX, STAGE.floorY - 64);
-        sound.playJaneralBoom(hero.x);
+        sound.playJaneralBoom(rsAtk.x);
         state.shakeFrames = Math.max(state.shakeFrames, 26);
         state.shakeStrength = Math.max(state.shakeStrength, 12);
         triggerTableShake(1.6, 30);
         if (!rs.outfitSwapped) {
           rs.outfitSwapped = true;
-          hero.outfit = 'farda';
+          if (!isVersusFight) rsAtk.outfit = 'farda';
           rs.shutterFlash = 18;
         }
       } else if (rs.frame === 322) {
-        // Shutter atrasado 130ms após a explosão para NÃO mascarar o boom!
-        sound.playCameraShutter(hero.x);
+        sound.playCameraShutter(rsAtk.x);
       }
     } else if (rs.pid === 'NAMASTREZE') {
       if (rs.frame >= 16 && rs.frame <= 94 && rs.frame % 7 === 2) {
@@ -3813,33 +4488,33 @@ function stepSimulation() {
         dealSuperTick(isFinal ? 90 : 28, isFinal, rs.targetX + (Math.random() - 0.5) * 34, STAGE.floorY - 78);
       }
     } else if (rs.pid === 'PYX_KARAMELO') {
-      if (rs.frame === 16) sound.playOpticBeam(hero.x);
+      if (rs.frame === 16) sound.playOpticBeam(rsAtk.x);
       if (rs.frame >= 18 && rs.frame <= 117 && rs.frame % 3 === 0) {
         const isFinal = rs.frame === 117;
         state.shakeFrames = Math.max(state.shakeFrames, 3);
         state.shakeStrength = Math.max(state.shakeStrength, 5.2);
-        dealSuperTick(isFinal ? 68 : 10, isFinal, dummy.x, STAGE.floorY - 96 + (Math.random() - 0.5) * 30);
+        dealSuperTick(isFinal ? 68 : 10, isFinal, rsDef.x, STAGE.floorY - 96 + (Math.random() - 0.5) * 30);
       }
     } else if (rs.pid === 'MALLIPE') {
       if (rs.frame === 16 || rs.frame === 28 || rs.frame === 40) {
-        hero.x = Math.max(STAGE.leftWall + 24, Math.min(STAGE.rightWall - 24, rs.targetX - rs.facing * (76 - (rs.frame - 16) * 0.6)));
-        rs.heroX = hero.x;
+        rsAtk.x = Math.max(STAGE.leftWall + 24, Math.min(STAGE.rightWall - 24, rs.targetX - rs.facing * (76 - (rs.frame - 16) * 0.6)));
+        rs.heroX = rsAtk.x;
         dealSuperTick(55, false, rs.targetX, STAGE.floorY - 76);
       }
       if (rs.frame >= 40 && rs.frame < 78) {
-        dummy.stunFrames = Math.max(dummy.stunFrames, 14);
+        rsDef.stunFrames = Math.max(rsDef.stunFrames, 14);
       }
       if (!rs.outfitSwapped && rs.frame >= 44) {
         rs.outfitSwapped = true;
-        hero.outfit = 'reveal';
+        if (!isVersusFight) rsAtk.outfit = 'reveal';
         rs.shutterFlash = 16;
         state.shakeFrames = Math.max(state.shakeFrames, 10);
         state.shakeStrength = Math.max(state.shakeStrength, 7);
-        sound.playRevealChime('MALLIPE', hero.x);
+        sound.playRevealChime('MALLIPE', rsAtk.x);
       }
       if (rs.frame >= 46) {
-        hero.x = Math.max(STAGE.leftWall + 64, Math.min(STAGE.rightWall - 64, (rs.heroX + rs.targetX) * 0.5 - rs.facing * 26));
-        rs.heroX = hero.x;
+        rsAtk.x = Math.max(STAGE.leftWall + 64, Math.min(STAGE.rightWall - 64, (rs.heroX + rs.targetX) * 0.5 - rs.facing * 26));
+        rs.heroX = rsAtk.x;
       }
       if (rs.frame === 78) {
         dealSuperTick(200, true, rs.targetX, STAGE.floorY - 84);
@@ -3847,11 +4522,11 @@ function stepSimulation() {
     } else if (rs.pid === 'FATIMA') {
       if (!rs.outfitSwapped && rs.frame >= m.startup + 12) {
         rs.outfitSwapped = true;
-        hero.outfit = 'reveal';
+        if (!isVersusFight) rsAtk.outfit = 'reveal';
         rs.shutterFlash = 16;
         state.shakeFrames = Math.max(state.shakeFrames, 10);
         state.shakeStrength = Math.max(state.shakeStrength, 7);
-        sound.playRevealChime('FATIMA', hero.x);
+        sound.playRevealChime('FATIMA', rsAtk.x);
       }
       const p = Math.min(1, Math.max(0, (rs.frame - m.startup) / Math.max(1, m.active)));
       const startX = rs.facing === 1 ? -520 : STAGE.width + 80;
@@ -3859,7 +4534,7 @@ function stepSimulation() {
       rs.waveX = startX + (endX - startX) * p;
       if (rs.frame >= m.startup && rs.frame <= m.startup + m.active - 8 && rs.frame % 6 === 0) {
         const isFinal = rs.frame >= m.startup + m.active - 14;
-        dealSuperTick(isFinal ? 84 : 20, isFinal, dummy.x, STAGE.floorY - 76);
+        dealSuperTick(isFinal ? 84 : 20, isFinal, rsDef.x, STAGE.floorY - 76);
       }
     } else if (rs.pid === 'MILLIPE') {
       const p = Math.min(1, Math.max(0, (rs.frame - m.startup) / Math.max(1, m.active)));
@@ -3868,61 +4543,98 @@ function stepSimulation() {
         rs.vanCrashPlayed = false;
         rs.vanExitSkidPlayed = false;
         rs.heroJumpY = 0;
-        sound.playVanHorn(hero.x, rs.facing);
+        sound.playVanHorn(rsAtk.x, rs.facing);
       }
-      // Fase 1 (p < 0.24): Autocaravana vazia entra passando
-      // Fase 2 (0.24 <= p < 0.42): Os meninos pulam pro teto (sem mexer em hero.grounded!) e trocam de roupa no ar!
-      // Fase 3 (p >= 0.42): Sprite animado 3 frames com os dois no teto atropelando o Biro!
       const startX = rs.facing === 1 ? -240 : STAGE.width + 240;
       const endX = rs.facing === 1 ? STAGE.width + 240 : -240;
       rs.waveX = startX + (endX - startX) * p;
       if (p >= 0.24 && p < 0.42) {
         const jp = (p - 0.24) / 0.18;
         rs.heroJumpY = Math.sin(jp * Math.PI) * 168;
-        hero.x = Math.max(STAGE.leftWall + 36, Math.min(STAGE.rightWall - 36, hero.x + (rs.waveX - hero.x) * 0.25));
+        rsAtk.x = Math.max(STAGE.leftWall + 36, Math.min(STAGE.rightWall - 36, rsAtk.x + (rs.waveX - rsAtk.x) * 0.25));
         if (!rs.outfitSwapped && p >= 0.31) {
           rs.outfitSwapped = true;
-          hero.maryActive = false;
-          hero.outfit = 'reveal';
+          rsAtk.maryActive = false;
+          if (!isVersusFight) rsAtk.outfit = 'reveal';
           rs.shutterFlash = 16;
           state.shakeFrames = Math.max(state.shakeFrames, 10);
           state.shakeStrength = Math.max(state.shakeStrength, 7);
-          sound.playRevealChime('MILLIPE', hero.x);
+          sound.playRevealChime('MILLIPE', rsAtk.x);
         }
       } else if (p >= 0.42) {
         if (!rs.outfitSwapped) {
           rs.outfitSwapped = true;
-          hero.maryActive = false;
-          hero.outfit = 'reveal';
-          sound.playRevealChime('MILLIPE', hero.x);
+          rsAtk.maryActive = false;
+          if (!isVersusFight) rsAtk.outfit = 'reveal';
+          sound.playRevealChime('MILLIPE', rsAtk.x);
         }
         rs.heroJumpY = 0;
         rs.vanMounted = true;
       }
       if (p >= 0.42 && rs.frame <= m.startup + m.active - 8 && rs.frame % 7 === 0) {
         const isFinal = rs.frame >= m.startup + m.active - 15;
-        const oppVoiceVan = dummy.profile ? dummy.profile.id : 'BIRO';
+        const oppVoiceVan = rsDef.profile ? rsDef.profile.id : 'BIRO';
         if (!rs.vanCrashPlayed) {
           rs.vanCrashPlayed = true;
-          sound.playVanCrash(dummy.x);
-          if (oppVoiceVan !== 'BONUS_WALL') sound.playVoice('voice_hurt_heavy', dummy.x, oppVoiceVan);
+          sound.playVanCrash(rsDef.x);
+          if (oppVoiceVan !== 'BONUS_WALL') sound.playVoice('voice_hurt_heavy', rsDef.x, oppVoiceVan);
         } else if (isFinal) {
-          sound.playVanCrash(dummy.x);
-          if (oppVoiceVan !== 'BONUS_WALL') sound.playVoice('voice_ko', dummy.x, oppVoiceVan);
+          sound.playVanCrash(rsDef.x);
+          if (oppVoiceVan !== 'BONUS_WALL') sound.playVoice('voice_ko', rsDef.x, oppVoiceVan);
           if (!rs.vanExitSkidPlayed) {
             rs.vanExitSkidPlayed = true;
-            sound.playVanSkid(dummy.x);
+            sound.playVanSkid(rsDef.x);
           }
         }
-        dealSuperTick(isFinal ? 92 : 24, isFinal, dummy.x, STAGE.floorY - 78);
-        spawnParticle(rs.hitsDealt % 2 === 0 ? 'millipeNotesBurst' : 'millipePaintSplatter', dummy.x, STAGE.floorY - 82, 0, 0, 148, 0, '#ffd166', 18);
+        dealSuperTick(isFinal ? 92 : 24, isFinal, rsDef.x, STAGE.floorY - 78);
+        spawnParticle(rs.hitsDealt % 2 === 0 ? 'millipeNotesBurst' : 'millipePaintSplatter', rsDef.x, STAGE.floorY - 82, 0, 0, 148, 0, '#ffd166', 18);
+      }
+    } else if (rs.pid === 'SINGULARIDADE') {
+      const rf = rs.frame;
+      const targetHoldX = Math.max(STAGE.leftWall + 96, Math.min(STAGE.rightWall - 96, rsAtk.x + rsAtk.facing * 235));
+      if (rf >= 14 && rf < 58) {
+        rsDef.x += (targetHoldX - rsDef.x) * 0.12;
+        const liftTarget = STAGE.floorY - 72 + Math.sin(rf * 0.25) * 6;
+        rsDef.y += (liftTarget - rsDef.y) * 0.16;
+        rsDef.vy = 0;
+        rsDef.airSuspendFrames = 14;
+        if (rf % 9 === 5) {
+          dealSuperTick(18, false, rsDef.x, rsDef.y - 80);
+          spawnParticle('vfxCosmic', rsDef.x, rsDef.y - 84, 0, 0, 165, 0, '#9d4edd', 20);
+        }
+      } else if (rf >= 58 && rf < 104) {
+        rsDef.x += (targetHoldX - rsDef.x) * 0.14;
+        rsDef.y += (STAGE.floorY - 76 - rsDef.y) * 0.16;
+        rsDef.vy = 0;
+        rsDef.airSuspendFrames = 12;
+        if (rf === 58) {
+          state.shakeFrames = Math.max(state.shakeFrames, 14);
+          state.shakeStrength = Math.max(state.shakeStrength, 8);
+          sound.playTeslaZap(rsAtk.x, 0.78);
+        }
+        if (rf % 6 === 0) {
+          dealSuperTick(22, false, rsDef.x, rsDef.y - 84);
+          spawnParticle('vfxCosmic', rsDef.x, rsDef.y - 86, 0, 0, 195, 0, '#22e6ff', 18);
+        }
+      } else if (rf >= 104 && rf < 118) {
+        rsDef.vy = 0;
+        rsDef.airSuspendFrames = 8;
+        const approachX = rsDef.x - rsAtk.facing * 124;
+        rsAtk.x += (Math.max(STAGE.leftWall + 56, Math.min(STAGE.rightWall - 56, approachX)) - rsAtk.x) * 0.20;
+      } else if (rf === 118) {
+        rs.shutterFlash = 16;
+        state.hitstop = Math.max(state.hitstop, 8);
+        state.shakeFrames = Math.max(state.shakeFrames, 20);
+        state.shakeStrength = Math.max(state.shakeStrength, 13);
+        sound.playRevealChime('SINGULARIDADE', rsAtk.x);
+        dealSuperTick(145, true, rsDef.x, rsDef.y - 86);
+        spawnParticle('vfxCosmic', rsDef.x, rsDef.y - 86, 0, 0, 285, 0, '#22e6ff', 30);
       }
     }
   } else {
     if (rs.active) {
       rs.heroJumpY = 0;
-      // Aura cósmica 6s (360 frames) APENAS no Herói quando houve REVEAL!
-      if (rs.outfitSwapped) {
+      if (rs.outfitSwapped && !isVersusFight) {
         state.cosmicAfterTimer = 360;
       }
     }
@@ -3939,6 +4651,8 @@ function stepSimulation() {
     state.lulySuper.active ||
     state.rosterSuper.active
   );
+  hero.superLocked = isSuperCinemaActive;
+  dummy.superLocked = isSuperCinemaActive;
   if (wasSuperCinemaActive && !isSuperCinemaActive) {
     sound.stopSpecialAudio(0.10, true);
   }
@@ -4051,6 +4765,7 @@ function stepSimulation() {
     const explodePromptEl = document.getElementById('explode-prompt');
     const explodeBtnVisible = Boolean(explodePromptEl && !explodePromptEl.hidden);
     const canShowMary = Boolean(
+      !(state.versus && state.versus.active) &&
       hero.profile &&
       hero.profile.id === 'MILLIPE' &&
       !titleOpen &&
@@ -4103,16 +4818,52 @@ function stepSimulation() {
   }
 
   // Esconde o chapéu do Luly enquanto o chapéu voa; ativa traje tradicional afegão da Fatima enquanto a burca está fora!
-  let hatFlying = false;
-  let burkaFlying = state.burkaTrap.active;
+  let hatFlyingP1 = false;
+  let burkaFlyingP1 = state.burkaTrap.active;
+  let hatFlyingP2 = false;
+  let burkaFlyingP2 = false;
   for (let i = 0; i < PROJECTILE_POOL_SIZE; i++) {
-    if (projectiles[i].active && projectiles[i].kind === 'panamaHat') hatFlying = true;
-    if (projectiles[i].active && projectiles[i].kind === 'burkaCloak') burkaFlying = true;
+    const pr = projectiles[i];
+    if (!pr.active) continue;
+    if (pr.owner === dummy.id) {
+      if (pr.kind === 'panamaHat') hatFlyingP2 = true;
+      if (pr.kind === 'burkaCloak') burkaFlyingP2 = true;
+    } else {
+      if (pr.kind === 'panamaHat') hatFlyingP1 = true;
+      if (pr.kind === 'burkaCloak') burkaFlyingP1 = true;
+    }
   }
-  hero.hatThrown = hatFlying;
-  hero.burkaThrown = burkaFlying;
+  hero.hatThrown = hatFlyingP1;
+  hero.burkaThrown = burkaFlyingP1;
+  if (state.versus && state.versus.active) {
+    dummy.hatThrown = hatFlyingP2;
+    dummy.burkaThrown = burkaFlyingP2;
+  }
 
-  // Projéteis (Pool fixo)
+  // Clash de projéteis (P1 × P2 no Modo Versus!)
+  if (state.versus && state.versus.active) {
+    for (let i = 0; i < PROJECTILE_POOL_SIZE; i++) {
+      const a = projectiles[i];
+      if (!a.active) continue;
+      for (let j = i + 1; j < PROJECTILE_POOL_SIZE; j++) {
+        const b = projectiles[j];
+        if (!b.active || a.owner === b.owner) continue;
+        const dist = Math.hypot(a.x - b.x, a.y - b.y);
+        if (dist <= (a.radius + b.radius) * 0.78) {
+          const cx = (a.x + b.x) * 0.5;
+          const cy = (a.y + b.y) * 0.5;
+          spawnImpact(cx, cy, true, a.isSuper || b.isSuper);
+          sound.playParry(cx);
+          a.hitsLeft--;
+          b.hitsLeft--;
+          if (a.hitsLeft <= 0) a.active = false;
+          if (b.hitsLeft <= 0) b.active = false;
+        }
+      }
+    }
+  }
+
+  // Projéteis (Pool fixo — respeita p.owner para funcionar 100% pros dois lados no Versus!)
   for (let i = 0; i < PROJECTILE_POOL_SIZE; i++) {
     const p = projectiles[i];
     if (!p.active) continue;
@@ -4130,50 +4881,52 @@ function stepSimulation() {
     projRect.w = p.radius * 2;
     projRect.h = p.radius * 2;
 
-    if (p.hitCooldown <= 0 && rectsOverlap(projRect, dummy.hurtbox)) {
-      hero.moveHitConnected = true;
-      const isLastHyperHit = p.isSuper && p.hitsLeft === 1;
-      const hitRes = registerHitOnDummy(
-        {
-          damage: p.damage,
-          chip: p.chip,
-          hitstun: p.hitstun,
-          blockstun: p.blockstun,
-          hitstop: isLastHyperHit ? 10 : p.hitstop,
-          pushback: isLastHyperHit ? 14 : p.pushback,
-          launchY: isLastHyperHit ? p.launchY : 0,
-          knockdown: isLastHyperHit,
-          meterGain: p.isSuper ? 0 : 8,
-          hitHeight: 'mid',
-          isProjectile: true,
-          projKind: p.kind,
-          isSuper: p.isSuper,
-          isHyperFinish: isLastHyperHit
-        },
-        p.x,
-        p.y,
-        isLastHyperHit ? hero.profile.rageFinish : p.isSuper ? 'RAJADÃO!!' : hero.profile.specialTag
-      );
+    const projOwnerIsP2 = Boolean(state.versus && state.versus.active && p.owner === dummy.id);
+    const projAttacker = projOwnerIsP2 ? dummy : hero;
+    const projTarget = projOwnerIsP2 ? hero : dummy;
 
-      if (isLastHyperHit) {
+    if (p.hitCooldown <= 0 && rectsOverlap(projRect, projTarget.hurtbox)) {
+      projAttacker.moveHitConnected = true;
+      const isLastHyperHit = p.isSuper && p.hitsLeft === 1;
+      const projHitSpec = {
+        damage: p.damage,
+        chip: p.chip,
+        hitstun: p.hitstun,
+        blockstun: p.blockstun,
+        hitstop: isLastHyperHit ? 10 : p.hitstop,
+        pushback: isLastHyperHit ? 14 : p.pushback,
+        launchY: isLastHyperHit ? p.launchY : 0,
+        knockdown: isLastHyperHit,
+        meterGain: p.isSuper ? 0 : 8,
+        hitHeight: 'mid',
+        isProjectile: true,
+        projKind: p.kind,
+        isSuper: p.isSuper,
+        isHyperFinish: isLastHyperHit
+      };
+      const projTag = isLastHyperHit ? projAttacker.profile.rageFinish : p.isSuper ? 'RAJADÃO!!' : projAttacker.profile.specialTag;
+      const hitRes = (state.versus && state.versus.active)
+        ? resolveVersusHit(projAttacker, projTarget, projHitSpec, p.x, p.y, projTag)
+        : registerHitOnDummy(projHitSpec, p.x, p.y, projTag);
+
+      if (isLastHyperHit && !(state.versus && state.versus.active)) {
         state.hyperFinishTimer = 96;
         state.hyperFinishMax = 96;
         state.hyperBgTimer = Math.max(state.hyperBgTimer, 98);
       }
 
-      if (p.kind === 'burkaCloak' && !state.burkaTrap.active && hitRes && !hitRes.blocked) {
+      if (!(state.versus && state.versus.active) && p.kind === 'burkaCloak' && !state.burkaTrap.active && hitRes && !hitRes.blocked) {
         // Burca envolve o Biro inteiro estilo Capa do Doutor Estranho e aperta até cair sem ar!
         state.burkaTrap.active = true;
         state.burkaTrap.timer = state.burkaTrap.maxTimer;
       }
 
       if (p.setsFire && hitRes && !hitRes.blocked) {
-        // Incenso aceso do Namastreze faz o Biro PEGAR FOGO!
-        state.burn.timer = 110;
-        sound.playBurnIgnite(dummy.x);
+        if (!(state.versus && state.versus.active)) state.burn.timer = 110;
+        sound.playBurnIgnite(projTarget.x);
         for (let fi = 0; fi < 10; fi++) {
           const ang = (Math.PI * 2 * fi) / 10 + Math.random() * 0.3;
-          spawnParticle('dot', dummy.x, dummy.y - 70, Math.cos(ang) * 4.5, Math.sin(ang) * 4.5 - 2.2, 8, 0, fi % 2 === 0 ? '#ff6a1a' : '#ffe85c', 16);
+          spawnParticle('dot', projTarget.x, projTarget.y - 70, Math.cos(ang) * 4.5, Math.sin(ang) * 4.5 - 2.2, 8, 0, fi % 2 === 0 ? '#ff6a1a' : '#ffe85c', 16);
         }
       }
 
@@ -4215,6 +4968,19 @@ function stepSimulation() {
       p.active = false;
     } else if (p.x < -90 || p.x > STAGE.width + 90) {
       p.active = false;
+    }
+  }
+
+  // Checagem de K.O. / Double K.O. do Modo Versus 2P (Melhor de 3!)
+  if (state.versus && state.versus.active && !state.roundBreak.active && !state.victory.active) {
+    const p1Dead = hero.hp <= 0;
+    const p2Dead = dummy.hp <= 0;
+    if (p1Dead && p2Dead) {
+      triggerRoundBreak('draw', 'DOUBLE K.O.!!');
+    } else if (p2Dead) {
+      triggerRoundBreak('p1', `P1 • ${hero.profile ? hero.profile.shortName : 'P1'} K.O.!!`);
+    } else if (p1Dead) {
+      triggerRoundBreak('p2', `P2 • ${dummy.profile ? dummy.profile.shortName : 'P2'} K.O.!!`);
     }
   }
 }
@@ -4288,21 +5054,268 @@ window.addEventListener('keydown', unlockOnFirstGesture, { passive: true });
   const desktop = window.matchMedia('(hover: hover) and (pointer: fine)').matches && !(navigator.maxTouchPoints > 1 && window.matchMedia('(pointer: coarse)').matches);
   root.classList.toggle('is-desktop-input', desktop);
   const status = document.getElementById('ih-pad-status');
-  const setStatus = (connected, id) => {
-    if (!status) return;
-    status.textContent = connected
-      ? `✔ Controle conectado${id ? ': ' + String(id).split('(')[0].trim() : ''}`
-      : 'Pareie o controle via Bluetooth e aperte qualquer botão.';
+  const statusLive = document.getElementById('ih-pad-status-live');
+  const setStatus = (detail) => {
+    const count = detail && typeof detail.count === 'number'
+      ? detail.count
+      : (detail && detail.connected ? 1 : 0);
+    const id = detail && detail.id ? String(detail.id).split('(')[0].trim() : '';
+    const msg = count >= 2
+      ? `✔ ${count} CONTROLES PLUGADOS! P1 = Controle 1 • P2 = Controle 2`
+      : count === 1
+        ? `✔ 1 CONTROLE (${id || 'Gamepad'}) • Versus: P1 Teclado + P2 Controle!`
+        : 'Plugue 1 ou 2 controles USB/Bluetooth e aperte qualquer botão.';
+    if (status) status.textContent = msg;
+    if (statusLive) statusLive.textContent = msg;
+    if (titleControlsSub) {
+      titleControlsSub.textContent = count >= 2
+        ? `${count} CONTROLES PRONTOS • REMAPEAR BOTÕES P1/P2`
+        : count === 1
+          ? '1 CONTROLE DETECTADO • P1 TECLADO + P2 CONTROLE'
+          : 'VER BOTÕES P1/P2 • CONFIGURAR GAMEPAD E TECLADO';
+    }
   };
   window.addEventListener('bpr-gamepad', (e) => {
-    setStatus(e.detail.connected, e.detail.id);
+    setStatus(e.detail || {});
+    if (typeof renderControlsModal === 'function' && controlsOpen) renderControlsModal();
+    if (typeof syncVersusPickBarUI === 'function' && rosterOpen && versusPick.active) syncVersusPickBarUI();
     if (typeof updateSplashPromptCopy === 'function') updateSplashPromptCopy();
   });
-  if (navigator.getGamepads && Array.from(navigator.getGamepads() || []).some(Boolean)) {
-    root.classList.add('has-gamepad');
-    setStatus(true);
+  if (input && typeof input.getConnectedGamepads === 'function') {
+    const pads = input.getConnectedGamepads();
+    if (pads.length > 0) {
+      root.classList.add('has-gamepad');
+      setStatus({ connected: true, count: pads.length, id: pads[0].id });
+    }
   }
 })();
+
+// =========================================================
+// MODAL CONTROLES & GAMEPAD (MESMO PC • 1P / 2P • REMAPEÁVEL)
+// =========================================================
+const controlsUiState = {
+  player: 'p1', // 'p1' | 'p2'
+  device: 'gamepad', // 'gamepad' | 'keyboard'
+  listeningAction: ''
+};
+let ctrlLiveClearTimer = 0;
+
+function formatSourceLabel(src) {
+  if (src === 'kb_left') return 'TECLADO ESQ';
+  if (src === 'kb_right') return 'TECLADO DIR';
+  if (src === 'gp0') return 'CONTROLE 1';
+  if (src === 'gp1') return 'CONTROLE 2';
+  return 'AUTO';
+}
+
+function renderControlsModal() {
+  if (!controlsModal || !input) return;
+  const cfg = input.getControlsConfig();
+  const assign = input.getActiveAssignment(true);
+
+  if (ctrlP1SourceVal) ctrlP1SourceVal.textContent = formatSourceLabel(cfg.p1Source);
+  if (ctrlP2SourceVal) ctrlP2SourceVal.textContent = formatSourceLabel(cfg.p2Source);
+  if (ctrlP1DeviceLabel) ctrlP1DeviceLabel.textContent = assign.p1Summary;
+  if (ctrlP2DeviceLabel) ctrlP2DeviceLabel.textContent = assign.p2Summary;
+
+  if (ctrlPadsSummary) {
+    const n = assign.connectedPads.length;
+    if (n === 0) {
+      ctrlPadsSummary.textContent = '0 CONTROLES PLUGADOS • APERTE UM BOTÃO NO GAMEPAD PRA ATIVAR';
+    } else {
+      const names = assign.connectedPads.map((p, idx) => `C${idx + 1}: ${p.shortName}`).join(' • ');
+      ctrlPadsSummary.textContent = `${n} CONTROLE${n > 1 ? 'S' : ''} ATIVO${n > 1 ? 'S' : ''} — ${names}`;
+    }
+  }
+
+  controlsModal.querySelectorAll('[data-ctrl-player]').forEach((btn) => {
+    const on = btn.dataset.ctrlPlayer === controlsUiState.player;
+    btn.classList.toggle('is-active', on);
+    btn.setAttribute('aria-selected', String(on));
+  });
+  controlsModal.querySelectorAll('[data-ctrl-dev]').forEach((btn) => {
+    const on = btn.dataset.ctrlDev === controlsUiState.device;
+    btn.classList.toggle('is-active', on);
+    btn.setAttribute('aria-selected', String(on));
+  });
+
+  if (ctrlMoveSummary) {
+    if (controlsUiState.device === 'gamepad') {
+      ctrlMoveSummary.innerHTML = '<strong>MOVER (GAMEPAD):</strong> <span>D-PAD ou ANALÓGICO ESQ (← → ↑ ↓) · 2× →/← CORRIDA · START PAUSA</span>';
+    } else if (controlsUiState.player === 'p1') {
+      ctrlMoveSummary.innerHTML = '<strong>MOVER (P1 TECLADO):</strong> <span>W A S D (↑ ← ↓ →) · 2× A/D CORRIDA · Y MARY</span>';
+    } else {
+      ctrlMoveSummary.innerHTML = '<strong>MOVER (P2 TECLADO):</strong> <span>SETAS (↑ ← ↓ →) · 2× ←/→ CORRIDA · NOTEBOOK SEM NUMPAD: N M , / H B . /</span>';
+    }
+  }
+
+  if (ctrlRebindStatus) {
+    if (controlsUiState.listeningAction) {
+      const actMeta = BINDABLE_ACTIONS.find((a) => a.id === controlsUiState.listeningAction);
+      const devWord = controlsUiState.device === 'gamepad' ? 'BOTÃO NO GAMEPAD' : 'TECLA NO TECLADO';
+      ctrlRebindStatus.textContent = `APERTE O NOVO ${devWord} PARA "${actMeta ? actMeta.name : controlsUiState.listeningAction}" (ESC CANCELA)`;
+      ctrlRebindStatus.hidden = false;
+    } else {
+      ctrlRebindStatus.hidden = true;
+    }
+  }
+
+  if (ctrlBindingsGrid) {
+    ctrlBindingsGrid.innerHTML = '';
+    const map = cfg[controlsUiState.player][controlsUiState.device];
+    for (let i = 0; i < BINDABLE_ACTIONS.length; i++) {
+      const act = BINDABLE_ACTIONS[i];
+      const val = map[act.id];
+      const isListening = controlsUiState.listeningAction === act.id;
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = `ctrl-bind-btn${isListening ? ' is-listening' : ''}`;
+      const keyLabel = isListening
+        ? 'APERTE...'
+        : (controlsUiState.device === 'gamepad' ? formatGamepadButtonLabel(val) : formatKeyLabel(val));
+      btn.innerHTML = `<span class="ctrl-bind-action">${act.name}</span><span class="ctrl-bind-desc">${act.desc}</span><span class="ctrl-bind-key">${keyLabel}</span>`;
+      btn.addEventListener('click', () => {
+        sound.unlock();
+        if (input.isRebinding()) input.cancelRebind();
+        controlsUiState.listeningAction = act.id;
+        renderControlsModal();
+        sound.playUiCursor();
+        input.startRebind(controlsUiState.player, controlsUiState.device, act.id, () => {
+          controlsUiState.listeningAction = '';
+          renderControlsModal();
+          if (rosterOpen && versusPick.active) syncVersusPickBarUI();
+        });
+      });
+      ctrlBindingsGrid.appendChild(btn);
+    }
+  }
+}
+
+function setControlsOpen(open) {
+  controlsOpen = Boolean(open);
+  if (!controlsOpen && input && input.isRebinding()) {
+    input.cancelRebind();
+    controlsUiState.listeningAction = '';
+  }
+  if (controlsModal) controlsModal.hidden = !controlsOpen;
+  if (controlsOpen) {
+    if (hudEditor && hudEditor.editing) hudEditor.cancel();
+    // Se tiver gamepad conectado, abre na aba GAMEPAD; senão, na aba TECLADO!
+    const pads = input ? input.getConnectedGamepads() : [];
+    controlsUiState.device = pads.length > 0 ? 'gamepad' : 'keyboard';
+    renderControlsModal();
+  }
+  syncPausedState();
+  if (controlsOpen) requestAnimationFrame(() => focusPrimaryInModal(controlsModal));
+}
+
+if (input) {
+  input.onLiveInput = ({ player, label }) => {
+    if (!controlsOpen || !ctrlLiveTest) return;
+    ctrlLiveTest.textContent = `${player.toUpperCase()} ATIVO: ${label}`;
+    ctrlLiveTest.classList.add('is-flash');
+    if (ctrlLiveClearTimer) window.clearTimeout(ctrlLiveClearTimer);
+    ctrlLiveClearTimer = window.setTimeout(() => {
+      if (ctrlLiveTest) ctrlLiveTest.classList.remove('is-flash');
+    }, 360);
+  };
+}
+
+if (controlsModal) {
+  controlsModal.querySelectorAll('[data-ctrl-player]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      sound.unlock();
+      if (input.isRebinding()) input.cancelRebind();
+      controlsUiState.listeningAction = '';
+      controlsUiState.player = btn.dataset.ctrlPlayer === 'p2' ? 'p2' : 'p1';
+      sound.playUiCursor();
+      renderControlsModal();
+    });
+  });
+  controlsModal.querySelectorAll('[data-ctrl-dev]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      sound.unlock();
+      if (input.isRebinding()) input.cancelRebind();
+      controlsUiState.listeningAction = '';
+      controlsUiState.device = btn.dataset.ctrlDev === 'keyboard' ? 'keyboard' : 'gamepad';
+      sound.playUiCursor();
+      renderControlsModal();
+    });
+  });
+  controlsModal.addEventListener('click', (e) => {
+    if (e.target === controlsModal) {
+      sound.playUiCursor();
+      setControlsOpen(false);
+    }
+  });
+}
+if (btnCtrlP1Source) {
+  btnCtrlP1Source.addEventListener('click', () => {
+    sound.unlock();
+    input.cyclePlayerSource('p1');
+    sound.playUiCursor();
+    renderControlsModal();
+    if (rosterOpen && versusPick.active) syncVersusPickBarUI();
+  });
+}
+if (btnCtrlP2Source) {
+  btnCtrlP2Source.addEventListener('click', () => {
+    sound.unlock();
+    input.cyclePlayerSource('p2');
+    sound.playUiCursor();
+    renderControlsModal();
+    if (rosterOpen && versusPick.active) syncVersusPickBarUI();
+  });
+}
+if (btnCtrlSwap) {
+  btnCtrlSwap.addEventListener('click', () => {
+    sound.unlock();
+    input.swapPlayers();
+    sound.playUiConfirm();
+    renderControlsModal();
+    if (rosterOpen && versusPick.active) syncVersusPickBarUI();
+  });
+}
+if (btnControlsReset) {
+  btnControlsReset.addEventListener('click', () => {
+    sound.unlock();
+    if (input.isRebinding()) input.cancelRebind();
+    controlsUiState.listeningAction = '';
+    input.resetControlsConfig();
+    sound.playUiConfirm();
+    renderControlsModal();
+    if (rosterOpen && versusPick.active) syncVersusPickBarUI();
+  });
+}
+if (btnControlsClose) {
+  btnControlsClose.addEventListener('click', () => {
+    sound.unlock();
+    sound.playUiConfirm();
+    setControlsOpen(false);
+  });
+}
+if (btnTitleControls) {
+  btnTitleControls.addEventListener('click', () => {
+    sound.unlock();
+    sound.playUiConfirm();
+    setControlsOpen(true);
+  });
+}
+if (btnPauseControls) {
+  btnPauseControls.addEventListener('click', () => {
+    sound.unlock();
+    setPauseOpen(false);
+    setControlsOpen(true);
+    sound.playUiCursor();
+  });
+}
+if (btnRosterControls) {
+  btnRosterControls.addEventListener('click', () => {
+    sound.unlock();
+    setControlsOpen(true);
+    sound.playUiCursor();
+  });
+}
 
 // =========================================================
 // TELA INICIAL ARCADE: PORTÃO CLIQUE -> WARP + BOLINHAS + METEOROS + RAIOS THOR
@@ -5115,7 +6128,11 @@ if (btnRoundReset) {
   btnRoundReset.addEventListener('click', () => {
     sound.unlock();
     if (pauseOpen) setPauseOpen(false);
-    resetRound();
+    if (state.versus && state.versus.active) {
+      startVersusMatch(state.versus.p1Id, state.versus.p2Id, false);
+    } else {
+      resetRound();
+    }
     sound.playUiConfirm();
   });
 }
@@ -5324,7 +6341,7 @@ function autoFinishWizardOnTimeout() {
     wizardState.levelChosen = true;
   }
   if (!wizardState.fighterLocked) {
-    const playableList = ROSTER.filter((r) => r.playable);
+    const playableList = ROSTER.filter((r) => r.playable && (!r.secret || secretUnlocked));
     const chosen = playableList[Math.floor(Math.random() * playableList.length)] || ROSTER[0];
     if (chosen) selectedRosterId = chosen.id;
     wizardState.fighterLocked = true;
@@ -5507,6 +6524,18 @@ if (btnRosterSwap) {
   btnRosterSwap.addEventListener('click', () => {
     sound.unlock();
     sound.playUiCursor();
+    if (versusPick.active) {
+      if (versusPick.p2Locked) {
+        versusPick.p2Locked = false;
+        versusPick.turn = 'p2';
+      } else {
+        versusPick.p1Locked = false;
+        versusPick.turn = 'p1';
+      }
+      renderRosterGrid();
+      syncVersusPickBarUI();
+      return;
+    }
     wizardState.fighterLocked = false;
     const activeEntry = ROSTER.find((r) => r.id === selectedRosterId) || ROSTER[0];
     updateRosterPreview(activeEntry);
@@ -5517,16 +6546,255 @@ if (btnRosterSwap) {
   });
 }
 
+let secretUnlocked = false;
+
+function getVisibleRoster() {
+  const regulars = ROSTER.filter((r) => !r.secret);
+  if (!secretUnlocked) return regulars;
+  const secrets = ROSTER.filter((r) => r.secret);
+  // Personagem secreto aparece à esquerda antes do Gostoso!
+  return [...secrets, ...regulars];
+}
+
+function syncSecretSingularidadeBtn() {
+  const btn = document.getElementById('btn-secret-singularidade');
+  if (!btn) return;
+  const inActiveMatch = !titleOpen && !rosterOpen && hasStartedFirstMatch;
+  const alreadySingularidade = Boolean(hero && hero.profile && hero.profile.id === 'SINGULARIDADE');
+  const canInvade = Boolean(
+    secretUnlocked &&
+    inActiveMatch &&
+    !alreadySingularidade &&
+    !state.singularidadeInvaded
+  );
+  btn.hidden = !canInvade;
+}
+
+function invadeWithSingularidade() {
+  if (!secretUnlocked || state.singularidadeInvaded) return;
+  if (titleOpen || rosterOpen || !hero || !hero.profile) return;
+  if (hero.profile.id === 'SINGULARIDADE') return;
+  if ((state.explode && state.explode.active) || (state.arcade && state.arcade.creditsActive)) return;
+
+  sound.unlock();
+  const inheritedHp = hero.hp;
+  const inheritedMeter = hero.superMeter;
+  const inheritedX = hero.x;
+  const inheritedFacing = hero.facing;
+
+  // Se Mary estava ativa, devolve o controle e esconde o dock dela
+  if (hero.maryActive) {
+    hero.maryActive = false;
+  }
+  const maryDockEl = document.getElementById('mary-call-dock');
+  if (maryDockEl) maryDockEl.hidden = true;
+
+  // Entrada definitiva (uma única vez — permanece em todos os rounds e andares seguintes!)
+  const singProf = CHARACTERS.SINGULARIDADE;
+  hero.profile = singProf;
+  hero.name = singProf.name;
+  hero.outfit = 'base';
+  hero.hp = inheritedHp;
+  hero.superMeter = inheritedMeter;
+  hero.x = inheritedX;
+  hero.facing = inheritedFacing;
+  hero.currentMove = null;
+  hero.state = 'IDLE';
+  hero.stateFrame = 0;
+  hero.singPortalPhase = 'emerging';
+  hero.singPortalProgress = 0.05;
+  hero.singInvadePortalFrames = 26;
+
+  selectedRosterId = 'SINGULARIDADE';
+  state.singularidadeInvaded = true;
+  if (state.arcade && state.arcade.active) {
+    state.arcade.heroId = 'SINGULARIDADE';
+    saveTowerProgress(state.arcade, state.assist.totalCampaignSaves);
+  }
+  if (renderer && renderer.spriteSheets) {
+    renderer.spriteSheets.ensureCharacterLoaded('SINGULARIDADE', { includeVariants: false });
+  }
+
+  state.shakeFrames = Math.max(state.shakeFrames, 14);
+  state.shakeStrength = Math.max(state.shakeStrength, 9);
+  spawnParticle('vfxCosmic', hero.x, hero.y - 96, 0, 0, 240, 0, '#9d4edd', 28);
+  spawnParticle('ring', hero.x, hero.y - 96, 0, 0, 88, 0, '#22e6ff', 18);
+  sound.playRevealChime('SINGULARIDADE', hero.x);
+  showSpCallout('SINGULARIDADE INVADIU!!');
+  syncSuperButtonLabel();
+  syncSecretSingularidadeBtn();
+}
+
+const versusPick = {
+  active: false,
+  turn: 'p1', // 'p1' | 'p2' | 'ready'
+  p1Id: 'GOSTOSO_DA_PAULISTA',
+  p2Id: 'LULY',
+  p1Locked: false,
+  p2Locked: false
+};
+
+function syncVersusPickBarUI() {
+  if (!versusPickBar) return;
+  versusPickBar.hidden = !versusPick.active;
+  if (!versusPick.active) return;
+
+  const p1Entry = ROSTER.find((r) => r.id === versusPick.p1Id) || ROSTER[0];
+  const p2Entry = ROSTER.find((r) => r.id === versusPick.p2Id) || ROSTER[1] || ROSTER[0];
+  const isMirror = Boolean(versusPick.p1Locked && versusPick.p1Id === versusPick.p2Id);
+  const assign = input ? input.getActiveAssignment(true) : { p1Summary: 'WASD + UIOJKL', p2Summary: 'SETAS + NUM/CONTROLE' };
+
+  if (versusP1Card) {
+    versusP1Card.classList.toggle('is-picking', versusPick.turn === 'p1');
+    versusP1Card.classList.toggle('is-locked', versusPick.p1Locked);
+  }
+  if (versusP2Card) {
+    versusP2Card.classList.toggle('is-picking', versusPick.turn === 'p2');
+    versusP2Card.classList.toggle('is-locked', versusPick.p2Locked);
+  }
+  if (versusP1Img && p1Entry && p1Entry.portrait) versusP1Img.src = p1Entry.portrait;
+  if (versusP2Img && p2Entry && p2Entry.portrait) {
+    versusP2Img.src = p2Entry.portrait;
+    versusP2Img.classList.remove('is-mirror-tint');
+  }
+  if (versusMirrorTag) {
+    const hasAlt = ['LULY', 'JANERAL', 'FATIMA', 'MALLIPE', 'MILLIPE'].includes(versusPick.p2Id);
+    versusMirrorTag.textContent = hasAlt ? 'ROUPA 2!' : 'COR P2!';
+    versusMirrorTag.hidden = !isMirror;
+  }
+  if (versusP1Name) {
+    versusP1Name.textContent = versusPick.p1Locked ? `${p1Entry.shortName} ✓` : `P1: ${p1Entry.shortName}`;
+  }
+  if (versusP2Name) {
+    versusP2Name.textContent = versusPick.p2Locked
+      ? `${p2Entry.shortName} ✓`
+      : versusPick.turn === 'p2'
+        ? `P2: ${p2Entry.shortName}`
+        : 'AGUARDANDO P1...';
+  }
+  if (versusP1Ctrl) versusP1Ctrl.textContent = assign.p1Summary;
+  if (versusP2Ctrl) versusP2Ctrl.textContent = assign.p2Summary;
+  if (btnVersusRepickP1) btnVersusRepickP1.hidden = !versusPick.p1Locked;
+  if (btnVersusRepickP2) btnVersusRepickP2.hidden = !versusPick.p2Locked;
+
+  if (btnRosterSwap) btnRosterSwap.hidden = !(versusPick.p1Locked || versusPick.p2Locked);
+  if (btnRosterStart) {
+    if (versusPick.turn === 'ready' && versusPick.p1Locked && versusPick.p2Locked) {
+      btnRosterStart.disabled = false;
+      btnRosterStart.textContent = '▶ LUTAR VERSUS!';
+    } else if (versusPick.turn === 'p1') {
+      btnRosterStart.disabled = true;
+      btnRosterStart.textContent = 'P1 ESCOLHA SEU LUTADOR';
+    } else {
+      btnRosterStart.disabled = true;
+      btnRosterStart.textContent = 'P2 ESCOLHA SEU LUTADOR';
+    }
+  }
+  const rosterTitleEl = document.getElementById('roster-title');
+  if (rosterTitleEl && rosterKicker) {
+    rosterKicker.textContent = 'MODO VERSUS 2P • MELHOR DE 3 • SEM BIRO';
+    rosterTitleEl.textContent = versusPick.turn === 'p1'
+      ? 'JOGADOR 1 (P1) — ESCOLHA!'
+      : versusPick.turn === 'p2'
+        ? 'JOGADOR 2 (P2) — ESCOLHA!'
+        : 'PRONTOS! APERTE LUTAR!';
+  }
+}
+
+function startVersusMatch(p1Id, p2Id, resetSession = false) {
+  state.arcade.active = false;
+  state.arcade.endingActive = false;
+  state.arcade.quickCompleteActive = false;
+  state.arcade.creditsActive = false;
+  state.versus.active = true;
+  state.versus.p1Id = p1Id || 'GOSTOSO_DA_PAULISTA';
+  state.versus.p2Id = p2Id || 'LULY';
+  state.versus.mirrorMatch = state.versus.p1Id === state.versus.p2Id;
+  state.versus.p1Rounds = 0;
+  state.versus.p2Rounds = 0;
+  state.versus.roundsToWin = 2;
+  state.versus.roundNumber = 1;
+  state.versus.winner = '';
+  if (resetSession) {
+    state.versus.p1WinsTotal = 0;
+    state.versus.p2WinsTotal = 0;
+  }
+
+  pickMatchStageId();
+  syncStageSelectorUI();
+  if (typeof sound.setBgmForStage === 'function') {
+    sound.setBgmForStage(state.stageId, true);
+    if (bgmTrackLabel) bgmTrackLabel.textContent = sound.getBgmTitle();
+  }
+  hasStartedFirstMatch = true;
+  setTitleOpen(false);
+  setRosterOpen(false);
+
+  const mirrorAltKeyMap = {
+    LULY: 'LULY_REVEAL',
+    JANERAL: 'JANERAL_FARDA',
+    FATIMA: 'FATIMA_REVEAL',
+    MALLIPE: 'MALLIPE_REVEAL',
+    MILLIPE: 'MILLIPE_REVEAL'
+  };
+  const preloadOppKey = state.versus.mirrorMatch && mirrorAltKeyMap[state.versus.p2Id]
+    ? mirrorAltKeyMap[state.versus.p2Id]
+    : state.versus.p2Id;
+  prepareAndRunMatch(state.versus.p1Id, preloadOppKey, state.stageId, () => {
+    resetRound(true);
+  });
+}
+
+if (btnVersusRepickP1) {
+  btnVersusRepickP1.addEventListener('click', () => {
+    if (!versusPick.active) return;
+    sound.unlock();
+    sound.playUiCursor();
+    versusPick.p1Locked = false;
+    versusPick.p2Locked = false;
+    versusPick.turn = 'p1';
+    renderRosterGrid();
+    syncVersusPickBarUI();
+  });
+}
+if (btnVersusRepickP2) {
+  btnVersusRepickP2.addEventListener('click', () => {
+    if (!versusPick.active) return;
+    sound.unlock();
+    sound.playUiCursor();
+    versusPick.p2Locked = false;
+    versusPick.turn = 'p2';
+    renderRosterGrid();
+    syncVersusPickBarUI();
+  });
+}
+
 function renderRosterGrid() {
   if (!rosterGrid) return;
   rosterGrid.innerHTML = '';
-  for (let i = 0; i < ROSTER.length; i++) {
-    const entry = ROSTER[i];
+  const visibleRoster = getVisibleRoster();
+  rosterGrid.classList.toggle('has-secret-fighter', secretUnlocked);
+  if (!secretUnlocked && selectedRosterId === 'SINGULARIDADE') {
+    selectedRosterId = 'GOSTOSO_DA_PAULISTA';
+  }
+  for (let i = 0; i < visibleRoster.length; i++) {
+    const entry = visibleRoster[i];
+    const isVersus = versusPick.active;
+    const isP1Sel = isVersus && versusPick.p1Id === entry.id;
+    const isP2Sel = isVersus && (versusPick.p1Locked || versusPick.p2Locked) && versusPick.p2Id === entry.id;
     const btn = document.createElement('button');
     btn.type = 'button';
-    btn.className = `roster-slot${entry.playable ? '' : ' locked'}${entry.id === selectedRosterId ? ' selected' : ''}`;
+    let selClass = '';
+    if (isVersus) {
+      if (isP1Sel && isP2Sel) selClass = ' is-both-selected';
+      else if (isP1Sel) selClass = ' selected';
+      else if (isP2Sel) selClass = ' is-p2-selected';
+    } else if (entry.id === selectedRosterId) {
+      selClass = ' selected';
+    }
+    btn.className = `roster-slot${entry.playable ? '' : ' locked'}${entry.secret ? ' is-secret' : ''}${selClass}`;
     btn.setAttribute('role', 'option');
-    btn.setAttribute('aria-selected', String(entry.id === selectedRosterId));
+    btn.setAttribute('aria-selected', String(Boolean(selClass)));
 
     const thumb = document.createElement('span');
     thumb.className = 'slot-thumb';
@@ -5551,6 +6819,24 @@ function renderRosterGrid() {
     label.className = 'slot-name';
     label.textContent = entry.shortName;
 
+    if (isVersus && (isP1Sel || isP2Sel)) {
+      const tags = document.createElement('span');
+      tags.className = 'slot-versus-tags';
+      if (isP1Sel) {
+        const t1 = document.createElement('span');
+        t1.className = 'slot-vtag is-p1';
+        t1.textContent = 'P1';
+        tags.appendChild(t1);
+      }
+      if (isP2Sel) {
+        const t2 = document.createElement('span');
+        t2.className = 'slot-vtag is-p2';
+        t2.textContent = 'P2';
+        tags.appendChild(t2);
+      }
+      btn.appendChild(tags);
+    }
+
     if (!entry.playable) {
       btn.appendChild(eta);
     }
@@ -5558,7 +6844,22 @@ function renderRosterGrid() {
     btn.appendChild(label);
 
     const selectSlotPreview = () => {
-      if (rosterLaunchPending || !entry.playable || wizardState.fighterLocked) return;
+      if (rosterLaunchPending || !entry.playable) return;
+      if (versusPick.active) {
+        if (versusPick.turn === 'ready') return;
+        if (renderer && renderer.spriteSheets) renderer.spriteSheets.warmCharacter(entry.id);
+        if (versusPick.turn === 'p1' && versusPick.p1Id !== entry.id) {
+          versusPick.p1Id = entry.id;
+          updateRosterPreview(entry);
+          syncVersusPickBarUI();
+        } else if (versusPick.turn === 'p2' && versusPick.p2Id !== entry.id) {
+          versusPick.p2Id = entry.id;
+          updateRosterPreview(entry);
+          syncVersusPickBarUI();
+        }
+        return;
+      }
+      if (wizardState.fighterLocked) return;
       if (renderer && renderer.spriteSheets) {
         renderer.spriteSheets.warmCharacter(entry.id);
         renderer.spriteSheets.warmCharacter('BIRO');
@@ -5589,6 +6890,32 @@ function renderRosterGrid() {
         sound.playUiCursor();
         return;
       }
+      if (versusPick.active) {
+        if (renderer && renderer.spriteSheets) renderer.spriteSheets.warmCharacter(entry.id);
+        if (versusPick.turn === 'p1') {
+          versusPick.p1Id = entry.id;
+          versusPick.p1Locked = true;
+          versusPick.turn = 'p2';
+          if (typeof sound.playWweFighterPick === 'function') sound.playWweFighterPick(entry.id);
+          else sound.playUiConfirm();
+          renderRosterGrid();
+          syncVersusPickBarUI();
+          return;
+        }
+        if (versusPick.turn === 'p2' || versusPick.turn === 'ready') {
+          versusPick.p2Id = entry.id;
+          versusPick.p2Locked = true;
+          versusPick.turn = 'ready';
+          if (typeof sound.playWweFighterPick === 'function') sound.playWweFighterPick(entry.id);
+          else sound.playUiConfirm();
+          renderRosterGrid();
+          syncVersusPickBarUI();
+          if (btnRosterStart && !btnRosterStart.disabled) {
+            try { btnRosterStart.focus(); } catch (_) {}
+          }
+          return;
+        }
+      }
       selectedRosterId = entry.id;
       wizardState.fighterLocked = true;
       if (renderer && renderer.spriteSheets) {
@@ -5615,14 +6942,17 @@ function renderRosterGrid() {
     rosterGrid.appendChild(btn);
   }
 
-  const activeEntry = ROSTER.find((r) => r.id === selectedRosterId) || ROSTER[0];
+  const activeId = versusPick.active ? (versusPick.turn === 'p2' ? versusPick.p2Id : versusPick.p1Id) : selectedRosterId;
+  const activeEntry = ROSTER.find((r) => r.id === activeId) || ROSTER[0];
   updateRosterPreview(activeEntry);
+  if (versusPick.active) syncVersusPickBarUI();
 }
 
 function setTitleOpen(open) {
   titleOpen = Boolean(open);
   if (titleModal) titleModal.hidden = !titleOpen;
   if (titleOpen) {
+    state.singularidadeInvaded = false;
     hideVictoryActions();
     if (rosterOpen) {
       rosterOpen = false;
@@ -5631,6 +6961,7 @@ function setTitleOpen(open) {
     if (hudEditor.editing) hudEditor.cancel();
   }
   syncPausedState();
+  syncSecretSingularidadeBtn();
   if (titleOpen) {
     window.dispatchEvent(new CustomEvent('bpr-title-opened'));
     requestAnimationFrame(() => focusPrimaryInModal(titleModal));
@@ -5645,6 +6976,9 @@ function setRosterOpen(open, opts = {}) {
     stopRosterHeroShowcase();
     wizardState.guided = false;
     wizardState.fighterLocked = false;
+    versusPick.active = false;
+    if (versusPickBar) versusPickBar.hidden = true;
+    if (btnRosterControls) btnRosterControls.hidden = true;
   } else {
     if (titleOpen) {
       titleOpen = false;
@@ -5652,28 +6986,55 @@ function setRosterOpen(open, opts = {}) {
     }
     hideVictoryActions();
     if (guideOpen) setGuideOpen(false);
+    if (controlsOpen) setControlsOpen(false);
     if (hudEditor.editing) hudEditor.cancel();
 
-    const useGuided = Boolean(opts.guided);
-    wizardState.guided = useGuided;
-    wizardState.fighterLocked = false;
-    wizardState.levelChosen = false;
-    if (useGuided) {
-      wizardState.preferredMode = opts.preferredMode || (towerPickPending ? selectedTowerMode : 'free');
-      wizardState.mode = wizardState.preferredMode;
-      wizardState.step = opts.startStep || 1;
-      startWizardTimer();
-    } else {
-      clearWizardTimer();
-      wizardState.mode = (towerPickPending || towerSwapHeroPending) ? selectedTowerMode : 'free';
+    const isVersusPick = Boolean(opts.versus);
+    versusPick.active = isVersusPick;
+    if (isVersusPick) {
+      versusPick.turn = 'p1';
+      versusPick.p1Locked = false;
+      versusPick.p2Locked = false;
+      versusPick.p1Id = state.versus.p1Id || 'GOSTOSO_DA_PAULISTA';
+      versusPick.p2Id = state.versus.p2Id || 'LULY';
+      wizardState.guided = false;
+      wizardState.fighterLocked = false;
+      wizardState.mode = 'free';
       wizardState.step = 3;
+      clearWizardTimer();
+      if (btnRosterControls) btnRosterControls.hidden = false;
       if (typeof sound.playWweRosterOpen === 'function') sound.playWweRosterOpen();
+    } else {
+      if (versusPickBar) versusPickBar.hidden = true;
+      if (btnRosterControls) btnRosterControls.hidden = true;
+      const useGuided = Boolean(opts.guided);
+      wizardState.guided = useGuided;
+      wizardState.fighterLocked = false;
+      wizardState.levelChosen = false;
+      if (useGuided) {
+        wizardState.preferredMode = opts.preferredMode || (towerPickPending ? selectedTowerMode : 'free');
+        wizardState.mode = wizardState.preferredMode;
+        wizardState.step = opts.startStep || 1;
+        startWizardTimer();
+      } else {
+        clearWizardTimer();
+        wizardState.mode = (towerPickPending || towerSwapHeroPending) ? selectedTowerMode : 'free';
+        wizardState.step = 3;
+        if (typeof sound.playWweRosterOpen === 'function') sound.playWweRosterOpen();
+      }
     }
     syncTowerModeUI();
     syncDifficultyUI();
     renderWizardStep(true);
+    if (isVersusPick) {
+      const vsPill = rosterModal ? rosterModal.querySelector('.roster-vs-pill') : null;
+      if (vsPill) vsPill.hidden = true;
+      if (btnRosterStage) btnRosterStage.hidden = false;
+      syncVersusPickBarUI();
+    }
   }
   syncPausedState();
+  syncSecretSingularidadeBtn();
   if (btnRoster) btnRoster.classList.toggle('active', rosterOpen);
 }
 
@@ -5848,10 +7209,18 @@ function prepareAndRunMatch(heroId, oppId, stageId, launchFn) {
 let rosterLaunchPending = false;
 function confirmRosterSelection() {
   if (rosterLaunchPending) return;
+  if (versusPick.active) {
+    if (!versusPick.p1Locked || !versusPick.p2Locked) return;
+    sound.unlock();
+    sound.playUiConfirm();
+    startVersusMatch(versusPick.p1Id, versusPick.p2Id, true);
+    return;
+  }
   const entry = ROSTER.find((r) => r.id === selectedRosterId);
   if (!entry || !entry.playable) return;
   clearWizardTimer();
   sound.unlock();
+  state.versus.active = false;
   const profile = CHARACTERS[entry.id] || CHARACTERS.GOSTOSO_DA_PAULISTA;
   sound.playUiConfirm();
   if (renderer && renderer.spriteSheets) {
@@ -6052,12 +7421,24 @@ function openRosterWithBomb(opts = {}) {
   rosterBombRaf = requestAnimationFrame(tickBomb);
 }
 
+if (btnTitleVersus) {
+  btnTitleVersus.addEventListener('click', () => {
+    sound.unlock();
+    sound.playUiConfirm();
+    towerPickPending = false;
+    towerSwapHeroPending = false;
+    state.arcade.active = false;
+    openRosterWithBomb({ versus: true });
+  });
+}
+
 if (btnTitleRoster) {
   btnTitleRoster.addEventListener('click', () => {
     sound.unlock();
     towerPickPending = false;
     towerSwapHeroPending = false;
     state.arcade.active = false;
+    state.versus.active = false;
     openRosterWithBomb({ guided: true, preferredMode: 'free', startStep: 2 });
   });
 }
@@ -6078,6 +7459,7 @@ const TOWER_PORTRAITS = {
   MALLIPE: './assets/mallipe-closeup.webp',
   FATIMA: './assets/fatima-closeup.webp',
   MILLIPE: './assets/milipe-closeup.webp',
+  SINGULARIDADE: './assets/singularidade-closeup.webp?v=0.58.16',
   NIKELE: './assets/arma-secreta-vovo.webp',
   BONUS_WALL: './assets/sprites/bonus-wall-4x4.webp?v=0.55.10'
 };
@@ -6091,6 +7473,7 @@ const TOWER_SILHOUETTES = {
   MALLIPE:             { url: './assets/sprites/mallipe-salao-sheet-1.webp', pos: '0% 0%', size: 104 },
   FATIMA:              { url: './assets/sprites/fatima-burca-sheet-1.webp', pos: '0% 0%', size: 94 },
   MILLIPE:             { url: './assets/sprites/milipe-sheet-1.webp', pos: '0% 0%', size: 104 },
+  SINGULARIDADE:       { url: './assets/sprites/singularidade-sheet-1.webp?v=0.58.16', pos: '0% 0%', size: 104 },
   NIKELE:              { url: './assets/sprites/nikele-transform-4x4.webp', pos: '100% 33.33%', size: 104 },
   BIRO:                { url: './assets/sprites/biro-sheet-1.webp', pos: '0% 0%', size: 112 },
   BONUS_WALL:          { url: './assets/sprites/bonus-wall-4x4.webp?v=0.55.10', pos: '0% 0%', size: 84 }
@@ -6445,6 +7828,8 @@ if (btnTitleTower) {
   btnTitleTower.addEventListener('click', () => {
     sound.unlock();
     sound.playUiConfirm();
+    state.versus.active = false;
+    if (input) input.setVersusMode(false);
     const saved = loadTowerProgress();
     if (saved && saved.floorIndex > 0 && saved.floorIndex < 8) {
       state.arcade.active = true;
@@ -7012,6 +8397,25 @@ if (btnRosterBack) {
   btnRosterBack.addEventListener('click', () => {
     sound.unlock();
     sound.playUiCursor();
+    if (versusPick.active) {
+      if (versusPick.p2Locked) {
+        versusPick.p2Locked = false;
+        versusPick.turn = 'p2';
+        renderRosterGrid();
+        syncVersusPickBarUI();
+        return;
+      }
+      if (versusPick.p1Locked) {
+        versusPick.p1Locked = false;
+        versusPick.turn = 'p1';
+        renderRosterGrid();
+        syncVersusPickBarUI();
+        return;
+      }
+      versusPick.active = false;
+      setTitleOpen(true);
+      return;
+    }
     if (wizardState.step === 3 && wizardState.fighterLocked) {
       wizardState.fighterLocked = false;
       stopRosterHeroShowcase();
@@ -7049,6 +8453,10 @@ if (btnRoster) {
       setRosterOpen(false);
       sound.playToggle(false);
     } else {
+      if (state.versus && state.versus.active) {
+        openRosterWithBomb({ versus: true });
+        return;
+      }
       if (state.arcade && state.arcade.active) {
         towerSwapHeroPending = true;
       }
@@ -7084,7 +8492,11 @@ if (btnVictoryRematch) {
   btnVictoryRematch.addEventListener('click', () => {
     sound.unlock();
     sound.playUiConfirm();
-    resetRound();
+    if (state.versus && state.versus.active) {
+      startVersusMatch(state.versus.p1Id, state.versus.p2Id, false);
+    } else {
+      resetRound();
+    }
   });
 }
 
@@ -7092,7 +8504,22 @@ if (btnVictoryRoster) {
   btnVictoryRoster.addEventListener('click', () => {
     sound.unlock();
     sound.stopVictoryAudio(0.10, true);
-    openRosterWithBomb();
+    if (state.versus && state.versus.active) {
+      openRosterWithBomb({ versus: true });
+    } else {
+      openRosterWithBomb();
+    }
+  });
+}
+
+if (btnVictoryTitle) {
+  btnVictoryTitle.addEventListener('click', () => {
+    sound.unlock();
+    sound.stopVictoryAudio(0.10, true);
+    state.versus.active = false;
+    if (input) input.setVersusMode(false);
+    setTitleOpen(true);
+    sound.playUiCursor();
   });
 }
 
@@ -7134,7 +8561,17 @@ bindKeyboardMenuNav({
   },
   onEscape: (e) => {
     if (splashOpen) return;
-    if (suggestOpen) {
+    if (controlsOpen) {
+      e.preventDefault();
+      if (input && input.isRebinding()) {
+        input.cancelRebind();
+        controlsUiState.listeningAction = '';
+        renderControlsModal();
+      } else {
+        setControlsOpen(false);
+      }
+      sound.playUiCursor();
+    } else if (suggestOpen) {
       e.preventDefault();
       setSuggestOpen(false);
       sound.playUiCursor();
@@ -7214,6 +8651,10 @@ if (btnPauseRoster) {
   btnPauseRoster.addEventListener('click', () => {
     sound.unlock();
     setPauseOpen(false);
+    if (state.versus && state.versus.active) {
+      openRosterWithBomb({ versus: true });
+      return;
+    }
     if (state.arcade && state.arcade.active) {
       towerSwapHeroPending = true;
     }
@@ -7952,8 +9393,11 @@ if (canvas) {
     './assets/ui/arrow-up.webp',
     './assets/ui/arrow-chain.webp',
     './assets/explode/explode-word-sheet.webp?v=0.58.15',
+    './assets/explode/singularidade-explode-word-4x4.webp?v=0.58.16',
     './assets/vfx/ko-word-4x4.webp?v=0.58.12',
     './assets/vfx/quebra-tudo-4x3.webp?v=0.58.14',
+    './assets/vfx/singularidade-quebra-tudo-4x4.webp?v=0.58.16',
+    './assets/vfx/singularidade-super-fx-4x4.webp?v=0.58.16',
     './assets/vfx/combo-acid-rain-4x4.webp?v=0.55.10'
   ];
 
@@ -8395,13 +9839,21 @@ if (canvas) {
     btnPrint.addEventListener('click', () => takeWatermarkedPrint());
   }
 
+  const btnSecretSingularidade = document.getElementById('btn-secret-singularidade');
+  if (btnSecretSingularidade) {
+    btnSecretSingularidade.addEventListener('click', () => invadeWithSingularidade());
+  }
+
   const toggleSecretButton = (silent = false) => {
     const willShow = btnRec.hidden;
     if (!willShow && isRecording) stopRecording();
     btnRec.hidden = !willShow;
     if (btnPrint) btnPrint.hidden = !willShow;
     if (btnSecretSkin) btnSecretSkin.hidden = !willShow;
+    secretUnlocked = willShow;
     if (battToggle) battToggle.classList.toggle('is-rec-unlocked', willShow);
+    renderRosterGrid();
+    syncSecretSingularidadeBtn();
     if (!silent) {
       sound.unlock();
       sound.playUiConfirm();

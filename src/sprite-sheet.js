@@ -445,6 +445,21 @@ export const SPRITE_SHEET_REGISTRY = {
     offsetX: 0,
     sheetScales: [1.0, 1.40, 1.40, 1.40],
     cellScales: { 8: 1.40, 9: 1.40, 15: 1.40, 58: 1.0, 59: 1.0, 60: 1.0, 61: 1.0, 62: 1.0, 63: 1.0 }
+  },
+  SINGULARIDADE: {
+    layout: 'singularidade80',
+    sheets: [
+      './assets/sprites/singularidade-sheet-1.webp?v=0.58.16',
+      './assets/sprites/singularidade-sheet-2.webp?v=0.58.16',
+      './assets/sprites/singularidade-sheet-3.webp?v=0.58.16',
+      './assets/sprites/singularidade-sheet-4.webp?v=0.58.16',
+      './assets/sprites/singularidade-sheet-5.webp?v=0.58.16'
+    ],
+    cols: 4,
+    rows: 4,
+    drawHeight: 198,
+    footRatio: 0.9375,
+    offsetX: 0
   }
 };
 
@@ -500,6 +515,7 @@ export class SpriteSheetManager {
     this.enabled = this._loadInitialMode();
     this._flashCanvas = null;
     this._flashCtx = null;
+    this._mirrorCanvasCache = new WeakMap();
 
     if (typeof document !== 'undefined') {
       this._flashCanvas = document.createElement('canvas');
@@ -510,6 +526,29 @@ export class SpriteSheetManager {
 
     for (const [id, cfg] of Object.entries(SPRITE_SHEET_REGISTRY)) {
       this._registerEntry(id, cfg);
+    }
+
+    // Folha raster 4x4 de VFX do Singularidade (orbe, portal, cratera) + Super/Jump Black Hole FX
+    this.singularidadeVfxImg = null;
+    this.singularidadeSuperFxImg = null;
+    if (typeof Image !== 'undefined') {
+      const vimg = new Image();
+      vimg._ready = false;
+      vimg._started = false;
+      vimg._failed = false;
+      vimg._url = './assets/vfx/singularidade-vfx-4x4.webp?v=0.58.16';
+      vimg._promise = null;
+      vimg.decoding = 'async';
+      this.singularidadeVfxImg = vimg;
+
+      const simg = new Image();
+      simg._ready = false;
+      simg._started = false;
+      simg._failed = false;
+      simg._url = './assets/vfx/singularidade-super-fx-4x4.webp?v=0.58.16';
+      simg._promise = null;
+      simg.decoding = 'async';
+      this.singularidadeSuperFxImg = simg;
     }
   }
 
@@ -734,6 +773,233 @@ export class SpriteSheetManager {
       this.ensureKeyLoaded(key, { firstOnly: false });
     }
     return this._isImgReady(entry.imgs[0]);
+  }
+
+  // =========================================================================
+  // RESOLVER DEDICADO 5 FOLHAS = 80 POSES (SINGULARIDADE — Protótipo de Ponta)
+  // Folha 1 (0..15): Idle, Guarda, Dash, Socos
+  // Folha 2 (16..31): Chutes, Rasteira, Pulo/Voadora
+  // Folha 3 (32..47): Hitstun, Voo, Queda, Levantar
+  // Folha 4 (48..63): Especial / SP Buraco Negro + Vitória
+  // Folha 5 (64..79): Backflip Dimensional 3D (16 quadros + sola quebrando o plano!)
+  // =========================================================================
+  resolveCellSingularidade80(fighter, tick, hasSheet2, hasSheet3, hasSheet4, hasSheet5) {
+    const st = fighter.state;
+    const airborne = !fighter.grounded;
+
+    if (st === 'VICTORY') return hasSheet4 ? 63 : 0;
+
+    if (st === 'KNOCKDOWN') {
+      if (!hasSheet3) return 6;
+      if (airborne) return 35 + (Math.floor(tick / 4) % 3);
+      if (fighter.koLocked) return fighter.stateFrame <= 5 ? 38 : 40;
+      if (fighter.stunFrames > 0 && fighter.stunFrames <= 12) {
+        return fighter.stunFrames > 6 ? 42 : 44;
+      }
+      return fighter.stateFrame <= 5 ? 38 : 40;
+    }
+
+    if (st === 'HITSTUN') {
+      if (!hasSheet3) return 5;
+      if (airborne) return 35 + ((fighter.hitVariant || 0) % 3);
+      return ((fighter.hitVariant || 0) % 2 === 0) ? 33 : 34;
+    }
+
+    if (st === 'BLOCKSTUN') {
+      return fighter.guardCrouching ? 6 : 5;
+    }
+
+    if (st === 'ROLL') {
+      return hasSheet5 ? (67 + (Math.floor(tick / 2) % 6)) : 10;
+    }
+
+    if (st === 'JUMP') {
+      // NUNCA vira bolinha giratória: sobe de propulsor nos pés (29), faz o "legzinho"
+      // ao desligar o propulsor no ápice (23) e firma a base na descida (28)!
+      if (!hasSheet2) return 10;
+      if (fighter.stateFrame < 2 && fighter.vy < -8) return 28;
+      if (fighter.vy < -2.2) return 29;
+      if (fighter.vy <= 5.5) return 23;
+      return 28;
+    }
+
+    if (st === 'CROUCH') {
+      return fighter.guardActive ? 6 : (hasSheet2 ? 24 : 6);
+    }
+
+    if (st === 'ATTACK' && fighter.currentMove) {
+      const m = fighter.currentMove;
+      const pose = m.pose || '';
+      const f = fighter.moveFrame || 0;
+      const total = Math.max(1, (m.startup || 4) + (m.active || 6) + (m.recovery || 10));
+      const inStartup = f < m.startup;
+      const activeEnd = m.startup + m.active;
+      const inActive = f >= m.startup && f < activeEnd;
+      const recFrame = f - activeEnd;
+      const inEarlyRecovery = !inStartup && !inActive && recFrame < Math.max(3, Math.ceil((m.recovery || 8) * 0.6));
+
+      // BACKFLIP DIMENSIONAL 3D (arco seco de 12 poses na Folha 5 v2 — 100% anatomia limpa, sola gigante na célula 74!)
+      if ((pose === 'dimensionBreak' || m.id === 'SP_SINGULARIDADE_BACKFLIP') && hasSheet5) {
+        const arc = [66, 67, 68, 69, 71, 73, 74, 74, 75, 76, 77, 78];
+        const idx = Math.min(arc.length - 1, Math.floor((f / total) * arc.length));
+        return arc[idx];
+      }
+
+      // ESPECIAL ★ COLAPSO DIMENSIONAL (Roteiro 3 Atos: Ato 1 Carga 49..54 -> Ato 2 Rajada 55..59 -> Ato 3 Sola 3D 66..77!)
+      if (m.rosterSuper === 'SINGULARIDADE' || m.meterCost >= 100) {
+        if (hasSheet5 && f >= 102) {
+          const arc = [66, 67, 69, 73, 74, 74, 75, 77, 78, 79];
+          const bfIdx = Math.min(arc.length - 1, Math.floor(((f - 102) / Math.max(1, total - 102)) * arc.length));
+          return arc[bfIdx];
+        }
+        if (hasSheet4) {
+          if (f < 58) {
+            // Ato 1: Carregando o Horizonte de Eventos (49..54)
+            const a1 = Math.min(5, Math.floor((f / 58) * 6));
+            return 49 + a1;
+          }
+          // Ato 2: Disparando a Rajada Gravitacional (55..59 segurando o feixe!)
+          const a2 = Math.min(4, Math.floor(((f - 58) / 44) * 5));
+          return 55 + a2;
+        }
+        return 14;
+      }
+
+      // SP Buraco Negro (Folha 4)
+      if (pose === 'hadouken' || m.projectile) {
+        if (!hasSheet4) return inStartup ? 12 : 14;
+        if (inStartup) return f < Math.ceil(m.startup * 0.5) ? 50 : 53;
+        if (inActive) return 55;
+        return inEarlyRecovery ? 58 : 61;
+      }
+
+      // Launcher / Anti-aéreo: usa chute alto com arco lilás (ou Backflip início)
+      if (pose === 'uppercut' || m.isLauncher) {
+        if (hasSheet2) {
+          if (inStartup) return 20;
+          if (inActive) return 22;
+          return inEarlyRecovery ? 23 : 16;
+        }
+        return inStartup ? 12 : 14;
+      }
+
+      // Golpes no AR
+      if (airborne || m.id.startsWith('AIR_')) {
+        if (hasSheet2 && (pose.includes('kick') || pose === 'airKick' || m.id.includes('K'))) {
+          return inStartup ? 29 : 30;
+        }
+        if (hasSheet5 && (m.id === 'AIR_HP' || m.id === 'AIR_HK')) {
+          return inStartup ? 73 : 75;
+        }
+        return inStartup ? 12 : 14;
+      }
+
+      // Golpes agachados / Rasteira (Folha 2: 24..27)
+      if (fighter.crouching || m.id.startsWith('CROUCH_') || pose === 'sweep' || pose === 'crouchKick') {
+        if (hasSheet2) {
+          if (inStartup) return 24;
+          if (inActive) return pose === 'sweep' || m.id === 'CROUCH_HK' ? 26 : 25;
+          return inEarlyRecovery ? 27 : 24;
+        }
+        return 6;
+      }
+
+      // Chutes em pé (Folha 2: LK/MK 17..19, HK 20..23)
+      if (pose === 'kickLight' || pose === 'kickMedium' || pose === 'kickHeavy') {
+        if (hasSheet2) {
+          if (pose === 'kickHeavy') {
+            if (inStartup) return 20;
+            if (inActive) return f < m.startup + Math.ceil(m.active * 0.45) ? 21 : 22;
+            return inEarlyRecovery ? 23 : 16;
+          }
+          if (inStartup) return 17;
+          if (inActive) return pose === 'kickMedium' ? 19 : 18;
+          return inEarlyRecovery ? 16 : 1;
+        }
+      }
+
+      // Socos em pé (Folha 1: 12..15)
+      if (inStartup) return 12;
+      if (inActive) return (pose === 'punchHeavy' || pose === 'punchMedium') ? 14 : 13;
+      return inEarlyRecovery ? 15 : 1;
+    }
+
+    if (st === 'DASH') {
+      return fighter.dashForward ? 10 : 8;
+    }
+
+    if (st === 'WALK') {
+      const cycle = [8, 9, 11, 9];
+      const phase = Math.floor(tick / 5) % 4;
+      const back = fighter.vx * fighter.facing < -0.1;
+      return cycle[back ? (4 - phase) % 4 : phase];
+    }
+
+    if (fighter.guardActive) return 5;
+
+    // Respiração Idle cósmica (0 -> 1 -> 2 -> 3 -> 1)
+    const idleCycle = [0, 1, 2, 3, 2, 1];
+    return idleCycle[Math.floor(tick / 9) % idleCycle.length];
+  }
+
+  _drawSingVfxCell(ctx, cellIdx, x, y, drawW, drawH, alpha = 1, rot = 0) {
+    const img = this.singularidadeVfxImg;
+    if (!img) return false;
+    if (!img._started) this._startImg(img);
+    if (!img._ready || img.naturalWidth <= 0) return false;
+    const cw = img.naturalWidth / 4;
+    const ch = img.naturalHeight / 4;
+    const col = cellIdx % 4;
+    const row = (cellIdx / 4) | 0;
+    ctx.save();
+    ctx.globalAlpha = alpha;
+    ctx.translate(x, y);
+    if (rot) ctx.rotate(rot);
+    ctx.drawImage(img, col * cw, row * ch, cw, ch, -drawW * 0.5, -drawH * 0.5, drawW, drawH);
+    ctx.restore();
+    return true;
+  }
+
+  _drawSingSuperFxCell(ctx, cellIdx, x, y, drawW, drawH, alpha = 1, rot = 0) {
+    const img = this.singularidadeSuperFxImg;
+    if (!img) return false;
+    if (!img._started) this._startImg(img);
+    if (!img._ready || img.naturalWidth <= 0) return false;
+    const cw = img.naturalWidth / 4;
+    const ch = img.naturalHeight / 4;
+    const col = cellIdx % 4;
+    const row = (cellIdx / 4) | 0;
+    ctx.save();
+    ctx.globalAlpha = alpha;
+    ctx.translate(x, y);
+    if (rot) ctx.rotate(rot);
+    ctx.drawImage(img, col * cw, row * ch, cw, ch, -drawW * 0.5, -drawH * 0.5, drawW, drawH);
+    ctx.restore();
+    return true;
+  }
+
+  _drawSingBlackHoleJump(ctx, fighter, tick) {
+    // No pulo (ou rolamento), o Singularidade colapsa num BURACO NEGRO giratório (Row 4: células 12..15)!
+    const isRoll = fighter.state === 'ROLL';
+    const cy = isRoll ? -54 : -84;
+    const spinDir = isRoll
+      ? (fighter.rollDir * fighter.facing)
+      : (fighter.vx * fighter.facing < -0.5 ? -1 : 1);
+    const rot = tick * (fighter.isSuperJumping ? 0.32 : 0.24) * (spinDir || 1);
+    const pulse = 1 + Math.sin(tick * 0.45) * 0.06;
+    const sz = (isRoll ? 124 : (fighter.isSuperJumping ? 156 : 142)) * pulse;
+    const cell = 12 + (Math.floor(tick / 3) % 4);
+    if (this._drawSingSuperFxCell(ctx, cell, 0, cy, sz, sz, 0.98, rot)) {
+      return true;
+    }
+    // Fallback imediato usando Row 1 de singularidadeVfxImg se a super-fx ainda estiver decodificando
+    return this._drawSingVfxCell(ctx, Math.floor(tick / 3) % 4, 0, cy, sz * 1.05, sz * 1.05, 0.96, rot);
+  }
+
+  _drawDimensionBreakFloorGrid(ctx, tick, intensity = 1) {
+    // Usa a cratera/onda de choque raster pintada da folha singularidade-vfx-4x4.webp (Row 4: 12..13)
+    const cell = intensity > 1.1 ? 13 : 12;
+    this._drawSingVfxCell(ctx, cell, 0, -24, 210 * intensity, 148 * intensity, 0.82, 0);
   }
 
   // =========================================================================
@@ -1277,6 +1543,117 @@ export class SpriteSheetManager {
     return (Math.floor(tick / 16) % 2 === 0) ? SPRITE_CELLS.IDLE_1 : SPRITE_CELLS.IDLE_2;
   }
 
+  // Palette Swap Cirúrgico por Pixel (HSL seletivo com cache offscreen por folha — Zero-GC nos 60fps!)
+  // Preserva 100% pele, olhos, barba, branco e contorno preto HQ, trocando APENAS roupas/cores características!
+  _getSurgicalMirrorSheet(img, rawPid) {
+    if (!img || !img.naturalWidth || !img.naturalHeight || typeof document === 'undefined') return img;
+    let perImg = this._mirrorCanvasCache.get(img);
+    if (perImg && perImg[rawPid]) return perImg[rawPid];
+
+    const w = img.naturalWidth;
+    const h = img.naturalHeight;
+    const off = document.createElement('canvas');
+    off.width = w;
+    off.height = h;
+    const octx = off.getContext('2d', { willReadFrequently: true });
+    octx.drawImage(img, 0, 0, w, h);
+
+    try {
+      const imgData = octx.getImageData(0, 0, w, h);
+      const data = imgData.data;
+      const mode = rawPid;
+
+      for (let i = 0; i < data.length; i += 4) {
+        const a = data[i + 3];
+        if (a < 20) continue;
+        const r = data[i] / 255;
+        const g = data[i + 1] / 255;
+        const b = data[i + 2] / 255;
+        const max = r > g ? (r > b ? r : b) : (g > b ? g : b);
+        const min = r < g ? (r < b ? r : b) : (g < b ? g : b);
+        const l = (max + min) * 0.5;
+        if (l < 0.13 || l > 0.90) continue;
+        const d = max - min;
+        if (d < 0.0001) continue;
+        const s = l > 0.5 ? d / (2 - max - min) : d / (max + min);
+        if (s < 0.14) continue;
+
+        let hNorm = 0;
+        if (max === r) hNorm = ((g - b) / d + (g < b ? 6 : 0)) / 6;
+        else if (max === g) hNorm = ((b - r) / d + 2) / 6;
+        else hNorm = ((r - g) / d + 4) / 6;
+        const deg = hNorm * 360;
+
+        let nh = -1;
+        let ns = s;
+        let nl = l;
+
+        if (mode === 'GOSTOSO_DA_PAULISTA') {
+          // Só vermelho da máscara/faixa/luvas/tênis -> Azul Royal (pele 14°..45° preservada 100%!)
+          if ((deg >= 320 || deg <= 13) && s >= 0.34) {
+            nh = (deg + 215) % 360;
+            ns = Math.min(1, s * 1.05);
+          }
+        } else if (mode === 'NAMASTREZE') {
+          // Só o manto vermelho -> Azul-Turquesa Zen (rosto, pele, barba e camiseta amarela intactos!)
+          if ((deg >= 320 || deg <= 14) && s >= 0.32) {
+            nh = (deg + 195) % 360;
+            ns = Math.min(1, s * 0.96);
+          }
+        } else if (mode === 'PYX_KARAMELO') {
+          // Pyx verde -> Azul; coleira amarela -> Vermelha; Karamelo -> Canela-Chocolate limpo!
+          if (deg >= 58 && deg <= 165) {
+            nh = (deg + 145) % 360;
+            ns = Math.min(1, s * 1.15);
+          } else if (deg >= 45 && deg < 58 && s >= 0.45) {
+            nh = 352;
+          } else if (deg >= 15 && deg < 45 && s >= 0.20) {
+            nh = (deg - 10 + 360) % 360;
+            nl = l * 0.86;
+            ns = s * 0.72;
+          }
+        } else if (mode === 'SINGULARIDADE') {
+          // Só energia ciano/roxa -> Dourado-Solar / Rubi!
+          if (deg >= 170 && deg <= 320 && s >= 0.26) {
+            nh = (deg + 125) % 360;
+          }
+        } else {
+          // Fallback limpo para qualquer outro lutador sem roupa 2: gira só roupas muito saturadas fora da pele!
+          if ((deg >= 165 || deg <= 10) && s >= 0.34) {
+            nh = (deg + 180) % 360;
+          }
+        }
+
+        if (nh >= 0) {
+          const hn = nh / 360;
+          const q = nl < 0.5 ? nl * (1 + ns) : nl + ns - nl * ns;
+          const p = 2 * nl - q;
+          const hue2rgb = (t) => {
+            if (t < 0) t += 1;
+            if (t > 1) t -= 1;
+            if (t < 1 / 6) return p + (q - p) * 6 * t;
+            if (t < 1 / 2) return q;
+            if (t < 2 / 3) return p + (q - p) * (2 / 3 - t) * 6;
+            return p;
+          };
+          data[i] = Math.round(hue2rgb(hn + 1 / 3) * 255);
+          data[i + 1] = Math.round(hue2rgb(hn) * 255);
+          data[i + 2] = Math.round(hue2rgb(hn - 1 / 3) * 255);
+        }
+      }
+      octx.putImageData(imgData, 0, 0);
+    } catch (_) {
+      return img;
+    }
+
+    if (!perImg) {
+      perImg = Object.create(null);
+      this._mirrorCanvasCache.set(img, perImg);
+    }
+    perImg[rawPid] = off;
+    return off;
+  }
+
   _drawSpriteWithOptionalFlash(ctx, activeImg, sx, sy, sw, sh, dx, dy, dw, dh, hitFlash, infectedTint = false) {
     if ((hitFlash > 0 || infectedTint) && this._flashCanvas && this._flashCtx) {
       const fCanvas = this._flashCanvas;
@@ -1328,15 +1705,19 @@ export class SpriteSheetManager {
     const { cfg, imgs } = entry;
     const isAsk64 = cfg.layout === 'ask64';
     const isAsk48 = cfg.layout === 'ask48';
-    const isModernAsk = isAsk64 || isAsk48;
+    const isSingularidade80 = cfg.layout === 'singularidade80';
+    const isModernAsk = isAsk64 || isAsk48 || isSingularidade80;
     const isCompact16 = cfg.layout === 'compact16';
     const isNikele16 = cfg.layout === 'nikele16';
     const hasSheet2 = this._isImgReady(imgs[1]);
     const hasSheet3 = this._isImgReady(imgs[2]);
     const hasSheet4 = this._isImgReady(imgs[3]);
+    const hasSheet5 = this._isImgReady(imgs[4]);
 
     let cell;
-    if (isNikele16) {
+    if (isSingularidade80) {
+      cell = this.resolveCellSingularidade80(fighter, tick, hasSheet2, hasSheet3, hasSheet4, hasSheet5);
+    } else if (isNikele16) {
       if (typeof fighter.nikeleIntroFrame === 'number' && fighter.nikeleIntroFrame >= 0) {
         cell = Math.max(0, Math.min(7, fighter.nikeleIntroFrame));
       } else if (fighter.koLocked) {
@@ -1411,20 +1792,65 @@ export class SpriteSheetManager {
     }
 
     const isTatsumaki = fighter.state === 'ATTACK' && fighter.currentMove && fighter.currentMove.isTatsumaki;
-    const isSpinBall = isAsk64
-      ? cell === SPRITE_CELLS_64.JUMP_SPIN_BALL
-      : isAsk48
-        ? cell === SPRITE_CELLS_48.JUMP_SPIN_BALL
-        : isCompact16
-          ? (fighter.state === 'ROLL' || fighter.state === 'JUMP')
-          : (fighter.state === 'ROLL' || (fighter.state === 'JUMP' && hasSheet2));
-    const isAirCentered = isAsk64
-      ? isAsk64AirCenteredCell(cell)
-      : isAsk48
-        ? isAsk48AirCenteredCell(cell)
-        : isCompact16
-          ? (fighter.state === 'ROLL' || fighter.state === 'JUMP' || (!fighter.grounded && fighter.state === 'ATTACK'))
-          : isLegacyAirCenteredCell(cell);
+    const isSpinBall = isSingularidade80
+      ? false
+      : isAsk64
+        ? cell === SPRITE_CELLS_64.JUMP_SPIN_BALL
+        : isAsk48
+          ? cell === SPRITE_CELLS_48.JUMP_SPIN_BALL
+          : isCompact16
+            ? (fighter.state === 'ROLL' || fighter.state === 'JUMP')
+            : (fighter.state === 'ROLL' || (fighter.state === 'JUMP' && hasSheet2));
+    const isSingBackflip = isSingularidade80 && fighter.state === 'ATTACK' && fighter.currentMove && (
+      fighter.currentMove.pose === 'dimensionBreak' ||
+      fighter.currentMove.id === 'SP_SINGULARIDADE_BACKFLIP' ||
+      (fighter.currentMove.rosterSuper === 'SINGULARIDADE' && cell >= 66 && cell <= 78)
+    );
+    const isSingAirCentered = isSingularidade80 && !isSingBackflip && (
+      cell === 30 || cell === 35 || cell === 36 || cell === 37
+    );
+    const isAirCentered = isSingularidade80
+      ? isSingAirCentered
+      : isAsk64
+        ? isAsk64AirCenteredCell(cell)
+        : isAsk48
+          ? isAsk48AirCenteredCell(cell)
+          : isCompact16
+            ? (fighter.state === 'ROLL' || fighter.state === 'JUMP' || (!fighter.grounded && fighter.state === 'ATTACK'))
+            : isLegacyAirCenteredCell(cell);
+
+    // Pulo & Rolamento do Singularidade: vira um BURACO NEGRO giratório em vez de mostrar o corpo!
+    // Ao atacar no ar (st === 'ATTACK'), ele materializa de volta instantaneamente para desferir o golpe!
+    if (isSingularidade80 && ((fighter.state === 'JUMP' && !fighter.grounded) || fighter.state === 'ROLL')) {
+      if (this._drawSingBlackHoleJump(ctx, fighter, tick)) {
+        return true;
+      }
+    }
+
+    // Backflip Dimensional 3D com arco parabólico contínuo (ZERO teleporte vertical!) + punch na sola gigante (73..74)
+    if (isSingBackflip && cell >= 66 && cell <= 78) {
+      const m = fighter.currentMove;
+      const isSuperPhase = m.rosterSuper === 'SINGULARIDADE';
+      const fLocal = isSuperPhase ? Math.max(0, (fighter.moveFrame || 0) - 102) : (fighter.moveFrame || 0);
+      const totalLocal = isSuperPhase
+        ? Math.max(1, ((m.startup || 14) + (m.active || 126) + (m.recovery || 24)) - 102)
+        : Math.max(1, (m.startup || 4) + (m.active || 12) + (m.recovery || 8));
+      const p = Math.max(0, Math.min(1, fLocal / totalLocal));
+      // Arco suave parabólico apenas durante a janela aérea do mortal (p: 0.04 -> 0.86)
+      if (p > 0.04 && p < 0.86) {
+        const airP = (p - 0.04) / 0.82;
+        snapY = -Math.sin(airP * Math.PI) * 88;
+      }
+      if (cell === 73 || cell === 74) {
+        this._drawDimensionBreakFloorGrid(ctx, tick, cell === 74 ? 1.25 : 0.95);
+        scaleMult *= cell === 74 ? 1.18 : 1.10;
+      } else if (cell === 66 || cell === 77) {
+        this._drawDimensionBreakFloorGrid(ctx, tick, 0.72);
+      }
+    }
+
+    const drawH2 = cfg.drawHeight * scaleMult;
+    const drawW2 = drawH2 * (cellW / cellH);
 
     if (isSpinBall) {
       const spinDir = fighter.state === 'ROLL'
@@ -1463,20 +1889,35 @@ export class SpriteSheetManager {
     const sy = row * cellH;
 
     const infectedTint = Boolean(fighter.infectedVisual);
+    const drawImg = (fighter.isMirrorP2 && !infectedTint)
+      ? this._getSurgicalMirrorSheet(activeImg, rawPid)
+      : activeImg;
+    const useCenteredPivot = isAirCentered || isSpinBall || isTatsumaki || (fighter.state === 'KNOCKDOWN' && rot !== 0);
     ctx.save();
-    if (rot !== 0 || isAirCentered || flipX !== 1) {
+    if (useCenteredPivot) {
       ctx.translate(snapX, snapY);
       if (flipX !== 1) ctx.scale(flipX, 1);
       if (rot !== 0) ctx.rotate(rot);
       this._drawSpriteWithOptionalFlash(
-        ctx, activeImg, sx, sy, cellW, cellH,
-        -drawW * 0.5, -drawH * 0.5, drawW, drawH,
+        ctx, drawImg, sx, sy, cellW, cellH,
+        -drawW2 * 0.5, -drawH2 * 0.5, drawW2, drawH2,
+        fighter.hitFlash, infectedTint
+      );
+    } else if (rot !== 0 || flipX !== 1) {
+      // Pivô no centro do corpo para rotações sutis (propulsor/legzinho) sem deslocar os pés!
+      const pivotY = snapY - drawH2 * (cfg.footRatio - 0.45);
+      ctx.translate(snapX, pivotY);
+      if (flipX !== 1) ctx.scale(flipX, 1);
+      if (rot !== 0) ctx.rotate(rot);
+      this._drawSpriteWithOptionalFlash(
+        ctx, drawImg, sx, sy, cellW, cellH,
+        -drawW2 * 0.5, -drawH2 * 0.45, drawW2, drawH2,
         fighter.hitFlash, infectedTint
       );
     } else {
       this._drawSpriteWithOptionalFlash(
-        ctx, activeImg, sx, sy, cellW, cellH,
-        snapX - drawW * 0.5, snapY - drawH * cfg.footRatio, drawW, drawH,
+        ctx, drawImg, sx, sy, cellW, cellH,
+        snapX - drawW2 * 0.5, snapY - drawH2 * cfg.footRatio, drawW2, drawH2,
         fighter.hitFlash, infectedTint
       );
     }

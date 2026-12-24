@@ -81,6 +81,8 @@ export class Fighter {
     this.duoTurn = 0;
     this.teleportFlash = 0;
     this.burkaThrown = false;
+    this.superLocked = false;
+    this.isMirrorP2 = false;
 
     // Retângulos pré-alocados (ZERO alocação de memória por frame!)
     this._hurtbox = { x: 0, y: 0, w: 62, h: 146 };
@@ -279,7 +281,7 @@ export class Fighter {
     const pid = this.profile ? this.profile.id : 'GOSTOSO_DA_PAULISTA';
 
     if (action === 'SUPER') {
-      if (this.superMeter < 100) return null;
+      if (this.superMeter < 100 || this.superLocked) return null;
       if (pid === 'LULY') {
         const idx = this.lulySpecialIndex % 3;
         return idx === 0 ? MOVES.SUPER_LULY_1 : idx === 1 ? MOVES.SUPER_LULY_2 : MOVES.SUPER_LULY_3;
@@ -293,6 +295,7 @@ export class Fighter {
         if (this.maryActive) return null; // Mary não tem especial nem EXPLODE!
         return MOVES.SUPER_MILLIPE;
       }
+      if (pid === 'SINGULARIDADE') return MOVES.SUPER_SINGULARIDADE;
       return MOVES.SUPER;
     }
 
@@ -309,7 +312,12 @@ export class Fighter {
         if (pid === 'MALLIPE') return MOVES.AIR_SP_MALLIPE_DISCO;
         if (pid === 'FATIMA') return MOVES.AIR_SP_FATIMA_BURKA;
         if (pid === 'MILLIPE') return this.maryActive ? MOVES.AIR_SP_MARY_TEA : MOVES.AIR_SP_MILLIPE_DUO;
+        if (pid === 'SINGULARIDADE') return MOVES.AIR_SP_SINGULARIDADE_ORB;
         return MOVES.AIR_SP;
+      }
+      if (pid === 'SINGULARIDADE') {
+        if (inputState.left || inputState.right || inputState.down) return MOVES.SP_SINGULARIDADE_BACKFLIP;
+        return MOVES.SP_SINGULARIDADE_ORB;
       }
       if (pid === 'GOSTOSO_DA_PAULISTA') {
         const forward = (this.facing === 1 && inputState.right) || (this.facing === -1 && inputState.left);

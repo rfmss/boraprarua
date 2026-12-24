@@ -220,6 +220,18 @@ export const CHARACTERS = {
     explodeQuote: 'CLIMÃO EM CASCAIS!!',
     portrait: './assets/milipe-closeup.webp'
   },
+  SINGULARIDADE: {
+    id: 'SINGULARIDADE',
+    name: 'SINGULARIDADE',
+    shortName: 'SINGULARIDADE',
+    rageReady: '★ COLAPSO PRONTO!',
+    rageBanner: 'COLAPSO DIMENSIONAL!!',
+    rageFinish: 'DIMENSÃO QUEBRADA!!',
+    specialTag: 'BURACO NEGRO!!',
+    victoryLine: 'ALÉM DO PLANO 2D!!',
+    explodeQuote: 'DIMENSÃO QUEBRADA!!',
+    portrait: './assets/singularidade-closeup.webp?v=0.58.16'
+  },
   TRAL: {
     id: 'TRAL',
     name: 'TRAL',
@@ -371,6 +383,20 @@ export const ROSTER = [
     rajadao: 'Violãozada & Pincelada Vermelha + Tag-In jogável da MARY!',
     especial: 'LEVO-TE COMIGO PRA ONDE EU FOR! (Autocaravana animada + Reveal em Cascais!)',
     vitoria: 'Abraço de Cascais (EXPLODE: Pôster AMICI + Mary no meio!)'
+  },
+  {
+    id: 'SINGULARIDADE',
+    name: 'SINGULARIDADE',
+    shortName: 'SINGULARIDADE',
+    badge: '??',
+    playable: true,
+    secret: true,
+    eta: 'SECRETO',
+    accent: '#9d4edd',
+    portrait: './assets/singularidade-closeup.webp?v=0.58.16',
+    rajadao: 'Esfera de Buraco Negro • ←/→+SP Backflip Dimensional 3D',
+    especial: 'COLAPSO DIMENSIONAL!! (Portal Gravitacional + Quebra do Plano 2D)',
+    vitoria: 'Horizonte de Eventos (EXPLODE: Dimensão Quebrada!!)'
   }
 ];
 
@@ -1258,6 +1284,37 @@ export const MOVES = {
     projectile: { kind: 'maryTea', speed: 11.0, vy: 7.4, radius: 21, offsetX: 46, offsetY: -48, damage: 42, chip: 8, hitstun: 26, blockstun: 14, hitstop: 5, pushback: 5.5, colorOuter: '#f7c33c', colorInner: '#fff8d6', hits: 1 },
     hitbox: null, cancelInto: ['SUPER']
   },
+  SP_SINGULARIDADE_ORB: {
+    id: 'SP_SINGULARIDADE_ORB',
+    name: 'Esfera de Buraco Negro',
+    tag: 'BURACO NEGRO!!',
+    startup: 8, active: 6, recovery: 14,
+    damage: 54, chip: 11, hitstun: 32, blockstun: 16, hitstop: 6, pushback: 6.5, meterGain: 12,
+    hitHeight: 'mid', pose: 'hadouken',
+    projectile: { kind: 'blackHole', speed: 11.8, vy: 0, radius: 26, offsetX: 56, offsetY: -76, damage: 54, chip: 11, hitstun: 34, blockstun: 16, hitstop: 6, pushback: 6.5, colorOuter: '#9d4edd', colorInner: '#22e6ff', hits: 1 },
+    hitbox: null, cancelInto: ['SUPER']
+  },
+  AIR_SP_SINGULARIDADE_ORB: {
+    id: 'AIR_SP_SINGULARIDADE_ORB',
+    name: 'Buraco Negro Aéreo',
+    tag: 'BURACO NEGRO!!',
+    startup: 5, active: 5, recovery: 12,
+    damage: 50, chip: 10, hitstun: 28, blockstun: 15, hitstop: 5, pushback: 5.5, heroFloat: -4.4, meterGain: 12,
+    hitHeight: 'mid', pose: 'hadouken',
+    projectile: { kind: 'blackHole', speed: 10.4, vy: 7.2, radius: 24, offsetX: 48, offsetY: -50, damage: 50, chip: 10, hitstun: 28, blockstun: 15, hitstop: 5, pushback: 5.5, colorOuter: '#9d4edd', colorInner: '#22e6ff', hits: 1 },
+    hitbox: null, cancelInto: ['SUPER']
+  },
+  SP_SINGULARIDADE_BACKFLIP: {
+    id: 'SP_SINGULARIDADE_BACKFLIP',
+    name: 'Backflip Dimensional 3D',
+    tag: 'DIMENSION BREAK!!',
+    startup: 4, active: 12, recovery: 8,
+    damage: 78, chip: 14, hitstun: 36, blockstun: 16, hitstop: 7, pushback: 7.5, launchY: -15.4, isLauncher: true,
+    moveX: 3.6, meterGain: 16,
+    hitHeight: 'mid', pose: 'dimensionBreak',
+    hitbox: { x: 20, y: -132, w: 120, h: 130 },
+    cancelInto: ['SUPER']
+  },
 
   // === ESPECIAIS (★) DOS 5 NOVOS LUTADORES ===
   SUPER_JANERAL: {
@@ -1331,6 +1388,18 @@ export const MOVES = {
     damage: 375, chip: 46, hitstun: 36, blockstun: 16, hitstop: 12, pushback: 15, launchY: -16.0, knockdown: true,
     meterCost: 100, meterGain: 0, superFreeze: 32, hyperBgDuration: 186,
     hitHeight: 'mid', pose: 'hadouken', hitbox: null, cancelInto: []
+  },
+  SUPER_SINGULARIDADE: {
+    id: 'SUPER_SINGULARIDADE',
+    name: 'COLAPSO DIMENSIONAL',
+    tag: 'COLAPSO DIMENSIONAL!!',
+    rosterSuper: 'SINGULARIDADE',
+    banner: 'HORIZONTE DE EVENTOS!!',
+    finishBanner: 'COLAPSO DIMENSIONAL!!',
+    startup: 14, active: 126, recovery: 24,
+    damage: 390, chip: 50, hitstun: 38, blockstun: 18, hitstop: 12, pushback: 16, launchY: -17.0, knockdown: true,
+    meterCost: 100, meterGain: 0, superFreeze: 32, hyperBgDuration: 192,
+    hitHeight: 'mid', pose: 'dimensionBreak', hitbox: null, cancelInto: []
   },
 
   // === ESPECIAL GUARDADO PARA FUTURO PERSONAGEM: MEGA OPTIC BLAST (RAJADÃO 48 HITS!) ===

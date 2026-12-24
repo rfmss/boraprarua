@@ -476,7 +476,8 @@ export const VOICE_MANIFEST = {
   namastreze_explode_cutin: './assets/sfx/namastreze_explode_cutin.mp3',
   pyx_explode_cutin: './assets/sfx/pyx_explode_cutin.mp3',
   mallipe_explode_cutin: './assets/sfx/mallipe_explode_cutin.mp3',
-  millipe_explode_cutin: './assets/sfx/millipe_explode_cutin.mp3'
+  millipe_explode_cutin: './assets/sfx/millipe_explode_cutin.mp3',
+  singularidade_explode_cutin: './assets/sfx/singularidade_explode_cutin.mp3'
 };
 
 const AVAILABLE_VOICE_SLOTS = Object.keys(VOICE_MANIFEST);
@@ -1749,6 +1750,7 @@ export class AudioManager {
       case 'MALLIPE': return 'mallipe_explode_cutin';
       case 'MILLIPE':
       case 'MILLIPE_ABRACO': return 'millipe_explode_cutin';
+      case 'SINGULARIDADE': return 'singularidade_explode_cutin';
       default: return '';
     }
   }

@@ -1,4 +1,4 @@
-const CACHE_NAME = 'bora-pra-rua-v0.58.15';
+const CACHE_NAME = 'bora-pra-rua-v0.58.20';
 const CORE_ASSETS = [
   './',
   './index.html',
@@ -17,8 +17,8 @@ const CORE_ASSETS = [
   './assets/ui/dpad-states.webp?v=0.57.6',
   './assets/ui/arcade-btn-faces.webp',
   './assets/ui/ta-ferrado-pop.webp?v=0.58.1',
-  './styles/main.css?v=0.58.15',
-  './src/main.js?v=0.58.15',
+  './styles/main.css?v=0.58.20',
+  './src/main.js?v=0.58.20',
   './src/shell-skins.js',
   './src/constants.js',
   './src/menu-nav.js',
@@ -103,6 +103,8 @@ const MEDIA_ASSETS = [
   './assets/mary-icon.webp',
   './assets/megazord-dog.webp',
   './assets/milipe-closeup.webp',
+  './assets/singularidade-closeup.webp?v=0.58.16',
+  './assets/singularidade-closeup.png',
   './assets/namastreze-closeup.webp',
   './assets/og-bora-pra-rua.jpg',
   './assets/panama-hat.webp',
@@ -695,6 +697,11 @@ const MEDIA_ASSETS = [
   './assets/sprites/milipe-sheet-2.webp',
   './assets/sprites/milipe-sheet-3.webp',
   './assets/sprites/milipe-sheet-4.webp',
+  './assets/sprites/singularidade-sheet-1.webp?v=0.58.16',
+  './assets/sprites/singularidade-sheet-2.webp?v=0.58.16',
+  './assets/sprites/singularidade-sheet-3.webp?v=0.58.16',
+  './assets/sprites/singularidade-sheet-4.webp?v=0.58.16',
+  './assets/sprites/singularidade-sheet-5.webp?v=0.58.16',
   './assets/sprites/milipe-van-anim.webp',
   './assets/sprites/milipe-van-empty.webp',
   './assets/sprites/milipe-van-special.webp',
@@ -769,7 +776,13 @@ const MEDIA_ASSETS = [
   './assets/vfx/quebra-tudo-4x3.webp',
   './assets/vfx/raios-especial-4x4.webp',
   './assets/vfx/raios-fundo-azul.webp',
-  './assets/vfx/raios-quantico-4x4.webp'
+  './assets/vfx/raios-quantico-4x4.webp',
+  './assets/vfx/singularidade-vfx-4x4.webp',
+  './assets/vfx/singularidade-super-fx-4x4.webp',
+  './assets/vfx/singularidade-quebra-tudo-4x4.webp',
+  './assets/explode/singularidade-explode-word-4x4.webp',
+  './assets/explode/videos/singularidade-explode-cutin.mp4',
+  './assets/sfx/singularidade_explode_cutin.mp3'
 ];
 
 self.addEventListener('message', (event) => {

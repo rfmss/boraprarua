@@ -1034,6 +1034,28 @@ function getFatimaMarchSheet() {
   return _fatimaMarchImg;
 }
 
+let _singularidadeVfxImg = null;
+function getSingularidadeVfxSheet() {
+  if (_singularidadeVfxImg) return _singularidadeVfxImg;
+  if (typeof Image === 'undefined') return null;
+  _singularidadeVfxImg = new Image();
+  _singularidadeVfxImg._ready = false;
+  _singularidadeVfxImg.onload = () => { _singularidadeVfxImg._ready = true; };
+  _singularidadeVfxImg.src = './assets/vfx/singularidade-vfx-4x4.webp?v=0.58.16';
+  return _singularidadeVfxImg;
+}
+
+let _singularidadeSuperFxImg = null;
+function getSingularidadeSuperFxSheet() {
+  if (_singularidadeSuperFxImg) return _singularidadeSuperFxImg;
+  if (typeof Image === 'undefined') return null;
+  _singularidadeSuperFxImg = new Image();
+  _singularidadeSuperFxImg._ready = false;
+  _singularidadeSuperFxImg.onload = () => { _singularidadeSuperFxImg._ready = true; };
+  _singularidadeSuperFxImg.src = './assets/vfx/singularidade-super-fx-4x4.webp?v=0.58.16';
+  return _singularidadeSuperFxImg;
+}
+
 export function drawSpecialProjectile(ctx, proj, tick) {
   const sheet = getProjectilesSheet();
   const hasArt = Boolean(sheet && sheet._ready && sheet.naturalWidth > 0);
@@ -1898,6 +1920,50 @@ export function drawRosterSuperBackdrop(ctx, rs, dummy, hero, tick) {
     ctx.fill();
     ctx.restore();
   }
+
+  if (rs.pid === 'SINGULARIDADE') {
+    ctx.save();
+    // Fenda cósmica profunda + bolinhas P&B em perspectiva profunda 3D irradiando do centro!
+    ctx.fillStyle = 'rgba(13, 7, 28, 0.72)';
+    ctx.fillRect(-260, -260, STAGE.width + 520, STAGE.height + 520);
+
+    const cx = STAGE.width * 0.5;
+    const cy = STAGE.floorY - 128;
+    const vfx = getSingularidadeVfxSheet();
+    if (vfx && vfx._ready && vfx.naturalWidth > 0) {
+      // Portal Dimensional raster gigante atrás da arena (Row 3: células 8..11)
+      const pCell = 8 + (Math.floor(tick / 4) % 4);
+      ctx.globalAlpha = 0.76;
+      drawSheetCell(ctx, vfx, pCell, cx, cy, 420, 420, Math.sin(tick * 0.06) * 0.04, 1);
+      ctx.globalAlpha = 1;
+    }
+
+    // Chuva de bolinhas claras/escuras e prótons em perspectiva profunda (estilo abertura do logo!)
+    for (let i = 0; i < 24; i++) {
+      const ang = (i * 2.399963) + tick * 0.015;
+      const dist = ((i * 0.17 + tick * 0.022) % 1.0);
+      const rad = 1.6 + dist * dist * 13;
+      const px = cx + Math.cos(ang) * dist * 460;
+      const py = cy + Math.sin(ang) * dist * 290;
+      ctx.globalAlpha = Math.min(0.9, 0.2 + dist * 0.75);
+      ctx.beginPath();
+      ctx.arc(px, py, rad, 0, Math.PI * 2);
+      if (i % 3 === 0) {
+        ctx.fillStyle = '#f5f9ff';
+        ctx.fill();
+      } else if (i % 3 === 1) {
+        ctx.fillStyle = '#0d0718';
+        ctx.fill();
+        ctx.strokeStyle = 'rgba(34, 230, 255, 0.65)';
+        ctx.lineWidth = 1.4;
+        ctx.stroke();
+      } else {
+        ctx.fillStyle = '#22e6ff';
+        ctx.fill();
+      }
+    }
+    ctx.restore();
+  }
 }
 
 // =========================================================================
@@ -2405,6 +2471,55 @@ export function drawRosterSuperArena(ctx, rs, dummy, tick, assets) {
         ctx.fillStyle = i % 2 === 0 ? '#ffd166' : '#ff4d6d';
         ctx.fillText(notes[i % notes.length], nx, ny);
       }
+    }
+    ctx.restore();
+  }
+
+  if (rs.pid === 'SINGULARIDADE') {
+    const rf = rs.frame || 0;
+    const vx = dummy.x;
+    const vy = Math.min(STAGE.floorY - 96, dummy.y - 84);
+    const vfx = getSingularidadeVfxSheet();
+    const sfx = getSingularidadeSuperFxSheet();
+    const hasSfx = Boolean(sfx && sfx._ready && sfx.naturalWidth > 0);
+    const hasVfx = Boolean(vfx && vfx._ready && vfx.naturalWidth > 0);
+    ctx.save();
+
+    if (rf < 58 && hasSfx) {
+      // ATO 1 (0..58): Buraco Negro Supermassivo (Row 2: 4..6) abrindo e engolindo o alvo flutuando!
+      const p1 = Math.min(1, rf / 58);
+      const bhCell = rf < 20 ? 4 : (rf < 40 ? 5 : 6);
+      const sz = 128 + p1 * 155;
+      drawSheetCell(ctx, sfx, bhCell, vx, vy, sz, sz, tick * 0.08, 1);
+    } else if (rf >= 58 && rf < 116 && hasSfx) {
+      // ATO 2 (58..116): Rajada Gravitacional horizontal (Row 1: 0..3) conectando o Singularidade ao Buraco Negro!
+      const bhCell = rf < 104 ? 6 : 7; // célula 7 = núcleo branco-ciano instável prestes a detonar!
+      const bhSz = rf < 104 ? 268 + Math.sin(tick * 0.5) * 16 : 295;
+      drawSheetCell(ctx, sfx, bhCell, vx, vy, bhSz, bhSz, tick * 0.11, 1);
+
+      // Feixe horizontal cósmico do punho do herói até o Buraco Negro no oponente
+      const dir = rs.facing || 1;
+      const startX = vx - dir * 215;
+      const midX = (startX + vx) * 0.5;
+      const beamSpan = Math.max(160, Math.abs(vx - startX) * 1.18);
+      const bCell = rf < 64 ? 0 : (rf < 72 ? 1 : (rf < 104 ? 2 : 3));
+      drawSheetCell(ctx, sfx, bCell, midX, vy + 6, beamSpan, 175, 0, dir);
+    } else if (rf >= 116) {
+      // ATO 3 (116+): SUPERNOVA & REALIDADE ESTILHAÇADA (Row 3: 8..11) + Cratera Dimensional no chão!
+      const age = rf - 116;
+      if (hasVfx) {
+        const craterCell = 12 + Math.min(3, Math.floor(age / 7));
+        drawSheetCell(ctx, vfx, craterCell, vx, STAGE.floorY - 36, 286, 224, 0, 1);
+      }
+      if (hasSfx) {
+        const snCell = 8 + Math.min(3, Math.floor(age / 6));
+        const snSz = 240 + Math.min(180, age * 8.5);
+        ctx.globalAlpha = Math.max(0, 1 - Math.max(0, age - 16) / 18);
+        drawSheetCell(ctx, sfx, snCell, vx, vy, snSz, snSz, age * 0.03, 1);
+      }
+    } else if (hasVfx) {
+      const orbCell = Math.floor(tick / 3) % 4;
+      drawSheetCell(ctx, vfx, orbCell, vx, vy, 210, 210, tick * 0.12, 1);
     }
     ctx.restore();
   }
